@@ -327,6 +327,12 @@ export class NachschubVorratCard extends NachschubBase {
         grid-template-rows: repeat(var(--rows), minmax(${css`${MIN_TILE_PX}px`}, 1fr));
         overflow: auto;
       }
+      .grid nachschub-tile {
+        align-self: start;
+        height: auto;
+        aspect-ratio: 4 / 5;
+        max-height: 100%;
+      }
       .grid.dim {
         opacity: 0.6;
       }

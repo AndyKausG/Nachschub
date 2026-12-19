@@ -2680,6 +2680,12 @@ G.properties = {
         grid-template-rows: repeat(var(--rows), minmax(${b`${Ne}px`}, 1fr));
         overflow: auto;
       }
+      .grid nachschub-tile {
+        align-self: start;
+        height: auto;
+        aspect-ratio: 4 / 5;
+        max-height: 100%;
+      }
       .grid.dim {
         opacity: 0.6;
       }
