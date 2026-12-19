@@ -110,6 +110,16 @@ describe("nachschub-einkaufen-card", () => {
     );
   });
 
+  it("menu offers scanning, which opens the scan flow", async () => {
+    const { el, hass } = await mount("nachschub-einkaufen-card");
+    await push(el, hass, snap(items));
+    (q(el, "[data-menu]") as HTMLElement).click();
+    await el.updateComplete;
+    (q(el, '[data-menu-action="scan_item"]') as HTMLElement).click();
+    await el.updateComplete;
+    expect(q(el, "nachschub-scan-flow")).toBeTruthy();
+  });
+
   it("disconnected: banner and no restock", async () => {
     const { el, hass } = await mount("nachschub-einkaufen-card");
     await push(el, hass, snap(items));

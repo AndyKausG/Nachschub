@@ -1,6 +1,8 @@
 import { css, html } from "lit";
 import { NachschubBase } from "./base-card";
 import "./components/long-press-menu";
+import "./components/press";
+import "./components/scan-flow";
 import "./components/tile";
 import { tileStyles } from "./components/tile";
 import { groups, visible } from "./format";
@@ -19,6 +21,7 @@ export class NachschubVorratCard extends NachschubBase {
     _pulse: { state: true },
     _bar: { state: true },
     _menuItem: { state: true },
+    _scanning: { state: true },
   };
 
   private _lock = new Lockout(1500);
@@ -27,6 +30,7 @@ export class NachschubVorratCard extends NachschubBase {
   declare protected _pulse: Set<string>;
   declare protected _bar?: { text: string; run: () => Promise<unknown> };
   declare protected _menuItem?: Item;
+  declare protected _scanning: boolean;
   private _pending?: { itemId: string; lastId?: string };
   private _barTimer?: ReturnType<typeof setTimeout>;
 
@@ -35,6 +39,7 @@ export class NachschubVorratCard extends NachschubBase {
     this._group = "";
     this._counted = new Set();
     this._pulse = new Set();
+    this._scanning = false;
   }
 
   static getStubConfig() {
@@ -119,7 +124,7 @@ export class NachschubVorratCard extends NachschubBase {
     const missing = snap ? snap.missing.length : 0;
     return html`<div class="root">
       <div class="head">
-        <h1>Vorrat</h1>
+        <nachschub-press @press-long=${() => (this._scanning = true)}><h1>Vorrat</h1></nachschub-press>
         <div class="chips">
           ${groups(items).length
             ? ["", ...groups(items)].map(
@@ -157,6 +162,12 @@ export class NachschubVorratCard extends NachschubBase {
                   ? ""
                   : html`<button @click=${() => this._undo(e.id)}>${t("undo", lang)}</button>`}</li>`,
             )}</ul></div>`
+        : ""}
+      ${this._scanning
+        ? html`<div class="scan-overlay"><nachschub-scan-flow .api=${this.api} .lang=${lang}
+            .items=${snap?.items ?? []} .openable=${true}
+            @open-item=${(e: CustomEvent<string>) => (this._menuItem = snap?.items.find((i) => i.id === e.detail))}
+            @close=${() => (this._scanning = false)}></nachschub-scan-flow></div>`
         : ""}
       ${this._menuItem
         ? html`<nachschub-item-menu .item=${this._menuItem} .api=${this.api}
@@ -239,6 +250,18 @@ export class NachschubVorratCard extends NachschubBase {
         .grid {
           --cols: 2;
         }
+      }
+      .scan-overlay {
+        position: fixed;
+        inset: 0;
+        background: #0008;
+        z-index: 90;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .scan-overlay nachschub-scan-flow {
+        width: min(92vw, 420px);
       }
       .history ul {
         list-style: none;

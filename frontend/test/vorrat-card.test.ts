@@ -107,6 +107,15 @@ describe("nachschub-vorrat-card", () => {
     );
   });
 
+  it("long press on the heading opens the scan flow", async () => {
+    const { el, hass } = await mount("nachschub-vorrat-card");
+    await push(el, hass, snap([item()]));
+    longPress(q(el, ".head nachschub-press"));
+    await el.updateComplete;
+    expect(q(el, "nachschub-scan-flow")).toBeTruthy();
+    expect(hass.callService).not.toHaveBeenCalled();
+  });
+
   it("history shows at most 5 entries; undone entries have no undo button", async () => {
     const { el, hass } = await mount("nachschub-vorrat-card");
     const mk = (n: number, r = false) => ({ id: `L${n}`, zeit: "2026-12-19T10:00:00+00:00",

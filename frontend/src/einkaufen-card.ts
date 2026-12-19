@@ -2,12 +2,13 @@ import { css, html } from "lit";
 import { NachschubBase } from "./base-card";
 import "./components/artikel-form";
 import "./components/press";
+import "./components/scan-flow";
 import { groups } from "./format";
 import { t } from "./i18n";
 import { baseStyles } from "./styles";
 import type { Item } from "./types";
 
-type View = "list" | "all" | "add";
+type View = "list" | "all" | "add" | "scan";
 
 export class NachschubEinkaufenCard extends NachschubBase {
   static properties = {
@@ -110,6 +111,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
         ${this._menu
           ? html`<div class="menu">
               <button data-menu-action="add_item" @click=${() => { this._menu = false; this._view = "add"; }}>${t("add_item", lang)}</button>
+              <button data-menu-action="scan_item" @click=${() => { this._menu = false; this._view = "scan"; }}>${t("scan_item", lang)}</button>
               <button data-menu-action="all_items" @click=${() => { this._menu = false; this._view = "all"; }}>${t("all_items", lang)}</button>
             </div>`
           : ""}
@@ -123,6 +125,10 @@ export class NachschubEinkaufenCard extends NachschubBase {
           ? html`<nachschub-artikel-form .api=${this.api} .lang=${lang}
               .groups=${groups(snap?.items ?? [])}
               @close=${() => (this._view = "list")}></nachschub-artikel-form>`
+          : this._view === "scan"
+            ? html`<nachschub-scan-flow .api=${this.api} .lang=${lang}
+                .items=${snap?.items ?? []}
+                @close=${() => (this._view = "list")}></nachschub-scan-flow>`
           : this._view === "all"
             ? this._allItems()
             : html`<div class="lists">

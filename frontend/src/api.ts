@@ -1,5 +1,11 @@
 import type { Hass, Item, ItemFields, Snapshot } from "./types";
 
+export interface BarcodeLookup {
+  known_item_id: string | null;
+  product: { name: string; marke: string | null; menge: string | null } | null;
+  lookup_failed: boolean;
+}
+
 const DOMAIN = "nachschub";
 
 export class NotConnectedError extends Error {
@@ -84,6 +90,11 @@ export class NachschubApi {
       ...fields,
     });
     return res.item;
+  }
+
+  lookupBarcode(ean: string): Promise<BarcodeLookup> {
+    if (!this.connected) throw new NotConnectedError();
+    return this.hass.callWS<BarcodeLookup>({ type: "nachschub/lookup_barcode", ean });
   }
 
   finishShopping() {

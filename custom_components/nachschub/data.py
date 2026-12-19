@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import re
 import uuid
 from typing import Literal
 
@@ -13,6 +12,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from .barcode import is_valid_ean
 from .const import DOMAIN, SIGNAL_UPDATED, STORAGE_CATALOG, STORAGE_LOG
 from .models import Item, LogEntry
 
@@ -183,7 +183,7 @@ class NachschubData:
             raise _error("invalid_soll")
         if item.schwelle < 0 or item.bestand < 0:
             raise _error("invalid_schwelle" if item.schwelle < 0 else "invalid_amount")
-        if item.ean is not None and not re.fullmatch(r"\d{8}|\d{12,14}", item.ean):
+        if item.ean is not None and not is_valid_ean(item.ean):
             raise _error("invalid_ean")
         if item.status == "archiviert":
             return
@@ -274,3 +274,14 @@ class NachschubData:
             ],
             "shopping_finished_at": self.shopping_finished_at,
         }
+
+    def known_item_for_ean(self, ean: str) -> Item | None:
+        """Non-archived item carrying this EAN."""
+        return next(
+            (
+                i
+                for i in self._items.values()
+                if i.ean == ean and i.status != "archiviert"
+            ),
+            None,
+        )
