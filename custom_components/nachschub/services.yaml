@@ -49,3 +49,70 @@ undo:
     quelle:
       selector:
         text:
+add_item:
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+    symbol:
+      selector:
+        text:
+    gruppe:
+      selector:
+        text:
+    soll:
+      selector:
+        number:
+          min: 1
+          mode: box
+    bestand:
+      selector:
+        number:
+          min: 0
+          mode: box
+    schwelle:
+      selector:
+        number:
+          min: 0
+          mode: box
+    ean:
+      selector:
+        text:
+update_item:
+  fields:
+    item_id:
+      required: true
+      selector:
+        text:
+    name:
+      selector:
+        text:
+    symbol:
+      selector:
+        text:
+    gruppe:
+      selector:
+        text:
+    soll:
+      selector:
+        number:
+          min: 1
+          mode: box
+    schwelle:
+      selector:
+        number:
+          min: 0
+          mode: box
+    status:
+      selector:
+        select:
+          options:
+            - aktiv
+            - pausiert
+            - archiviert
+    ean:
+      selector:
+        text:
+finish_shopping:
+get_stock:

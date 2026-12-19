@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import re
 import uuid
 from typing import Literal
 
@@ -171,3 +172,76 @@ class NachschubData:
             entry = self._write_log(item.id, "undo", vorher, item.bestand, quelle)
             await self._commit()
             return entry
+
+    # --- catalog maintenance -------------------------------------------
+
+    def _validate(self, item: Item) -> None:
+        """Validate a (new or changed) item; raises ServiceValidationError."""
+        if not item.name.strip():
+            raise _error("invalid_name")
+        if item.soll < 1:
+            raise _error("invalid_soll")
+        if item.schwelle < 0 or item.bestand < 0:
+            raise _error("invalid_schwelle" if item.schwelle < 0 else "invalid_amount")
+        if item.ean is not None and not re.fullmatch(r"\d{8}|\d{12,14}", item.ean):
+            raise _error("invalid_ean")
+        if item.status == "archiviert":
+            return
+        for other in self._items.values():
+            if other.id == item.id or other.status == "archiviert":
+                continue
+            if other.name.strip().casefold() == item.name.strip().casefold():
+                raise _error("duplicate_name")
+            if item.ean and other.ean == item.ean:
+                raise _error("duplicate_ean")
+
+    async def async_add_item(
+        self,
+        name: str,
+        symbol: str | None = None,
+        gruppe: str | None = None,
+        soll: int = 1,
+        bestand: int | None = None,
+        schwelle: int = 0,
+        ean: str | None = None,
+    ) -> Item:
+        async with self._lock:
+            item = Item(
+                id=uuid.uuid4().hex,
+                name=name.strip(),
+                symbol=symbol or "📦",
+                gruppe=(gruppe or "").strip() or None,
+                soll=soll,
+                bestand=soll if bestand is None else bestand,
+                schwelle=schwelle,
+                status="aktiv",
+                ean=ean or None,
+            )
+            self._validate(item)
+            self._items[item.id] = item
+            await self._commit()
+            return item
+
+    async def async_update_item(self, item_id: str, **fields) -> Item:
+        async with self._lock:
+            current = self._items.get(item_id)
+            if current is None:
+                raise _error("item_not_found")
+            changed = Item.from_dict(current.to_dict())
+            for key, value in fields.items():
+                if key == "gruppe":
+                    value = (value or "").strip() or None
+                elif key == "ean":
+                    value = value or None
+                elif key == "name":
+                    value = value.strip()
+                setattr(changed, key, value)
+            self._validate(changed)
+            self._items[item_id] = changed
+            await self._commit()
+            return changed
+
+    async def async_finish_shopping(self) -> None:
+        async with self._lock:
+            self.shopping_finished_at = dt_util.utcnow().isoformat()
+            await self._commit()

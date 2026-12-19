@@ -3,12 +3,24 @@
 from __future__ import annotations
 
 import voluptuous as vol
-from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.core import (
+    HomeAssistant,
+    ServiceCall,
+    ServiceResponse,
+    SupportsResponse,
+)
 
 from .const import DOMAIN
 
 ACTIONS = ("consume", "restock", "set_stock")
-ALL_ACTIONS = (*ACTIONS, "undo")
+ALL_ACTIONS = (
+    *ACTIONS,
+    "undo",
+    "add_item",
+    "update_item",
+    "finish_shopping",
+    "get_stock",
+)
 
 _AMOUNT = vol.All(vol.Coerce(int), vol.Range(min=0))
 _SCHEMA = vol.Schema(
@@ -21,6 +33,30 @@ _SCHEMA = vol.Schema(
 
 
 _UNDO_SCHEMA = vol.Schema({vol.Optional("log_id"): str, vol.Optional("quelle"): str})
+
+
+_ITEM_FIELDS = {
+    vol.Optional("symbol"): str,
+    vol.Optional("gruppe"): vol.Any(None, str),
+    vol.Optional("soll"): vol.Coerce(int),
+    vol.Optional("schwelle"): vol.Coerce(int),
+    vol.Optional("ean"): vol.Any(None, str),
+}
+_ADD_SCHEMA = vol.Schema(
+    {
+        vol.Required("name"): str,
+        vol.Optional("bestand"): vol.Coerce(int),
+        **_ITEM_FIELDS,
+    }
+)
+_UPDATE_SCHEMA = vol.Schema(
+    {
+        vol.Required("item_id"): str,
+        vol.Optional("name"): str,
+        vol.Optional("status"): vol.In(["aktiv", "pausiert", "archiviert"]),
+        **_ITEM_FIELDS,
+    }
+)
 
 
 async def _source(call: ServiceCall) -> str:
@@ -52,6 +88,49 @@ def async_setup_services(hass: HomeAssistant) -> None:
         await hass.data[DOMAIN].async_undo(call.data.get("log_id"), await _source(call))
 
     hass.services.async_register(DOMAIN, "undo", undo, schema=_UNDO_SCHEMA)
+
+    async def add_item(call: ServiceCall) -> ServiceResponse:
+        item = await hass.data[DOMAIN].async_add_item(**call.data)
+        return {"item": item.to_dict()}
+
+    async def update_item(call: ServiceCall) -> ServiceResponse:
+        fields = dict(call.data)
+        item = await hass.data[DOMAIN].async_update_item(
+            fields.pop("item_id"), **fields
+        )
+        return {"item": item.to_dict()}
+
+    async def finish_shopping(call: ServiceCall) -> None:
+        await hass.data[DOMAIN].async_finish_shopping()
+
+    async def get_stock(call: ServiceCall) -> ServiceResponse:
+        data = hass.data[DOMAIN]
+        return {
+            "items": [i.to_dict() for i in data.items],
+            "missing": [i.id for i in data.missing()],
+        }
+
+    optional = SupportsResponse.OPTIONAL
+    hass.services.async_register(
+        DOMAIN, "add_item", add_item, schema=_ADD_SCHEMA, supports_response=optional
+    )
+    hass.services.async_register(
+        DOMAIN,
+        "update_item",
+        update_item,
+        schema=_UPDATE_SCHEMA,
+        supports_response=optional,
+    )
+    hass.services.async_register(
+        DOMAIN, "finish_shopping", finish_shopping, schema=vol.Schema({})
+    )
+    hass.services.async_register(
+        DOMAIN,
+        "get_stock",
+        get_stock,
+        schema=vol.Schema({}),
+        supports_response=SupportsResponse.ONLY,
+    )
 
 
 def async_unload_services(hass: HomeAssistant) -> None:
