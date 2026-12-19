@@ -90,6 +90,15 @@ export class NachschubApi {
     return res.item;
   }
 
+  async mergeItem(sourceId: string, targetId: string): Promise<Item> {
+    const res = await this.callResponse<{ item: Item }>("merge_items", {
+      source_id: sourceId,
+      target_id: targetId,
+      ...this.quelle(),
+    });
+    return res.item;
+  }
+
   async updateItem(id: string, fields: ItemFields): Promise<Item> {
     const res = await this.callResponse<{ item: Item }>("update_item", {
       item_id: id,

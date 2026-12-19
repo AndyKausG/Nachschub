@@ -60,6 +60,14 @@ export function createFake(count = 12) {
     },
     check_stock: (d) => { const i = items.find((x) => x.id === d.item_id); i.geprueft = new Date().toISOString(); },
     finish_shopping: () => { finished = new Date(Date.now() + 1e6).toISOString(); },
+    merge_items: (d) => {
+      const s = items.find((x) => x.id === d.source_id);
+      const t = items.find((x) => x.id === d.target_id);
+      t.bestand += s.bestand;
+      t.laeden = !s.laeden.length || !t.laeden.length ? [] : [...new Set([...t.laeden, ...s.laeden])];
+      s.status = "archiviert"; s.bestand = 0;
+      return { item: t };
+    },
     update_item: (d) => { const i = items.find((x) => x.id === d.item_id); const { item_id, ...rest } = d; Object.assign(i, rest); return { item: i }; },
     add_item: (d) => { const i = { ...base, id: "n" + ++n, symbol: "📦", gruppe: null, soll: 1, bestand: d.soll ?? 1, ...d }; items.push(i); return { item: i }; },
   };

@@ -8,12 +8,14 @@ async function open(o: any = {}) {
     setStock: vi.fn().mockResolvedValue(undefined),
     consume: vi.fn().mockResolvedValue(undefined),
     updateItem: vi.fn().mockResolvedValue({}),
+    mergeItem: vi.fn().mockResolvedValue({}),
     setPhoto: vi.fn().mockResolvedValue(undefined),
   };
   el.item = item({ bestand: 2, soll: 4, schwelle: 1, gruppe: "Kühl", laeden: ["Lidl"], ...o });
   el.api = api;
   el.groups = ["Kühl", "Vorrat"];
   el.shops = ["dm", "Lidl", "Metzger"];
+  el.items = [el.item, item({ id: "i2", name: "Salami Aldi", bestand: 3 }), item({ id: "i3", name: "Käse" }), item({ id: "i4", name: "Alt", status: "archiviert" })];
   el.lang = "de";
   document.body.appendChild(el);
   await el.updateComplete;
@@ -110,6 +112,20 @@ describe("nachschub-item-menu", () => {
     await d.el.updateComplete;
     saveBtn(d.el).click();
     expect(d.api.updateItem).toHaveBeenLastCalledWith("i1", { name: "Salami fein", symbol: "🥩" });
+  });
+
+  it("merge: filter candidates, pick target, confirm", async () => {
+    const { el, api } = await open();
+    await choose(el, "merge");
+    expect(qa(el, "[data-merge-target]").map((b) => b.getAttribute("data-merge-target"))).toEqual(["i2", "i3"]);
+    await type(el, "[data-merge-filter]", "aldi");
+    expect(qa(el, "[data-merge-target]")).toHaveLength(1);
+    expect(saveBtn(el).hasAttribute("disabled")).toBe(true);
+    q(el, '[data-merge-target="i2"]').click();
+    await el.updateComplete;
+    expect(q(el, "[data-merge-summary]").textContent).toContain("Bestand zusammen 5");
+    saveBtn(el).click();
+    expect(api.mergeItem).toHaveBeenCalledWith("i1", "i2");
   });
 
   it("pack size editor saves gebinde", async () => {

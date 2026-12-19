@@ -68,6 +68,9 @@
     },
     "invalid_gebinde": {
       "message": "Pieces per pack must be at least 1."
+    },
+    "merge_same": {
+      "message": "Source and target must be different items."
     }
   },
   "services": {
@@ -288,6 +291,20 @@
         "quelle": {
           "name": "Source",
           "description": "Device or user (default: triggering user)."
+        }
+      }
+    },
+    "merge_items": {
+      "name": "Merge items",
+      "description": "Merges an equivalent item into another: stock added, shops and EANs combined, source archived.",
+      "fields": {
+        "source_id": {
+          "name": "Source (archived)",
+          "description": "ID of the item that is folded in."
+        },
+        "target_id": {
+          "name": "Target",
+          "description": "ID of the item that stays."
         }
       }
     }

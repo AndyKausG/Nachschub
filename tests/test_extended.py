@@ -162,3 +162,45 @@ async def test_gebinde_invalid(hass, data):  # noqa: F811
     with pytest.raises(ServiceValidationError) as err:
         await add(hass, name="X1", gebinde=0)
     assert err.value.translation_key == "invalid_gebinde"
+
+
+async def test_merge_items(hass, data):  # noqa: F811
+    a = await add(
+        hass, name="Tomaten Lidl", soll=4, laeden=["Lidl"], ean="4006381333931"
+    )
+    b = await add(
+        hass, name="Tomaten Aldi", soll=4, laeden=["Aldi"], ean="4012345678901"
+    )
+    await data.async_apply(a["id"], "consume", 2, "t")  # 2
+    await data.async_apply(b["id"], "consume", 1, "t")  # 3
+    target = await data.async_merge_items(b["id"], a["id"], "Andy")
+    assert target.bestand == 5
+    assert sorted(target.laeden) == ["Aldi", "Lidl"]
+    assert target.weitere_eans == ["4012345678901"]
+    assert data.get(b["id"]).status == "archiviert"
+    assert data.get(b["id"]).ean is None
+    assert data.known_item_for_ean("4012345678901").id == a["id"]
+    assert data.recent(1)[0].art == "merge"
+
+
+async def test_merge_everywhere_wins_and_not_undoable(hass, data):  # noqa: F811
+    a = await add(hass, name="M1", laeden=["Lidl"])
+    b = await add(hass, name="M2")
+    await data.async_merge_items(b["id"], a["id"], "x")
+    assert data.get(a["id"]).laeden == []
+    entry = data.recent(1)[0]
+    with pytest.raises(ServiceValidationError) as err:
+        await data.async_undo(entry.id, "x")
+    assert err.value.translation_key == "log_not_found"
+
+
+async def test_merge_rejects_same_and_archived(hass, data):  # noqa: F811
+    a = await add(hass, name="S1")
+    b = await add(hass, name="S2")
+    with pytest.raises(ServiceValidationError) as err:
+        await data.async_merge_items(a["id"], a["id"], "x")
+    assert err.value.translation_key == "merge_same"
+    await data.async_update_item(b["id"], status="archiviert")
+    with pytest.raises(ServiceValidationError) as err:
+        await data.async_merge_items(b["id"], a["id"], "x")
+    assert err.value.translation_key == "item_not_active"

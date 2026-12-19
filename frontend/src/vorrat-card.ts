@@ -133,6 +133,8 @@ export class NachschubVorratCard extends NachschubBase {
         return t("hist_set_stock", lang, { name, n: e.nachher });
       case "undo":
         return t("hist_undo", lang, { name });
+      case "merge":
+        return t("hist_merge", lang, { name, n: e.nachher });
       default:
         return t("hist_check", lang, { name });
     }
@@ -213,7 +215,7 @@ export class NachschubVorratCard extends NachschubBase {
                 (e) => html`<li><span class="time">${this._time(e.zeit)}</span>
                   <span class="what">${this._describe(e)}</span>
                   <span class="who">${e.quelle}</span>
-                  ${e.rueckgaengig || e.art === "undo"
+                  ${e.rueckgaengig || e.art === "undo" || e.art === "merge"
                     ? html`<span class="nobtn"></span>`
                     : html`<button @click=${() => this._undo(e.id)}>${t("undo", lang)}</button>`}</li>`,
               )}</ul></div></nachschub-sheet>`
@@ -226,7 +228,7 @@ export class NachschubVorratCard extends NachschubBase {
         : nothing}
       ${this._menuItem
         ? html`<nachschub-item-menu .item=${snap?.items.find((i) => i.id === this._menuItem!.id) ?? this._menuItem}
-            .api=${this.api} .groups=${groups(items)} .shops=${snap?.shops ?? []}
+            .api=${this.api} .groups=${groups(items)} .shops=${snap?.shops ?? []} .items=${snap?.items ?? []}
             .photo=${this.photoOf(this._menuItem)} .lang=${lang}
             @status-changed=${(e: CustomEvent) => this._statusChanged(e)}
             @close=${() => (this._menuItem = undefined)}></nachschub-item-menu>`

@@ -32,9 +32,10 @@ type: custom:nachschub-einkaufen-card
 geraet: Handy          # optional
 ```
 
-- **Vorrat:** Tippen = 1 entnommen (Sperrzeit 1,5 s je Kachel). Kacheln mit Foto/Symbol, Farbe nach Status, Haken-Punkt = frisch geprüft, „leer“-Pille, MHD-Badge („morgen“, „heute“, „abgelaufen“). Gruppenfilter, „N fehlen“, Sperre (Tippen sperrt, Lang-Tipp entsperrt; ab 520 px ausgeblendet). Lang-Tipp (0,6 s) öffnet das Menü: Bestand setzen, mehrere entnommen, Sollmenge, Schwellwert, Läden, Haltbarkeit, Stück je Packung, Gruppe, Name/Symbol/Foto (Gruppe und Symbol: auswählen oder neu anlegen), Pausieren, Archivieren. Rückgängig-Leiste (5 s, Countdown-Ring); der Verlauf „Zuletzt“ öffnet sich über einen Knopf. Lang-Tipp auf die Überschrift: Artikel per Barcode anlegen.
+- **Vorrat:** Tippen = 1 entnommen (Sperrzeit 1,5 s je Kachel). Kacheln mit Foto/Symbol, Farbe nach Status, Haken-Punkt = frisch geprüft, „leer“-Pille, MHD-Badge („morgen“, „heute“, „abgelaufen“). Gruppenfilter, „N fehlen“, Sperre (Tippen sperrt, Lang-Tipp entsperrt; ab 520 px ausgeblendet). Lang-Tipp (0,6 s) öffnet das Menü: Bestand setzen, mehrere entnommen, Sollmenge, Schwellwert, Läden, Haltbarkeit, Stück je Packung, Zusammenführen, Gruppe, Name/Symbol/Foto (Gruppe und Symbol: auswählen oder neu anlegen), Pausieren, Archivieren. Rückgängig-Leiste (5 s, Countdown-Ring); der Verlauf „Zuletzt“ öffnet sich über einen Knopf. Lang-Tipp auf die Überschrift: Artikel per Barcode anlegen.
 - **Einkaufen:** Kopfmenü: Artikel anlegen, Artikel scannen, Zählmodus, alle Artikel. Laden-Filter (Auswahl bleibt gespeichert, Hinweis auf ausgeblendete Artikel). „Fehlt“ und „Im Korb“ (durchgestrichen, mit „Bestand jetzt a / b“). Haken = gekauft (Bestand = Soll), Lang-Tipp auf den Haken = abweichende Kaufmenge. Bei verderblichen Artikeln folgt die MHD-Abfrage (Tage oder Datum, überspringbar). „Einkauf beenden“ leert den Korb.
 - **Mehrfachpackungen:** „Stück je Packung“ (z. B. 3 Konserven, ein Barcode). Soll und Bestand zählen Einzelstücke; Einkauf und Abhaken rechnen in ganzen Packungen. Aus Open Food Facts („3 x 150 g“) wird der Wert vorgeschlagen.
+- **Zusammenführen:** gleichwertige Artikel (z. B. Passierte Tomaten Lidl/Aldi) im Lang-Tipp-Menü in einen anderen Artikel überführen: Bestand addiert, Läden und Barcodes vereint (ein Artikel kann mehrere EANs haben), Quelle wird archiviert. Nicht per Verlauf rückgängig zu machen.
 - **Zählmodus:** Bestand je Artikel mit Stepper korrigieren oder per Haken als „stimmt“ bestätigen; „Alles stimmt“ und „Zählen beenden“. Bestätigte Artikel erscheinen mit Haken-Punkt.
 
 ## Artikel scannen
@@ -43,7 +44,7 @@ geraet: Handy          # optional
 
 ## Actions
 
-`nachschub.consume`, `restock`, `set_stock`, `check_stock`, `undo`, `get_stock`, `add_item`, `update_item`, `finish_shopping`. Nichts wird gelöscht, nur pausiert oder archiviert.
+`nachschub.consume`, `restock`, `set_stock`, `check_stock`, `merge_items`, `undo`, `get_stock`, `add_item`, `update_item`, `finish_shopping`. Nichts wird gelöscht, nur pausiert oder archiviert.
 
 ## Entitäten
 

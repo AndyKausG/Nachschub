@@ -185,7 +185,8 @@ class NachschubData:
                     (
                         e
                         for e in reversed(self._log)
-                        if e.art not in ("undo", "check") and not e.rueckgaengig
+                        if e.art not in ("undo", "check", "merge")
+                        and not e.rueckgaengig
                     ),
                     None,
                 )
@@ -193,7 +194,7 @@ class NachschubData:
                     raise _error("nothing_to_undo")
             else:
                 target = next((e for e in self._log if e.id == log_id), None)
-                if target is None or target.art in ("undo", "check"):
+                if target is None or target.art in ("undo", "check", "merge"):
                     raise _error("log_not_found")
                 if target.rueckgaengig:
                     raise _error("already_undone")
@@ -235,7 +236,7 @@ class NachschubData:
                 continue
             if other.name.strip().casefold() == item.name.strip().casefold():
                 raise _error("duplicate_name")
-            if item.ean and other.ean == item.ean:
+            if set(item.all_eans()) & set(other.all_eans()):
                 raise _error("duplicate_ean")
 
     async def async_add_item(
@@ -304,6 +305,45 @@ class NachschubData:
             await self._commit()
             return changed
 
+    async def async_merge_items(
+        self, source_id: str, target_id: str, quelle: str
+    ) -> Item:
+        """Fold an equivalent item into another one; the source is archived."""
+        async with self._lock:
+            if source_id == target_id:
+                raise _error("merge_same")
+            source = self._items.get(source_id)
+            target = self._items.get(target_id)
+            if source is None or target is None:
+                raise _error("item_not_found")
+            if source.status == "archiviert" or target.status == "archiviert":
+                raise _error("item_not_active")
+            vorher = target.bestand
+            target.bestand += source.bestand
+            # empty shop list means "everywhere" and wins over a specific list
+            if not source.laeden or not target.laeden:
+                target.laeden = []
+            else:
+                target.laeden = _clean_shops([*target.laeden, *source.laeden])
+            eans = [e for e in source.all_eans() if e not in target.all_eans()]
+            if not target.ean and eans:
+                target.ean, eans = eans[0], eans[1:]
+            target.weitere_eans = [*target.weitere_eans, *eans]
+            mhds = [m for m in (target.mhd, source.mhd) if m]
+            target.mhd = min(mhds) if mhds else None
+            if source.verderblich:
+                target.verderblich = True
+                target.haltbarkeit_tage = (
+                    target.haltbarkeit_tage or source.haltbarkeit_tage
+                )
+            source.status = "archiviert"
+            source.ean = None
+            source.weitere_eans = []
+            source.bestand = 0
+            self._write_log(target.id, "merge", vorher, target.bestand, quelle)
+            await self._commit()
+            return target
+
     async def async_finish_shopping(self) -> None:
         async with self._lock:
             self.shopping_finished_at = dt_util.utcnow().isoformat()
@@ -348,7 +388,7 @@ class NachschubData:
             (
                 i
                 for i in self._items.values()
-                if i.ean == ean and i.status != "archiviert"
+                if ean in i.all_eans() and i.status != "archiviert"
             ),
             None,
         )

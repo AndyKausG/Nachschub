@@ -68,6 +68,9 @@
     },
     "invalid_gebinde": {
       "message": "Stück je Packung muss mindestens 1 sein."
+    },
+    "merge_same": {
+      "message": "Quelle und Ziel müssen verschiedene Artikel sein."
     }
   },
   "services": {
@@ -288,6 +291,20 @@
         "quelle": {
           "name": "Quelle",
           "description": "Gerät oder Benutzer (Standard: auslösender Benutzer)."
+        }
+      }
+    },
+    "merge_items": {
+      "name": "Artikel zusammenführen",
+      "description": "Führt einen gleichwertigen Artikel in einen anderen zusammen: Bestand addiert, Läden und EANs vereint, Quelle archiviert.",
+      "fields": {
+        "source_id": {
+          "name": "Quelle (wird archiviert)",
+          "description": "ID des Artikels, der aufgeht."
+        },
+        "target_id": {
+          "name": "Ziel",
+          "description": "ID des Artikels, der bleibt."
         }
       }
     }

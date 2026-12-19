@@ -10,6 +10,7 @@ export interface Item {
   schwelle: number;
   status: Status;
   ean: string | null;
+  weitere_eans: string[];
   laeden: string[];
   verderblich: boolean;
   haltbarkeit_tage: number | null;

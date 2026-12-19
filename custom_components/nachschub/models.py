@@ -21,6 +21,7 @@ class Item:
     schwelle: int
     status: Status
     ean: str | None = None
+    weitere_eans: list[str] = field(default_factory=list)
     laeden: list[str] = field(default_factory=list)
     verderblich: bool = False
     haltbarkeit_tage: int | None = None
@@ -34,6 +35,9 @@ class Item:
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
 
+    def all_eans(self) -> list[str]:
+        return ([self.ean] if self.ean else []) + list(self.weitere_eans)
+
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> Item:
         return cls(
@@ -46,6 +50,7 @@ class Item:
             schwelle=d.get("schwelle", 0),
             status=d.get("status", "aktiv"),
             ean=d.get("ean"),
+            weitere_eans=list(d.get("weitere_eans", [])),
             laeden=list(d.get("laeden", [])),
             verderblich=d.get("verderblich", False),
             haltbarkeit_tage=d.get("haltbarkeit_tage"),

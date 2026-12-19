@@ -7,7 +7,7 @@ import { DEFAULT_SYMBOLS, thumb, uiStyles } from "../ui";
 import "../ui";
 import type { Item, Status } from "../types";
 
-type Editor = "target" | "threshold" | "pack" | "group" | "name_symbol" | "stores" | "shelf_life";
+type Editor = "target" | "threshold" | "pack" | "group" | "name_symbol" | "stores" | "shelf_life" | "merge";
 
 /** Long-press menu of an item (sheet): quick steppers, sub-editors, pause, archive. */
 export class NachschubItemMenu extends LitElement {
@@ -16,6 +16,8 @@ export class NachschubItemMenu extends LitElement {
     api: { attribute: false },
     groups: { attribute: false },
     shops: { attribute: false },
+    items: { attribute: false },
+    _mergeTo: { state: true },
     photo: {},
     lang: {},
     _mode: { state: true },
@@ -34,6 +36,8 @@ export class NachschubItemMenu extends LitElement {
   declare api: any;
   declare groups: string[];
   declare shops: string[];
+  declare items: Item[];
+  declare _mergeTo: string;
   declare photo?: string;
   declare lang: string;
   declare _mode: Editor | "";
@@ -64,6 +68,8 @@ export class NachschubItemMenu extends LitElement {
     this._err = "";
     this.groups = [];
     this.shops = [];
+    this.items = [];
+    this._mergeTo = "";
   }
 
   willUpdate() {
@@ -82,7 +88,8 @@ export class NachschubItemMenu extends LitElement {
     this._mode = m;
     this._err = "";
     this._n = m === "target" ? i.soll : m === "threshold" ? i.schwelle : m === "pack" ? i.gebinde : i.haltbarkeit_tage ?? 7;
-    this._text = m === "group" ? i.gruppe ?? "" : i.name;
+    this._text = m === "group" ? i.gruppe ?? "" : m === "merge" ? "" : i.name;
+    this._mergeTo = "";
     this._sym = i.symbol;
     this._sel = [...i.laeden];
     this._perish = i.verderblich;
@@ -110,6 +117,7 @@ export class NachschubItemMenu extends LitElement {
   private _valid(): boolean {
     if (this._mode === "target" || this._mode === "pack") return this._n >= 1;
     if (this._mode === "name_symbol") return this._text.trim() !== "";
+    if (this._mode === "merge") return this._mergeTo !== "";
     return true;
   }
 
@@ -120,6 +128,7 @@ export class NachschubItemMenu extends LitElement {
       target: () => this.api.updateItem(id, { soll: this._n }),
       threshold: () => this.api.updateItem(id, { schwelle: this._n }),
       pack: () => this.api.updateItem(id, { gebinde: this._n }),
+      merge: () => this.api.mergeItem(id, this._mergeTo),
       group: () => this.api.updateItem(id, { gruppe: this._text.trim() }),
       name_symbol: () =>
         this.api.updateItem(id, { name: this._text.trim(), symbol: this._sym.trim() || this.item.symbol }),
@@ -195,6 +204,8 @@ export class NachschubItemMenu extends LitElement {
                 ${this.photo
                   ? html`<button class="btn" data-remove-photo @click=${() => this._guard(() => this.api.setPhoto(this.item.id, ""))}>${t("remove_photo", lang)}</button>`
                   : nothing}</div>`
+            : m === "merge"
+              ? this._mergeBody()
             : m === "stores"
               ? html`<div class="chips-wrap">
                     ${[...new Set([...this.shops, ...this._sel])].map(
@@ -225,6 +236,27 @@ export class NachschubItemMenu extends LitElement {
           @click=${() => this._save()}>${t("save", lang)}</button>
       </div>
     </div>`;
+  }
+
+  private _mergeBody() {
+    const lang = this.lang;
+    const f = this._text.trim().toLowerCase();
+    const cands = (this.items ?? []).filter(
+      (x) => x.id !== this.item.id && x.status !== "archiviert" && x.name.toLowerCase().includes(f),
+    );
+    const target = (this.items ?? []).find((x) => x.id === this._mergeTo);
+    return html`<div class="mergebody"><div class="sub">${t("merge_title", lang)}</div>
+      <input class="field" data-merge-filter .value=${this._text} placeholder=${t("merge_filter", lang)}
+        @input=${(e: Event) => (this._text = (e.target as HTMLInputElement).value)} />
+      <div class="cands">
+        ${cands.map((x) => html`<button class="chipx ${x.id === this._mergeTo ? "on" : ""}" data-merge-target=${x.id}
+          @click=${() => (this._mergeTo = x.id)}>${x.symbol} ${x.name}</button>`)}
+      </div>
+      ${target
+        ? html`<div class="sub" data-merge-summary>${t("merge_sum", lang, {
+            a: this.item.name, b: target.name, s: this.item.bestand + target.bestand,
+          })}</div>`
+        : nothing}</div>`;
   }
 
   private _row(action: Editor, label: string, value: string) {
@@ -268,6 +300,7 @@ export class NachschubItemMenu extends LitElement {
               ${this._row("target", t("target", lang), String(i.soll))}
               ${this._row("threshold", t("threshold", lang), String(i.schwelle))}
               ${this._row("pack", t("pack_size", lang), String(i.gebinde))}
+              ${this._row("merge", t("merge", lang), "")}
               ${this._row("stores", t("stores", lang), i.laeden.join(", ") || t("stores_hint", lang))}
               ${this._row("shelf_life", t("shelf_life", lang), i.verderblich ? t("days_n", lang, { n: i.haltbarkeit_tage ?? "?" }) : "–")}
               ${this._row("group", t("group", lang), i.gruppe ?? "–")}
@@ -319,6 +352,17 @@ export class NachschubItemMenu extends LitElement {
         cursor: pointer;
       }
       .rows,
+      .mergebody {
+        display: grid;
+        gap: 10px;
+      }
+      .cands {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        max-height: 220px;
+        overflow: auto;
+      }
       .editor {
         border-top: 1px solid var(--n-border);
       }

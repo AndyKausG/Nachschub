@@ -175,3 +175,13 @@ check_stock:
     quelle:
       selector:
         text:
+merge_items:
+  fields:
+    source_id:
+      required: true
+      selector:
+        text:
+    target_id:
+      required: true
+      selector:
+        text:
