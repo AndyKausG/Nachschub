@@ -20,6 +20,8 @@ Stand: Entwicklung gegen `homeassistant 2026.2.3` (neueste auf PyPI in der Entwi
 
 ## Offen (braucht echtes Gerät / echte Instanz)
 
+- **Fully Browser:** Tastatureingabe in Suchfeldern funktioniert dort laut Test nicht (auch nicht bei Assist), Ursache liegt bei Fully, nicht in der Karte.
+
 - **iPhone, Companion App:** Scan über `bar_code/scan` (Antwortweg `addCommandHandler`, Flag `hasBarCodeScanner` sind nach Doku/Erinnerung gebaut, nicht belegt). Test: „Artikel scannen“ im Kopfmenü der Einkaufen-Karte; Lang-Tipp auf „Vorrat“ in der Vorrat-Karte.
 - **Open Food Facts** aus der Entwicklungsumgebung nicht erreichbar: nur mit gemockter Antwort getestet.
 - **HA 2026.12**: Test, `hassfest` und HACS-Action laufen erst in CI/Testinstanz; Websocket-Schema (`voluptuous` vs. `probatio`) dort prüfen.
@@ -43,7 +45,10 @@ Stand: Entwicklung gegen `homeassistant 2026.2.3` (neueste auf PyPI in der Entwi
 | Artikel zusammenführen, mehrere EANs (`merge_items`) | pytest `test_extended.py` (inkl. Undo); Vitest `long-press-menu.test.ts`, `vorrat-card.test.ts` |
 | Laden-Chips mit Anzahl, Scan beim Einkauf (abhaken per Barcode) | Vitest `einkaufen-card.test.ts`, `scan-flow.test.ts`; Scan selbst nur gemockt |
 | MHD-Karte, MHD-Filter, Sensor/Service/Warnschwelle für Benachrichtigung | pytest `test_extended.py`; Vitest `mhd-card.test.ts`, `vorrat-card.test.ts`; Push selbst nicht geprüft (Automation-Beispiel im README) |
-| Sperre: startet gesperrt, Schloss entsperrt, Auto-Sperre | Vitest `vorrat-card.test.ts`; E2E „Sperre: …“ (3 Prüfungen) |
+| Sperre: Gesperrt/Erfassen/Bearbeiten, Auto-Sperre, Geister-Klick-Schutz im Menü | Vitest `vorrat-card.test.ts`, `long-press-menu.test.ts`; E2E „Sperre: …“ (4 Prüfungen); Geister-Klick-Ursache nicht auf Gerät bestätigt |
+| Bestandsansicht (nur lesen) | Vitest `bestand-card.test.ts` |
+| MHD-Schalter im Formular | Vitest `artikel-form.test.ts` |
+| Gewichtsware (Code mit 2…): Artikelteil, ohne OFF | pytest `test_extended.py`, `test_websocket.py`; Vitest `scan-flow.test.ts` |
 | Nachbestell-Button, Verlauf, Countdown | Vitest `vorrat-card.test.ts`; E2E `frontend/e2e/run.cjs` |
 
 Nicht enthalten (nicht in den Mockups): tägliche MHD-Push, Siri-Einmalartikel, Laden-Reihenfolge, Vorschläge aus dem Log.

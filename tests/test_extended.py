@@ -294,3 +294,17 @@ async def test_options_flow_sets_threshold(hass, data):  # noqa: F811
     await hass.async_block_till_done()
     assert data.warn_days == 10
     assert data.snapshot()["warn_tage"] == 10
+
+
+async def test_variable_weight_codes_match_by_article_part(hass, data):  # noqa: F811
+    a = await add(hass, name="Rumpsteak", ean="2244448007407")
+    assert data.get(a["id"]).ean == "2244448"
+    # same article, other pack: price 0615 in the code, valid check digit
+    assert data.known_item_for_ean("2244448006158").id == a["id"]
+    assert data.known_item_for_ean("2244449007406") is None
+
+
+async def test_add_ean_accepts_variable_code(hass, data):  # noqa: F811
+    a = await add(hass, name="Hack")
+    await data.async_add_ean(a["id"], "2244448007407")
+    assert data.get(a["id"]).ean == "2244448"

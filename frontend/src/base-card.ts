@@ -10,8 +10,10 @@ export interface CardConfig {
   navigation_path?: string;
   tage?: number;
   leer_anzeigen?: boolean;
+  auch_leere?: boolean;
   sperre?: boolean;
   sperre_sekunden?: number;
+  bearbeiten_sekunden?: number;
 }
 
 /** Shared subscription, connection state and error handling for both cards. */

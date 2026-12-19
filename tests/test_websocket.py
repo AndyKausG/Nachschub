@@ -73,3 +73,15 @@ async def test_non_admin_may_subscribe(hass, data, hass_ws_client, hass_admin_us
     snap = await subscribe(client)
     assert "items" in snap
     assert DOMAIN in hass.data
+
+
+async def test_lookup_variable_code_skips_open_food_facts(hass, data, hass_ws_client):  # noqa: F811
+    client = await hass_ws_client(hass)
+    await client.send_json(
+        {"id": 5, "type": "nachschub/lookup_barcode", "ean": "2244448007407"}
+    )
+    res = (await client.receive_json())["result"]
+    assert res["known_item_id"] is None
+    assert res["product"] is None
+    assert res["variable"] is True
+    assert res["ean"] == "2244448"

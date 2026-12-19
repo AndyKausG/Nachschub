@@ -22,7 +22,8 @@ Tablet (Küche, Vorrat), Dashboard-Ansicht „Panel“ oder „Masonry“:
 type: custom:nachschub-vorrat-card
 geraet: Küchentablet          # optional: Bezeichnung im Verlauf, sonst der HA-Benutzer
 spalten: 6                    # optional
-sperre_sekunden: 30            # optional: Ruhezeit bis zur Sperre (Standard 30)
+sperre_sekunden: 30            # optional: Ruhezeit im Erfassen-Modus (Standard 30)
+bearbeiten_sekunden: 60        # optional: Ruhezeit im Bearbeiten-Modus (Standard 60)
 einkaufen_pfad: /lovelace/einkaufen   # (Alias: navigation_path) optional: Button „Nachschub bestellen“ bei fehlenden Artikeln
 ```
 
@@ -33,11 +34,22 @@ type: custom:nachschub-einkaufen-card
 geraet: Handy          # optional
 ```
 
-- **Vorrat:** Tippen = 1 entnommen (Sperrzeit 1,5 s je Kachel). Kacheln mit Foto/Symbol, Farbe nach Status, Haken-Punkt = frisch geprüft, „leer“-Pille, MHD-Badge („morgen“, „heute“, „abgelaufen“). Gruppenfilter, Suche nach Name oder Gruppe (🔍), „N fehlen“, Sperre: die Karte startet gesperrt (Tippen und Lang-Tipp auf Kacheln wirken nicht, Filter und Suche schon). Schloss antippen entsperrt; nach 30 s ohne Berührung sperrt sie sich selbst wieder (nie unter einem offenen Dialog). `sperre_sekunden` ändert die Zeit (mind. 5), `sperre: false` schaltet die Sperre ganz ab. Lang-Tipp (0,6 s) öffnet das Menü: Bestand setzen (wirkt direkt), Sollmenge, Läden, Haltbarkeit, „Weitere Einstellungen“ (Schwellwert, Stück je Packung, Gruppe, Name/Symbol/Foto, Zusammenführen; Gruppe und Symbol: auswählen oder neu anlegen), Pausieren, Archivieren. Rückgängig-Leiste (5 s, Countdown-Ring); der Verlauf „Zuletzt“ öffnet sich über einen Knopf. Lang-Tipp auf die Überschrift: Artikel per Barcode anlegen. Die gestrichelte Plus-Kachel am Ende des Rasters legt einen Dauerartikel von Hand an.
+- **Vorrat:** Tippen = 1 entnommen (Sperrzeit 1,5 s je Kachel). Kacheln mit Foto/Symbol, Farbe nach Status, Haken-Punkt = frisch geprüft, „leer“-Pille, MHD-Badge („morgen“, „heute“, „abgelaufen“). Gruppenfilter, Suche nach Name oder Gruppe (🔍), „N fehlen“, Sperre mit drei Zuständen: **🔒 Gesperrt** (Start; nur Ansehen, Filter, Suche), **🔓 Erfassen** (Schloss antippen: Tippen auf eine Kachel zieht 1 ab, kein Menü), **✏️ Bearbeiten** (Schloss 1,5 s halten: Tippen öffnet das Menü und zieht nie etwas ab; Plus-Kachel sichtbar). Erfassen sperrt nach 30 s ohne Berührung wieder, Bearbeiten nach 60 s (nie unter einem offenen Dialog). `sperre_sekunden`, `bearbeiten_sekunden` ändern die Zeiten (mind. 5), `sperre: false` schaltet die Sperre ab (Tippen = −1, Lang-Tipp = Menü wie früher). Lang-Tipp (0,6 s) öffnet das Menü: Bestand setzen (wirkt direkt), Sollmenge, Läden, Haltbarkeit, „Weitere Einstellungen“ (Schwellwert, Stück je Packung, Gruppe, Name/Symbol/Foto, Zusammenführen; Gruppe und Symbol: auswählen oder neu anlegen), Pausieren, Archivieren. Rückgängig-Leiste (5 s, Countdown-Ring); der Verlauf „Zuletzt“ öffnet sich über einen Knopf. Lang-Tipp auf die Überschrift: Artikel per Barcode anlegen. Die gestrichelte Plus-Kachel am Ende des Rasters legt einen Dauerartikel von Hand an.
 - **Einkaufen:** Kopfmenü: Artikel anlegen, Artikel scannen, Zählmodus, alle Artikel. Laden-Filter mit Anzahl fehlender Artikel je Laden (nur wenn welche fehlen; Auswahl bleibt gespeichert, Hinweis auf ausgeblendete Artikel). Scan-Knopf (▦) im Kopf: Barcode scannen hakt einen fehlenden Artikel direkt ab; liegt er schon im Korb oder steht nicht auf der Liste, kommt ein Hinweis (mit „Trotzdem kaufen“). „Fehlt“ und „Im Korb“ (durchgestrichen, mit „Bestand jetzt a / b“). Haken = in den Korb gelegt: der Bestand zuhause ändert sich dabei **nicht** (die Ware ist noch nicht da), die Vorrat-Kachel zeigt „im Korb“. Erst „Einkauf beenden“ bucht alle Korb-Artikel in den Bestand. Lang-Tipp auf den Haken = andere Menge (Stück bzw. Packungen). Bei verderblichen Artikeln folgt die MHD-Abfrage (Tage oder Datum, überspringbar). „Einkauf beenden“ leert den Korb.
 - **Mehrfachpackungen:** „Stück je Packung“ (z. B. 3 Konserven, ein Barcode). Der Bestand zählt Einzelstücke (Tippen = 1 Dose). Der Haken beim Einkaufen legt genau eine Packung in den Korb (+3, gebucht bei „Einkauf beenden“); mehr Packungen über Lang-Tipp auf den Haken. „Fehlt“ gilt weiter bei Bestand ≤ Schwellwert. Aus Open Food Facts („3 x 150 g“) wird der Wert vorgeschlagen.
 - **Zusammenführen:** gleichwertige Artikel (z. B. Passierte Tomaten Lidl/Aldi) im Lang-Tipp-Menü in einen anderen Artikel überführen: Bestand addiert, Läden und Barcodes vereint (ein Artikel kann mehrere EANs haben), Quelle wird archiviert. Über den Verlauf rückgängig zu machen (Bestand, Läden, Barcodes, Quelle wieder aktiv).
 - **Zählmodus:** Bestand je Artikel mit Stepper korrigieren oder per Haken als „stimmt“ bestätigen; „Alles stimmt“ und „Zählen beenden“. Bestätigte Artikel erscheinen mit Haken-Punkt.
+
+### Bestand (Kochen)
+
+Nur-Ansicht „Was ist da?“: Artikel mit Bestand, nach Gruppen, mit Suche, Gruppen-Chips, „auch leere“ und „MHD zuerst“. Nichts darin ändert den Bestand. Nimmt die Theme-Farben des Dashboards.
+
+```yaml
+type: custom:nachschub-bestand-card
+auch_leere: false   # optional: leere Artikel von Anfang an zeigen
+```
+
+**Gewichtsware** (Fleisch, Käse von der Theke): Codes mit Anfang 2 enthalten den Preis und ändern sich je Packung. Nachschub speichert nur die ersten 7 Ziffern und erkennt so jede Packung desselben Artikels; eine Produktdatenbank gibt es dafür nicht. Ohne scanbaren Code legst du den Artikel über die Plus-Kachel ohne Barcode an. Im Formular „Neuer Artikel“ schaltest du „MHD beim Einkauf abfragen“ direkt ein (bei Fleisch-, Milch- und Frisch-Kategorien vorgeschaltet).
 
 ### Haltbarkeit (MHD)
 

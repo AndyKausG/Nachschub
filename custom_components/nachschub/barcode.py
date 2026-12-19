@@ -53,6 +53,24 @@ def parse_gebinde(menge: str | None) -> int:
     return max(1, int(m.group(1))) if m else 1
 
 
+def is_variable_code(ean: str) -> bool:
+    """13-digit in-store code (prefix 2): price or weight is part of the code."""
+    return len(ean) == 13 and ean.isascii() and ean.isdigit() and ean[0] == "2"
+
+
+def normalize_ean(ean: str) -> str:
+    """Variable-weight codes are reduced to their fixed 7-digit article part."""
+    ean = ean.strip()
+    return ean[:7] if is_variable_code(ean) and is_valid_ean(ean) else ean
+
+
+def is_valid_code(ean: str) -> bool:
+    """A real EAN, or the 7-digit article part of a variable-weight code."""
+    if len(ean) == 7 and ean.isascii() and ean.isdigit() and ean[0] == "2":
+        return True
+    return is_valid_ean(ean)
+
+
 def is_valid_ean(ean: str) -> bool:
     """GS1 length (8/12/13/14 digits) and check digit."""
     if not ean.isascii() or not ean.isdigit() or len(ean) not in (8, 12, 13, 14):

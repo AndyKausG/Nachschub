@@ -14,6 +14,9 @@ import type { Item, LogEntry, Snapshot, Status } from "./types";
 import { uiStyles } from "./ui";
 
 const MIN_TILE_PX = 132;
+
+/** locked: look only · capture: tap = -1 · edit: tap opens the menu · free: no lock configured */
+type Mode = "locked" | "capture" | "edit" | "free";
 const LOGO = html`<svg class="logo" width="40" height="40" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="28" fill="#14532D"></rect><rect x="22" y="22" width="40" height="40" rx="9" fill="#E8F3EC"></rect><rect x="66" y="22" width="40" height="40" rx="9" fill="#E8F3EC"></rect><rect x="22" y="66" width="40" height="40" rx="9" fill="#E8F3EC"></rect><rect x="67.5" y="67.5" width="37" height="37" rx="8" fill="none" stroke="#F2C12E" stroke-width="3" stroke-dasharray="6 5"></rect><path d="M86 98 V76 M76 85 L86 75 L96 85" fill="none" stroke="#F2C12E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path></svg>`;
 
 export function navigate(path: string) {
@@ -35,7 +38,7 @@ export class NachschubVorratCard extends NachschubBase {
     _query: { state: true },
     _mhdOnly: { state: true },
     _searching: { state: true },
-    _locked: { state: true },
+    _mode: { state: true },
   };
 
   private _lock = new Lockout(1500);
@@ -50,7 +53,7 @@ export class NachschubVorratCard extends NachschubBase {
   declare protected _query: string;
   declare protected _mhdOnly: boolean;
   declare protected _searching: boolean;
-  declare protected _locked: boolean;
+  declare protected _mode: Mode;
   private _pending?: { itemId: string; lastId?: string };
   private _barTimer?: ReturnType<typeof setTimeout>;
   private _rows = 1;
@@ -66,7 +69,7 @@ export class NachschubVorratCard extends NachschubBase {
     this._query = "";
     this._mhdOnly = false;
     this._searching = false;
-    this._locked = true;
+    this._mode = "locked";
   }
 
   static getStubConfig() {
@@ -101,32 +104,38 @@ export class NachschubVorratCard extends NachschubBase {
 
   private _lockTimer?: ReturnType<typeof setTimeout>;
 
-  private get _lockEnabled(): boolean {
-    return this._config.sperre !== false;
-  }
-
   /** Start/restart the idle timer; any touch while unlocked calls this. */
   private _armLock() {
     clearTimeout(this._lockTimer);
-    if (!this._lockEnabled || this._locked) return;
-    const ms = Math.max(5, this._config.sperre_sekunden ?? 30) * 1000;
+    if (this._mode === "locked" || this._mode === "free") return;
+    const sec =
+      this._mode === "edit"
+        ? this._config.bearbeiten_sekunden ?? 60
+        : this._config.sperre_sekunden ?? 30;
     this._lockTimer = setTimeout(() => {
       // never lock under an open dialog: re-arm instead
       if (this._menuItem || this._scanning || this._adding || this._hist) return this._armLock();
-      this._locked = true;
-    }, ms);
+      this._mode = "locked";
+    }, Math.max(5, sec) * 1000);
   }
 
+  /** Tap on the lock: locked -> capture, anything else -> locked. */
   private _toggleLock() {
-    if (!this._lockEnabled) return;
-    this._locked = !this._locked;
-    if (this._locked) clearTimeout(this._lockTimer);
-    else this._armLock();
+    if (this._mode === "free") return;
+    this._mode = this._mode === "locked" ? "capture" : "locked";
+    this._armLock();
+  }
+
+  /** Long press on the lock: edit mode. */
+  private _enterEdit() {
+    if (this._mode === "free") return;
+    this._mode = "edit";
+    this._armLock();
   }
 
   setConfig(config: CardConfig) {
     super.setConfig(config);
-    if (config?.sperre === false) this._locked = false;
+    if (config?.sperre === false) this._mode = "free";
   }
 
   disconnectedCallback() {
@@ -135,7 +144,11 @@ export class NachschubVorratCard extends NachschubBase {
   }
 
   private async _tap(item: Item) {
-    if (!this._connected || this._locked) return;
+    if (!this._connected || this._mode === "locked") return;
+    if (this._mode === "edit") {
+      this._menuItem = item;
+      return;
+    }
     if (!this._lock.tryAcquire(item.id)) return;
     this._flag("_counted", item.id, 1500);
     this._flag("_pulse", item.id, 400);
@@ -145,7 +158,7 @@ export class NachschubVorratCard extends NachschubBase {
   }
 
   private _long(item: Item) {
-    if (this._locked) return;
+    if (this._mode !== "free") return; // edit mode opens the menu by tap
     this._menuItem = item;
   }
 
@@ -247,18 +260,22 @@ export class NachschubVorratCard extends NachschubBase {
         <div class="missing" ?data-some=${missing > 0}>
           ${missing ? t("missing_n", lang, { n: missing }) : t("nothing_missing", lang)}
         </div>
-        ${this._lockEnabled
-          ? html`<button class="lockbtn ${this._locked ? "on" : ""}" data-lock
-              aria-label=${this._locked ? t("unlock", lang) : t("lock", lang)}
-              @click=${() => this._toggleLock()}>${this._locked ? "🔒" : "🔓"}</button>`
+        ${this._mode !== "free"
+          ? html`<nachschub-press ms="1500" @press-tap=${() => this._toggleLock()} @press-long=${() => this._enterEdit()}>
+              <button class="lockbtn ${this._mode}" data-lock data-mode=${this._mode}
+                aria-label=${this._mode === "locked" ? t("unlock", lang) : t("lock", lang)}>${
+                  this._mode === "locked" ? "🔒" : this._mode === "edit" ? "✏️" : "🔓"}</button>
+            </nachschub-press>`
           : nothing}
       </div>
       <div class="notices">
-        ${this._locked ? html`<div class="banner locked">${t("locked_hint", lang)}</div>` : nothing}
+        ${this._mode === "locked" ? html`<div class="banner locked">${t("locked_hint", lang)}</div>` : nothing}
+        ${this._mode === "capture" ? html`<div class="banner capture" data-banner="capture">${t("capture_hint", lang)}</div>` : nothing}
+        ${this._mode === "edit" ? html`<div class="banner edit" data-banner="edit">${t("edit_hint", lang)}</div>` : nothing}
         ${!this._connected ? html`<div class="banner">${t("disconnected", lang)}</div>` : nothing}
         ${this._error ? html`<div class="error">${t("action_failed", lang)}: ${this._error}</div>` : nothing}
       </div>
-      <div class="grid ${this._locked ? "dim" : ""}">
+      <div class="grid ${this._mode === "locked" ? "dim" : ""}">
         ${shown.map(
           (i) => html`<nachschub-tile data-id=${i.id} .item=${i} .lang=${lang} .photo=${this.photoOf(i)}
             .inBasket=${(snap?.basket ?? []).includes(i.id)} .counted=${this._counted.has(i.id)} .pulse=${this._pulse.has(i.id)}
@@ -266,7 +283,7 @@ export class NachschubVorratCard extends NachschubBase {
             @tile-long=${() => this._long(i)}></nachschub-tile>`,
         )}
         ${snap && q && shown.length === 0 ? html`<div class="nohits" data-no-hits>${t("no_hits", lang)}</div>` : nothing}
-        ${snap && !this._locked ? html`<button class="addtile" data-add-tile aria-label=${t("add_item", lang)}
+        ${snap && (this._mode === "edit" || this._mode === "free") ? html`<button class="addtile" data-add-tile aria-label=${t("add_item", lang)}
           @click=${() => (this._adding = true)}>+</button>` : nothing}
       </div>
       <div class="foot">
@@ -438,9 +455,25 @@ export class NachschubVorratCard extends NachschubBase {
         background: #fff;
         font-size: 20px;
       }
-      .lockbtn.on {
+      .lockbtn.locked {
         background: #1a1f1c;
         border-color: #1a1f1c;
+      }
+      .lockbtn.capture {
+        background: #e8f3ec;
+        border-color: var(--n-green);
+      }
+      .lockbtn.edit {
+        background: #fff1d6;
+        border-color: #e0a100;
+      }
+      .banner.capture {
+        background: #e8f3ec;
+        color: var(--n-dark);
+      }
+      .banner.edit {
+        background: #fff1d6;
+        color: #8a5a00;
       }
       nachschub-press {
         display: block;

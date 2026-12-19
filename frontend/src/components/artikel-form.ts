@@ -6,6 +6,9 @@ import type { Item } from "../types";
 import { DEFAULT_SYMBOLS, thumb, uiStyles } from "../ui";
 import "../ui";
 
+/** Categories (Open Food Facts) whose items usually carry a short shelf life. */
+const FRESH = /fleisch|wurst|schinken|milch|joghurt|quark|käse|kaese|frisch|fisch|geflügel|salat|obst|gemüse|brot|meat|dairy|cheese|fresh|fish/i;
+
 /** "Neuer Artikel": name, package chips, target/threshold, shops, group, photo. */
 export class NachschubArtikelForm extends LitElement {
   static properties = {
@@ -21,6 +24,8 @@ export class NachschubArtikelForm extends LitElement {
     _soll: { state: true },
     _schwelle: { state: true },
     _gebinde: { state: true },
+    _perish: { state: true },
+    _days: { state: true },
     _sel: { state: true },
     _newShop: { state: true },
     _photo: { state: true },
@@ -39,6 +44,8 @@ export class NachschubArtikelForm extends LitElement {
   declare _soll: number;
   declare _schwelle: number;
   declare _gebinde: number;
+  declare _perish: boolean;
+  declare _days: number;
   declare _sel: string[];
   declare _newShop: string;
   declare _photo?: string;
@@ -55,6 +62,8 @@ export class NachschubArtikelForm extends LitElement {
     this._soll = 1;
     this._schwelle = 0;
     this._gebinde = 1;
+    this._perish = false;
+    this._days = 3;
     this._sel = [];
     this._newShop = "";
     this._err = "";
@@ -64,6 +73,7 @@ export class NachschubArtikelForm extends LitElement {
   willUpdate(changed: Map<string, unknown>) {
     if (changed.has("prefill") && this.prefill?.name && !this._name) this._name = this.prefill.name;
     if (changed.has("prefill") && this.prefill?.gebinde && this.prefill.gebinde > 1) this._gebinde = this.prefill.gebinde;
+    if (changed.has("prefill") && FRESH.test(this.prefill?.kategorie ?? "")) this._perish = true;
   }
 
   private _valid() {
@@ -106,6 +116,7 @@ export class NachschubArtikelForm extends LitElement {
         soll: this._soll,
         schwelle: this._schwelle,
         ...(this._gebinde > 1 ? { gebinde: this._gebinde } : {}),
+        ...(this._perish ? { verderblich: true, haltbarkeit_tage: this._days } : {}),
         ...(this._sel.length ? { laeden: this._sel } : {}),
         ...(p?.ean ? { ean: p.ean } : {}),
         ...(p?.packung ? { packung: p.packung } : {}),
@@ -160,6 +171,13 @@ export class NachschubArtikelForm extends LitElement {
             @input=${(e: Event) => (this._newShop = (e.target as HTMLInputElement).value)} />
           <button class="btn" data-add-shop @click=${() => this._addShop()}>${t("add", lang)}</button>
         </div>
+      </div>
+      <div class="card">
+        <button class="chipx ${this._perish ? "on" : ""}" data-perish
+          @click=${() => (this._perish = !this._perish)}>${t("perishable", lang)}</button>
+        <div class="mrow2" ?hidden=${!this._perish}><span>${t("shelf_default", lang)}</span>
+          <nachschub-stepper compact data-days .value=${this._days} .min=${1}
+            @change=${(e: CustomEvent<number>) => (this._days = e.detail)}></nachschub-stepper></div>
       </div>
       <div class="card">
         <div class="lbl">${t("pack_size", lang)}</div>
@@ -245,6 +263,16 @@ export class NachschubArtikelForm extends LitElement {
       }
       .two .lbl {
         min-height: 2.4em;
+      }
+      .mrow2[hidden] {
+        display: none;
+      }
+      .mrow2 {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 14px;
       }
       .tags {
         display: flex;

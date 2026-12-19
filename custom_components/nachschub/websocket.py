@@ -8,7 +8,13 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
-from .barcode import LookupFailed, async_lookup, is_valid_ean
+from .barcode import (
+    LookupFailed,
+    async_lookup,
+    is_valid_ean,
+    is_variable_code,
+    normalize_ean,
+)
 from .const import DOMAIN, SIGNAL_UPDATED
 
 
@@ -54,11 +60,25 @@ async def ws_lookup_barcode(
     if not is_valid_ean(ean):
         connection.send_error(msg["id"], "invalid_ean", "Invalid EAN")
         return
+    variable = is_variable_code(ean)
     known = data.known_item_for_ean(ean)
     if known is not None:
         connection.send_result(
             msg["id"],
             {"known_item_id": known.id, "product": None, "lookup_failed": False},
+        )
+        return
+    if variable:
+        # in-store code: no product database knows it
+        connection.send_result(
+            msg["id"],
+            {
+                "known_item_id": None,
+                "product": None,
+                "lookup_failed": False,
+                "variable": True,
+                "ean": normalize_ean(ean),
+            },
         )
         return
     try:

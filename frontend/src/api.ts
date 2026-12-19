@@ -10,6 +10,7 @@ export interface BarcodeLookup {
     kategorie: string | null;
   } | null;
   lookup_failed: boolean;
+  variable?: boolean;
 }
 
 const DOMAIN = "nachschub";

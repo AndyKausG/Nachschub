@@ -9,6 +9,7 @@ export class NachschubPress extends HTMLElement {
       this,
       () => this.dispatchEvent(new CustomEvent("press-tap", { bubbles: true })),
       () => this.dispatchEvent(new CustomEvent("press-long", { bubbles: true })),
+      { ms: Number(this.getAttribute("ms")) || 600 },
     );
   }
 

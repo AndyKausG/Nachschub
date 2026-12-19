@@ -131,7 +131,15 @@ describe("nachschub-vorrat-card", () => {
     expect(q(el, '[data-id="a"] .mhd')).toBeNull();
   });
 
-  it("starts locked: taps and long presses do nothing until the lock is tapped", async () => {
+  const lockBtn = (el: any) => q(el, ".head nachschub-press:has([data-lock])");
+  const holdLock = (el: any) => {
+    const b = lockBtn(el);
+    b.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    vi.advanceTimersByTime(1600);
+    b.dispatchEvent(new Event("pointerup", { bubbles: true }));
+  };
+
+  it("starts locked; tap = capture mode (tap -1, no menu); tap again = locked", async () => {
     const { el, hass } = await mount("nachschub-vorrat-card", { sperre: true });
     await push(el, hass, snap([item()]));
     expect(q(el, ".banner.locked")).toBeTruthy();
@@ -141,38 +149,67 @@ describe("nachschub-vorrat-card", () => {
     await el.updateComplete;
     expect(hass.callService).not.toHaveBeenCalled();
     expect(q(el, "nachschub-item-menu")).toBeNull();
-    q(el, "[data-lock]").click();
+
+    tap(lockBtn(el));
     await el.updateComplete;
-    expect(q(el, ".banner.locked")).toBeNull();
-    expect(q(el, "[data-add-tile]")).toBeTruthy();
+    expect(q(el, '[data-banner="capture"]')).toBeTruthy();
+    expect(q(el, "[data-add-tile]")).toBeNull();
     tap(q(el, '[data-id="i1"]'));
     expect(hass.callService).toHaveBeenCalledTimes(1);
-    q(el, "[data-lock]").click(); // lock again by hand
+    longPress(q(el, '[data-id="i1"]'));
+    await el.updateComplete;
+    expect(q(el, "nachschub-item-menu")).toBeNull(); // no menu while capturing
+
+    tap(lockBtn(el));
     await el.updateComplete;
     expect(q(el, ".banner.locked")).toBeTruthy();
   });
 
-  it("locks itself after the idle time; touches restart the timer; dialogs prevent it", async () => {
+  it("holding the lock enters edit mode: tap opens the menu and never subtracts", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance", "Date"] });
     try {
-      const { el, hass } = await mount("nachschub-vorrat-card", { sperre: true, sperre_sekunden: 10 });
+      const { el, hass } = await mount("nachschub-vorrat-card", { sperre: true });
       await push(el, hass, snap([item()]));
-      q(el, "[data-lock]").click();
+      holdLock(el);
+      await el.updateComplete;
+      expect(q(el, '[data-banner="edit"]')).toBeTruthy();
+      expect(q(el, "[data-add-tile]")).toBeTruthy();
+      tap(q(el, '[data-id="i1"]'));
+      await el.updateComplete;
+      expect(q(el, "nachschub-item-menu")).toBeTruthy();
+      expect(hass.callService).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("locks itself after the idle time (capture 30 s, edit 60 s); touches restart; dialogs prevent it", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance", "Date"] });
+    try {
+      const { el, hass } = await mount("nachschub-vorrat-card", { sperre: true, sperre_sekunden: 10, bearbeiten_sekunden: 20 });
+      await push(el, hass, snap([item()]));
+      tap(lockBtn(el));
       await el.updateComplete;
       vi.advanceTimersByTime(8000);
       q(el, ".root").dispatchEvent(new Event("pointerdown", { bubbles: true }));
       vi.advanceTimersByTime(8000);
       await el.updateComplete;
       expect(q(el, ".banner.locked")).toBeNull(); // timer was restarted
-      longPress(q(el, '[data-id="i1"]'));
+      vi.advanceTimersByTime(3000);
+      await el.updateComplete;
+      expect(q(el, ".banner.locked")).toBeTruthy();
+
+      holdLock(el);
+      await el.updateComplete;
+      tap(q(el, '[data-id="i1"]'));
       await el.updateComplete;
       expect(q(el, "nachschub-item-menu")).toBeTruthy();
-      vi.advanceTimersByTime(30000);
+      vi.advanceTimersByTime(60000);
       await el.updateComplete;
       expect(q(el, ".banner.locked")).toBeNull(); // dialog open: stays unlocked
       (q(el, "nachschub-item-menu").shadowRoot!.querySelector("[data-cancel]") as HTMLElement).click();
       await el.updateComplete;
-      vi.advanceTimersByTime(11000);
+      vi.advanceTimersByTime(21000);
       await el.updateComplete;
       expect(q(el, ".banner.locked")).toBeTruthy();
     } finally {

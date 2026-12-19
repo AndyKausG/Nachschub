@@ -161,4 +161,13 @@ describe("nachschub-scan-flow", () => {
     await vi.waitFor(() => expect(api.addEan).toHaveBeenCalledWith("i1", "4012345678901"));
     expect(seen).toEqual(["i1"]);
   });
+
+  it("weighed-goods code: no product data, form with the weighed-goods hint", async () => {
+    vi.mocked(scanBarcode).mockResolvedValue({ status: "ok", code: "2244448007407" });
+    const api = mkApi({ known_item_id: null, product: null, lookup_failed: false, variable: true, ean: "2244448" });
+    const el = await start(api);
+    const f = form(el);
+    await f.updateComplete;
+    expect(f.hint).toContain("Gewichtsware");
+  });
 });

@@ -108,6 +108,7 @@ export class NachschubScanFlow extends LitElement {
   private _hint(): string {
     const lang = this.lang;
     const l = this._lookup;
+    if (l?.variable) return t("hint_variable", lang);
     if (l?.lookup_failed) return t("hint_offline", lang);
     if (!l?.product) return t("hint_not_found", lang);
     return t("from_off", lang);

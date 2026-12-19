@@ -211,4 +211,17 @@ describe("nachschub-item-menu", () => {
     expect(closed).toHaveBeenCalled();
     expect(api.setStock).not.toHaveBeenCalled();
   });
+
+  it("a guard layer swallows touches in the first moments after opening", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const { el } = await open();
+      expect(q(el, "[data-guard]")).toBeTruthy();
+      vi.advanceTimersByTime(450);
+      await el.updateComplete;
+      expect(q(el, "[data-guard]")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

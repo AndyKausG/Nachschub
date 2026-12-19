@@ -118,6 +118,18 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await lockp.locator("nachschub-vorrat-card >> css=nachschub-tile[data-id=i0]").click();
   await sleep(200);
   check("Sperre: nach Entsperren zählt der Tipp", (await cnt()) !== lockedBefore, await cnt());
+  // Bearbeiten: Schloss lange halten, Tipp öffnet das Menü ohne abzuziehen
+  const lb = await lockp.locator("nachschub-vorrat-card >> css=[data-lock]").boundingBox();
+  await lockp.mouse.move(lb.x + lb.width / 2, lb.y + lb.height / 2);
+  await lockp.mouse.down(); await sleep(1700); await lockp.mouse.up();
+  await sleep(150);
+  const afterCapture = await cnt();
+  await lockp.locator("nachschub-vorrat-card >> css=nachschub-tile[data-id=i0]").click();
+  await sleep(200);
+  const menuOpen = await lockp.locator("nachschub-vorrat-card >> css=nachschub-item-menu").count();
+  check("Sperre: Schloss halten = Bearbeiten, Tipp öffnet Menü ohne Abzug", menuOpen === 1 && (await cnt()) === afterCapture, await cnt());
+  await sleep(500);
+  await lockp.locator("nachschub-vorrat-card >> css=nachschub-item-menu >> css=[data-cancel]").click();
   await sleep(9000);
   const lockedAgain = await lockp.evaluate(() => !!document.querySelector("nachschub-vorrat-card").shadowRoot.querySelector(".banner.locked"));
   check("Sperre: sperrt sich nach der Ruhezeit selbst", lockedAgain === true);

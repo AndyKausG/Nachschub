@@ -82,4 +82,23 @@ describe("nachschub-artikel-form", () => {
       expect.objectContaining({ name: "Mais", gruppe: "Kühl", symbol: "🌽", gebinde: 3 }),
     );
   });
+
+  it("MHD switch saves verderblich + days; fresh categories pre-enable it", async () => {
+    const a = await mountForm();
+    expect(q(a.el, "[data-perish]").classList.contains("on")).toBe(false);
+    (q(a.el, "[data-field=name]") as HTMLInputElement).value = "Rumpsteak";
+    q(a.el, "[data-field=name]").dispatchEvent(new Event("input"));
+    q(a.el, "[data-perish]").click();
+    await a.el.updateComplete;
+    const days: any = q(a.el, "[data-days]");
+    await days.updateComplete;
+    days.shadowRoot.querySelector("[data-plus]").click();
+    await a.el.updateComplete;
+    q(a.el, "[data-save]").click();
+    await vi.waitFor(() => expect(a.api.addItem).toHaveBeenCalled());
+    expect(a.api.addItem).toHaveBeenCalledWith(expect.objectContaining({ verderblich: true, haltbarkeit_tage: 4 }));
+    document.body.innerHTML = "";
+    const b = await mountForm({ name: "Gouda", ean: "4012345678901", kategorie: "Milchprodukte, Käse" });
+    expect(q(b.el, "[data-perish]").classList.contains("on")).toBe(true);
+  });
 });

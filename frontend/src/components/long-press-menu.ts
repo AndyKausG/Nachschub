@@ -18,6 +18,7 @@ export class NachschubItemMenu extends LitElement {
     shops: { attribute: false },
     items: { attribute: false },
     _mergeTo: { state: true },
+    _shield: { state: true },
     _more: { state: true },
     photo: {},
     lang: {},
@@ -38,6 +39,7 @@ export class NachschubItemMenu extends LitElement {
   declare shops: string[];
   declare items: Item[];
   declare _mergeTo: string;
+  declare _shield: boolean;
   declare _more: boolean;
   private _flushTimer?: ReturnType<typeof setTimeout>;
   declare photo?: string;
@@ -71,6 +73,14 @@ export class NachschubItemMenu extends LitElement {
     this.items = [];
     this._mergeTo = "";
     this._more = false;
+    this._shield = true;
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    // the finger that opened the menu may still land on it: swallow touches briefly
+    this._shield = true;
+    setTimeout(() => (this._shield = false), 400);
   }
 
   disconnectedCallback() {
@@ -288,7 +298,7 @@ export class NachschubItemMenu extends LitElement {
   render() {
     const lang = this.lang;
     const i = this.item;
-    return html`<nachschub-sheet @close=${() => this._close()}>
+    return html`<div class="shieldwrap">${this._shield ? html`<div class="guard" data-guard></div>` : nothing}<nachschub-sheet @close=${() => this._close()}>
       <div class="menu">
         <div class="mhead">
           ${thumb(i, this.photo, 60)}
@@ -328,7 +338,7 @@ export class NachschubItemMenu extends LitElement {
               <div class="err">${this._err}</div>
             </div>`}
       </div>
-    </nachschub-sheet>`;
+    </nachschub-sheet></div>`;
   }
 
   static styles = [
@@ -366,6 +376,14 @@ export class NachschubItemMenu extends LitElement {
         cursor: pointer;
       }
       .rows,
+      .shieldwrap {
+        display: contents;
+      }
+      .guard {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+      }
       .more {
         background: #f8f9f7;
       }

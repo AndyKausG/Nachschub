@@ -14,7 +14,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .barcode import is_valid_ean
+from .barcode import is_valid_code, normalize_ean
 from .const import (
     DEFAULT_WARN_DAYS,
     DOMAIN,
@@ -220,7 +220,7 @@ class NachschubData:
             raise _error("invalid_soll")
         if item.schwelle < 0 or item.bestand < 0:
             raise _error("invalid_schwelle" if item.schwelle < 0 else "invalid_amount")
-        if item.ean is not None and not is_valid_ean(item.ean):
+        if item.ean is not None and not is_valid_code(item.ean):
             raise _error("invalid_ean")
         if item.gebinde < 1:
             raise _error("invalid_gebinde")
@@ -268,7 +268,7 @@ class NachschubData:
                 bestand=soll if bestand is None else bestand,
                 schwelle=schwelle,
                 status="aktiv",
-                ean=ean or None,
+                ean=normalize_ean(ean) if ean else None,
                 laeden=_clean_shops(laeden),
                 verderblich=verderblich,
                 haltbarkeit_tage=haltbarkeit_tage,
@@ -292,7 +292,7 @@ class NachschubData:
                 if key == "gruppe":
                     value = (value or "").strip() or None
                 elif key == "ean":
-                    value = value or None
+                    value = normalize_ean(value) if value else None
                 elif key == "name":
                     value = value.strip()
                 elif key == "laeden":
@@ -335,8 +335,8 @@ class NachschubData:
             item = self._items.get(item_id)
             if item is None:
                 raise _error("item_not_found")
-            ean = ean.strip()
-            if not is_valid_ean(ean):
+            ean = normalize_ean(ean)
+            if not is_valid_code(ean):
                 raise _error("invalid_ean")
             if ean in item.all_eans():
                 return item
@@ -455,7 +455,8 @@ class NachschubData:
         }
 
     def known_item_for_ean(self, ean: str) -> Item | None:
-        """Non-archived item carrying this EAN."""
+        """Non-archived item with this EAN (weighed goods: article part)."""
+        ean = normalize_ean(ean)
         return next(
             (
                 i
