@@ -69,10 +69,11 @@ export class NachschubApi {
     });
   }
 
-  putInBasket(id: string, menge?: number) {
+  putInBasket(id: string, menge?: number, mhd?: string) {
     return this.call("put_in_basket", {
       item_id: id,
       ...(menge !== undefined ? { menge } : {}),
+      ...(mhd ? { mhd } : {}),
     });
   }
 

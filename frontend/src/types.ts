@@ -22,6 +22,9 @@ export interface Item {
   foto_v: number;
   geprueft: string | null;
   gekauft?: string | null;
+  /** stock split by best-before date; `mhd` is the earliest */
+  chargen?: Array<{ mhd: string | null; menge: number }>;
+  korb_mhd?: string | null;
 }
 
 export interface LogEntry {
@@ -79,4 +82,5 @@ export interface ItemFields {
   packung?: string | null;
   gebinde?: number;
   kategorie?: string | null;
+  korb_mhd?: string | null;
 }

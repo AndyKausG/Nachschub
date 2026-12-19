@@ -14,6 +14,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from . import chargen
 from .barcode import is_valid_code, normalize_ean
 from .const import (
     DEFAULT_WARN_DAYS,
@@ -141,6 +142,54 @@ class NachschubData:
         await self._async_save()
         async_dispatcher_send(self.hass, SIGNAL_UPDATED)
 
+    @staticmethod
+    def _uses_chargen(item: Item) -> bool:
+        return (
+            bool(item.chargen) or item.verderblich or item.haltbarkeit_tage is not None
+        )
+
+    def _move_stock(
+        self,
+        item: Item,
+        nachher: int,
+        new_mhd: str | None = None,
+        hint: dict | None = None,
+    ) -> dict | None:
+        """Set the stock and keep the batches in step; returns data for the log.
+
+        Less stock: FIFO (earliest date first). More stock: a new batch with
+        `new_mhd` (or undated) for items that track batches. `hint` is the log
+        data of an action being undone, so exact batches are restored/removed.
+        """
+        delta = nachher - item.bestand
+        daten: dict | None = None
+        hint = hint or {}
+        if delta < 0:
+            if "chargen_neu" in hint:
+                neu = hint["chargen_neu"]
+                item.chargen = chargen.remove_exact(item.chargen, neu["mhd"], -delta)
+            else:
+                item.chargen, removed = chargen.consume(item.chargen, -delta)
+                if removed:
+                    daten = {"chargen_entnommen": removed}
+        elif delta > 0:
+            back = hint.get("chargen_entnommen")
+            if back:
+                left = delta
+                for b in back:
+                    n = min(left, b["menge"])
+                    item.chargen = chargen.add(item.chargen, b["mhd"], n)
+                    left -= n
+                if left and self._uses_chargen(item):
+                    item.chargen = chargen.add(item.chargen, None, left)
+            elif new_mhd or self._uses_chargen(item):
+                item.chargen = chargen.add(item.chargen, new_mhd, delta)
+                daten = {"chargen_neu": {"mhd": new_mhd, "menge": delta}}
+        item.bestand = nachher
+        item.chargen = chargen.fit(item.chargen, nachher)
+        item.mhd = chargen.earliest(item.chargen)
+        return daten
+
     async def async_apply(
         self,
         item_id: str,
@@ -173,8 +222,9 @@ class NachschubData:
                 nachher = menge
             if art in ("check", "set_stock"):
                 item.geprueft = dt_util.utcnow().isoformat()
-            item.bestand = nachher
+            daten = self._move_stock(item, nachher)
             entry = self._write_log(item_id, art, vorher, nachher, quelle)
+            entry.daten = daten
             await self._commit()
             return entry
 
@@ -204,7 +254,8 @@ class NachschubData:
             if target.art == "merge" and target.daten:
                 return await self._undo_merge(target, item, quelle)
             vorher = item.bestand
-            item.bestand = max(0, vorher - (target.nachher - target.vorher))
+            nachher = max(0, vorher - (target.nachher - target.vorher))
+            self._move_stock(item, nachher, hint=target.daten)
             target.rueckgaengig = True
             entry = self._write_log(item.id, "undo", vorher, item.bestand, quelle)
             await self._commit()
@@ -226,11 +277,12 @@ class NachschubData:
             raise _error("invalid_gebinde")
         if item.haltbarkeit_tage is not None and item.haltbarkeit_tage < 1:
             raise _error("invalid_haltbarkeit")
-        if item.mhd is not None:
-            try:
-                date.fromisoformat(item.mhd)
-            except ValueError as err:
-                raise _error("invalid_mhd") from err
+        for day in (item.mhd, item.korb_mhd, *(b["mhd"] for b in item.chargen)):
+            if day is not None:
+                try:
+                    date.fromisoformat(day)
+                except ValueError as err:
+                    raise _error("invalid_mhd") from err
         if item.status == "archiviert":
             return
         for other in self._items.values():
@@ -272,11 +324,17 @@ class NachschubData:
                 laeden=_clean_shops(laeden),
                 verderblich=verderblich,
                 haltbarkeit_tage=haltbarkeit_tage,
-                mhd=mhd or None,
                 packung=(packung or "").strip() or None,
                 gebinde=gebinde,
                 kategorie=(kategorie or "").strip() or None,
             )
+            if mhd:
+                try:
+                    date.fromisoformat(mhd)
+                except ValueError as err:
+                    raise _error("invalid_mhd") from err
+                item.chargen = chargen.set_earliest([], mhd, item.bestand)
+                item.mhd = chargen.earliest(item.chargen)
             self._validate(item)
             self._items[item.id] = item
             await self._commit()
@@ -301,6 +359,18 @@ class NachschubData:
                     value = (value or "").strip() or None
                 elif key == "mhd":
                     value = value or None
+                    if value is not None:
+                        try:
+                            date.fromisoformat(value)
+                        except ValueError as err:
+                            raise _error("invalid_mhd") from err
+                    changed.chargen = chargen.set_earliest(
+                        changed.chargen, value, changed.bestand
+                    )
+                    changed.mhd = chargen.earliest(changed.chargen)
+                    continue
+                elif key == "korb_mhd":
+                    value = value or None
                 setattr(changed, key, value)
             self._validate(changed)
             self._items[item_id] = changed
@@ -316,7 +386,7 @@ class NachschubData:
             raise _error("item_not_found")
         vorher = target.bestand
         target.bestand = max(0, vorher - before_s.bestand)
-        for key in ("ean", "weitere_eans", "laeden", "mhd", "verderblich"):
+        for key in ("ean", "weitere_eans", "laeden", "mhd", "verderblich", "chargen"):
             setattr(target, key, getattr(before_t, key))
         target.haltbarkeit_tage = before_t.haltbarkeit_tage
         restored = Item.from_dict(before_s.to_dict())
@@ -375,8 +445,12 @@ class NachschubData:
             if not target.ean and eans:
                 target.ean, eans = eans[0], eans[1:]
             target.weitere_eans = [*target.weitere_eans, *eans]
-            mhds = [m for m in (target.mhd, source.mhd) if m]
-            target.mhd = min(mhds) if mhds else None
+            target.chargen = chargen.fit(
+                chargen.normalize([*target.chargen, *source.chargen]),
+                target.bestand,
+            )
+            target.mhd = chargen.earliest(target.chargen)
+            source.chargen = []
             bought = [b for b in (target.gekauft, source.gekauft) if b]
             target.gekauft = max(bought) if bought else None
             if source.verderblich:
@@ -393,7 +467,9 @@ class NachschubData:
             await self._commit()
             return target
 
-    async def async_put_in_basket(self, item_id: str, menge: int | None) -> Item:
+    async def async_put_in_basket(
+        self, item_id: str, menge: int | None, mhd: str | None = None
+    ) -> Item:
         """Mark an item as bought; stock only changes at finish_shopping."""
         async with self._lock:
             item = self._active_item(item_id)
@@ -405,6 +481,12 @@ class NachschubData:
                 )
             if menge < 1:
                 raise _error("invalid_amount")
+            if mhd:
+                try:
+                    date.fromisoformat(mhd)
+                except ValueError as err:
+                    raise _error("invalid_mhd") from err
+                item.korb_mhd = mhd
             item.korb = menge
             await self._commit()
             return item
@@ -415,6 +497,7 @@ class NachschubData:
             if item is None:
                 raise _error("item_not_found")
             item.korb = None
+            item.korb_mhd = None
             await self._commit()
             return item
 
@@ -429,9 +512,15 @@ class NachschubData:
                 item.gekauft = now
                 if item.status == "aktiv":
                     vorher = item.bestand
-                    item.bestand = vorher + item.korb
-                    self._write_log(item.id, "restock", vorher, item.bestand, quelle)
+                    daten = self._move_stock(
+                        item, vorher + item.korb, new_mhd=item.korb_mhd
+                    )
+                    entry = self._write_log(
+                        item.id, "restock", vorher, item.bestand, quelle
+                    )
+                    entry.daten = daten
                 item.korb = None
+                item.korb_mhd = None
             self.shopping_finished_at = dt_util.utcnow().isoformat()
             await self._commit()
 

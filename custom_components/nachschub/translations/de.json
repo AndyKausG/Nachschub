@@ -336,6 +336,10 @@
         "menge": {
           "name": "Menge",
           "description": "Stück, die dazukommen (Standard: eine Packung bzw. bis Soll)."
+        },
+        "mhd": {
+          "name": "MHD",
+          "description": "Mindesthaltbarkeitsdatum (JJJJ-MM-TT) dieser Charge."
         }
       }
     },

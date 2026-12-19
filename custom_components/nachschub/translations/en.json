@@ -336,6 +336,10 @@
         "menge": {
           "name": "Amount",
           "description": "Pieces to add (default: one pack, or up to target)."
+        },
+        "mhd": {
+          "name": "Best-before",
+          "description": "Best-before date (yyyy-mm-dd) of this batch."
         }
       }
     },

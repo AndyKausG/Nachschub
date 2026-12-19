@@ -33,6 +33,8 @@ class Item:
     foto_v: int = 0
     geprueft: str | None = None
     gekauft: str | None = None  # last time bought (finish shopping)
+    chargen: list[dict[str, Any]] = field(default_factory=list)  # [{mhd, menge}]
+    korb_mhd: str | None = None  # best-before date of the basket pieces
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -42,6 +44,13 @@ class Item:
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> Item:
+        if "chargen" in d:
+            chargen = [dict(b) for b in d["chargen"]]
+        elif d.get("mhd") and d.get("bestand", 0) > 0:
+            # data from before batches: one batch with the whole stock
+            chargen = [{"mhd": d["mhd"], "menge": d["bestand"]}]
+        else:
+            chargen = []
         return cls(
             id=d["id"],
             name=d["name"],
@@ -64,6 +73,8 @@ class Item:
             foto_v=d.get("foto_v", 0),
             geprueft=d.get("geprueft"),
             gekauft=d.get("gekauft"),
+            chargen=chargen,
+            korb_mhd=d.get("korb_mhd"),
         )
 
 

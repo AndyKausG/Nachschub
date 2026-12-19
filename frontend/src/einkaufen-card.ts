@@ -98,9 +98,10 @@ export class NachschubEinkaufenCard extends NachschubBase {
 
   private async _bought(item: Item, menge?: number, mhd?: string) {
     if (!this._connected) return;
-    const ok = await this.run(() => this.api!.putInBasket(item.id, menge));
+    // a date from the label travels with the basket pieces and becomes a batch at "finish"
+    const ok = await this.run(() => this.api!.putInBasket(item.id, menge, mhd));
     if (ok && mhd) {
-      await this.run(() => this.api!.updateItem(item.id, { mhd }));
+      /* date known from the label: nothing to ask */
     } else if (ok && (item.verderblich || item.haltbarkeit_tage !== null)) {
       const days = item.haltbarkeit_tage ?? 5;
       this._mhd = { item, days, date: isoDate(addDays(new Date(), days)) };
@@ -209,7 +210,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
     if (!m) return;
     const iso = this._mhdIso();
     this._mhd = undefined;
-    await this.run(() => this.api!.updateItem(m.item.id, { mhd: iso }));
+    await this.run(() => this.api!.updateItem(m.item.id, { korb_mhd: iso }));
   }
 
   /** Instant amount change in the basket (packs for multi-packs). */

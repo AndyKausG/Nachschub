@@ -338,9 +338,7 @@ describe("nachschub-einkaufen-card", () => {
       flow.dispatchEvent(new CustomEvent("scan-info", { detail: { gtin: "4306528140072", mhd: "2026-12-29" }, bubbles: true, composed: true }));
       flow.dispatchEvent(new CustomEvent("item-scanned", { detail: "a", bubbles: true, composed: true }));
       await vi.advanceTimersByTimeAsync(50);
-      expect(hass.callWS).toHaveBeenCalledWith(
-        expect.objectContaining({ service: "update_item", service_data: expect.objectContaining({ item_id: "a", mhd: "2026-12-29" }) }),
-      );
+      expect(hass.callService).toHaveBeenCalledWith("nachschub", "put_in_basket", { item_id: "a", mhd: "2026-12-29" });
       await el.updateComplete;
       expect(q(el, "nachschub-sheet")).toBeNull();
       expect(q(el, "[data-toast]").textContent).toContain("MHD");
@@ -399,7 +397,7 @@ describe("nachschub-einkaufen-card", () => {
     const call = hass.callWS.mock.calls.find((c: any) => c[0].service === "update_item")[0];
     const expected = new Date(); expected.setDate(expected.getDate() + 7);
     const iso = `${expected.getFullYear()}-${String(expected.getMonth() + 1).padStart(2, "0")}-${String(expected.getDate()).padStart(2, "0")}`;
-    expect(call.service_data).toEqual({ item_id: "s", mhd: iso });
+    expect(call.service_data).toEqual({ item_id: "s", korb_mhd: iso });
   });
 
   it("perishable: skip leaves the date alone; non-perishable shows no sheet", async () => {

@@ -75,6 +75,7 @@ _BASKET_SCHEMA = vol.Schema(
     {
         vol.Required("item_id"): str,
         vol.Optional("menge"): vol.All(vol.Coerce(int), vol.Range(min=1)),
+        vol.Optional("mhd"): str,
     }
 )
 _ITEM_ONLY_SCHEMA = vol.Schema({vol.Required("item_id"): str})
@@ -88,6 +89,7 @@ _UPDATE_SCHEMA = vol.Schema(
         vol.Required("item_id"): str,
         vol.Optional("name"): str,
         vol.Optional("status"): vol.In(["aktiv", "pausiert", "archiviert"]),
+        vol.Optional("korb_mhd"): vol.Any(None, str),
         **_ITEM_FIELDS,
     }
 )
@@ -166,7 +168,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
 
     async def put_in_basket(call: ServiceCall) -> None:
         await hass.data[DOMAIN].async_put_in_basket(
-            call.data["item_id"], call.data.get("menge")
+            call.data["item_id"], call.data.get("menge"), call.data.get("mhd")
         )
 
     async def take_from_basket(call: ServiceCall) -> None:

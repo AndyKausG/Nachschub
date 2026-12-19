@@ -45,7 +45,7 @@ const Ee = (n) => new se(typeof n == "string" ? n : n + "", void 0, Tt), _ = (n,
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { is: ze, defineProperty: Me, getOwnPropertyDescriptor: Ce, getOwnPropertyNames: Te, getOwnPropertySymbols: Le, getPrototypeOf: Oe } = Object, w = globalThis, qt = w.trustedTypes, Pe = qt ? qt.emptyScript : "", ot = w.reactiveElementPolyfillSupport, q = (n, t) => n, dt = { toAttribute(n, t) {
+const { is: ze, defineProperty: Me, getOwnPropertyDescriptor: Ce, getOwnPropertyNames: Te, getOwnPropertySymbols: Le, getPrototypeOf: Oe } = Object, k = globalThis, qt = k.trustedTypes, Pe = qt ? qt.emptyScript : "", ot = k.reactiveElementPolyfillSupport, q = (n, t) => n, dt = { toAttribute(n, t) {
   switch (t) {
     case Boolean:
       n = n ? Pe : null;
@@ -74,7 +74,7 @@ const { is: ze, defineProperty: Me, getOwnPropertyDescriptor: Ce, getOwnProperty
   }
   return e;
 } }, ie = (n, t) => !ze(n, t), Rt = { attribute: !0, type: String, converter: dt, reflect: !1, useDefault: !1, hasChanged: ie };
-Symbol.metadata ?? (Symbol.metadata = Symbol("metadata")), w.litPropertyMetadata ?? (w.litPropertyMetadata = /* @__PURE__ */ new WeakMap());
+Symbol.metadata ?? (Symbol.metadata = Symbol("metadata")), k.litPropertyMetadata ?? (k.litPropertyMetadata = /* @__PURE__ */ new WeakMap());
 let O = class extends HTMLElement {
   static addInitializer(t) {
     this._$Ei(), (this.l ?? (this.l = [])).push(t);
@@ -278,7 +278,7 @@ let O = class extends HTMLElement {
   firstUpdated(t) {
   }
 };
-O.elementStyles = [], O.shadowRootOptions = { mode: "open" }, O[q("elementProperties")] = /* @__PURE__ */ new Map(), O[q("finalized")] = /* @__PURE__ */ new Map(), ot == null || ot({ ReactiveElement: O }), (w.reactiveElementVersions ?? (w.reactiveElementVersions = [])).push("2.1.2");
+O.elementStyles = [], O.shadowRootOptions = { mode: "open" }, O[q("elementProperties")] = /* @__PURE__ */ new Map(), O[q("finalized")] = /* @__PURE__ */ new Map(), ot == null || ot({ ReactiveElement: O }), (k.reactiveElementVersions ?? (k.reactiveElementVersions = [])).push("2.1.2");
 /**
  * @license
  * Copyright 2017 Google LLC
@@ -286,7 +286,7 @@ O.elementStyles = [], O.shadowRootOptions = { mode: "open" }, O[q("elementProper
  */
 const R = globalThis, Ft = (n) => n, K = R.trustedTypes, Ut = K ? K.createPolicy("lit-html", { createHTML: (n) => n }) : void 0, ae = "$lit$", y = `lit$${Math.random().toFixed(9).slice(2)}$`, ne = "?" + y, Be = `<${ne}>`, C = document, F = () => C.createComment(""), U = (n) => n === null || typeof n != "object" && typeof n != "function", Lt = Array.isArray, Ie = (n) => Lt(n) || typeof (n == null ? void 0 : n[Symbol.iterator]) == "function", ct = `[ 	
 \f\r]`, I = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, jt = /-->/g, Wt = />/g, A = RegExp(`>|${ct}(?:([^\\s"'>=/]+)(${ct}*=${ct}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), Vt = /'/g, Gt = /"/g, re = /^(?:script|style|textarea|title)$/i, Ne = (n) => (t, ...e) => ({ _$litType$: n, strings: t, values: e }), c = Ne(1), k = Symbol.for("lit-noChange"), h = Symbol.for("lit-nothing"), Kt = /* @__PURE__ */ new WeakMap(), z = C.createTreeWalker(C, 129);
+\f\r"'\`<>=]|("|')|))|$)`, "g"), Vt = /'/g, Gt = /"/g, re = /^(?:script|style|textarea|title)$/i, Ne = (n) => (t, ...e) => ({ _$litType$: n, strings: t, values: e }), c = Ne(1), w = Symbol.for("lit-noChange"), h = Symbol.for("lit-nothing"), Kt = /* @__PURE__ */ new WeakMap(), z = C.createTreeWalker(C, 129);
 function oe(n, t) {
   if (!Lt(n) || !n.hasOwnProperty("raw")) throw Error("invalid template strings array");
   return Ut !== void 0 ? Ut.createHTML(t) : t;
@@ -342,7 +342,7 @@ class j {
 }
 function P(n, t, e = n, s) {
   var o, d;
-  if (t === k) return t;
+  if (t === w) return t;
   let i = s !== void 0 ? (o = e._$Co) == null ? void 0 : o[s] : e._$Cl;
   const a = U(t) ? void 0 : t._$litDirective$;
   return (i == null ? void 0 : i.constructor) !== a && ((d = i == null ? void 0 : i._$AO) == null || d.call(i, !1), a === void 0 ? i = void 0 : (i = new a(n), i._$AT(n, e, s)), s !== void 0 ? (e._$Co ?? (e._$Co = []))[s] = i : e._$Cl = i), i !== void 0 && (t = P(n, i._$AS(n, t.values), i, s)), t;
@@ -395,7 +395,7 @@ class V {
     return this._$AB;
   }
   _$AI(t, e = this) {
-    t = P(this, t, e), U(t) ? t === h || t == null || t === "" ? (this._$AH !== h && this._$AR(), this._$AH = h) : t !== this._$AH && t !== k && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : Ie(t) ? this.k(t) : this._(t);
+    t = P(this, t, e), U(t) ? t === h || t == null || t === "" ? (this._$AH !== h && this._$AR(), this._$AH = h) : t !== this._$AH && t !== w && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : Ie(t) ? this.k(t) : this._(t);
   }
   O(t) {
     return this._$AA.parentNode.insertBefore(t, this._$AB);
@@ -451,11 +451,11 @@ class nt {
   _$AI(t, e = this, s, i) {
     const a = this.strings;
     let o = !1;
-    if (a === void 0) t = P(this, t, e, 0), o = !U(t) || t !== this._$AH && t !== k, o && (this._$AH = t);
+    if (a === void 0) t = P(this, t, e, 0), o = !U(t) || t !== this._$AH && t !== w, o && (this._$AH = t);
     else {
       const d = t;
       let l, m;
-      for (t = a[0], l = 0; l < a.length - 1; l++) m = P(this, d[s + l], e, l), m === k && (m = this._$AH[l]), o || (o = !U(m) || m !== this._$AH[l]), m === h ? t = h : t !== h && (t += (m ?? "") + a[l + 1]), this._$AH[l] = m;
+      for (t = a[0], l = 0; l < a.length - 1; l++) m = P(this, d[s + l], e, l), m === w && (m = this._$AH[l]), o || (o = !U(m) || m !== this._$AH[l]), m === h ? t = h : t !== h && (t += (m ?? "") + a[l + 1]), this._$AH[l] = m;
     }
     o && !i && this.j(t);
   }
@@ -484,7 +484,7 @@ class Fe extends nt {
     super(t, e, s, i, a), this.type = 5;
   }
   _$AI(t, e = this) {
-    if ((t = P(this, t, e, 0) ?? h) === k) return;
+    if ((t = P(this, t, e, 0) ?? h) === w) return;
     const s = this._$AH, i = t === h && s !== h || t.capture !== s.capture || t.once !== s.once || t.passive !== s.passive, a = t !== h && (s === h || i);
     i && this.element.removeEventListener(this.name, this, s), a && this.element.addEventListener(this.name, this, t), this._$AH = t;
   }
@@ -543,7 +543,7 @@ let v = class extends O {
     super.disconnectedCallback(), (t = this._$Do) == null || t.setConnected(!1);
   }
   render() {
-    return k;
+    return w;
   }
 };
 var ee;
@@ -593,10 +593,11 @@ class Yt {
       ...this.quelle()
     });
   }
-  putInBasket(t, e) {
+  putInBasket(t, e, s) {
     return this.call("put_in_basket", {
       item_id: t,
-      ...e !== void 0 ? { menge: e } : {}
+      ...e !== void 0 ? { menge: e } : {},
+      ...s ? { mhd: s } : {}
     });
   }
   takeFromBasket(t) {
@@ -793,7 +794,7 @@ class pt extends de {
   }
   render(t) {
     if (t === h || t == null) return this._t = void 0, this.it = t;
-    if (t === k) return t;
+    if (t === w) return t;
     if (typeof t != "string") throw Error(this.constructor.directiveName + "() called with a non-string value");
     if (t === this.it) return this._t;
     this.it = t;
@@ -1324,7 +1325,7 @@ const me = "important", Ye = " !" + me, _t = he(class extends de {
         s.includes("-") || a ? e.setProperty(s, a ? i.slice(0, -11) : i, a ? me : "") : e[s] = i;
       }
     }
-    return k;
+    return w;
   }
 }), Jt = ["#F6E3DC", "#F4E1E3", "#FAF0CF", "#E3ECF6", "#EAE4F4", "#F0EBDD", "#E1F0E5", "#F3E6D8"];
 function ge(n) {
@@ -2074,7 +2075,7 @@ function $e(n) {
   return e ? { code: e.gtin, raw: t, gs1: e } : { code: t };
 }
 let ye;
-const we = (n, t) => {
+const ke = (n, t) => {
   ye = { at: (/* @__PURE__ */ new Date()).toISOString(), via: n, raw: typeof t == "string" ? t : JSON.stringify(t) };
 }, ss = () => ye;
 function is(n) {
@@ -2086,7 +2087,7 @@ function is(n) {
     barcodeDetector: !!globalThis.BarcodeDetector
   };
 }
-async function ke(n, t) {
+async function we(n, t) {
   var s, i;
   const e = (s = n == null ? void 0 : n.auth) == null ? void 0 : s.external;
   if (e && typeof e.sendMessage == "function" && typeof e.addCommandHandler == "function") {
@@ -2100,7 +2101,7 @@ function as(n, t) {
     let s = !1;
     n.addCommandHandler((i) => {
       var a, o;
-      return s ? !1 : (((i == null ? void 0 : i.command) === "bar_code/scan_result" || (i == null ? void 0 : i.command) === "bar_code/aborted") && we("app", i), (i == null ? void 0 : i.command) === "bar_code/scan_result" ? (s = !0, n.sendMessage({ type: "bar_code/close" }), e({ status: "ok", ...$e(String(((a = i.payload) == null ? void 0 : a.rawValue) ?? "")) }), !0) : (i == null ? void 0 : i.command) === "bar_code/aborted" ? (s = !0, e(
+      return s ? !1 : (((i == null ? void 0 : i.command) === "bar_code/scan_result" || (i == null ? void 0 : i.command) === "bar_code/aborted") && ke("app", i), (i == null ? void 0 : i.command) === "bar_code/scan_result" ? (s = !0, n.sendMessage({ type: "bar_code/close" }), e({ status: "ok", ...$e(String(((a = i.payload) == null ? void 0 : a.rawValue) ?? "")) }), !0) : (i == null ? void 0 : i.command) === "bar_code/aborted" ? (s = !0, e(
         ((o = i.payload) == null ? void 0 : o.reason) === "alternative_options" ? { status: "unavailable" } : { status: "cancelled" }
       ), !0) : !1);
     }), n.sendMessage({
@@ -2140,7 +2141,7 @@ async function ns() {
         try {
           const f = await e.detect(i);
           if (f.length)
-            return we("camera", { rawValue: f[0].rawValue, format: f[0].format }), m({ status: "ok", ...$e(String(f[0].rawValue)) });
+            return ke("camera", { rawValue: f[0].rawValue, format: f[0].format }), m({ status: "ok", ...$e(String(f[0].rawValue)) });
         } catch {
         }
         setTimeout(p, 300);
@@ -2415,7 +2416,7 @@ const Q = class Q extends v {
   async _scan() {
     var s;
     this._step = "scanning";
-    const t = this.lang, e = await ke((s = this.api) == null ? void 0 : s.hass, {
+    const t = this.lang, e = await we((s = this.api) == null ? void 0 : s.hass, {
       title: r("scan_title", t),
       description: r("scan_desc", t),
       alternativeLabel: r("manual_ean", t)
@@ -2613,8 +2614,8 @@ Q.properties = {
       }
     `
 ];
-let wt = Q;
-customElements.define("nachschub-scan-flow", wt);
+let kt = Q;
+customElements.define("nachschub-scan-flow", kt);
 const Nt = class Nt extends v {
   createRenderRoot() {
     return this;
@@ -2657,8 +2658,8 @@ Nt.properties = {
   inBasket: { type: Boolean },
   lang: {}
 };
-let kt = Nt;
-customElements.define("nachschub-tile", kt);
+let wt = Nt;
+customElements.define("nachschub-tile", wt);
 const os = _`
   nachschub-tile {
     display: block;
@@ -3421,7 +3422,7 @@ const et = class et extends v {
   }
   async _scan() {
     var e;
-    const t = await ke((e = this.api) == null ? void 0 : e.hass, { title: r("diag", this.lang), description: r("diag_hint", this.lang) });
+    const t = await we((e = this.api) == null ? void 0 : e.hass, { title: r("diag", this.lang), description: r("diag_hint", this.lang) });
     t.status === "ok" ? (this._code = t.raw ?? t.code, await this._check()) : this._report = [...this._env(), `Scan: ${t.status}`].join(`
 `);
   }
@@ -3550,12 +3551,12 @@ const Se = "nachschub-store", fs = () => {
   }
   async _bought(t, e, s) {
     if (!this._connected) return;
-    const i = await this.run(() => this.api.putInBasket(t.id, e));
-    if (i && s)
-      await this.run(() => this.api.updateItem(t.id, { mhd: s }));
-    else if (i && (t.verderblich || t.haltbarkeit_tage !== null)) {
-      const a = t.haltbarkeit_tage ?? 5;
-      this._mhd = { item: t, days: a, date: mt(gt(/* @__PURE__ */ new Date(), a)) };
+    const i = await this.run(() => this.api.putInBasket(t.id, e, s));
+    if (!(i && s)) {
+      if (i && (t.verderblich || t.haltbarkeit_tage !== null)) {
+        const a = t.haltbarkeit_tage ?? 5;
+        this._mhd = { item: t, days: a, date: mt(gt(/* @__PURE__ */ new Date(), a)) };
+      }
     }
   }
   /** Pieces/packs to buy by default: one pack for multi-packs, else up to the target. */
@@ -3634,7 +3635,7 @@ const Se = "nachschub-store", fs = () => {
     const t = this._mhd;
     if (!t) return;
     const e = this._mhdIso();
-    this._mhd = void 0, await this.run(() => this.api.updateItem(t.item.id, { mhd: e }));
+    this._mhd = void 0, await this.run(() => this.api.updateItem(t.item.id, { korb_mhd: e }));
   }
   /** Instant amount change in the basket (packs for multi-packs). */
   _setBasket(t, e) {

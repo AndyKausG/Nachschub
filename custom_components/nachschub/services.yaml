@@ -206,6 +206,9 @@ put_in_basket:
         number:
           min: 1
           mode: box
+    mhd:
+      selector:
+        text:
 take_from_basket:
   fields:
     item_id:
