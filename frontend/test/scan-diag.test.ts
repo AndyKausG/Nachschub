@@ -21,6 +21,12 @@ describe("scan diagnosis", () => {
     expect(w).toContain("Rest = 007407");
   });
 
+  it("analyse unwraps a GS1 link first", () => {
+    const out = analyse("https://kauf.land/t1?01=4306528140072&10=0057642242#f").join("\n");
+    expect(out).toContain("GS1-Link/QR erkannt");
+    expect(out).toContain("→ gültig");
+  });
+
   it("check button shows the lookup answer; invalid codes skip the lookup", async () => {
     const api = { hass: {}, lookupBarcode: vi.fn().mockResolvedValue({ known_item_id: null, variable: true, ean: "2244448" }) };
     const el: any = document.createElement("nachschub-scan-diag");

@@ -1,7 +1,7 @@
 import { css, html, LitElement } from "lit";
 import { isValidEan } from "../format";
 import { t } from "../i18n";
-import { getLastScan, scanBarcode, scanEnv } from "../scan";
+import { extractGtin, getLastScan, scanBarcode, scanEnv } from "../scan";
 import { baseStyles } from "../styles";
 import { uiStyles } from "../ui";
 
@@ -14,9 +14,13 @@ export function expectedCheck(code: string): string {
 }
 
 /** Plain-text report about one scanned/typed code. Exported for tests. */
-export function analyse(code: string): string[] {
+export function analyse(input: string): string[] {
+  const gtin = extractGtin(input);
+  const lines0: string[] = gtin ? [`GS1-Link/QR erkannt: Text "${input}" → EAN ${gtin}`] : [];
+  const code = gtin ?? input;
   const digits = /^\d+$/.test(code);
   const lines = [
+    ...lines0,
     `Code: "${code}" (${code.length} Zeichen)`,
     `Nur Ziffern: ${digits ? "ja" : "nein"}`,
   ];
@@ -67,7 +71,7 @@ export class NachschubScanDiag extends LitElement {
   private async _scan() {
     const res = await scanBarcode(this.api?.hass, { title: t("diag", this.lang), description: t("diag_hint", this.lang) });
     if (res.status === "ok") {
-      this._code = res.code;
+      this._code = res.raw ?? res.code;
       await this._check();
     } else {
       this._report = [...this._env(), `Scan: ${res.status}`].join("\n");
@@ -75,9 +79,10 @@ export class NachschubScanDiag extends LitElement {
   }
 
   private async _check() {
-    const code = this._code.trim();
+    const typed = this._code.trim();
+    const code = extractGtin(typed) ?? typed;
     this._busy = true;
-    const lines = [...this._env(), "", ...analyse(code)];
+    const lines = [...this._env(), "", ...analyse(typed)];
     if (code && isValidEan(code)) {
       try {
         const r = await this.api.lookupBarcode(code);

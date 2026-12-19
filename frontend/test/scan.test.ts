@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { getLastScan, scanBarcode, scanEnv } from "../src/scan";
+import { extractGtin, getLastScan, scanBarcode, scanEnv } from "../src/scan";
 
 function appHass(flag?: number) {
   const handlers: Array<(m: any) => boolean | void> = [];
@@ -34,6 +34,24 @@ describe("scanBarcode", () => {
     expect(last.via).toBe("app");
     expect(JSON.parse(last.raw).payload.format).toBe("ean_13");
     expect(scanEnv(hass)).toMatchObject({ externalBus: true, hasBarCodeScanner: 1 });
+  });
+
+  it("unwraps a GS1 Digital Link QR code (Kaufland meat label) to the EAN", async () => {
+    const { hass, emit } = appHass(1);
+    const p = scanBarcode(hass, opts);
+    const url = "https://kauf.land/t1?01=4306528140072&10=0057642242#f";
+    emit({ command: "bar_code/scan_result", payload: { rawValue: url, format: "qr_code" } });
+    expect(await p).toEqual({ status: "ok", code: "4306528140072", raw: url });
+  });
+
+  it("extractGtin: link forms, element strings, GTIN-14, rejects garbage", () => {
+    expect(extractGtin("https://kauf.land/t1?01=4306528140072&10=0057642242#f")).toBe("4306528140072");
+    expect(extractGtin("https://id.gs1.org/01/04306528140072/10/ABC")).toBe("4306528140072");
+    expect(extractGtin("(01)04306528140072(10)X1")).toBe("4306528140072");
+    expect(extractGtin("0104306528140072")).toBe("4306528140072");
+    expect(extractGtin("4306528140072")).toBeNull(); // plain digits stay as they are
+    expect(extractGtin("https://example.com/?01=4306528140079")).toBeNull(); // bad check digit
+    expect(extractGtin("hello")).toBeNull();
   });
 
   it("does not send close when the user cancelled (app already closed)", async () => {

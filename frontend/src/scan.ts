@@ -1,5 +1,7 @@
+import { isValidEan } from "./format";
+
 export type ScanResult =
-  | { status: "ok"; code: string }
+  | { status: "ok"; code: string; raw?: string }
   | { status: "cancelled" }
   | { status: "unavailable" };
 
@@ -13,6 +15,31 @@ interface ExternalBus {
   config?: { hasBarCodeScanner?: number | boolean };
   sendMessage(msg: Record<string, unknown>): void;
   addCommandHandler(handler: (msg: any) => boolean | void): void;
+}
+
+/** GS1 data in a scan (Digital Link URL or element string): the EAN/GTIN, else null. */
+export function extractGtin(raw: string): string | null {
+  const s = raw.trim();
+  // plain digits are an EAN as they are; only a 16+ digit string starting with AI 01 is unwrapped
+  if (!s || (/^\d+$/.test(s) && !(s.length >= 16 && s.startsWith("01")))) return null;
+  let gtin: string | null | undefined;
+  try {
+    const u = new URL(s);
+    gtin = u.searchParams.get("01") ?? u.pathname.match(/\/01\/(\d{8,14})(?:\/|$)/)?.[1];
+  } catch {
+    /* not a URL */
+  }
+  if (!gtin) gtin = s.match(/^\(?01\)?(\d{14})(?!\d)/)?.[1];
+  if (!gtin || !/^\d{8,14}$/.test(gtin)) return null;
+  const ean = gtin.length === 14 && gtin[0] === "0" ? gtin.slice(1) : gtin;
+  return isValidEan(ean) ? ean : null;
+}
+
+/** The code to use plus the raw text when it was unwrapped from a GS1 link. */
+function resolveCode(raw: string): { code: string; raw?: string } {
+  const code = raw.trim();
+  const gtin = extractGtin(code);
+  return gtin ? { code: gtin, raw: code } : { code };
 }
 
 export interface LastScan {
@@ -57,7 +84,7 @@ function scanViaApp(ext: ExternalBus, opts: ScanOptions): Promise<ScanResult> {
         done = true;
         // The app keeps its scanner open until the frontend closes it.
         ext.sendMessage({ type: "bar_code/close" });
-        resolve({ status: "ok", code: String(msg.payload?.rawValue ?? "").trim() });
+        resolve({ status: "ok", ...resolveCode(String(msg.payload?.rawValue ?? "")) });
         return true;
       }
       if (msg?.command === "bar_code/aborted") {
@@ -122,7 +149,7 @@ async function scanViaCamera(): Promise<ScanResult> {
         const found = await detector.detect(video);
         if (found.length) {
           remember("camera", { rawValue: found[0].rawValue, format: found[0].format });
-          return finish({ status: "ok", code: String(found[0].rawValue).trim() });
+          return finish({ status: "ok", ...resolveCode(String(found[0].rawValue)) });
         }
       } catch {
         /* keep trying */
