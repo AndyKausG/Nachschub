@@ -28,11 +28,11 @@ Ein vorgeschalteter Prototyp mit HA-Bordmitteln wurde verworfen.
 
 ## Ausbaustufen
 
-**Stufe 1 (Alltagstest):** Katalog-Pflege in der Oberfläche, Karten Vorrat und Einkaufen, Lang-Tipp-Menü, Rückgängig und Verlauf, Tipp-Log, Gruppen, DE und EN.
+**Stufe 1 (Alltagstest):** Katalog-Pflege in der Oberfläche, Artikel anlegen per Barcode-Scan (Companion-App-Scanner, Daten von Open Food Facts, EAN als optionales Feld; Läden/MHD/Packungsgröße bleiben später), Karten Vorrat und Einkaufen, Lang-Tipp-Menü, Rückgängig und Verlauf, Tipp-Log, Gruppen, DE und EN.
 
 **Stufe 2:** Einmalartikel mit Siri-Kurzbefehl (erst danach kann die alte Liste weg), Foto je Artikel, Zählmodus, FR.
 
-**Später:** Läden, MHD, Barcode (Open Food Facts), Laden-Reihenfolge, Vorschläge aus dem Log, Tandoor, „Display sperren“.
+**Später:** Läden, MHD, Laden-Reihenfolge, Vorschläge aus dem Log, Tandoor, „Display sperren“.
 
 ## Aufbau
 
@@ -50,7 +50,7 @@ hacs.json, README.md
 
 Zwei Speicher im HA-Storage:
 
-- **Katalog:** je Artikel `id`, `name`, `symbol` (Emoji oder `mdi:`-Icon), `gruppe` (freier Text, optional), `soll` (≥ 1), `bestand` (≥ 0), `schwelle` (Standard 0), `status` (`aktiv`, `pausiert`, `archiviert`).
+- **Katalog:** je Artikel `id`, `name`, `symbol` (Emoji oder `mdi:`-Icon), `gruppe` (freier Text, optional), `ean` (optional), `soll` (≥ 1), `bestand` (≥ 0), `schwelle` (Standard 0), `status` (`aktiv`, `pausiert`, `archiviert`).
 - **Log:** je Aktion `id`, Zeit, Artikel, Art, Bestand vorher und nachher, Quelle (Gerät oder Benutzer), `rueckgaengig`. Wird nicht gekürzt, er ist die Basis für spätere Vorschläge.
 
 Nachkaufen = `status == aktiv` und `bestand <= schwelle`. Die Einkaufsliste wird daraus abgeleitet und nie gespeichert.

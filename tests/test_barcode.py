@@ -1,0 +1,138 @@
+"""Tests for barcode lookup (Task 12)."""
+
+import pytest
+from homeassistant.exceptions import ServiceValidationError
+
+from custom_components.nachschub.barcode import (
+    LookupFailed,
+    ProductInfo,
+    async_lookup,
+    is_valid_ean,
+)
+
+from .test_actions import call, data  # noqa: F401
+from .test_catalog_actions import add  # noqa: F401
+
+OFF = "https://world.openfoodfacts.org/api/v2/product/4012345678901.json"
+
+
+@pytest.mark.parametrize(
+    "ean,ok",
+    [
+        ("4012345678901", True),
+        ("4012345678900", False),  # wrong check digit
+        ("96385074", True),
+        ("123", False),
+        ("abcdefghijklm", False),
+        ("036000291452", True),
+    ],
+)
+def test_is_valid_ean(ean, ok):
+    assert is_valid_ean(ean) is ok
+
+
+async def test_lookup_hit(hass, aioclient_mock):
+    aioclient_mock.get(
+        OFF,
+        json={
+            "status": 1,
+            "product": {"product_name": "Milch", "brands": "Marke", "quantity": "1 l"},
+        },
+    )
+    info = await async_lookup(hass, "4012345678901")
+    assert info == ProductInfo(name="Milch", marke="Marke", menge="1 l")
+    ua = aioclient_mock.mock_calls[0][3]["User-Agent"]
+    assert "Nachschub" in ua and "@" not in ua
+
+
+async def test_lookup_not_found_returns_none(hass, aioclient_mock):
+    aioclient_mock.get(OFF, json={"status": 0, "status_verbose": "product not found"})
+    assert await async_lookup(hass, "4012345678901") is None
+
+
+async def test_lookup_cached(hass, aioclient_mock):
+    aioclient_mock.get(OFF, json={"status": 1, "product": {"product_name": "Milch"}})
+    await async_lookup(hass, "4012345678901")
+    await async_lookup(hass, "4012345678901")
+    assert aioclient_mock.call_count == 1
+
+
+@pytest.mark.parametrize("kind", ["5xx", "timeout", "garbage"])
+async def test_lookup_failure_raises_and_is_not_cached(hass, aioclient_mock, kind):
+    if kind == "5xx":
+        aioclient_mock.get(OFF, status=503)
+    elif kind == "timeout":
+        aioclient_mock.get(OFF, exc=TimeoutError())
+    else:
+        aioclient_mock.get(OFF, text="<html>")
+    with pytest.raises(LookupFailed):
+        await async_lookup(hass, "4012345678901")
+    with pytest.raises(LookupFailed):
+        await async_lookup(hass, "4012345678901")
+    assert aioclient_mock.call_count == 2
+
+
+async def test_invalid_ean_no_http(hass, aioclient_mock):
+    with pytest.raises(ServiceValidationError) as err:
+        await async_lookup(hass, "4012345678900")
+    assert err.value.translation_key == "invalid_ean"
+    assert aioclient_mock.call_count == 0
+
+
+async def ws(client, ean, id_=1):
+    await client.send_json({"id": id_, "type": "nachschub/lookup_barcode", "ean": ean})
+    return await client.receive_json()
+
+
+async def test_ws_hit_and_offline(hass, data, hass_ws_client, aioclient_mock):  # noqa: F811
+    client = await hass_ws_client(hass)
+    aioclient_mock.get(
+        OFF, json={"status": 1, "product": {"product_name": "Milch", "brands": "M"}}
+    )
+    res = await ws(client, "4012345678901")
+    assert res["success"]
+    assert res["result"] == {
+        "known_item_id": None,
+        "product": {"name": "Milch", "marke": "M", "menge": None},
+        "lookup_failed": False,
+    }
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(
+        "https://world.openfoodfacts.org/api/v2/product/96385074.json", status=500
+    )
+    res = await ws(client, "96385074", 2)
+    assert res["result"] == {
+        "known_item_id": None,
+        "product": None,
+        "lookup_failed": True,
+    }
+
+
+async def test_ws_known_ean_no_http(hass, data, hass_ws_client, aioclient_mock):  # noqa: F811
+    created = await add(hass, name="Milch", ean="4012345678901")
+    client = await hass_ws_client(hass)
+    res = await ws(client, "4012345678901")
+    assert res["result"]["known_item_id"] == created["id"]
+    assert aioclient_mock.call_count == 0
+
+
+async def test_ws_archived_ean_is_not_known(hass, data, hass_ws_client, aioclient_mock):  # noqa: F811
+    created = await add(hass, name="Milch", ean="4012345678901")
+    await call(hass, "update_item", item_id=created["id"], status="archiviert")
+    aioclient_mock.get(OFF, json={"status": 0})
+    client = await hass_ws_client(hass)
+    res = await ws(client, "4012345678901")
+    assert res["result"]["known_item_id"] is None
+
+
+async def test_ws_invalid_ean_error(hass, data, hass_ws_client):  # noqa: F811
+    client = await hass_ws_client(hass)
+    res = await ws(client, "123")
+    assert not res["success"]
+    assert res["error"]["code"] == "invalid_ean"
+
+
+async def test_add_item_rejects_bad_check_digit(hass, data):  # noqa: F811
+    with pytest.raises(ServiceValidationError) as err:
+        await add(hass, name="X", ean="4012345678900")
+    assert err.value.translation_key == "invalid_ean"

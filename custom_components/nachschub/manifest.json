@@ -1,0 +1,13 @@
+{
+  "domain": "nachschub",
+  "name": "Nachschub",
+  "codeowners": ["@AndyKausG"],
+  "config_flow": true,
+  "dependencies": ["http", "frontend", "websocket_api"],
+  "documentation": "https://github.com/AndyKausG/Nachschub",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/AndyKausG/Nachschub/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

@@ -1,0 +1,28 @@
+{
+  "services": {
+    "consume": {
+      "service": "mdi:package-variant"
+    },
+    "restock": {
+      "service": "mdi:package-variant"
+    },
+    "set_stock": {
+      "service": "mdi:package-variant"
+    },
+    "undo": {
+      "service": "mdi:package-variant"
+    },
+    "get_stock": {
+      "service": "mdi:package-variant"
+    },
+    "add_item": {
+      "service": "mdi:package-variant"
+    },
+    "update_item": {
+      "service": "mdi:package-variant"
+    },
+    "finish_shopping": {
+      "service": "mdi:package-variant"
+    }
+  }
+}

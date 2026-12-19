@@ -1,0 +1,129 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import "../src/components/scan-flow";
+import { item } from "./helpers";
+
+vi.mock("../src/scan", () => ({ scanBarcode: vi.fn() }));
+import { scanBarcode } from "../src/scan";
+
+function mkApi(lookup: any) {
+  return {
+    hass: {},
+    lookupBarcode: vi.fn().mockResolvedValue(lookup),
+    addItem: vi.fn().mockResolvedValue(item({ id: "new" })),
+    updateItem: vi.fn().mockResolvedValue({}),
+  };
+}
+
+async function start(api: any, items = [item()], extra: any = {}) {
+  const el: any = document.createElement("nachschub-scan-flow");
+  el.api = api;
+  el.items = items;
+  el.lang = "de";
+  Object.assign(el, extra);
+  document.body.appendChild(el);
+  await vi.waitFor(() => expect(scanBarcode).toHaveBeenCalled());
+  await new Promise((r) => setTimeout(r, 0));
+  await el.updateComplete;
+  return el;
+}
+const q = (el: any, sel: string) => el.shadowRoot.querySelector(sel) as HTMLElement;
+const form = (el: any) => q(el, "nachschub-artikel-form") as any;
+
+afterEach(() => {
+  document.body.innerHTML = "";
+  vi.mocked(scanBarcode).mockReset();
+});
+
+describe("nachschub-scan-flow", () => {
+  it("hit: opens the form prefilled with name (incl. brand) and ean; save calls add_item with ean", async () => {
+    vi.mocked(scanBarcode).mockResolvedValue({ status: "ok", code: "4012345678901" });
+    const api = mkApi({ known_item_id: null, product: { name: "Hafermilch", marke: "Alpro", menge: "1 l" }, lookup_failed: false });
+    const el = await start(api);
+    expect(api.lookupBarcode).toHaveBeenCalledWith("4012345678901");
+    const f = form(el);
+    await f.updateComplete;
+    expect((f.shadowRoot.querySelector("[data-field=name]") as HTMLInputElement).value).toBe("Alpro Hafermilch");
+    f.shadowRoot.querySelector("[data-save]").click();
+    await vi.waitFor(() =>
+      expect(api.addItem).toHaveBeenCalledWith(
+        expect.objectContaining({ name: "Alpro Hafermilch", ean: "4012345678901" }),
+      ),
+    );
+  });
+
+  it("brand already in the name is not duplicated", async () => {
+    vi.mocked(scanBarcode).mockResolvedValue({ status: "ok", code: "4012345678901" });
+    const api = mkApi({ known_item_id: null, product: { name: "Alpro Hafermilch", marke: "Alpro", menge: null }, lookup_failed: false });
+    const f = form(await start(api));
+    await f.updateComplete;
+    expect((f.shadowRoot.querySelector("[data-field=name]") as HTMLInputElement).value).toBe("Alpro Hafermilch");
+  });
+
+  it("offline or unknown product: empty form with ean and a hint; creation still possible", async () => {
+    for (const lookup of [
+      { known_item_id: null, product: null, lookup_failed: true },
+      { known_item_id: null, product: null, lookup_failed: false },
+    ]) {
+      vi.mocked(scanBarcode).mockResolvedValue({ status: "ok", code: "4012345678901" });
+      const api = mkApi(lookup);
+      const el = await start(api);
+      const f = form(el);
+      await f.updateComplete;
+      expect(f.prefill.ean).toBe("4012345678901");
+      expect(f.hint).toBeTruthy();
+      expect(f.shadowRoot.querySelector("[data-save]").hasAttribute("disabled")).toBe(true); // name empty
+      document.body.innerHTML = "";
+      vi.mocked(scanBarcode).mockReset();
+    }
+  });
+
+  it("known ean: no duplicate form, offers reactivation for paused items", async () => {
+    vi.mocked(scanBarcode).mockResolvedValue({ status: "ok", code: "4012345678901" });
+    const api = mkApi({ known_item_id: "i1", product: null, lookup_failed: false });
+    const el = await start(api, [item({ status: "pausiert" })]);
+    expect(form(el)).toBeNull();
+    expect(q(el, ".known").textContent).toContain("Salami");
+    (q(el, "[data-reactivate]") as HTMLElement).click();
+    await vi.waitFor(() => expect(api.updateItem).toHaveBeenCalledWith("i1", { status: "aktiv" }));
+    expect(api.addItem).not.toHaveBeenCalled();
+  });
+
+  it("known ean of an active item: only a hint and optional open", async () => {
+    vi.mocked(scanBarcode).mockResolvedValue({ status: "ok", code: "4012345678901" });
+    const api = mkApi({ known_item_id: "i1", product: null, lookup_failed: false });
+    const opened = vi.fn();
+    const el = await start(api, [item()], { openable: true });
+    el.addEventListener("open-item", (e: any) => opened(e.detail));
+    expect(q(el, "[data-reactivate]")).toBeNull();
+    (q(el, "[data-open]") as HTMLElement).click();
+    expect(opened).toHaveBeenCalledWith("i1");
+  });
+
+  it("unavailable scanner: manual EAN entry; invalid check digit is refused", async () => {
+    vi.mocked(scanBarcode).mockResolvedValue({ status: "unavailable" });
+    const api = mkApi({ known_item_id: null, product: { name: "X", marke: null, menge: null }, lookup_failed: false });
+    const el = await start(api);
+    const input = q(el, ".manual input") as HTMLInputElement;
+    input.value = "4012345678900";
+    input.dispatchEvent(new Event("input"));
+    await el.updateComplete;
+    expect(q(el, "[data-ok]").hasAttribute("disabled")).toBe(true);
+    input.value = "4012345678901";
+    input.dispatchEvent(new Event("input"));
+    await el.updateComplete;
+    (q(el, "[data-ok]") as HTMLElement).click();
+    await vi.waitFor(() => expect(api.lookupBarcode).toHaveBeenCalledWith("4012345678901"));
+  });
+
+  it("cancelled scan closes the flow", async () => {
+    vi.mocked(scanBarcode).mockResolvedValue({ status: "cancelled" });
+    const closed = vi.fn();
+    const el: any = document.createElement("nachschub-scan-flow");
+    el.api = mkApi(null);
+    el.items = [];
+    el.lang = "de";
+    el.addEventListener("close", closed);
+    document.body.appendChild(el);
+    await vi.waitFor(() => expect(closed).toHaveBeenCalled());
+  });
+});

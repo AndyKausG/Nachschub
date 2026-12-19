@@ -1,0 +1,81 @@
+"""Product lookup via Open Food Facts (backend only, results cached)."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import aiohttp
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+
+from .const import DOMAIN
+
+API = "https://world.openfoodfacts.org/api/v2/product/{ean}.json"
+FIELDS = "product_name,brands,quantity"
+# Generic client name only; no contact details of the user.
+USER_AGENT = (
+    "Nachschub - Home Assistant - Version 0.1.0 - "
+    "https://github.com/AndyKausG/Nachschub - scan"
+)
+_KEY_CACHE = f"{DOMAIN}_barcode_cache"
+
+
+class LookupFailed(Exception):
+    """The lookup could not be completed (network, server, bad response)."""
+
+
+@dataclass
+class ProductInfo:
+    name: str
+    marke: str | None = None
+    menge: str | None = None
+
+    def to_dict(self) -> dict[str, str | None]:
+        return {"name": self.name, "marke": self.marke, "menge": self.menge}
+
+
+def is_valid_ean(ean: str) -> bool:
+    """GS1 length (8/12/13/14 digits) and check digit."""
+    if not ean.isascii() or not ean.isdigit() or len(ean) not in (8, 12, 13, 14):
+        return False
+    digits = [int(c) for c in ean]
+    body, check = digits[:-1], digits[-1]
+    total = sum(d * (3 if i % 2 == 0 else 1) for i, d in enumerate(reversed(body)))
+    return (10 - total % 10) % 10 == check
+
+
+async def async_lookup(hass: HomeAssistant, ean: str) -> ProductInfo | None:
+    """Return product data, None if unknown; raise LookupFailed on errors."""
+    if not is_valid_ean(ean):
+        raise ServiceValidationError(
+            translation_domain=DOMAIN, translation_key="invalid_ean"
+        )
+    cache: dict[str, ProductInfo | None] = hass.data.setdefault(_KEY_CACHE, {})
+    if ean in cache:
+        return cache[ean]
+    session = async_get_clientsession(hass)
+    try:
+        async with session.get(
+            API.format(ean=ean),
+            params={"fields": FIELDS},
+            headers={"User-Agent": USER_AGENT},
+            timeout=aiohttp.ClientTimeout(total=5),
+        ) as resp:
+            if resp.status != 200:
+                raise LookupFailed(f"HTTP {resp.status}")
+            payload = await resp.json(content_type=None)
+    except (TimeoutError, aiohttp.ClientError, ValueError) as err:
+        raise LookupFailed(str(err)) from err
+    if not isinstance(payload, dict):
+        raise LookupFailed("unexpected response")
+    product = payload.get("product") if payload.get("status") == 1 else None
+    info: ProductInfo | None = None
+    if isinstance(product, dict) and (product.get("product_name") or "").strip():
+        info = ProductInfo(
+            name=product["product_name"].strip(),
+            marke=(product.get("brands") or "").split(",")[0].strip() or None,
+            menge=(product.get("quantity") or "").strip() or None,
+        )
+    cache[ean] = info
+    return info

@@ -1,0 +1,103 @@
+import type { Hass, Item, ItemFields, Snapshot } from "./types";
+
+export interface BarcodeLookup {
+  known_item_id: string | null;
+  product: { name: string; marke: string | null; menge: string | null } | null;
+  lookup_failed: boolean;
+}
+
+const DOMAIN = "nachschub";
+
+export class NotConnectedError extends Error {
+  constructor() {
+    super("not connected");
+    this.name = "NotConnectedError";
+  }
+}
+
+export class NachschubApi {
+  constructor(
+    public hass: Hass,
+    private geraet?: string,
+  ) {}
+
+  get connected(): boolean {
+    return this.hass.connected !== false;
+  }
+
+  private quelle(): Record<string, unknown> {
+    return this.geraet ? { quelle: this.geraet } : {};
+  }
+
+  private async call(service: string, data: Record<string, unknown>) {
+    if (!this.connected) throw new NotConnectedError();
+    return this.hass.callService(DOMAIN, service, data);
+  }
+
+  private async callResponse<T>(service: string, data: Record<string, unknown>) {
+    if (!this.connected) throw new NotConnectedError();
+    const res = await this.hass.callWS<{ response: T }>({
+      type: "call_service",
+      domain: DOMAIN,
+      service,
+      service_data: data,
+      return_response: true,
+    });
+    return res.response;
+  }
+
+  subscribe(cb: (s: Snapshot) => void): Promise<() => void> {
+    return this.hass.connection.subscribeMessage<Snapshot>(cb, {
+      type: "nachschub/subscribe",
+    });
+  }
+
+  consume(id: string, menge?: number) {
+    return this.call("consume", {
+      item_id: id,
+      ...(menge !== undefined ? { menge } : {}),
+      ...this.quelle(),
+    });
+  }
+
+  restock(id: string, menge?: number) {
+    return this.call("restock", {
+      item_id: id,
+      ...(menge !== undefined ? { menge } : {}),
+      ...this.quelle(),
+    });
+  }
+
+  setStock(id: string, menge: number) {
+    return this.call("set_stock", { item_id: id, menge, ...this.quelle() });
+  }
+
+  undo(logId?: string) {
+    return this.call("undo", {
+      ...(logId ? { log_id: logId } : {}),
+      ...(logId ? this.quelle() : {}),
+    });
+  }
+
+  async addItem(fields: ItemFields & { name: string }): Promise<Item> {
+    const res = await this.callResponse<{ item: Item }>("add_item", { ...fields });
+    return res.item;
+  }
+
+  async updateItem(id: string, fields: ItemFields): Promise<Item> {
+    const res = await this.callResponse<{ item: Item }>("update_item", {
+      item_id: id,
+      ...fields,
+    });
+    return res.item;
+  }
+
+  lookupBarcode(ean: string): Promise<BarcodeLookup> {
+    if (!this.connected) throw new NotConnectedError();
+    return this.hass.callWS<BarcodeLookup>({ type: "nachschub/lookup_barcode", ean });
+  }
+
+  finishShopping() {
+    return this.call("finish_shopping", {});
+  }
+}

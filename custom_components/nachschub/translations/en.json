@@ -1,0 +1,213 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Nachschub",
+        "description": "Set up Nachschub? No input is required."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Nachschub is already set up."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "missing_count": {
+        "name": "Missing items"
+      }
+    }
+  },
+  "exceptions": {
+    "item_not_found": {
+      "message": "Item not found."
+    },
+    "item_not_active": {
+      "message": "The item is paused or archived."
+    },
+    "invalid_amount": {
+      "message": "Invalid amount."
+    },
+    "log_not_found": {
+      "message": "Action not found in the log."
+    },
+    "already_undone": {
+      "message": "This action was already undone."
+    },
+    "nothing_to_undo": {
+      "message": "Nothing to undo."
+    },
+    "invalid_name": {
+      "message": "The name must not be empty."
+    },
+    "duplicate_name": {
+      "message": "An item with this name already exists."
+    },
+    "invalid_soll": {
+      "message": "The target quantity must be at least 1."
+    },
+    "invalid_schwelle": {
+      "message": "The threshold must not be negative."
+    },
+    "invalid_ean": {
+      "message": "Invalid EAN (8, 12, 13 or 14 digits)."
+    },
+    "duplicate_ean": {
+      "message": "An item with this EAN already exists."
+    },
+    "lookup_failed": {
+      "message": "Product lookup failed."
+    }
+  },
+  "services": {
+    "consume": {
+      "name": "Consume",
+      "description": "Decrease stock (default 1).",
+      "fields": {
+        "item_id": {
+          "name": "Item",
+          "description": "Item ID."
+        },
+        "menge": {
+          "name": "Amount",
+          "description": "Amount."
+        },
+        "quelle": {
+          "name": "Source",
+          "description": "Device or user (default: triggering user)."
+        }
+      }
+    },
+    "restock": {
+      "name": "Restock",
+      "description": "Set stock to target or a given amount.",
+      "fields": {
+        "item_id": {
+          "name": "Item",
+          "description": "Item ID."
+        },
+        "menge": {
+          "name": "Amount",
+          "description": "Amount."
+        },
+        "quelle": {
+          "name": "Source",
+          "description": "Device or user (default: triggering user)."
+        }
+      }
+    },
+    "set_stock": {
+      "name": "Set stock",
+      "description": "Set stock.",
+      "fields": {
+        "item_id": {
+          "name": "Item",
+          "description": "Item ID."
+        },
+        "menge": {
+          "name": "Amount",
+          "description": "Amount."
+        },
+        "quelle": {
+          "name": "Source",
+          "description": "Device or user (default: triggering user)."
+        }
+      }
+    },
+    "undo": {
+      "name": "Undo",
+      "description": "Revert one action.",
+      "fields": {
+        "log_id": {
+          "name": "Action",
+          "description": "Log action ID (default: latest)."
+        },
+        "quelle": {
+          "name": "Source",
+          "description": "Device or user (default: triggering user)."
+        }
+      }
+    },
+    "get_stock": {
+      "name": "Get stock",
+      "description": "Return stock and missing list.",
+      "fields": {}
+    },
+    "add_item": {
+      "name": "Add item",
+      "description": "Create a new item.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "Item name."
+        },
+        "symbol": {
+          "name": "Symbol",
+          "description": "Emoji or mdi: icon."
+        },
+        "gruppe": {
+          "name": "Group",
+          "description": "Free text, optional."
+        },
+        "soll": {
+          "name": "Target quantity",
+          "description": "Target quantity (at least 1)."
+        },
+        "bestand": {
+          "name": "Stock",
+          "description": "Initial stock (default: target)."
+        },
+        "schwelle": {
+          "name": "Threshold",
+          "description": "Restock at or below this stock."
+        },
+        "ean": {
+          "name": "EAN",
+          "description": "Barcode, optional."
+        }
+      }
+    },
+    "update_item": {
+      "name": "Update item",
+      "description": "Change an item, including status.",
+      "fields": {
+        "item_id": {
+          "name": "Item",
+          "description": "Item ID."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Item name."
+        },
+        "symbol": {
+          "name": "Symbol",
+          "description": "Emoji or mdi: icon."
+        },
+        "gruppe": {
+          "name": "Group",
+          "description": "Free text, optional."
+        },
+        "soll": {
+          "name": "Target quantity",
+          "description": "Target quantity (at least 1)."
+        },
+        "schwelle": {
+          "name": "Threshold",
+          "description": "Restock at or below this stock."
+        },
+        "status": {
+          "name": "Status",
+          "description": "active, paused or archived."
+        },
+        "ean": {
+          "name": "EAN",
+          "description": "Barcode, optional."
+        }
+      }
+    },
+    "finish_shopping": {
+      "name": "Finish shopping",
+      "description": "Clear the basket.",
+      "fields": {}
+    }
+  }
+}

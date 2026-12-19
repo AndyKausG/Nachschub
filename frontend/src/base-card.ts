@@ -1,0 +1,100 @@
+import { LitElement } from "lit";
+import { NachschubApi, NotConnectedError } from "./api";
+import type { Hass, Snapshot } from "./types";
+
+export interface CardConfig {
+  geraet?: string;
+  spalten?: number;
+}
+
+/** Shared subscription, connection state and error handling for both cards. */
+export abstract class NachschubBase extends LitElement {
+  static properties = {
+    _snap: { state: true },
+    _error: { state: true },
+    _connected: { state: true },
+  };
+
+  protected _config: CardConfig = {};
+  protected api?: NachschubApi;
+  declare protected _snap?: Snapshot;
+  declare protected _error: string;
+  declare protected _connected: boolean;
+  private _unsub?: () => void;
+  private _subscribing = false;
+  private _wasConnected = false;
+  private _errTimer?: ReturnType<typeof setTimeout>;
+
+  constructor() {
+    super();
+    this._error = "";
+    this._connected = true;
+  }
+
+  setConfig(config: CardConfig) {
+    this._config = config ?? {};
+    if (this.api) this.api = new NachschubApi(this.api.hass, this._config.geraet);
+  }
+
+  getCardSize() {
+    return 6;
+  }
+
+  set hass(h: Hass) {
+    if (!this.api) this.api = new NachschubApi(h, this._config.geraet);
+    else this.api.hass = h;
+    const connected = this.api.connected;
+    this._connected = connected;
+    if (connected && (!this._unsub || !this._wasConnected)) void this._subscribe();
+    this._wasConnected = connected;
+  }
+
+  get lang(): string {
+    return this.api?.hass.language ?? "en";
+  }
+
+  private async _subscribe() {
+    if (this._subscribing || !this.api) return;
+    this._subscribing = true;
+    try {
+      this._unsub?.();
+      this._unsub = undefined;
+      this._unsub = await this.api.subscribe((s) => {
+        this._snap = s;
+        this.onSnapshot(s);
+      });
+    } catch (e) {
+      this.showError(e);
+    } finally {
+      this._subscribing = false;
+    }
+  }
+
+  protected onSnapshot(_s: Snapshot): void {}
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this._unsub?.();
+    this._unsub = undefined;
+    this._wasConnected = false;
+  }
+
+  protected showError(e: unknown) {
+    if (e instanceof NotConnectedError) return;
+    const msg = e instanceof Error ? e.message : String(e);
+    this._error = msg;
+    clearTimeout(this._errTimer);
+    this._errTimer = setTimeout(() => (this._error = ""), 4000);
+  }
+
+  /** Run an action; failures show a message, the view follows the server. */
+  protected async run(fn: () => Promise<unknown>): Promise<boolean> {
+    try {
+      await fn();
+      return true;
+    } catch (e) {
+      this.showError(e);
+      return false;
+    }
+  }
+}

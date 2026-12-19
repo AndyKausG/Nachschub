@@ -1,0 +1,209 @@
+import { css, html, LitElement } from "lit";
+import type { BarcodeLookup } from "../api";
+import { isValidEan } from "../format";
+import { t } from "../i18n";
+import { scanBarcode } from "../scan";
+import { baseStyles } from "../styles";
+import type { Item } from "../types";
+import "./artikel-form";
+
+type Step = "scanning" | "manual" | "lookup" | "known" | "form";
+
+/** Scan (or type) an EAN, then add the item or point to the existing one. */
+export class NachschubScanFlow extends LitElement {
+  static properties = {
+    api: { attribute: false },
+    items: { attribute: false },
+    lang: {},
+    openable: { type: Boolean },
+    _step: { state: true },
+    _ean: { state: true },
+    _lookup: { state: true },
+    _err: { state: true },
+  };
+  declare api: any;
+  declare items: Item[];
+  declare lang: string;
+  declare openable: boolean;
+  declare _step: Step;
+  declare _ean: string;
+  declare _lookup?: BarcodeLookup;
+  declare _err: string;
+
+  constructor() {
+    super();
+    this.items = [];
+    this._step = "scanning";
+    this._ean = "";
+    this._err = "";
+    this.openable = false;
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    void this._scan();
+  }
+
+  private _close() {
+    this.dispatchEvent(new CustomEvent("close", { bubbles: true, composed: true }));
+  }
+
+  private async _scan() {
+    this._step = "scanning";
+    const lang = this.lang;
+    const res = await scanBarcode(this.api?.hass, {
+      title: t("scan_title", lang),
+      description: t("scan_desc", lang),
+      alternativeLabel: t("manual_ean", lang),
+    });
+    if (res.status === "cancelled") return this._close();
+    if (res.status === "unavailable") {
+      this._step = "manual";
+      return;
+    }
+    this._ean = res.code;
+    await this._doLookup();
+  }
+
+  private async _doLookup() {
+    if (!isValidEan(this._ean)) {
+      this._err = t("invalid_ean", this.lang);
+      this._step = "manual";
+      return;
+    }
+    this._step = "lookup";
+    this._err = "";
+    try {
+      this._lookup = await this.api.lookupBarcode(this._ean);
+      this._step = this._lookup?.known_item_id ? "known" : "form";
+    } catch (e) {
+      this._err = e instanceof Error ? e.message : String(e);
+      this._step = "manual";
+    }
+  }
+
+  private _name(): string {
+    const p = this._lookup?.product;
+    if (!p) return "";
+    return p.marke && !p.name.toLowerCase().includes(p.marke.toLowerCase())
+      ? `${p.marke} ${p.name}`
+      : p.name;
+  }
+
+  private _hint(): string {
+    const lang = this.lang;
+    const l = this._lookup;
+    if (l?.lookup_failed) return t("hint_offline", lang);
+    if (!l?.product) return t("hint_not_found", lang);
+    const extra = l.product.menge ? ` · ${l.product.menge}` : "";
+    return t("hint_found", lang, { extra });
+  }
+
+  private async _reactivate(id: string) {
+    try {
+      await this.api.updateItem(id, { status: "aktiv" });
+      this._close();
+    } catch (e) {
+      this._err = e instanceof Error ? e.message : String(e);
+    }
+  }
+
+  private _known() {
+    const lang = this.lang;
+    const id = this._lookup!.known_item_id!;
+    const item = this.items.find((i) => i.id === id);
+    return html`<div class="known">
+      <div>${t("known_item", lang, { name: item?.name ?? id })}</div>
+      <div class="err">${this._err}</div>
+      <div class="buttons">
+        ${item && item.status !== "aktiv"
+          ? html`<button data-reactivate class="primary" @click=${() => this._reactivate(id)}>${t("reactivate", lang)}</button>`
+          : ""}
+        ${this.openable
+          ? html`<button data-open @click=${() => { this.dispatchEvent(new CustomEvent("open-item", { detail: id, bubbles: true, composed: true })); this._close(); }}>${t("open", lang)}</button>`
+          : ""}
+        <button data-cancel @click=${() => this._close()}>${t("cancel", lang)}</button>
+      </div>
+    </div>`;
+  }
+
+  private _manual() {
+    const lang = this.lang;
+    return html`<div class="manual">
+      <h2>${t("manual_ean", lang)}</h2>
+      <input inputmode="numeric" placeholder=${t("ean", lang)} .value=${this._ean}
+        @input=${(e: Event) => (this._ean = (e.target as HTMLInputElement).value.trim())} />
+      <div class="err">${this._err}</div>
+      <div class="buttons">
+        <button data-cancel @click=${() => this._close()}>${t("cancel", lang)}</button>
+        <button data-ok class="primary" ?disabled=${!isValidEan(this._ean)}
+          @click=${() => this._doLookup()}>${t("ok", lang)}</button>
+      </div>
+    </div>`;
+  }
+
+  render() {
+    const lang = this.lang;
+    return html`<div class="flow">
+      ${this._step === "manual"
+        ? this._manual()
+        : this._step === "known"
+          ? this._known()
+          : this._step === "form"
+            ? html`<nachschub-artikel-form .api=${this.api} .lang=${lang}
+                .prefill=${{ name: this._name(), ean: this._ean }}
+                .hint=${this._hint()}
+                .groups=${[...new Set(this.items.map((i) => i.gruppe).filter(Boolean))]}
+                @close=${() => this._close()}></nachschub-artikel-form>`
+            : html`<div class="wait">${t("looking_up", lang)}</div>`}
+    </div>`;
+  }
+
+  static styles = [
+    baseStyles,
+    css`
+      .flow,
+      .known,
+      .manual {
+        background: #fff;
+        border-radius: 16px;
+        padding: 16px;
+        display: grid;
+        gap: 10px;
+      }
+      .wait {
+        padding: 16px;
+      }
+      input {
+        font-size: 20px;
+        padding: 10px;
+        border: 1px solid #c9d1cc;
+        border-radius: 10px;
+      }
+      .buttons {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+      }
+      button {
+        border: 1px solid #c9d1cc;
+        background: #fff;
+        border-radius: 12px;
+        padding: 12px 18px;
+        font-size: 16px;
+      }
+      button.primary {
+        background: var(--n-green);
+        color: #fff;
+        border-color: var(--n-green);
+      }
+      button[disabled] {
+        opacity: 0.4;
+      }
+      .err {
+        color: var(--n-red);
+      }
+    `,
+  ];
+}
+customElements.define("nachschub-scan-flow", NachschubScanFlow);
