@@ -30,6 +30,8 @@ const DE: Record<string, string> = {
   paused: "pausiert",
   archived: "archiviert",
   restored: "Wiederhergestellt",
+  shopping: "Einkaufen",
+  have_target: "da {b} · Soll {s}",
 };
 const EN: Record<string, string> = {
   undo: "Undo",
@@ -63,6 +65,8 @@ const EN: Record<string, string> = {
   paused: "paused",
   archived: "archived",
   restored: "Restored",
+  shopping: "Shopping",
+  have_target: "have {b} · target {s}",
 };
 
 export function t(
