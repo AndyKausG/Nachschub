@@ -34,6 +34,7 @@ Stand: Entwicklung gegen `homeassistant 2026.2.3` (neueste auf PyPI in der Entwi
 - **Einkaufen auf dem Handy** (Suche, −/+ im Korb, Leerzustand): nur Demo-Screenshots (390 px) und Tests, nicht auf dem iPhone bestätigt.
 - **Veraltete Anzeige auf dem Handy:** Nach HACS-Update HA neu starten und in der Companion App den Frontend-Cache leeren (sonst läuft altes JS).
 - **QR-Etiketten (Kaufland Frischetheke, GS1 Digital Link):** Der Scan liefert eine URL mit `01=<GTIN>`; Nachschub nimmt daraus die EAN (Test mit einem echten Etikett, Charge `10=` wird ignoriert). Zusätzlich PDF417 (`01…17…3103…392n…`): EAN, MHD, Gewicht, Preis; MHD wird beim Einkaufsscan übernommen. Auf dem Gerät nach dem Update mit dem Steak zu bestätigen.
+- **MHD je Charge** nur mit Tests geprüft; Migration bestehender Daten auf der echten Instanz beobachten (Sicherung vor dem Update empfohlen).
 - **Scanner-Schließen** (`bar_code/close` nach Treffer): per Test belegt, auf dem iPhone noch zu bestätigen.
 
 ## Mockup-Umfang (Stand jetzt)
@@ -63,6 +64,7 @@ Stand: Entwicklung gegen `homeassistant 2026.2.3` (neueste auf PyPI in der Entwi
 | Vorrat: gesperrt nur Symbole, entsperrt Foto; `spalten` auf schmalen Karten gedeckelt | Vitest `vorrat-card.test.ts`; E2E „Handy: spalten: 6 wird auf 3 Spalten begrenzt“ |
 | Barcode-Fallback Open Beauty/Products Facts, Quelle im Hinweis | pytest `test_barcode.py`; nur gemockt, echte Antworten offen |
 | Scan-Diagnose (Rohwert, Prüfziffer, Präfix, Abfrage) | Vitest `scan-diag.test.ts`, `scan.test.ts`; Anzeige per Demo-Screenshot |
+| MHD je Charge: Einkauf → Charge, FIFO-Abzug, Undo, Migration, Zusammenführen, manuelle Bestandsänderung | pytest `test_chargen.py`, `test_chargen_data.py`; Vitest `mhd-card.test.ts`, `long-press-menu.test.ts`, `einkaufen-card.test.ts` |
 | Nachbestell-Button, Verlauf, Countdown | Vitest `vorrat-card.test.ts`; E2E `frontend/e2e/run.cjs` |
 
 Nicht enthalten (nicht in den Mockups): tägliche MHD-Push, Siri-Einmalartikel, Laden-Reihenfolge, Vorschläge aus dem Log. Gemerkte Ideen: `docs/ideen.md`.

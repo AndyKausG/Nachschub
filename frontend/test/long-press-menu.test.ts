@@ -224,4 +224,16 @@ describe("nachschub-item-menu", () => {
       vi.useRealTimers();
     }
   });
+
+  it("lists the batches read-only when there are dated ones", async () => {
+    const { el } = await open({ chargen: [{ mhd: "2026-12-23", menge: 2 }, { mhd: null, menge: 1 }] } as any);
+    const row = el.shadowRoot.querySelector("[data-batches]") as HTMLElement;
+    expect(row.textContent).toContain("2 ×");
+    expect(row.textContent).toContain("1 × ohne Datum");
+  });
+
+  it("no batches row without dated batches", async () => {
+    const { el } = await open();
+    expect(el.shadowRoot.querySelector("[data-batches]")).toBeNull();
+  });
 });

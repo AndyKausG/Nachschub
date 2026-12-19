@@ -90,6 +90,12 @@ _UPDATE_SCHEMA = vol.Schema(
         vol.Optional("name"): str,
         vol.Optional("status"): vol.In(["aktiv", "pausiert", "archiviert"]),
         vol.Optional("korb_mhd"): vol.Any(None, str),
+        vol.Optional("chargen"): [
+            {
+                vol.Required("mhd"): vol.Any(None, str),
+                vol.Required("menge"): vol.Coerce(int),
+            }
+        ],
         **_ITEM_FIELDS,
     }
 )

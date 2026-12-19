@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import "../src/mhd-card";
 import { item, mount, snap } from "./helpers";
 
@@ -84,5 +84,27 @@ describe("nachschub-mhd-card", () => {
     hass.sub(snap([item({ id: "d", name: "Reis" })]));
     await el.updateComplete;
     expect(q(el, "[data-empty]")).toBeTruthy();
+  });
+
+  it("one row per batch; editing a batch sends the changed batch list", async () => {
+    const { el, hass } = await mount("nachschub-mhd-card");
+    hass.sub(
+      snap([
+        item({
+          id: "s", name: "Rumpsteak", bestand: 3, mhd: iso(1),
+          chargen: [{ mhd: iso(1), menge: 2 }, { mhd: iso(5), menge: 1 }, { mhd: null, menge: 0 }],
+        } as any),
+      ]),
+    );
+    await el.updateComplete;
+    const rows = [...el.shadowRoot.querySelectorAll("[data-row]")] as HTMLElement[];
+    expect(rows.length).toBe(2);
+    expect(rows[0].textContent).toContain("2 ×");
+    rows[1].click();
+    await el.updateComplete;
+    (el.shadowRoot.querySelector("[data-remove]") as HTMLElement).click();
+    await vi.waitFor(() => expect(hass.callWS).toHaveBeenCalledWith(
+      expect.objectContaining({ service: "update_item", service_data: expect.objectContaining({ item_id: "s", chargen: expect.arrayContaining([{ mhd: null, menge: 1 }]) }) }),
+    ));
   });
 });

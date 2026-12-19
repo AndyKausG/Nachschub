@@ -14,7 +14,7 @@ export class NachschubMhdCard extends NachschubBase {
     _edit: { state: true },
     _date: { state: true },
   };
-  declare protected _edit?: Item;
+  declare protected _edit?: { item: Item; mhd: string };
   declare protected _date: string;
 
   constructor() {
@@ -22,16 +22,23 @@ export class NachschubMhdCard extends NachschubBase {
     this._date = "";
   }
 
-  private _open(item: Item) {
-    this._edit = item;
-    this._date = item.mhd ?? isoDate(addDays(new Date(), 7));
+  private _open(item: Item, mhd: string) {
+    this._edit = { item, mhd };
+    this._date = mhd;
   }
 
+  /** Change or clear the date of one batch (old data without batches: the item's date). */
   private async _save(mhd: string | null) {
-    const it = this._edit;
-    if (!it) return;
+    const e = this._edit;
+    if (!e) return;
     this._edit = undefined;
-    await this.run(() => this.api!.updateItem(it.id, { mhd }));
+    const { item } = e;
+    if (item.chargen?.length) {
+      const chargen = item.chargen.map((b) => (b.mhd === e.mhd ? { ...b, mhd } : b));
+      await this.run(() => this.api!.updateItem(item.id, { chargen }));
+    } else {
+      await this.run(() => this.api!.updateItem(item.id, { mhd }));
+    }
   }
 
   updated() {
@@ -43,12 +50,20 @@ export class NachschubMhdCard extends NachschubBase {
     return this.hasAttribute("hidden") ? 0 : 3;
   }
 
-  private _rows(): Item[] {
+  /** One row per dated batch (items without batches: one row for their date). */
+  private _rows(): Array<{ item: Item; mhd: string; menge: number }> {
     const limit = this._config.tage ?? 7;
     return (this._snap?.items ?? [])
-      .filter((i) => i.status === "aktiv" && i.mhd)
-      .filter((i) => limit === undefined || daysUntil(i.mhd!) <= limit)
-      .sort((a, b) => a.mhd!.localeCompare(b.mhd!));
+      .filter((i) => i.status === "aktiv")
+      .flatMap((i) =>
+        i.chargen?.length
+          ? i.chargen.filter((b) => b.mhd).map((b) => ({ item: i, mhd: b.mhd!, menge: b.menge }))
+          : i.mhd
+            ? [{ item: i, mhd: i.mhd, menge: i.bestand }]
+            : [],
+      )
+      .filter((r) => limit === undefined || daysUntil(r.mhd) <= limit)
+      .sort((a, b) => a.mhd.localeCompare(b.mhd));
   }
 
   private _level(days: number): "red" | "yellow" | "ok" {
@@ -73,12 +88,13 @@ export class NachschubMhdCard extends NachschubBase {
       ${this._error ? html`<div class="error">${t("action_failed", lang)}: ${this._error}</div>` : nothing}
       <div class="list">
         ${rows.length === 0 && this._snap ? html`<div class="empty" data-empty>${t("mhd_empty", lang)}</div>` : nothing}
-        ${rows.map((i) => {
-          const d = daysUntil(i.mhd!);
-          return html`<button class="row ${this._level(d)}" data-row=${i.id} @click=${() => this._open(i)}>
+        ${rows.map((r) => {
+          const i = r.item;
+          const d = daysUntil(r.mhd);
+          return html`<button class="row ${this._level(d)}" data-row=${i.id} data-batch=${r.mhd} @click=${() => this._open(i, r.mhd)}>
             ${thumb(i, this.photoOf(i), 44)}
             <span class="txt"><span class="nm">${i.name}</span>
-              <span class="sub">${shortDate(parseIso(i.mhd!), lang)} · ${i.bestand} / ${i.soll}</span></span>
+              <span class="sub">${shortDate(parseIso(r.mhd), lang)} · ${i.chargen && i.chargen.length > 1 ? `${r.menge} ×` : `${i.bestand} / ${i.soll}`}</span></span>
             <span class="when">${this._when(d)}</span></button>`;
         })}
       </div>
@@ -88,7 +104,7 @@ export class NachschubMhdCard extends NachschubBase {
 
   private _sheet() {
     const lang = this.lang;
-    const it = this._edit!;
+    const it = this._edit!.item;
     return html`<nachschub-sheet @close=${() => (this._edit = undefined)}>
       <div class="edit">
         <div class="sheet-head">${thumb(it, this.photoOf(it), 52)}<div class="nm big">${it.name}</div></div>

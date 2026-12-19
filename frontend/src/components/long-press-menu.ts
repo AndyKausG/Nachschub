@@ -1,7 +1,7 @@
 import { css, html, LitElement, nothing } from "lit";
 import { renderSymbol } from "../symbols";
 import { t } from "../i18n";
-import { mhdBadge } from "../mhd";
+import { mhdBadge, parseIso, shortDate } from "../mhd";
 import { resizeImage } from "../photos";
 import { baseStyles } from "../styles";
 import { DEFAULT_SYMBOLS, thumb, uiStyles } from "../ui";
@@ -291,6 +291,17 @@ export class NachschubItemMenu extends LitElement {
         : nothing}</div>`;
   }
 
+  /** Read-only list of batches ("2 × Mi 23.12. · 1 × So 27.12."); dates change in the MHD card. */
+  private _batches(i: Item) {
+    const dated = (i.chargen ?? []).filter((b) => b.mhd);
+    if (dated.length === 0) return nothing;
+    const lang = this.lang;
+    const text = (i.chargen ?? [])
+      .map((b) => `${b.menge} × ${b.mhd ? shortDate(parseIso(b.mhd), lang) : t("no_date", lang)}`)
+      .join(" · ");
+    return html`<div class="mrow" data-batches><span class="ttl">${t("batches", lang)}</span><span class="val">${text}</span></div>`;
+  }
+
   private _row(action: Editor, label: string, value: string) {
     return html`<button class="mrow link" data-action=${action} @click=${() => this._open(action)}>
       <span class="ttl">${label}</span><span class="val">${value} ›</span></button>`;
@@ -316,6 +327,7 @@ export class NachschubItemMenu extends LitElement {
                     @change=${(e: CustomEvent<number>) => this._setStockSoon(e.detail)}></nachschub-stepper>
                 </div>
               </div>
+              ${this._batches(i)}
               ${this._row("target", t("target", lang), String(i.soll))}
               ${this._row("stores", t("stores", lang), i.laeden.join(", ") || t("stores_hint", lang))}
               ${this._row("shelf_life", t("shelf_life", lang), i.verderblich ? t("days_n", lang, { n: i.haltbarkeit_tage ?? "?" }) : "–")}

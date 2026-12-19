@@ -369,6 +369,24 @@ class NachschubData:
                     )
                     changed.mhd = chargen.earliest(changed.chargen)
                     continue
+                elif key == "chargen":
+                    batches = [
+                        {"mhd": b.get("mhd") or None, "menge": int(b["menge"])}
+                        for b in value
+                    ]
+                    for b in batches:
+                        if b["menge"] < 0:
+                            raise _error("invalid_amount")
+                        if b["mhd"] is not None:
+                            try:
+                                date.fromisoformat(b["mhd"])
+                            except ValueError as err:
+                                raise _error("invalid_mhd") from err
+                    changed.chargen = chargen.fit(
+                        chargen.normalize(batches), changed.bestand
+                    )
+                    changed.mhd = chargen.earliest(changed.chargen)
+                    continue
                 elif key == "korb_mhd":
                     value = value or None
                 setattr(changed, key, value)

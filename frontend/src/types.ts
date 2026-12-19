@@ -83,4 +83,5 @@ export interface ItemFields {
   gebinde?: number;
   kategorie?: string | null;
   korb_mhd?: string | null;
+  chargen?: Array<{ mhd: string | null; menge: number }>;
 }

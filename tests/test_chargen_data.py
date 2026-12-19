@@ -164,3 +164,30 @@ async def test_invalid_dates_are_rejected(hass, data):  # noqa: F811
         await call(hass, "put_in_basket", item_id=sid, menge=1, mhd="morgen")
     with pytest.raises(ServiceValidationError):
         await call(hass, "update_item", item_id=sid, mhd="31.12.")
+
+
+async def test_update_chargen_replaces_the_batches(hass, data):  # noqa: F811
+    sid = await steak(hass)
+    await call(hass, "put_in_basket", item_id=sid, menge=3, mhd="2026-12-25")
+    await call(hass, "finish_shopping")
+    await call(
+        hass,
+        "update_item",
+        item_id=sid,
+        chargen=[{"mhd": "2026-12-26", "menge": 1}, {"mhd": "2026-12-25", "menge": 2}],
+    )
+    item = data.get(sid)
+    assert chargen(item) == [("2026-12-25", 2), ("2026-12-26", 1)]
+    assert item.mhd == "2026-12-25"
+    # never more pieces in batches than in stock
+    await call(
+        hass, "update_item", item_id=sid, chargen=[{"mhd": "2026-12-25", "menge": 9}]
+    )
+    assert chargen(data.get(sid)) == [("2026-12-25", 3)]
+    import pytest
+    from homeassistant.exceptions import ServiceValidationError
+
+    with pytest.raises(ServiceValidationError):
+        await call(
+            hass, "update_item", item_id=sid, chargen=[{"mhd": "bald", "menge": 1}]
+        )
