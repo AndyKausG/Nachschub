@@ -3,7 +3,7 @@ import { renderSymbol } from "../symbols";
 import type { BarcodeLookup } from "../api";
 import { isValidEan } from "../format";
 import { t } from "../i18n";
-import { scanBarcode } from "../scan";
+import { scanBarcode, type Gs1 } from "../scan";
 import { baseStyles } from "../styles";
 import type { Item } from "../types";
 import "./artikel-form";
@@ -33,6 +33,7 @@ export class NachschubScanFlow extends LitElement {
   declare mode: "add" | "buy";
   declare _step: Step;
   declare _ean: string;
+  private _gs1?: Gs1;
   declare _lookup?: BarcodeLookup;
   declare _err: string;
   declare _filter: string;
@@ -72,6 +73,7 @@ export class NachschubScanFlow extends LitElement {
       return;
     }
     this._ean = res.code;
+    this._gs1 = res.gs1;
     await this._doLookup();
   }
 
@@ -87,6 +89,7 @@ export class NachschubScanFlow extends LitElement {
       this._lookup = await this.api.lookupBarcode(this._ean);
       const known = this._lookup?.known_item_id;
       if (known && this.mode === "buy") {
+        this._announce();
         this.dispatchEvent(new CustomEvent("item-scanned", { detail: known, bubbles: true, composed: true }));
         this._close();
         return;
@@ -125,10 +128,16 @@ export class NachschubScanFlow extends LitElement {
     }
   }
 
+  /** Extra data from a GS1 label (best-before date, weight, price) for the receiver. */
+  private _announce() {
+    if (this._gs1) this.dispatchEvent(new CustomEvent("scan-info", { detail: this._gs1, bubbles: true, composed: true }));
+  }
+
   private async _assignTo(id: string) {
     try {
       await this.api.addEan(id, this._ean);
       if (this.mode === "buy") {
+        this._announce();
         this.dispatchEvent(new CustomEvent("item-scanned", { detail: id, bubbles: true, composed: true }));
       }
       this._close();

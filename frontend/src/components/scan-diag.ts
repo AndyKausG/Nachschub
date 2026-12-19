@@ -1,7 +1,7 @@
 import { css, html, LitElement } from "lit";
 import { isValidEan } from "../format";
 import { t } from "../i18n";
-import { extractGtin, getLastScan, scanBarcode, scanEnv } from "../scan";
+import { extractGtin, getLastScan, parseGs1, scanBarcode, scanEnv } from "../scan";
 import { baseStyles } from "../styles";
 import { uiStyles } from "../ui";
 
@@ -16,7 +16,12 @@ export function expectedCheck(code: string): string {
 /** Plain-text report about one scanned/typed code. Exported for tests. */
 export function analyse(input: string): string[] {
   const gtin = extractGtin(input);
-  const lines0: string[] = gtin ? [`GS1-Link/QR erkannt: Text "${input}" → EAN ${gtin}`] : [];
+  const g = parseGs1(input);
+  const lines0: string[] = gtin ? [`GS1-Daten erkannt → EAN ${gtin}`] : [];
+  if (g?.mhd) lines0.push(`  MHD: ${g.mhd}`);
+  if (g?.kg !== undefined) lines0.push(`  Gewicht: ${g.kg} kg`);
+  if (g?.preis !== undefined) lines0.push(`  Preis: ${g.preis.toFixed(2)}`);
+  if (g?.charge) lines0.push(`  Charge: ${g.charge}`);
   const code = gtin ?? input;
   const digits = /^\d+$/.test(code);
   const lines = [

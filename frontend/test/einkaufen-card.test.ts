@@ -329,6 +329,23 @@ describe("nachschub-einkaufen-card", () => {
       return { el, hass };
     }
 
+    it("scanned GS1 label with best-before date sets it without asking", async () => {
+      const { el, hass } = await mount("nachschub-einkaufen-card");
+      await push(el, hass, snap([item({ id: "a", name: "Rumpsteak", bestand: 0, verderblich: true, haltbarkeit_tage: 2 })]));
+      (q(el, "[data-scan-buy]") as HTMLElement).click();
+      await el.updateComplete;
+      const flow = q(el, "nachschub-scan-flow") as any;
+      flow.dispatchEvent(new CustomEvent("scan-info", { detail: { gtin: "4306528140072", mhd: "2026-12-29" }, bubbles: true, composed: true }));
+      flow.dispatchEvent(new CustomEvent("item-scanned", { detail: "a", bubbles: true, composed: true }));
+      await vi.advanceTimersByTimeAsync(50);
+      expect(hass.callWS).toHaveBeenCalledWith(
+        expect.objectContaining({ service: "update_item", service_data: expect.objectContaining({ item_id: "a", mhd: "2026-12-29" }) }),
+      );
+      await el.updateComplete;
+      expect(q(el, "nachschub-sheet")).toBeNull();
+      expect(q(el, "[data-toast]").textContent).toContain("MHD");
+    });
+
     it("missing item is ticked off", async () => {
       const { el, hass } = await scanned([item({ id: "a", name: "Käse", bestand: 0 })], {}, "a");
       expect(hass.callService).toHaveBeenCalledWith("nachschub", "put_in_basket", { item_id: "a" });

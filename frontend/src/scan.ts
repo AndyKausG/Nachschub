@@ -1,7 +1,7 @@
 import { isValidEan } from "./format";
 
 export type ScanResult =
-  | { status: "ok"; code: string; raw?: string }
+  | { status: "ok"; code: string; raw?: string; gs1?: Gs1 }
   | { status: "cancelled" }
   | { status: "unavailable" };
 
@@ -17,29 +17,94 @@ interface ExternalBus {
   addCommandHandler(handler: (msg: any) => boolean | void): void;
 }
 
-/** GS1 data in a scan (Digital Link URL or element string): the EAN/GTIN, else null. */
-export function extractGtin(raw: string): string | null {
+export interface Gs1 {
+  gtin: string;
+  /** best-before / use-by date, ISO yyyy-mm-dd (AI 15 or 17) */
+  mhd?: string;
+  /** net weight in kg (AI 310n) */
+  kg?: number;
+  /** price payable (AI 392n) */
+  preis?: number;
+  charge?: string;
+}
+
+/** YYMMDD → ISO date; day 00 means the last day of the month. */
+function gs1Date(v: string): string | undefined {
+  if (!/^\d{6}$/.test(v)) return undefined;
+  const y = 2000 + Number(v.slice(0, 2));
+  const m = Number(v.slice(2, 4));
+  let d = Number(v.slice(4, 6));
+  if (m < 1 || m > 12) return undefined;
+  if (d === 0) d = new Date(y, m, 0).getDate();
+  return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+}
+
+const dec = (digits: string, n: number) => Number(digits) / 10 ** n;
+
+/** Element string without separators: fixed-length AIs, then price (AI 392n) as the tail. */
+function parseElements(s: string): Partial<Gs1> & { gtin?: string } {
+  const out: Partial<Gs1> & { gtin?: string } = {};
+  let p = 0;
+  while (p < s.length) {
+    const ai2 = s.slice(p, p + 2);
+    const ai4 = s.slice(p, p + 4);
+    if (ai2 === "01" || ai2 === "02") {
+      out.gtin ??= s.slice(p + 2, p + 16);
+      p += 16;
+    } else if (ai2 === "15" || ai2 === "17" || ai2 === "11" || ai2 === "13") {
+      const d = gs1Date(s.slice(p + 2, p + 8));
+      if (ai2 === "15" || ai2 === "17") out.mhd = d ?? out.mhd;
+      p += 8;
+    } else if (/^310\d$/.test(ai4)) {
+      out.kg = dec(s.slice(p + 4, p + 10), Number(ai4[3]));
+      p += 10;
+    } else if (/^392\d$/.test(ai4)) {
+      out.preis = dec(s.slice(p + 4), Number(ai4[3]));
+      break;
+    } else if (ai2 === "10") {
+      out.charge = s.slice(p + 2);
+      break;
+    } else {
+      break;
+    }
+  }
+  return out;
+}
+
+/** GS1 data in a scan (Digital Link URL or element string); null if there is none. */
+export function parseGs1(raw: string): Gs1 | null {
   const s = raw.trim();
   // plain digits are an EAN as they are; only a 16+ digit string starting with AI 01 is unwrapped
   if (!s || (/^\d+$/.test(s) && !(s.length >= 16 && s.startsWith("01")))) return null;
-  let gtin: string | null | undefined;
+  let found: Partial<Gs1> & { gtin?: string } = {};
   try {
     const u = new URL(s);
-    gtin = u.searchParams.get("01") ?? u.pathname.match(/\/01\/(\d{8,14})(?:\/|$)/)?.[1];
+    const q = u.searchParams;
+    const path = u.pathname.match(/\/01\/(\d{8,14})(?:\/|$)/)?.[1];
+    found = {
+      gtin: q.get("01") ?? path ?? undefined,
+      mhd: gs1Date(q.get("15") ?? q.get("17") ?? ""),
+      charge: q.get("10") ?? undefined,
+    };
   } catch {
-    /* not a URL */
+    const plain = s.replace(/\((\d{2,4})\)/g, "$1");
+    if (/^01\d{14}/.test(plain)) found = parseElements(plain);
   }
-  if (!gtin) gtin = s.match(/^\(?01\)?(\d{14})(?!\d)/)?.[1];
+  const gtin = found.gtin;
   if (!gtin || !/^\d{8,14}$/.test(gtin)) return null;
   const ean = gtin.length === 14 && gtin[0] === "0" ? gtin.slice(1) : gtin;
-  return isValidEan(ean) ? ean : null;
+  if (!isValidEan(ean)) return null;
+  return { ...found, gtin: ean } as Gs1;
 }
 
-/** The code to use plus the raw text when it was unwrapped from a GS1 link. */
-function resolveCode(raw: string): { code: string; raw?: string } {
+/** The EAN inside a GS1 scan, else null. */
+export const extractGtin = (raw: string): string | null => parseGs1(raw)?.gtin ?? null;
+
+/** The code to use plus raw text and GS1 data when it was unwrapped. */
+function resolveCode(raw: string): { code: string; raw?: string; gs1?: Gs1 } {
   const code = raw.trim();
-  const gtin = extractGtin(code);
-  return gtin ? { code: gtin, raw: code } : { code };
+  const gs1 = parseGs1(code);
+  return gs1 ? { code: gs1.gtin, raw: code, gs1 } : { code };
 }
 
 export interface LastScan {

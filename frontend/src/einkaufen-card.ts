@@ -4,6 +4,7 @@ import "./components/artikel-form";
 import "./components/press";
 import "./components/scan-diag";
 import "./components/scan-flow";
+import type { Gs1 } from "./scan";
 import { groups } from "./format";
 import { t } from "./i18n";
 import { addDays, daysUntil, isoDate, mhdBadge, shortDate } from "./mhd";
@@ -92,10 +93,15 @@ export class NachschubEinkaufenCard extends NachschubBase {
     return !this._store || i.laeden.length === 0 || i.laeden.includes(this._store);
   }
 
-  private async _bought(item: Item, menge?: number) {
+  /** Best-before date read from a GS1 label; used instead of asking. */
+  private _scanInfo?: Gs1;
+
+  private async _bought(item: Item, menge?: number, mhd?: string) {
     if (!this._connected) return;
     const ok = await this.run(() => this.api!.putInBasket(item.id, menge));
-    if (ok && (item.verderblich || item.haltbarkeit_tage !== null)) {
+    if (ok && mhd) {
+      await this.run(() => this.api!.updateItem(item.id, { mhd }));
+    } else if (ok && (item.verderblich || item.haltbarkeit_tage !== null)) {
       const days = item.haltbarkeit_tage ?? 5;
       this._mhd = { item, days, date: isoDate(addDays(new Date(), days)) };
     }
@@ -122,8 +128,11 @@ export class NachschubEinkaufenCard extends NachschubBase {
     const home = t("toast_home", lang, { a: item.bestand, b: item.soll });
     if (this._snap?.basket.includes(id)) return this._say(`${t("toast_in_basket", lang, { name })} · ${home}`);
     if (!this._snap?.missing.includes(id)) return this._say(`${t("toast_not_missing", lang, { name })} · ${home}`, id);
-    await this._bought(item);
-    this._say(`${t("toast_bought", lang, { name })} · ${home}`);
+    const info = this._scanInfo;
+    this._scanInfo = undefined;
+    await this._bought(item, undefined, info?.mhd);
+    const mhdNote = info?.mhd ? ` · MHD ${shortDate(new Date(info.mhd + "T00:00"), lang)}` : "";
+    this._say(`${t("toast_bought", lang, { name })} · ${home}${mhdNote}`);
   }
 
   /** Search hit or quick pick: into the basket, with undo. */
@@ -409,6 +418,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
               @close=${() => { this._view = "list"; this._fromSearch = false; this._prefill = undefined; }}></nachschub-artikel-form>`
           : this._view === "scanbuy"
             ? html`<nachschub-scan-flow .api=${this.api} .lang=${lang} .items=${snap?.items ?? []} .shops=${shops} mode="buy"
+                @scan-info=${(e: CustomEvent<Gs1>) => (this._scanInfo = e.detail)}
                 @item-scanned=${(e: CustomEvent<string>) => void this._scanned(e.detail)}
                 @close=${() => (this._view = "list")}></nachschub-scan-flow>`
           : this._view === "scan"

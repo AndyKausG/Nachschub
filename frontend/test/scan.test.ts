@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { extractGtin, getLastScan, scanBarcode, scanEnv } from "../src/scan";
+import { extractGtin, getLastScan, parseGs1, scanBarcode, scanEnv } from "../src/scan";
 
 function appHass(flag?: number) {
   const handlers: Array<(m: any) => boolean | void> = [];
@@ -41,7 +41,23 @@ describe("scanBarcode", () => {
     const p = scanBarcode(hass, opts);
     const url = "https://kauf.land/t1?01=4306528140072&10=0057642242#f";
     emit({ command: "bar_code/scan_result", payload: { rawValue: url, format: "qr_code" } });
-    expect(await p).toEqual({ status: "ok", code: "4306528140072", raw: url });
+    expect(await p).toMatchObject({ status: "ok", code: "4306528140072", raw: url });
+  });
+
+  it("parseGs1: Kaufland PDF417 element string (EAN, best-before, weight, price)", async () => {
+    const raw = "010430652814007217261229310300033239220696";
+    expect(parseGs1(raw)).toEqual({ gtin: "4306528140072", mhd: "2026-12-29", kg: 0.332, preis: 6.96 });
+    const { hass, emit } = appHass(1);
+    const p = scanBarcode(hass, opts);
+    emit({ command: "bar_code/scan_result", payload: { rawValue: raw, format: "pdf417" } });
+    const res: any = await p;
+    expect(res.code).toBe("4306528140072");
+    expect(res.gs1.mhd).toBe("2026-12-29");
+  });
+
+  it("parseGs1: day 00 = last day of month, link with best-before", () => {
+    expect(parseGs1("(01)04306528140072(15)270200")?.mhd).toBe("2027-02-28");
+    expect(parseGs1("https://x.example/?01=4306528140072&15=261231&10=A1")).toMatchObject({ mhd: "2026-12-31", charge: "A1" });
   });
 
   it("extractGtin: link forms, element strings, GTIN-14, rejects garbage", () => {

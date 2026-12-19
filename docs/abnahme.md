@@ -33,7 +33,7 @@ Stand: Entwicklung gegen `homeassistant 2026.2.3` (neueste auf PyPI in der Entwi
 - **Zuletzt gekauft:** Feld `gekauft` neu, wird erst bei „Einkauf beenden“ gesetzt; bis zum nächsten Einkauf ist die Schnellauswahl leer.
 - **Einkaufen auf dem Handy** (Suche, −/+ im Korb, Leerzustand): nur Demo-Screenshots (390 px) und Tests, nicht auf dem iPhone bestätigt.
 - **Veraltete Anzeige auf dem Handy:** Nach HACS-Update HA neu starten und in der Companion App den Frontend-Cache leeren (sonst läuft altes JS).
-- **QR-Etiketten (Kaufland Frischetheke, GS1 Digital Link):** Der Scan liefert eine URL mit `01=<GTIN>`; Nachschub nimmt daraus die EAN (Test mit einem echten Etikett, Charge `10=` wird ignoriert). Auf dem Gerät nach dem Update mit dem Steak zu bestätigen.
+- **QR-Etiketten (Kaufland Frischetheke, GS1 Digital Link):** Der Scan liefert eine URL mit `01=<GTIN>`; Nachschub nimmt daraus die EAN (Test mit einem echten Etikett, Charge `10=` wird ignoriert). Zusätzlich PDF417 (`01…17…3103…392n…`): EAN, MHD, Gewicht, Preis; MHD wird beim Einkaufsscan übernommen. Auf dem Gerät nach dem Update mit dem Steak zu bestätigen.
 - **Scanner-Schließen** (`bar_code/close` nach Treffer): per Test belegt, auf dem iPhone noch zu bestätigen.
 
 ## Mockup-Umfang (Stand jetzt)

@@ -23,7 +23,7 @@ describe("scan diagnosis", () => {
 
   it("analyse unwraps a GS1 link first", () => {
     const out = analyse("https://kauf.land/t1?01=4306528140072&10=0057642242#f").join("\n");
-    expect(out).toContain("GS1-Link/QR erkannt");
+    expect(out).toContain("GS1-Daten erkannt");
     expect(out).toContain("→ gültig");
   });
 
