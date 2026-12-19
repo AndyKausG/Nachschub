@@ -141,8 +141,8 @@ async def test_gebinde_restock_in_whole_packs(hass, data):  # noqa: F811
     item_id = res["id"]
     await data.async_apply(item_id, "consume", 5, "t")  # 6 -> 1
     await data.async_apply(item_id, "restock", None, "t")
-    # missing 5 -> 2 packs of 3 -> 7
-    assert data.get(item_id).bestand == 7
+    # one pack of 3 is bought, regardless of the target
+    assert data.get(item_id).bestand == 4
 
 
 async def test_gebinde_restock_min_one_pack(hass, data):  # noqa: F811

@@ -57,20 +57,27 @@ describe("nachschub-einkaufen-card", () => {
     expect(hass.callService).toHaveBeenCalledWith("nachschub", "restock", { item_id: "a", menge: 10 });
   });
 
-  it("multi-pack: shows packs and buys whole packs via the amount sheet", async () => {
+  it("multi-pack: the check buys exactly one pack", async () => {
+    const { el, hass } = await mount("nachschub-einkaufen-card");
+    await push(el, hass, snap([item({ id: "m", name: "Mais", bestand: 1, soll: 6, schwelle: 1, gebinde: 3 })]));
+    tap(q(el, '[data-row="m"] nachschub-press'));
+    expect(hass.callService).toHaveBeenCalledWith("nachschub", "restock", { item_id: "m" });
+  });
+
+  it("multi-pack: one pack by default, more via the amount sheet", async () => {
     const { el, hass } = await mount("nachschub-einkaufen-card");
     const pack = [item({ id: "m", name: "Gemüsemais", bestand: 1, soll: 6, schwelle: 1, gebinde: 3 })];
     await push(el, hass, snap(pack));
-    expect(q(el, '[data-row="m"] .qty').textContent).toBe("2");
-    expect(q(el, '[data-row="m"] .sub').textContent).toContain("2 Packung(en) à 3");
+    expect(q(el, '[data-row="m"] .qty').textContent).toBe("1");
+    expect(q(el, '[data-row="m"] .sub').textContent).toContain("1 Packung(en) à 3");
     longPress(q(el, '[data-row="m"] nachschub-press'));
     await el.updateComplete;
     const stepper: any = q(el, ".amount nachschub-stepper");
-    expect(stepper.value).toBe(2);
+    expect(stepper.value).toBe(1);
     stepper.shadowRoot.querySelector("[data-plus]").click();
     await el.updateComplete;
     (q(el, ".amount [data-save]") as HTMLElement).click();
-    expect(hass.callService).toHaveBeenCalledWith("nachschub", "restock", { item_id: "m", menge: 10 });
+    expect(hass.callService).toHaveBeenCalledWith("nachschub", "restock", { item_id: "m", menge: 7 });
   });
 
   it("tapping a basket entry undoes the matching purchase", async () => {

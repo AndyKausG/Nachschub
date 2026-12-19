@@ -3,7 +3,7 @@
  * Copyright 2019 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const j = globalThis, _t = j.ShadowRoot && (j.ShadyCSS === void 0 || j.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, gt = Symbol(), xt = /* @__PURE__ */ new WeakMap();
+const j = globalThis, _t = j.ShadowRoot && (j.ShadyCSS === void 0 || j.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, gt = Symbol(), kt = /* @__PURE__ */ new WeakMap();
 let Ht = class {
   constructor(t, e, s) {
     if (this._$cssResult$ = !0, s !== gt) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
@@ -14,7 +14,7 @@ let Ht = class {
     const e = this.t;
     if (_t && t === void 0) {
       const s = e !== void 0 && e.length === 1;
-      s && (t = xt.get(e)), t === void 0 && ((this.o = t = new CSSStyleSheet()).replaceSync(this.cssText), s && xt.set(e, t));
+      s && (t = kt.get(e)), t === void 0 && ((this.o = t = new CSSStyleSheet()).replaceSync(this.cssText), s && kt.set(e, t));
     }
     return t;
   }
@@ -35,7 +35,7 @@ const Qt = (a) => new Ht(typeof a == "string" ? a : a + "", void 0, gt), b = (a,
     const s = document.createElement("style"), i = j.litNonce;
     i !== void 0 && s.setAttribute("nonce", i), s.textContent = e.cssText, a.appendChild(s);
   }
-}, kt = _t ? (a) => a : (a) => a instanceof CSSStyleSheet ? ((t) => {
+}, xt = _t ? (a) => a : (a) => a instanceof CSSStyleSheet ? ((t) => {
   let e = "";
   for (const s of t.cssRules) e += s.cssText;
   return Qt(e);
@@ -45,7 +45,7 @@ const Qt = (a) => new Ht(typeof a == "string" ? a : a + "", void 0, gt), b = (a,
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { is: ee, defineProperty: se, getOwnPropertyDescriptor: ie, getOwnPropertyNames: ne, getOwnPropertySymbols: ae, getPrototypeOf: oe } = Object, x = globalThis, wt = x.trustedTypes, re = wt ? wt.emptyScript : "", tt = x.reactiveElementPolyfillSupport, L = (a, t) => a, nt = { toAttribute(a, t) {
+const { is: ee, defineProperty: se, getOwnPropertyDescriptor: ie, getOwnPropertyNames: ne, getOwnPropertySymbols: ae, getPrototypeOf: oe } = Object, k = globalThis, wt = k.trustedTypes, re = wt ? wt.emptyScript : "", tt = k.reactiveElementPolyfillSupport, L = (a, t) => a, nt = { toAttribute(a, t) {
   switch (t) {
     case Boolean:
       a = a ? re : null;
@@ -74,7 +74,7 @@ const { is: ee, defineProperty: se, getOwnPropertyDescriptor: ie, getOwnProperty
   }
   return e;
 } }, Rt = (a, t) => !ee(a, t), yt = { attribute: !0, type: String, converter: nt, reflect: !1, useDefault: !1, hasChanged: Rt };
-Symbol.metadata ?? (Symbol.metadata = Symbol("metadata")), x.litPropertyMetadata ?? (x.litPropertyMetadata = /* @__PURE__ */ new WeakMap());
+Symbol.metadata ?? (Symbol.metadata = Symbol("metadata")), k.litPropertyMetadata ?? (k.litPropertyMetadata = /* @__PURE__ */ new WeakMap());
 let C = class extends HTMLElement {
   static addInitializer(t) {
     this._$Ei(), (this.l ?? (this.l = [])).push(t);
@@ -129,8 +129,8 @@ let C = class extends HTMLElement {
     const e = [];
     if (Array.isArray(t)) {
       const s = new Set(t.flat(1 / 0).reverse());
-      for (const i of s) e.unshift(kt(i));
-    } else t !== void 0 && e.push(kt(t));
+      for (const i of s) e.unshift(xt(i));
+    } else t !== void 0 && e.push(xt(t));
     return e;
   }
   static _$Eu(t, e) {
@@ -278,14 +278,14 @@ let C = class extends HTMLElement {
   firstUpdated(t) {
   }
 };
-C.elementStyles = [], C.shadowRootOptions = { mode: "open" }, C[L("elementProperties")] = /* @__PURE__ */ new Map(), C[L("finalized")] = /* @__PURE__ */ new Map(), tt == null || tt({ ReactiveElement: C }), (x.reactiveElementVersions ?? (x.reactiveElementVersions = [])).push("2.1.2");
+C.elementStyles = [], C.shadowRootOptions = { mode: "open" }, C[L("elementProperties")] = /* @__PURE__ */ new Map(), C[L("finalized")] = /* @__PURE__ */ new Map(), tt == null || tt({ ReactiveElement: C }), (k.reactiveElementVersions ?? (k.reactiveElementVersions = [])).push("2.1.2");
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
 const O = globalThis, St = (a) => a, q = O.trustedTypes, Et = q ? q.createPolicy("lit-html", { createHTML: (a) => a }) : void 0, jt = "$lit$", $ = `lit$${Math.random().toFixed(9).slice(2)}$`, Ft = "?" + $, ce = `<${Ft}>`, E = document, D = () => E.createComment(""), N = (a) => a === null || typeof a != "object" && typeof a != "function", bt = Array.isArray, le = (a) => bt(a) || typeof (a == null ? void 0 : a[Symbol.iterator]) == "function", et = `[ 	
-\f\r]`, P = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, At = /-->/g, Ct = />/g, k = RegExp(`>|${et}(?:([^\\s"'>=/]+)(${et}*=${et}*(?:[^ 	
+\f\r]`, P = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, At = /-->/g, Ct = />/g, x = RegExp(`>|${et}(?:([^\\s"'>=/]+)(${et}*=${et}*(?:[^ 	
 \f\r"'\`<>=]|("|')|))|$)`, "g"), zt = /'/g, Tt = /"/g, qt = /^(?:script|style|textarea|title)$/i, he = (a) => (t, ...e) => ({ _$litType$: a, strings: t, values: e }), l = he(1), A = Symbol.for("lit-noChange"), d = Symbol.for("lit-nothing"), Mt = /* @__PURE__ */ new WeakMap(), y = E.createTreeWalker(E, 129);
 function Vt(a, t) {
   if (!bt(a) || !a.hasOwnProperty("raw")) throw Error("invalid template strings array");
@@ -297,8 +297,8 @@ const de = (a, t) => {
   for (let p = 0; p < e; p++) {
     const c = a[p];
     let h, m, u = -1, _ = 0;
-    for (; _ < c.length && (r.lastIndex = _, m = r.exec(c), m !== null); ) _ = r.lastIndex, r === P ? m[1] === "!--" ? r = At : m[1] !== void 0 ? r = Ct : m[2] !== void 0 ? (qt.test(m[2]) && (i = RegExp("</" + m[2], "g")), r = k) : m[3] !== void 0 && (r = k) : r === k ? m[0] === ">" ? (r = i ?? P, u = -1) : m[1] === void 0 ? u = -2 : (u = r.lastIndex - m[2].length, h = m[1], r = m[3] === void 0 ? k : m[3] === '"' ? Tt : zt) : r === Tt || r === zt ? r = k : r === At || r === Ct ? r = P : (r = k, i = void 0);
-    const f = r === k && a[p + 1].startsWith("/>") ? " " : "";
+    for (; _ < c.length && (r.lastIndex = _, m = r.exec(c), m !== null); ) _ = r.lastIndex, r === P ? m[1] === "!--" ? r = At : m[1] !== void 0 ? r = Ct : m[2] !== void 0 ? (qt.test(m[2]) && (i = RegExp("</" + m[2], "g")), r = x) : m[3] !== void 0 && (r = x) : r === x ? m[0] === ">" ? (r = i ?? P, u = -1) : m[1] === void 0 ? u = -2 : (u = r.lastIndex - m[2].length, h = m[1], r = m[3] === void 0 ? x : m[3] === '"' ? Tt : zt) : r === Tt || r === zt ? r = x : r === At || r === Ct ? r = P : (r = x, i = void 0);
+    const f = r === x && a[p + 1].startsWith("/>") ? " " : "";
     n += r === P ? c + ce : u >= 0 ? (s.push(h), c.slice(0, u) + jt + c.slice(u) + $ + f) : c + $ + (u === -2 ? p : f);
   }
   return [Vt(a, n + (a[e] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), s];
@@ -774,7 +774,7 @@ const ve = {
   new_group: "Neue Gruppe",
   new_symbol: "Eigenes Symbol",
   pack_size: "Stück je Packung",
-  pack_hint: "Sollmenge und Bestand zählen Einzelstücke. Bei einer 3er-Packung Konserven: 3.",
+  pack_hint: "Bestand zählt Einzelstücke, gekauft wird packungsweise: der Haken bucht eine Packung (z. B. +3 bei 3er-Pack Konserven).",
   pack_of: "{n} Packung(en) à {g}",
   add: "Hinzufügen",
   all: "Alle",
@@ -894,7 +894,7 @@ const ve = {
   new_group: "New group",
   new_symbol: "Custom symbol",
   pack_size: "Pieces per pack",
-  pack_hint: "Target and stock count single pieces. For a 3-pack of cans: 3.",
+  pack_hint: "Stock counts single pieces, buying is by pack: the check adds one pack (e.g. +3 for a 3-pack of cans).",
   pack_of: "{n} pack(s) of {g}",
   add: "Add",
   all: "All",
@@ -990,20 +990,20 @@ function o(a, t = "en", e = {}) {
   return i;
 }
 const $e = 864e5, Ot = (a) => `${a.getFullYear()}-${String(a.getMonth() + 1).padStart(2, "0")}-${String(a.getDate()).padStart(2, "0")}`;
-function xe(a) {
+function ke(a) {
   const [t, e, s] = a.split("-").map(Number);
   return new Date(t, e - 1, s);
 }
 function Dt(a, t) {
   return new Date(a.getFullYear(), a.getMonth(), a.getDate() + t);
 }
-function ke(a, t = /* @__PURE__ */ new Date()) {
+function xe(a, t = /* @__PURE__ */ new Date()) {
   const e = new Date(t.getFullYear(), t.getMonth(), t.getDate());
-  return Math.round((xe(a).getTime() - e.getTime()) / $e);
+  return Math.round((ke(a).getTime() - e.getTime()) / $e);
 }
 function Kt(a, t, e = /* @__PURE__ */ new Date()) {
   if (!a) return;
-  const s = ke(a, e);
+  const s = xe(a, e);
   if (s < 0) return { text: o("expired", t), level: "red" };
   if (s === 0) return { text: o("today", t), level: "red" };
   if (s === 1) return { text: o("tomorrow", t), level: "yellow" };
@@ -2893,9 +2893,9 @@ const Jt = "nachschub-store", He = () => {
       this._mhd = { item: t, days: i, date: Ot(Dt(/* @__PURE__ */ new Date(), i)) };
     }
   }
-  /** Packs needed to reach the target (1 piece per pack by default). */
+  /** Pieces/packs to buy by default: one pack for multi-packs, else up to the target. */
   _packs(t) {
-    return Math.max(1, Math.ceil(Math.max(0, t.soll - t.bestand) / Math.max(1, t.gebinde)));
+    return t.gebinde > 1 ? 1 : Math.max(1, t.soll - t.bestand);
   }
   async _uncheck(t) {
     var s;

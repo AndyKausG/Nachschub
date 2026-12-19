@@ -155,12 +155,9 @@ class NachschubData:
                 nachher = max(0, vorher - menge)
             elif art == "restock":
                 if menge is None:
-                    # Fill up to the target in whole packs (one pack = gebinde pieces).
-                    if item.gebinde > 1:
-                        packs = max(1, -(-max(0, item.soll - vorher) // item.gebinde))
-                        menge = vorher + packs * item.gebinde
-                    else:
-                        menge = item.soll
+                    # Multi-packs are bought as one pack (gebinde pieces) at a time;
+                    # single items are filled up to the target.
+                    menge = vorher + item.gebinde if item.gebinde > 1 else item.soll
                 if menge < 0:
                     raise _error("invalid_amount")
                 nachher = menge

@@ -50,7 +50,7 @@ export function createFake(count = 12) {
     restock: (d) => {
       const i = items.find((x) => x.id === d.item_id);
       const g = i.gebinde || 1;
-      write(i, "restock", d.menge ?? (g > 1 ? i.bestand + Math.max(1, Math.ceil(Math.max(0, i.soll - i.bestand) / g)) * g : i.soll));
+      write(i, "restock", d.menge ?? (g > 1 ? i.bestand + g : i.soll));
     },
     set_stock: (d) => { const i = items.find((x) => x.id === d.item_id); write(i, "set_stock", d.menge); },
     undo: (d) => {

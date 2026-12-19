@@ -77,9 +77,9 @@ export class NachschubEinkaufenCard extends NachschubBase {
     }
   }
 
-  /** Packs needed to reach the target (1 piece per pack by default). */
+  /** Pieces/packs to buy by default: one pack for multi-packs, else up to the target. */
   private _packs(item: Item): number {
-    return Math.max(1, Math.ceil(Math.max(0, item.soll - item.bestand) / Math.max(1, item.gebinde)));
+    return item.gebinde > 1 ? 1 : Math.max(1, item.soll - item.bestand);
   }
 
   private async _uncheck(item: Item) {
