@@ -31,6 +31,8 @@ export class NachschubVorratCard extends NachschubBase {
     _scanning: { state: true },
     _hist: { state: true },
     _adding: { state: true },
+    _query: { state: true },
+    _searching: { state: true },
     _locked: { state: true },
   };
 
@@ -43,6 +45,8 @@ export class NachschubVorratCard extends NachschubBase {
   declare protected _scanning: boolean;
   declare protected _hist: boolean;
   declare protected _adding: boolean;
+  declare protected _query: string;
+  declare protected _searching: boolean;
   declare protected _locked: boolean;
   private _pending?: { itemId: string; lastId?: string };
   private _barTimer?: ReturnType<typeof setTimeout>;
@@ -56,6 +60,8 @@ export class NachschubVorratCard extends NachschubBase {
     this._scanning = false;
     this._hist = false;
     this._adding = false;
+    this._query = "";
+    this._searching = false;
     this._locked = false;
   }
 
@@ -154,7 +160,10 @@ export class NachschubVorratCard extends NachschubBase {
     const lang = this.lang;
     const snap = this._snap;
     const items = snap ? visible(snap.items) : [];
-    const shown = this._group ? items.filter((i) => i.gruppe === this._group) : items;
+    const q = this._query.trim().toLowerCase();
+    const shown = items
+      .filter((i) => !this._group || i.gruppe === this._group)
+      .filter((i) => !q || i.name.toLowerCase().includes(q) || (i.gruppe ?? "").toLowerCase().includes(q));
     const cols = this._config.spalten;
     this._rows = Math.max(1, Math.ceil((shown.length + 1) / (cols ?? 6)));
     const missing = snap ? snap.missing.length : 0;
@@ -172,6 +181,14 @@ export class NachschubVorratCard extends NachschubBase {
               )
             : nothing}
         </div>
+        ${this._searching
+          ? html`<div class="search"><input data-search-input type="text" .value=${this._query}
+              placeholder=${t("search", lang)}
+              @input=${(e: Event) => (this._query = (e.target as HTMLInputElement).value)} />
+              <button data-search-close aria-label=${t("close", lang)}
+                @click=${() => { this._query = ""; this._searching = false; }}>✕</button></div>`
+          : html`<button class="searchbtn" data-search aria-label=${t("search", lang)}
+              @click=${() => { this._searching = true; void this.updateComplete.then(() => this.renderRoot.querySelector<HTMLInputElement>("[data-search-input]")?.focus()); }}>🔍</button>`}
         <div class="missing" ?data-some=${missing > 0}>
           ${missing ? t("missing_n", lang, { n: missing }) : t("nothing_missing", lang)}
         </div>
@@ -194,6 +211,7 @@ export class NachschubVorratCard extends NachschubBase {
             @tile-tap=${() => this._tap(i)}
             @tile-long=${() => this._long(i)}></nachschub-tile>`,
         )}
+        ${snap && q && shown.length === 0 ? html`<div class="nohits" data-no-hits>${t("no_hits", lang)}</div>` : nothing}
         ${snap ? html`<button class="addtile" data-add-tile aria-label=${t("add_item", lang)}
           @click=${() => (this._adding = true)}>+</button>` : nothing}
       </div>
@@ -288,8 +306,46 @@ export class NachschubVorratCard extends NachschubBase {
         gap: 8px;
         flex-wrap: wrap;
       }
-      .missing {
+      .searchbtn {
         margin-left: auto;
+        width: 40px;
+        height: 40px;
+        border-radius: 20px;
+        border: 1.5px solid #c9d1cc;
+        background: #fff;
+        font-size: 18px;
+        cursor: pointer;
+      }
+      .search {
+        margin-left: auto;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .search input {
+        font-size: 18px;
+        padding: 8px 12px;
+        border: 1.5px solid #c9d1cc;
+        border-radius: 20px;
+        background: #fff;
+        color: #1a1f1c;
+        width: 220px;
+        max-width: 40vw;
+      }
+      .search button {
+        border: 0;
+        background: none;
+        font-size: 18px;
+        cursor: pointer;
+      }
+      .nohits {
+        grid-column: 1 / -1;
+        padding: 24px;
+        color: #3f4a45;
+        font-weight: 600;
+      }
+      .missing {
+        margin-left: 0;
         border-radius: 20px;
         height: 40px;
         padding: 0 16px;

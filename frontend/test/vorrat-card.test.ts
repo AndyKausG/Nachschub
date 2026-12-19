@@ -207,6 +207,32 @@ describe("nachschub-vorrat-card", () => {
     expect(q(el, ".missing").textContent).toContain("1");
   });
 
+  it("search filters tiles by name or group, empty hint, clear restores", async () => {
+    const { el, hass } = await mount("nachschub-vorrat-card");
+    await push(el, hass, snap([
+      item({ id: "a", name: "Schlagsahne", gruppe: "Tetrapack" }),
+      item({ id: "b", name: "Mais", gruppe: "Konservendosen" }),
+    ]));
+    q(el, "[data-search]").click();
+    await el.updateComplete;
+    const input = q(el, "[data-search-input]") as HTMLInputElement;
+    input.value = "SAHN";
+    input.dispatchEvent(new Event("input"));
+    await el.updateComplete;
+    expect(qa(el, "nachschub-tile").map((t) => t.getAttribute("data-id"))).toEqual(["a"]);
+    input.value = "konserv";
+    input.dispatchEvent(new Event("input"));
+    await el.updateComplete;
+    expect(qa(el, "nachschub-tile").map((t) => t.getAttribute("data-id"))).toEqual(["b"]);
+    input.value = "xyz";
+    input.dispatchEvent(new Event("input"));
+    await el.updateComplete;
+    expect(q(el, "[data-no-hits]")).toBeTruthy();
+    q(el, "[data-search-close]").click();
+    await el.updateComplete;
+    expect(qa(el, "nachschub-tile")).toHaveLength(2);
+  });
+
   it("plus tile opens the new-item form", async () => {
     const { el, hass } = await mount("nachschub-vorrat-card");
     await push(el, hass, snap([item()]));
