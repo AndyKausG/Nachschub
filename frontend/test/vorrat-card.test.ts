@@ -247,6 +247,19 @@ describe("nachschub-vorrat-card", () => {
     expect(qa(el, "nachschub-tile").map((t) => t.getAttribute("data-id"))).toEqual(["b", "a"]);
   });
 
+  it("typed keys in the search input do not reach window hotkeys", async () => {
+    const { el, hass } = await mount("nachschub-vorrat-card");
+    await push(el, hass, snap([item()]));
+    q(el, "[data-search]").click();
+    await el.updateComplete;
+    const seen: string[] = [];
+    const onWin = (e: Event) => seen.push(e.type);
+    window.addEventListener("keydown", onWin);
+    q(el, "[data-search-input]").dispatchEvent(new KeyboardEvent("keydown", { key: "e", bubbles: true, composed: true }));
+    window.removeEventListener("keydown", onWin);
+    expect(seen).toEqual([]);
+  });
+
   it("plus tile opens the new-item form", async () => {
     const { el, hass } = await mount("nachschub-vorrat-card");
     await push(el, hass, snap([item()]));

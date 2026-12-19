@@ -9,6 +9,7 @@ export interface CardConfig {
   einkaufen_pfad?: string;
   navigation_path?: string;
   tage?: number;
+  leer_anzeigen?: boolean;
 }
 
 /** Shared subscription, connection state and error handling for both cards. */
@@ -34,6 +35,14 @@ export abstract class NachschubBase extends LitElement {
     super();
     this._error = "";
     this._connected = true;
+    // HA registers global hotkeys on window; keys typed into our inputs (shadow DOM,
+    // retargeted to the card) must not reach them.
+    for (const type of ["keydown", "keyup", "keypress"]) {
+      this.addEventListener(type, (e) => {
+        const target = e.composedPath()[0] as HTMLElement | undefined;
+        if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) e.stopPropagation();
+      });
+    }
   }
 
   setConfig(config: CardConfig) {

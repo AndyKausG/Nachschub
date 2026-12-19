@@ -75,6 +75,16 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const menuGone = await page.locator("nachschub-vorrat-card >> css=nachschub-tile[data-id=i2]").count();
   check("4: Lang-Tipp pausiert den Artikel", menuGone === 0);
 
+  // Suche: Tap fokussiert das Feld, echte Tastatureingaben landen darin
+  await page.locator("nachschub-vorrat-card >> css=[data-search]").click();
+  const focused = await page.evaluate(() => document.querySelector("nachschub-vorrat-card").shadowRoot.activeElement?.hasAttribute("data-search-input"));
+  await page.keyboard.type("kä");
+  await sleep(150);
+  const hits = await page.locator("nachschub-vorrat-card >> css=nachschub-tile").count();
+  check("Suche: Feld fokussiert, Tastatur tippt hinein, filtert", focused === true && hits === 1, JSON.stringify({ focused, hits }));
+  await page.locator("nachschub-vorrat-card >> css=[data-search-close]").click();
+  await sleep(100);
+
   // 3: Einkaufen: check = restock to Soll, moves to Im Korb
   await both.locator("nachschub-einkaufen-card >> css=.missing-list [data-row=i1] nachschub-press button").click();
   await sleep(150);

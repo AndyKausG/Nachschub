@@ -160,6 +160,13 @@ export class NachschubVorratCard extends NachschubBase {
     if (this._config.spalten) grid.style.setProperty("--cols", String(this._config.spalten));
   }
 
+  /** Focus synchronously inside the tap: Android WebViews only bind the keyboard then. */
+  private _openSearch() {
+    const input = this.renderRoot.querySelector<HTMLInputElement>("[data-search-input]");
+    this._searching = true;
+    input?.focus();
+  }
+
   render() {
     const lang = this.lang;
     const snap = this._snap;
@@ -194,14 +201,14 @@ export class NachschubVorratCard extends NachschubBase {
                 @click=${() => (this._mhdOnly = !this._mhdOnly)}>${t("mhd_chip", lang)}${expiring ? ` · ${expiring}` : ""}</button>`
             : nothing}
         </div>
-        ${this._searching
-          ? html`<div class="search"><input data-search-input type="text" .value=${this._query}
-              placeholder=${t("search", lang)}
-              @input=${(e: Event) => (this._query = (e.target as HTMLInputElement).value)} />
-              <button data-search-close aria-label=${t("close", lang)}
-                @click=${() => { this._query = ""; this._searching = false; }}>✕</button></div>`
-          : html`<button class="searchbtn" data-search aria-label=${t("search", lang)}
-              @click=${() => { this._searching = true; void this.updateComplete.then(() => this.renderRoot.querySelector<HTMLInputElement>("[data-search-input]")?.focus()); }}>🔍</button>`}
+        <div class="search ${this._searching ? "open" : ""}">
+          <input data-search-input type="text" inputmode="search" enterkeyhint="search" autocomplete="off"
+            autocapitalize="off" spellcheck="false" .value=${this._query} placeholder=${t("search", lang)}
+            @input=${(e: Event) => (this._query = (e.target as HTMLInputElement).value)} />
+          <button data-search-close aria-label=${t("close", lang)}
+            @click=${() => { this._query = ""; this._searching = false; }}>✕</button></div>
+        <button class="searchbtn ${this._searching ? "gone" : ""}" data-search aria-label=${t("search", lang)}
+          @click=${() => this._openSearch()}>🔍</button>
         <div class="missing" ?data-some=${missing > 0}>
           ${missing ? t("missing_n", lang, { n: missing }) : t("nothing_missing", lang)}
         </div>
@@ -296,6 +303,7 @@ export class NachschubVorratCard extends NachschubBase {
         box-sizing: border-box;
       }
       .head {
+        position: relative;
         display: flex;
         align-items: center;
         gap: 16px;
@@ -338,6 +346,18 @@ export class NachschubVorratCard extends NachschubBase {
         display: flex;
         gap: 6px;
         align-items: center;
+      }
+      .search:not(.open) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        opacity: 0;
+        pointer-events: none;
+        margin: 0;
+      }
+      .searchbtn.gone {
+        display: none;
       }
       .search input {
         font-size: 18px;

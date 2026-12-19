@@ -34,8 +34,17 @@ export class NachschubMhdCard extends NachschubBase {
     await this.run(() => this.api!.updateItem(it.id, { mhd }));
   }
 
+  updated() {
+    const hide = !!this._snap && this._rows().length === 0 && !this._config.leer_anzeigen;
+    this.toggleAttribute("hidden", hide);
+  }
+
+  getCardSize() {
+    return this.hasAttribute("hidden") ? 0 : 3;
+  }
+
   private _rows(): Item[] {
-    const limit = this._config.tage;
+    const limit = this._config.tage ?? 7;
     return (this._snap?.items ?? [])
       .filter((i) => i.status === "aktiv" && i.mhd)
       .filter((i) => limit === undefined || daysUntil(i.mhd!) <= limit)
@@ -99,8 +108,17 @@ export class NachschubMhdCard extends NachschubBase {
     baseStyles,
     uiStyles,
     css`
+      :host([hidden]) {
+        display: none;
+      }
+      :host {
+        color: var(--primary-text-color, #1a1f1c);
+      }
       .root {
-        background: var(--n-bg);
+        background: var(--ha-card-background, var(--card-background-color, #f3f5f2));
+        border: var(--ha-card-border-width, 1px) solid var(--ha-card-border-color, var(--divider-color, #e3e8e4));
+        border-radius: var(--ha-card-border-radius, 12px);
+        box-shadow: var(--ha-card-box-shadow, none);
         padding: 12px 16px;
         box-sizing: border-box;
       }
@@ -118,8 +136,9 @@ export class NachschubMhdCard extends NachschubBase {
         gap: 12px;
         width: 100%;
         text-align: left;
-        background: #fff;
-        border: 1px solid var(--n-border);
+        background: var(--secondary-background-color, #fff);
+        color: var(--primary-text-color, #1a1f1c);
+        border: 1px solid var(--divider-color, #e3e8e4);
         border-left: 6px solid var(--n-green);
         border-radius: 14px;
         padding: 10px 12px;
@@ -148,7 +167,7 @@ export class NachschubMhdCard extends NachschubBase {
       }
       .sub {
         font-size: 13px;
-        color: #3f4a45;
+        color: var(--secondary-text-color, #3f4a45);
       }
       .when {
         font-weight: 700;
@@ -157,11 +176,11 @@ export class NachschubMhdCard extends NachschubBase {
         color: var(--n-red);
       }
       .row.yellow .when {
-        color: #8a5a00;
+        color: var(--warning-color, #e0a100);
       }
       .empty {
         padding: 16px;
-        color: #3f4a45;
+        color: var(--secondary-text-color, #3f4a45);
         font-weight: 600;
       }
       .edit {

@@ -40,12 +40,15 @@ geraet: Handy          # optional
 
 ### Haltbarkeit (MHD)
 
-Karte mit allen Artikeln, die ein MHD haben, nach Ablauf sortiert (rot = abgelaufen/heute, gelb = innerhalb der Warnschwelle). Tippen öffnet Datum ändern oder entfernen. In der Vorrat-Karte zeigt der Chip „MHD · N“ die Zahl der ablaufenden Artikel und filtert auf Artikel mit MHD.
+Karte mit den Artikeln, deren MHD bald erreicht ist, nach Ablauf sortiert (rot = abgelaufen/heute, gelb = innerhalb der Warnschwelle). Tippen öffnet Datum ändern oder entfernen. In der Vorrat-Karte zeigt der Chip „MHD · N“ die Zahl der ablaufenden Artikel und filtert auf Artikel mit MHD.
 
 ```yaml
 type: custom:nachschub-mhd-card
-tage: 14        # optional: nur Artikel, die innerhalb von 14 Tagen ablaufen
+tage: 7              # optional (Standard 7): nur Artikel, die innerhalb dieser Tage ablaufen
+leer_anzeigen: false # optional: Karte auch zeigen, wenn nichts abläuft (sonst unsichtbar)
 ```
+
+Die Karte übernimmt die Farben des Dashboard-Themes (Hell/Dunkel).
 
 **Benachrichtigung:** Nachschub verschickt selbst nichts, sondern liefert die Daten für eine Automatisierung. Die Warnschwelle (Standard 3 Tage) stellst du unter Einstellungen → Geräte & Dienste → Nachschub → Konfigurieren ein. Der Sensor „Ablaufende Artikel“ zählt Artikel innerhalb der Schwelle oder abgelaufen (Attribut `artikel` mit Name, Datum, `in_tagen`); der Service `nachschub.get_expiring` liefert dieselbe Liste (optional `tage`).
 

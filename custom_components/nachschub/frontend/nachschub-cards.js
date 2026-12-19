@@ -285,21 +285,21 @@ z.elementStyles = [], z.shadowRootOptions = { mode: "open" }, z[D("elementProper
  * SPDX-License-Identifier: BSD-3-Clause
  */
 const H = globalThis, Tt = (o) => o, q = H.trustedTypes, Mt = q ? q.createPolicy("lit-html", { createHTML: (o) => o }) : void 0, Wt = "$lit$", x = `lit$${Math.random().toFixed(9).slice(2)}$`, Vt = "?" + x, ue = `<${Vt}>`, A = document, N = () => A.createComment(""), U = (o) => o === null || typeof o != "object" && typeof o != "function", kt = Array.isArray, me = (o) => kt(o) || typeof (o == null ? void 0 : o[Symbol.iterator]) == "function", it = `[ 	
-\f\r]`, O = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, Pt = /-->/g, Lt = />/g, y = RegExp(`>|${it}(?:([^\\s"'>=/]+)(${it}*=${it}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), Ot = /'/g, It = /"/g, Kt = /^(?:script|style|textarea|title)$/i, _e = (o) => (t, ...e) => ({ _$litType$: o, strings: t, values: e }), c = _e(1), C = Symbol.for("lit-noChange"), d = Symbol.for("lit-nothing"), Bt = /* @__PURE__ */ new WeakMap(), S = A.createTreeWalker(A, 129);
+\f\r]`, I = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, Pt = /-->/g, Lt = />/g, y = RegExp(`>|${it}(?:([^\\s"'>=/]+)(${it}*=${it}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`, "g"), It = /'/g, Ot = /"/g, Kt = /^(?:script|style|textarea|title)$/i, _e = (o) => (t, ...e) => ({ _$litType$: o, strings: t, values: e }), c = _e(1), C = Symbol.for("lit-noChange"), d = Symbol.for("lit-nothing"), Bt = /* @__PURE__ */ new WeakMap(), S = A.createTreeWalker(A, 129);
 function Zt(o, t) {
   if (!kt(o) || !o.hasOwnProperty("raw")) throw Error("invalid template strings array");
   return Mt !== void 0 ? Mt.createHTML(t) : t;
 }
 const ge = (o, t) => {
   const e = o.length - 1, s = [];
-  let i, n = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", r = O;
+  let i, n = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", r = I;
   for (let p = 0; p < e; p++) {
     const l = o[p];
     let m, _, u = -1, g = 0;
-    for (; g < l.length && (r.lastIndex = g, _ = r.exec(l), _ !== null); ) g = r.lastIndex, r === O ? _[1] === "!--" ? r = Pt : _[1] !== void 0 ? r = Lt : _[2] !== void 0 ? (Kt.test(_[2]) && (i = RegExp("</" + _[2], "g")), r = y) : _[3] !== void 0 && (r = y) : r === y ? _[0] === ">" ? (r = i ?? O, u = -1) : _[1] === void 0 ? u = -2 : (u = r.lastIndex - _[2].length, m = _[1], r = _[3] === void 0 ? y : _[3] === '"' ? It : Ot) : r === It || r === Ot ? r = y : r === Pt || r === Lt ? r = O : (r = y, i = void 0);
+    for (; g < l.length && (r.lastIndex = g, _ = r.exec(l), _ !== null); ) g = r.lastIndex, r === I ? _[1] === "!--" ? r = Pt : _[1] !== void 0 ? r = Lt : _[2] !== void 0 ? (Kt.test(_[2]) && (i = RegExp("</" + _[2], "g")), r = y) : _[3] !== void 0 && (r = y) : r === y ? _[0] === ">" ? (r = i ?? I, u = -1) : _[1] === void 0 ? u = -2 : (u = r.lastIndex - _[2].length, m = _[1], r = _[3] === void 0 ? y : _[3] === '"' ? Ot : It) : r === Ot || r === It ? r = y : r === Pt || r === Lt ? r = I : (r = y, i = void 0);
     const h = r === y && o[p + 1].startsWith("/>") ? " " : "";
-    n += r === O ? l + ue : u >= 0 ? (s.push(m), l.slice(0, u) + Wt + l.slice(u) + x + h) : l + x + (u === -2 ? p : h);
+    n += r === I ? l + ue : u >= 0 ? (s.push(m), l.slice(0, u) + Wt + l.slice(u) + x + h) : l + x + (u === -2 ? p : h);
   }
   return [Zt(o, n + (o[e] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), s];
 };
@@ -552,7 +552,7 @@ const at = E.litElementPolyfillSupport;
 at == null || at({ LitElement: v });
 (E.litElementVersions ?? (E.litElementVersions = [])).push("4.2.2");
 const Dt = "nachschub";
-class I extends Error {
+class O extends Error {
   constructor() {
     super("not connected"), this.name = "NotConnectedError";
   }
@@ -568,11 +568,11 @@ class Ht {
     return this.geraet ? { quelle: this.geraet } : {};
   }
   async call(t, e) {
-    if (!this.connected) throw new I();
+    if (!this.connected) throw new O();
     return this.hass.callService(Dt, t, e);
   }
   async callResponse(t, e) {
-    if (!this.connected) throw new I();
+    if (!this.connected) throw new O();
     return (await this.hass.callWS({
       type: "call_service",
       domain: Dt,
@@ -641,7 +641,7 @@ class Ht {
     return this.call("check_stock", { item_id: t, ...this.quelle() });
   }
   async setPhoto(t, e) {
-    if (!this.connected) throw new I();
+    if (!this.connected) throw new O();
     await this.hass.callWS({ type: "nachschub/set_photo", item_id: t, data: e });
   }
   getPhotos(t) {
@@ -651,7 +651,7 @@ class Ht {
     });
   }
   lookupBarcode(t) {
-    if (!this.connected) throw new I();
+    if (!this.connected) throw new O();
     return this.hass.callWS({ type: "nachschub/lookup_barcode", ean: t });
   }
   finishShopping() {
@@ -695,6 +695,11 @@ async function Yt(o, t = 256, e = 0.8) {
 const wt = class wt extends v {
   constructor() {
     super(), this._config = {}, this.photos = new we(), this._subscribing = !1, this._wasConnected = !1, this._error = "", this._connected = !0;
+    for (const t of ["keydown", "keyup", "keypress"])
+      this.addEventListener(t, (e) => {
+        const s = e.composedPath()[0];
+        s && (s.tagName === "INPUT" || s.tagName === "TEXTAREA") && e.stopPropagation();
+      });
   }
   setConfig(t) {
     this._config = t ?? {}, this.api && (this.api = new Ht(this.api.hass, this._config.geraet));
@@ -736,7 +741,7 @@ const wt = class wt extends v {
     super.disconnectedCallback(), (t = this._unsub) == null || t.call(this), this._unsub = void 0, this._wasConnected = !1;
   }
   showError(t) {
-    if (t instanceof I) return;
+    if (t instanceof O) return;
     const e = t instanceof Error ? t.message : String(t);
     this._error = e, clearTimeout(this._errTimer), this._errTimer = setTimeout(() => this._error = "", 4e3);
   }
@@ -1862,16 +1867,16 @@ function Rt(o) {
   const t = [...o].map(Number), e = t.pop();
   return (10 - t.reverse().reduce((i, n, r) => i + n * (r % 2 === 0 ? 3 : 1), 0) % 10) % 10 === e;
 }
-async function Oe(o, t) {
+async function Ie(o, t) {
   var s, i;
   const e = (s = o == null ? void 0 : o.auth) == null ? void 0 : s.external;
   if (e && typeof e.sendMessage == "function" && typeof e.addCommandHandler == "function") {
     const n = (i = e.config) == null ? void 0 : i.hasBarCodeScanner;
-    if (n !== 0 && n !== !1) return Ie(e, t);
+    if (n !== 0 && n !== !1) return Oe(e, t);
   }
   return Be();
 }
-function Ie(o, t) {
+function Oe(o, t) {
   return new Promise((e) => {
     let s = !1;
     o.addCommandHandler((i) => {
@@ -2164,7 +2169,7 @@ const G = class G extends v {
   async _scan() {
     var s;
     this._step = "scanning";
-    const t = this.lang, e = await Oe((s = this.api) == null ? void 0 : s.hass, {
+    const t = this.lang, e = await Ie((s = this.api) == null ? void 0 : s.hass, {
       title: a("scan_title", t),
       description: a("scan_desc", t),
       alternativeLabel: a("manual_ean", t)
@@ -2623,6 +2628,11 @@ const X = class X extends w {
     const t = this.renderRoot.querySelector(".grid");
     t && (t.style.setProperty("--rows", String(this._rows)), this._config.spalten && t.style.setProperty("--cols", String(this._config.spalten)));
   }
+  /** Focus synchronously inside the tap: Android WebViews only bind the keyboard then. */
+  _openSearch() {
+    const t = this.renderRoot.querySelector("[data-search-input]");
+    this._searching = !0, t == null || t.focus();
+  }
   render() {
     const t = this.lang, e = this._snap, s = e ? Le(e.items) : [], i = this._query.trim().toLowerCase(), n = s.filter((h) => !this._group || h.gruppe === this._group).filter((h) => !this._mhdOnly || !!h.mhd).filter((h) => !i || h.name.toLowerCase().includes(i) || (h.gruppe ?? "").toLowerCase().includes(i)), r = this._config.spalten;
     this._mhdOnly && n.sort((h, b) => (h.mhd ?? "").localeCompare(b.mhd ?? ""));
@@ -2641,19 +2651,16 @@ const X = class X extends w {
           ${p.length ? c`<button class="chip mhdchip ${this._mhdOnly ? "active" : ""} ${m ? "warn" : ""}" data-mhd-filter
                 @click=${() => this._mhdOnly = !this._mhdOnly}>${a("mhd_chip", t)}${m ? ` · ${m}` : ""}</button>` : d}
         </div>
-        ${this._searching ? c`<div class="search"><input data-search-input type="text" .value=${this._query}
-              placeholder=${a("search", t)}
-              @input=${(h) => this._query = h.target.value} />
-              <button data-search-close aria-label=${a("close", t)}
-                @click=${() => {
+        <div class="search ${this._searching ? "open" : ""}">
+          <input data-search-input type="text" inputmode="search" enterkeyhint="search" autocomplete="off"
+            autocapitalize="off" spellcheck="false" .value=${this._query} placeholder=${a("search", t)}
+            @input=${(h) => this._query = h.target.value} />
+          <button data-search-close aria-label=${a("close", t)}
+            @click=${() => {
       this._query = "", this._searching = !1;
-    }}>✕</button></div>` : c`<button class="searchbtn" data-search aria-label=${a("search", t)}
-              @click=${() => {
-      this._searching = !0, this.updateComplete.then(() => {
-        var h;
-        return (h = this.renderRoot.querySelector("[data-search-input]")) == null ? void 0 : h.focus();
-      });
-    }}>🔍</button>`}
+    }}>✕</button></div>
+        <button class="searchbtn ${this._searching ? "gone" : ""}" data-search aria-label=${a("search", t)}
+          @click=${() => this._openSearch()}>🔍</button>
         <div class="missing" ?data-some=${_ > 0}>
           ${_ ? a("missing_n", t, { n: _ }) : a("nothing_missing", t)}
         </div>
@@ -2748,6 +2755,7 @@ X.properties = {
         box-sizing: border-box;
       }
       .head {
+        position: relative;
         display: flex;
         align-items: center;
         gap: 16px;
@@ -2790,6 +2798,18 @@ X.properties = {
         display: flex;
         gap: 6px;
         align-items: center;
+      }
+      .search:not(.open) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        opacity: 0;
+        pointer-events: none;
+        margin: 0;
+      }
+      .searchbtn.gone {
+        display: none;
       }
       .search input {
         font-size: 18px;
@@ -3614,9 +3634,16 @@ const Q = class Q extends w {
     const e = this._edit;
     e && (this._edit = void 0, await this.run(() => this.api.updateItem(e.id, { mhd: t })));
   }
+  updated() {
+    const t = !!this._snap && this._rows().length === 0 && !this._config.leer_anzeigen;
+    this.toggleAttribute("hidden", t);
+  }
+  getCardSize() {
+    return this.hasAttribute("hidden") ? 0 : 3;
+  }
   _rows() {
     var e;
-    const t = this._config.tage;
+    const t = this._config.tage ?? 7;
     return (((e = this._snap) == null ? void 0 : e.items) ?? []).filter((s) => s.status === "aktiv" && s.mhd).filter((s) => t === void 0 || W(s.mhd) <= t).sort((s, i) => s.mhd.localeCompare(i.mhd));
   }
   _level(t) {
@@ -3673,8 +3700,17 @@ Q.properties = {
   M,
   P,
   f`
+      :host([hidden]) {
+        display: none;
+      }
+      :host {
+        color: var(--primary-text-color, #1a1f1c);
+      }
       .root {
-        background: var(--n-bg);
+        background: var(--ha-card-background, var(--card-background-color, #f3f5f2));
+        border: var(--ha-card-border-width, 1px) solid var(--ha-card-border-color, var(--divider-color, #e3e8e4));
+        border-radius: var(--ha-card-border-radius, 12px);
+        box-shadow: var(--ha-card-box-shadow, none);
         padding: 12px 16px;
         box-sizing: border-box;
       }
@@ -3692,8 +3728,9 @@ Q.properties = {
         gap: 12px;
         width: 100%;
         text-align: left;
-        background: #fff;
-        border: 1px solid var(--n-border);
+        background: var(--secondary-background-color, #fff);
+        color: var(--primary-text-color, #1a1f1c);
+        border: 1px solid var(--divider-color, #e3e8e4);
         border-left: 6px solid var(--n-green);
         border-radius: 14px;
         padding: 10px 12px;
@@ -3722,7 +3759,7 @@ Q.properties = {
       }
       .sub {
         font-size: 13px;
-        color: #3f4a45;
+        color: var(--secondary-text-color, #3f4a45);
       }
       .when {
         font-weight: 700;
@@ -3731,11 +3768,11 @@ Q.properties = {
         color: var(--n-red);
       }
       .row.yellow .when {
-        color: #8a5a00;
+        color: var(--warning-color, #e0a100);
       }
       .empty {
         padding: 16px;
-        color: #3f4a45;
+        color: var(--secondary-text-color, #3f4a45);
         font-weight: 600;
       }
       .edit {

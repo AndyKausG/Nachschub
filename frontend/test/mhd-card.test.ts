@@ -21,7 +21,7 @@ const items = [
 
 describe("nachschub-mhd-card", () => {
   it("lists active items with a date, soonest first, with colored urgency", async () => {
-    const { el, hass } = await mount("nachschub-mhd-card");
+    const { el, hass } = await mount("nachschub-mhd-card", { tage: 400 });
     hass.sub(snap(items, { warn_tage: 3 }));
     await el.updateComplete;
     const rows = qa(el, "[data-row]");
@@ -41,7 +41,7 @@ describe("nachschub-mhd-card", () => {
   });
 
   it("tap opens the sheet: save a new date, or remove it", async () => {
-    const { el, hass } = await mount("nachschub-mhd-card");
+    const { el, hass } = await mount("nachschub-mhd-card", { tage: 400 });
     hass.sub(snap(items));
     await el.updateComplete;
     q(el, '[data-row="b"]').click();
@@ -59,8 +59,28 @@ describe("nachschub-mhd-card", () => {
     expect(hass.callWS).toHaveBeenCalledWith(expect.objectContaining({ service: "update_item", service_data: expect.objectContaining({ item_id: "a", mhd: null }) }));
   });
 
-  it("empty state", async () => {
+  it("default window is 7 days: far dates are not listed", async () => {
     const { el, hass } = await mount("nachschub-mhd-card");
+    hass.sub(snap(items));
+    await el.updateComplete;
+    expect(qa(el, "[data-row]").map((r) => r.getAttribute("data-row"))).toEqual(["c", "b"]);
+  });
+
+  it("is hidden while nothing expires, unless leer_anzeigen", async () => {
+    const far = [item({ id: "a", name: "Konserve", mhd: iso(300) })];
+    const a = await mount("nachschub-mhd-card");
+    a.hass.sub(snap(far));
+    await a.el.updateComplete;
+    expect(a.el.hasAttribute("hidden")).toBe(true);
+    document.body.innerHTML = "";
+    const b = await mount("nachschub-mhd-card", { leer_anzeigen: true });
+    b.hass.sub(snap(far));
+    await b.el.updateComplete;
+    expect(b.el.hasAttribute("hidden")).toBe(false);
+  });
+
+  it("empty state", async () => {
+    const { el, hass } = await mount("nachschub-mhd-card", { leer_anzeigen: true });
     hass.sub(snap([item({ id: "d", name: "Reis" })]));
     await el.updateComplete;
     expect(q(el, "[data-empty]")).toBeTruthy();
