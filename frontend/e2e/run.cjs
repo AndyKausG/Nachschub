@@ -104,6 +104,24 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const big = await many.evaluate(() => { const g = document.querySelector("nachschub-vorrat-card").shadowRoot.querySelector(".grid"); const t = g.querySelector("nachschub-tile"); return { sh: g.scrollHeight, ch: g.clientHeight, th: t.getBoundingClientRect().height }; });
   check("Layout: >12 Artikel -> Kacheln mind. 132px, dann Scrollen", big.th >= 131 && big.sh > big.ch, JSON.stringify(big));
 
+  // Sperre: startet gesperrt, Schloss entsperrt, sperrt nach Ruhezeit wieder (8 s im Demo)
+  const lockp = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  await lockp.goto(BASE + "?card=vorrat&n=12&sperre=1");
+  await sleep(600);
+  const cnt = () => lockp.evaluate(() => document.querySelector("nachschub-vorrat-card").shadowRoot.querySelector("nachschub-tile[data-id=i0]").textContent.replace(/\s+/g, " "));
+  const lockedBefore = await cnt();
+  await lockp.locator("nachschub-vorrat-card >> css=nachschub-tile[data-id=i0]").click();
+  await sleep(200);
+  check("Sperre: gesperrt beim Start, Tipp zählt nicht", (await cnt()) === lockedBefore, lockedBefore);
+  await lockp.locator("nachschub-vorrat-card >> css=[data-lock]").click();
+  await sleep(100);
+  await lockp.locator("nachschub-vorrat-card >> css=nachschub-tile[data-id=i0]").click();
+  await sleep(200);
+  check("Sperre: nach Entsperren zählt der Tipp", (await cnt()) !== lockedBefore, await cnt());
+  await sleep(9000);
+  const lockedAgain = await lockp.evaluate(() => !!document.querySelector("nachschub-vorrat-card").shadowRoot.querySelector(".banner.locked"));
+  check("Sperre: sperrt sich nach der Ruhezeit selbst", lockedAgain === true);
+
   await browser.close();
   const failed = results.filter((r) => !r[0]);
   console.log(`\n${results.length - failed.length}/${results.length} bestanden`);

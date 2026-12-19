@@ -15,7 +15,8 @@
     if (which !== "both" && which !== tag) continue;
     const el = document.createElement(`nachschub-${tag}-card`);
     el.id = tag;
-    el.setConfig({});
+    // ?sperre=1 starts locked like in production; e2e/demo default: lock off
+    el.setConfig(q.get("sperre") === "1" ? { sperre_sekunden: 8 } : { sperre: false });
     el.hass = fake.hass;
     app.appendChild(el);
   }

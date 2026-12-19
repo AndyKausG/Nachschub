@@ -68,7 +68,8 @@ export function longPress(el: Element) {
 
 export async function mount(tag: string, config: Record<string, unknown> = {}) {
   const el: any = document.createElement(tag);
-  el.setConfig(config);
+  // most tests act on an unlocked grid; lock tests pass sperre: true
+  el.setConfig(tag === "nachschub-vorrat-card" ? { sperre: false, ...config } : config);
   const hass = fakeHass();
   el.hass = hass;
   document.body.appendChild(el);

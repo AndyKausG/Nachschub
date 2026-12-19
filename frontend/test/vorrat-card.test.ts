@@ -131,22 +131,60 @@ describe("nachschub-vorrat-card", () => {
     expect(q(el, '[data-id="a"] .mhd')).toBeNull();
   });
 
-  it("display lock: taps and long presses do nothing until the lock is long-pressed", async () => {
-    const { el, hass } = await mount("nachschub-vorrat-card");
+  it("starts locked: taps and long presses do nothing until the lock is tapped", async () => {
+    const { el, hass } = await mount("nachschub-vorrat-card", { sperre: true });
     await push(el, hass, snap([item()]));
-    tap(q(el, ".head nachschub-press:has([data-lock])"));
-    await el.updateComplete;
     expect(q(el, ".banner.locked")).toBeTruthy();
+    expect(q(el, "[data-add-tile]")).toBeNull();
     tap(q(el, '[data-id="i1"]'));
     longPress(q(el, '[data-id="i1"]'));
     await el.updateComplete;
     expect(hass.callService).not.toHaveBeenCalled();
     expect(q(el, "nachschub-item-menu")).toBeNull();
-    longPress(q(el, ".head nachschub-press:has([data-lock])"));
+    q(el, "[data-lock]").click();
     await el.updateComplete;
     expect(q(el, ".banner.locked")).toBeNull();
+    expect(q(el, "[data-add-tile]")).toBeTruthy();
     tap(q(el, '[data-id="i1"]'));
     expect(hass.callService).toHaveBeenCalledTimes(1);
+    q(el, "[data-lock]").click(); // lock again by hand
+    await el.updateComplete;
+    expect(q(el, ".banner.locked")).toBeTruthy();
+  });
+
+  it("locks itself after the idle time; touches restart the timer; dialogs prevent it", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance", "Date"] });
+    try {
+      const { el, hass } = await mount("nachschub-vorrat-card", { sperre: true, sperre_sekunden: 10 });
+      await push(el, hass, snap([item()]));
+      q(el, "[data-lock]").click();
+      await el.updateComplete;
+      vi.advanceTimersByTime(8000);
+      q(el, ".root").dispatchEvent(new Event("pointerdown", { bubbles: true }));
+      vi.advanceTimersByTime(8000);
+      await el.updateComplete;
+      expect(q(el, ".banner.locked")).toBeNull(); // timer was restarted
+      longPress(q(el, '[data-id="i1"]'));
+      await el.updateComplete;
+      expect(q(el, "nachschub-item-menu")).toBeTruthy();
+      vi.advanceTimersByTime(30000);
+      await el.updateComplete;
+      expect(q(el, ".banner.locked")).toBeNull(); // dialog open: stays unlocked
+      (q(el, "nachschub-item-menu").shadowRoot!.querySelector("[data-cancel]") as HTMLElement).click();
+      await el.updateComplete;
+      vi.advanceTimersByTime(11000);
+      await el.updateComplete;
+      expect(q(el, ".banner.locked")).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("sperre: false removes the lock", async () => {
+    const { el, hass } = await mount("nachschub-vorrat-card", { sperre: false });
+    await push(el, hass, snap([item()]));
+    expect(q(el, "[data-lock]")).toBeNull();
+    expect(q(el, ".banner.locked")).toBeNull();
   });
 
   it("phone variant: reorder button opens the shopping view", async () => {

@@ -73,16 +73,16 @@ const { is: oe, defineProperty: re, getOwnPropertyDescriptor: ce, getOwnProperty
       }
   }
   return e;
-} }, qt = (o, t) => !oe(o, t), zt = { attribute: !0, type: String, converter: ot, reflect: !1, useDefault: !1, hasChanged: qt };
+} }, qt = (o, t) => !oe(o, t), Tt = { attribute: !0, type: String, converter: ot, reflect: !1, useDefault: !1, hasChanged: qt };
 Symbol.metadata ?? (Symbol.metadata = Symbol("metadata")), k.litPropertyMetadata ?? (k.litPropertyMetadata = /* @__PURE__ */ new WeakMap());
-let z = class extends HTMLElement {
+let T = class extends HTMLElement {
   static addInitializer(t) {
     this._$Ei(), (this.l ?? (this.l = [])).push(t);
   }
   static get observedAttributes() {
     return this.finalize(), this._$Eh && [...this._$Eh.keys()];
   }
-  static createProperty(t, e = zt) {
+  static createProperty(t, e = Tt) {
     if (e.state && (e.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(t) && ((e = Object.create(e)).wrapped = !0), this.elementProperties.set(t, e), !e.noAccessor) {
       const s = Symbol(), i = this.getPropertyDescriptor(t, s, e);
       i !== void 0 && re(this.prototype, t, i);
@@ -100,7 +100,7 @@ let z = class extends HTMLElement {
     }, configurable: !0, enumerable: !0 };
   }
   static getPropertyOptions(t) {
-    return this.elementProperties.get(t) ?? zt;
+    return this.elementProperties.get(t) ?? Tt;
   }
   static _$Ei() {
     if (this.hasOwnProperty(D("elementProperties"))) return;
@@ -278,14 +278,14 @@ let z = class extends HTMLElement {
   firstUpdated(t) {
   }
 };
-z.elementStyles = [], z.shadowRootOptions = { mode: "open" }, z[D("elementProperties")] = /* @__PURE__ */ new Map(), z[D("finalized")] = /* @__PURE__ */ new Map(), st == null || st({ ReactiveElement: z }), (k.reactiveElementVersions ?? (k.reactiveElementVersions = [])).push("2.1.2");
+T.elementStyles = [], T.shadowRootOptions = { mode: "open" }, T[D("elementProperties")] = /* @__PURE__ */ new Map(), T[D("finalized")] = /* @__PURE__ */ new Map(), st == null || st({ ReactiveElement: T }), (k.reactiveElementVersions ?? (k.reactiveElementVersions = [])).push("2.1.2");
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const H = globalThis, Tt = (o) => o, q = H.trustedTypes, Mt = q ? q.createPolicy("lit-html", { createHTML: (o) => o }) : void 0, Wt = "$lit$", x = `lit$${Math.random().toFixed(9).slice(2)}$`, Vt = "?" + x, ue = `<${Vt}>`, A = document, N = () => A.createComment(""), U = (o) => o === null || typeof o != "object" && typeof o != "function", kt = Array.isArray, me = (o) => kt(o) || typeof (o == null ? void 0 : o[Symbol.iterator]) == "function", it = `[ 	
-\f\r]`, I = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, Pt = /-->/g, Lt = />/g, y = RegExp(`>|${it}(?:([^\\s"'>=/]+)(${it}*=${it}*(?:[^ 	
+const H = globalThis, zt = (o) => o, q = H.trustedTypes, Mt = q ? q.createPolicy("lit-html", { createHTML: (o) => o }) : void 0, Wt = "$lit$", x = `lit$${Math.random().toFixed(9).slice(2)}$`, Vt = "?" + x, ue = `<${Vt}>`, A = document, N = () => A.createComment(""), U = (o) => o === null || typeof o != "object" && typeof o != "function", kt = Array.isArray, me = (o) => kt(o) || typeof (o == null ? void 0 : o[Symbol.iterator]) == "function", it = `[ 	
+\f\r]`, I = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, Lt = /-->/g, Pt = />/g, y = RegExp(`>|${it}(?:([^\\s"'>=/]+)(${it}*=${it}*(?:[^ 	
 \f\r"'\`<>=]|("|')|))|$)`, "g"), It = /'/g, Ot = /"/g, Kt = /^(?:script|style|textarea|title)$/i, _e = (o) => (t, ...e) => ({ _$litType$: o, strings: t, values: e }), c = _e(1), C = Symbol.for("lit-noChange"), d = Symbol.for("lit-nothing"), Bt = /* @__PURE__ */ new WeakMap(), S = A.createTreeWalker(A, 129);
 function Zt(o, t) {
   if (!kt(o) || !o.hasOwnProperty("raw")) throw Error("invalid template strings array");
@@ -297,7 +297,7 @@ const ge = (o, t) => {
   for (let p = 0; p < e; p++) {
     const l = o[p];
     let m, _, u = -1, g = 0;
-    for (; g < l.length && (r.lastIndex = g, _ = r.exec(l), _ !== null); ) g = r.lastIndex, r === I ? _[1] === "!--" ? r = Pt : _[1] !== void 0 ? r = Lt : _[2] !== void 0 ? (Kt.test(_[2]) && (i = RegExp("</" + _[2], "g")), r = y) : _[3] !== void 0 && (r = y) : r === y ? _[0] === ">" ? (r = i ?? I, u = -1) : _[1] === void 0 ? u = -2 : (u = r.lastIndex - _[2].length, m = _[1], r = _[3] === void 0 ? y : _[3] === '"' ? Ot : It) : r === Ot || r === It ? r = y : r === Pt || r === Lt ? r = I : (r = y, i = void 0);
+    for (; g < l.length && (r.lastIndex = g, _ = r.exec(l), _ !== null); ) g = r.lastIndex, r === I ? _[1] === "!--" ? r = Lt : _[1] !== void 0 ? r = Pt : _[2] !== void 0 ? (Kt.test(_[2]) && (i = RegExp("</" + _[2], "g")), r = y) : _[3] !== void 0 && (r = y) : r === y ? _[0] === ">" ? (r = i ?? I, u = -1) : _[1] === void 0 ? u = -2 : (u = r.lastIndex - _[2].length, m = _[1], r = _[3] === void 0 ? y : _[3] === '"' ? Ot : It) : r === Ot || r === It ? r = y : r === Lt || r === Pt ? r = I : (r = y, i = void 0);
     const h = r === y && o[p + 1].startsWith("/>") ? " " : "";
     n += r === I ? l + ue : u >= 0 ? (s.push(m), l.slice(0, u) + Wt + l.slice(u) + x + h) : l + x + (u === -2 ? p : h);
   }
@@ -340,12 +340,12 @@ class R {
     return s.innerHTML = t, s;
   }
 }
-function T(o, t, e = o, s) {
+function z(o, t, e = o, s) {
   var r, p;
   if (t === C) return t;
   let i = s !== void 0 ? (r = e._$Co) == null ? void 0 : r[s] : e._$Cl;
   const n = U(t) ? void 0 : t._$litDirective$;
-  return (i == null ? void 0 : i.constructor) !== n && ((p = i == null ? void 0 : i._$AO) == null || p.call(i, !1), n === void 0 ? i = void 0 : (i = new n(o), i._$AT(o, e, s)), s !== void 0 ? (e._$Co ?? (e._$Co = []))[s] = i : e._$Cl = i), i !== void 0 && (t = T(o, i._$AS(o, t.values), i, s)), t;
+  return (i == null ? void 0 : i.constructor) !== n && ((p = i == null ? void 0 : i._$AO) == null || p.call(i, !1), n === void 0 ? i = void 0 : (i = new n(o), i._$AT(o, e, s)), s !== void 0 ? (e._$Co ?? (e._$Co = []))[s] = i : e._$Cl = i), i !== void 0 && (t = z(o, i._$AS(o, t.values), i, s)), t;
 }
 class be {
   constructor(t, e) {
@@ -395,7 +395,7 @@ class F {
     return this._$AB;
   }
   _$AI(t, e = this) {
-    t = T(this, t, e), U(t) ? t === d || t == null || t === "" ? (this._$AH !== d && this._$AR(), this._$AH = d) : t !== this._$AH && t !== C && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : me(t) ? this.k(t) : this._(t);
+    t = z(this, t, e), U(t) ? t === d || t == null || t === "" ? (this._$AH !== d && this._$AR(), this._$AH = d) : t !== this._$AH && t !== C && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : me(t) ? this.k(t) : this._(t);
   }
   O(t) {
     return this._$AA.parentNode.insertBefore(t, this._$AB);
@@ -429,8 +429,8 @@ class F {
   _$AR(t = this._$AA.nextSibling, e) {
     var s;
     for ((s = this._$AP) == null ? void 0 : s.call(this, !1, !0, e); t !== this._$AB; ) {
-      const i = Tt(t).nextSibling;
-      Tt(t).remove(), t = i;
+      const i = zt(t).nextSibling;
+      zt(t).remove(), t = i;
     }
   }
   setConnected(t) {
@@ -451,11 +451,11 @@ class tt {
   _$AI(t, e = this, s, i) {
     const n = this.strings;
     let r = !1;
-    if (n === void 0) t = T(this, t, e, 0), r = !U(t) || t !== this._$AH && t !== C, r && (this._$AH = t);
+    if (n === void 0) t = z(this, t, e, 0), r = !U(t) || t !== this._$AH && t !== C, r && (this._$AH = t);
     else {
       const p = t;
       let l, m;
-      for (t = n[0], l = 0; l < n.length - 1; l++) m = T(this, p[s + l], e, l), m === C && (m = this._$AH[l]), r || (r = !U(m) || m !== this._$AH[l]), m === d ? t = d : t !== d && (t += (m ?? "") + n[l + 1]), this._$AH[l] = m;
+      for (t = n[0], l = 0; l < n.length - 1; l++) m = z(this, p[s + l], e, l), m === C && (m = this._$AH[l]), r || (r = !U(m) || m !== this._$AH[l]), m === d ? t = d : t !== d && (t += (m ?? "") + n[l + 1]), this._$AH[l] = m;
     }
     r && !i && this.j(t);
   }
@@ -484,7 +484,7 @@ class $e extends tt {
     super(t, e, s, i, n), this.type = 5;
   }
   _$AI(t, e = this) {
-    if ((t = T(this, t, e, 0) ?? d) === C) return;
+    if ((t = z(this, t, e, 0) ?? d) === C) return;
     const s = this._$AH, i = t === d && s !== d || t.capture !== s.capture || t.once !== s.once || t.passive !== s.passive, n = t !== d && (s === d || i);
     i && this.element.removeEventListener(this.name, this, s), n && this.element.addEventListener(this.name, this, t), this._$AH = t;
   }
@@ -501,7 +501,7 @@ class xe {
     return this._$AM._$AU;
   }
   _$AI(t) {
-    T(this, t);
+    z(this, t);
   }
 }
 const nt = H.litHtmlPolyfillSupport;
@@ -521,7 +521,7 @@ const ke = (o, t, e) => {
  * SPDX-License-Identifier: BSD-3-Clause
  */
 const E = globalThis;
-let v = class extends z {
+let v = class extends T {
   constructor() {
     super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
   }
@@ -768,8 +768,8 @@ const ye = {
   in_days: "in {n} Tagen",
   empty: "leer",
   lock: "Display sperren",
-  unlock: "Entsperren (lang drücken)",
-  locked_hint: "Gesperrt. Schloss lang drücken zum Entsperren.",
+  unlock: "Entsperren",
+  locked_hint: "Gesperrt. Zum Ändern das Schloss antippen.",
   hint_vorrat: "Tippen = 1 entnommen · Lang drücken = mehr",
   reorder_open: "{n} Artikel nachkaufen: Einkaufen öffnen",
   stock_of: "Bestand {a} von {b}",
@@ -908,8 +908,8 @@ const ye = {
   in_days: "in {n} days",
   empty: "empty",
   lock: "Lock display",
-  unlock: "Unlock (long press)",
-  locked_hint: "Locked. Long-press the lock to unlock.",
+  unlock: "Unlock",
+  locked_hint: "Locked. Tap the lock to make changes.",
   hint_vorrat: "Tap = took one · Long press = more",
   reorder_open: "{n} items to buy: open shopping",
   stock_of: "Stock {a} of {b}",
@@ -1169,7 +1169,7 @@ let Ce = class {
  * Copyright 2018 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const Qt = "important", ze = " !" + Qt, lt = Ae(class extends Ce {
+const Qt = "important", Te = " !" + Qt, lt = Ae(class extends Ce {
   constructor(o) {
     var t;
     if (super(o), o.type !== Ee.ATTRIBUTE || o.name !== "style" || ((t = o.strings) == null ? void 0 : t.length) > 2) throw Error("The `styleMap` directive must be used in the `style` attribute and must be the only part in the attribute.");
@@ -1188,7 +1188,7 @@ const Qt = "important", ze = " !" + Qt, lt = Ae(class extends Ce {
       const i = t[s];
       if (i != null) {
         this.ft.add(s);
-        const n = typeof i == "string" && i.endsWith(ze);
+        const n = typeof i == "string" && i.endsWith(Te);
         s.includes("-") || n ? e.setProperty(s, n ? i.slice(0, -11) : i, n ? Qt : "") : e[s] = i;
       }
     }
@@ -1321,7 +1321,7 @@ function $(o, t, e = 44) {
   const s = t ? { width: `${e}px`, height: `${e}px`, backgroundImage: `url(${t})` } : { width: `${e}px`, height: `${e}px`, background: te(o.name), fontSize: `${Math.round(e * 0.6)}px` };
   return c`<div class="thumb ${t ? "photo" : ""}" style=${lt(s)}>${t ? d : o.symbol}</div>`;
 }
-const P = f`
+const L = f`
   .thumb {
     border-radius: 10px;
     display: flex;
@@ -1467,7 +1467,7 @@ K.properties = {
   symbols: { type: Boolean },
   _text: { state: !0 }
 }, K.styles = [
-  P,
+  L,
   f`
       :host {
         display: block;
@@ -1700,7 +1700,7 @@ Z.properties = {
   _err: { state: !0 }
 }, Z.styles = [
   M,
-  P,
+  L,
   f`
       .mhead {
         display: flex;
@@ -1825,14 +1825,14 @@ function se(o, t, e, { ms: s = 600, moveTolerancePx: i = 10 } = {}) {
   const _ = () => {
     n !== void 0 && clearTimeout(n), n = void 0;
   }, u = (et) => {
-    const L = et;
-    r = !0, p = !1, l = L.clientX, m = L.clientY, _(), n = setTimeout(() => {
+    const P = et;
+    r = !0, p = !1, l = P.clientX, m = P.clientY, _(), n = setTimeout(() => {
       r && (p = !0, e());
     }, s);
   }, g = (et) => {
     if (!r) return;
-    const L = et;
-    Math.hypot(L.clientX - l, L.clientY - m) > i && (r = !1, _());
+    const P = et;
+    Math.hypot(P.clientX - l, P.clientY - m) > i && (r = !1, _());
   }, h = () => {
     r && (r = !1, _(), p || t());
   }, b = () => {
@@ -1842,7 +1842,7 @@ function se(o, t, e, { ms: s = 600, moveTolerancePx: i = 10 } = {}) {
     b(), o.removeEventListener("pointerdown", u), o.removeEventListener("pointermove", g), o.removeEventListener("pointerup", h), o.removeEventListener("pointercancel", b), o.removeEventListener("pointerleave", b);
   };
 }
-class Te extends HTMLElement {
+class ze extends HTMLElement {
   connectedCallback() {
     this.detach = se(
       this,
@@ -1855,8 +1855,8 @@ class Te extends HTMLElement {
     (t = this.detach) == null || t.call(this);
   }
 }
-customElements.define("nachschub-press", Te);
-const Me = (o) => o.bestand <= o.schwelle, Pe = (o) => Math.max(0, Math.min(1, o.bestand / Math.max(1, o.soll))), Le = (o) => o.filter((t) => t.status === "aktiv");
+customElements.define("nachschub-press", ze);
+const Me = (o) => o.bestand <= o.schwelle, Le = (o) => Math.max(0, Math.min(1, o.bestand / Math.max(1, o.soll))), Pe = (o) => o.filter((t) => t.status === "aktiv");
 function B(o) {
   return [
     ...new Set(o.map((t) => t.gruppe).filter((t) => !!t))
@@ -2070,7 +2070,7 @@ Y.properties = {
   _busy: { state: !0 }
 }, Y.styles = [
   M,
-  P,
+  L,
   f`
       :host {
         display: block;
@@ -2390,7 +2390,7 @@ const St = class St extends v {
           <span class="count">${t.bestand} / ${t.soll}</span>
           ${s ? c`<span class="mhd ${s.level}">${s.text}</span>` : d}
         </div>
-        <div class="bar"><div style=${lt({ width: `${Pe(t) * 100}%` })}></div></div>
+        <div class="bar"><div style=${lt({ width: `${Le(t) * 100}%` })}></div></div>
       </div>
     `;
   }
@@ -2564,7 +2564,7 @@ function Re(o) {
 }
 const X = class X extends w {
   constructor() {
-    super(), this._lock = new He(1500), this._rows = 1, this._group = "", this._counted = /* @__PURE__ */ new Set(), this._pulse = /* @__PURE__ */ new Set(), this._scanning = !1, this._hist = !1, this._adding = !1, this._query = "", this._mhdOnly = !1, this._searching = !1, this._locked = !1;
+    super(), this._lock = new He(1500), this._rows = 1, this._group = "", this._counted = /* @__PURE__ */ new Set(), this._pulse = /* @__PURE__ */ new Set(), this._scanning = !1, this._hist = !1, this._adding = !1, this._query = "", this._mhdOnly = !1, this._searching = !1, this._locked = !0;
   }
   static getStubConfig() {
     return {};
@@ -2584,6 +2584,27 @@ const X = class X extends w {
       const i = new Set(this[t]);
       i.delete(e), this[t] = i;
     }, s);
+  }
+  get _lockEnabled() {
+    return this._config.sperre !== !1;
+  }
+  /** Start/restart the idle timer; any touch while unlocked calls this. */
+  _armLock() {
+    if (clearTimeout(this._lockTimer), !this._lockEnabled || this._locked) return;
+    const t = Math.max(5, this._config.sperre_sekunden ?? 30) * 1e3;
+    this._lockTimer = setTimeout(() => {
+      if (this._menuItem || this._scanning || this._adding || this._hist) return this._armLock();
+      this._locked = !0;
+    }, t);
+  }
+  _toggleLock() {
+    this._lockEnabled && (this._locked = !this._locked, this._locked ? clearTimeout(this._lockTimer) : this._armLock());
+  }
+  setConfig(t) {
+    super.setConfig(t), (t == null ? void 0 : t.sperre) === !1 && (this._locked = !1);
+  }
+  disconnectedCallback() {
+    super.disconnectedCallback(), clearTimeout(this._lockTimer);
   }
   async _tap(t) {
     var s, i;
@@ -2634,12 +2655,12 @@ const X = class X extends w {
     this._searching = !0, t == null || t.focus();
   }
   render() {
-    const t = this.lang, e = this._snap, s = e ? Le(e.items) : [], i = this._query.trim().toLowerCase(), n = s.filter((h) => !this._group || h.gruppe === this._group).filter((h) => !this._mhdOnly || !!h.mhd).filter((h) => !i || h.name.toLowerCase().includes(i) || (h.gruppe ?? "").toLowerCase().includes(i)), r = this._config.spalten;
+    const t = this.lang, e = this._snap, s = e ? Pe(e.items) : [], i = this._query.trim().toLowerCase(), n = s.filter((h) => !this._group || h.gruppe === this._group).filter((h) => !this._mhdOnly || !!h.mhd).filter((h) => !i || h.name.toLowerCase().includes(i) || (h.gruppe ?? "").toLowerCase().includes(i)), r = this._config.spalten;
     this._mhdOnly && n.sort((h, b) => (h.mhd ?? "").localeCompare(b.mhd ?? ""));
     const p = s.filter((h) => h.mhd), l = (e == null ? void 0 : e.warn_tage) ?? 3, m = p.filter((h) => W(h.mhd) <= l).length;
     this._rows = Math.max(1, Math.ceil((n.length + 1) / (r ?? 6)));
     const _ = e ? e.missing.length : 0, u = ((e == null ? void 0 : e.recent) ?? []).slice(0, 5), g = this._config.einkaufen_pfad ?? this._config.navigation_path;
-    return c`<div class="root">
+    return c`<div class="root" @pointerdown=${() => this._armLock()}>
       <div class="head">
         ${Ue}
         <nachschub-press @press-long=${() => this._scanning = !0}><h1>Vorrat</h1></nachschub-press>
@@ -2664,12 +2685,9 @@ const X = class X extends w {
         <div class="missing" ?data-some=${_ > 0}>
           ${_ ? a("missing_n", t, { n: _ }) : a("nothing_missing", t)}
         </div>
-        <nachschub-press
-          @press-tap=${() => !this._locked && (this._locked = !0)}
-          @press-long=${() => this._locked && (this._locked = !1)}>
-          <button class="lockbtn ${this._locked ? "on" : ""}" data-lock
-            aria-label=${this._locked ? a("unlock", t) : a("lock", t)}>${this._locked ? "🔒" : "🔓"}</button>
-        </nachschub-press>
+        ${this._lockEnabled ? c`<button class="lockbtn ${this._locked ? "on" : ""}" data-lock
+              aria-label=${this._locked ? a("unlock", t) : a("lock", t)}
+              @click=${() => this._toggleLock()}>${this._locked ? "🔒" : "🔓"}</button>` : d}
       </div>
       <div class="notices">
         ${this._locked ? c`<div class="banner locked">${a("locked_hint", t)}</div>` : d}
@@ -2684,7 +2702,7 @@ const X = class X extends w {
             @tile-long=${() => this._long(h)}></nachschub-tile>`
     )}
         ${e && i && n.length === 0 ? c`<div class="nohits" data-no-hits>${a("no_hits", t)}</div>` : d}
-        ${e ? c`<button class="addtile" data-add-tile aria-label=${a("add_item", t)}
+        ${e && !this._locked ? c`<button class="addtile" data-add-tile aria-label=${a("add_item", t)}
           @click=${() => this._adding = !0}>+</button>` : d}
       </div>
       <div class="foot">
@@ -2737,7 +2755,7 @@ X.properties = {
   _locked: { state: !0 }
 }, X.styles = [
   M,
-  P,
+  L,
   De,
   f`
       :host {
@@ -2925,9 +2943,6 @@ X.properties = {
         }
         .foot {
           flex-direction: column;
-        }
-        .head nachschub-press:has(.lockbtn) {
-          display: none;
         }
         .tile .count {
           font-size: 14px;
@@ -3356,7 +3371,7 @@ J.properties = {
   _checked: { state: !0 }
 }, J.styles = [
   M,
-  P,
+  L,
   f`
       .root {
         background: var(--n-bg);
@@ -3698,7 +3713,7 @@ Q.properties = {
   _date: { state: !0 }
 }, Q.styles = [
   M,
-  P,
+  L,
   f`
       :host([hidden]) {
         display: none;

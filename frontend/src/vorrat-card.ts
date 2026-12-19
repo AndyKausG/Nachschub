@@ -1,5 +1,5 @@
 import { css, html, nothing } from "lit";
-import { NachschubBase } from "./base-card";
+import { type CardConfig, NachschubBase } from "./base-card";
 import "./components/long-press-menu";
 import "./components/press";
 import "./components/scan-flow";
@@ -66,7 +66,7 @@ export class NachschubVorratCard extends NachschubBase {
     this._query = "";
     this._mhdOnly = false;
     this._searching = false;
-    this._locked = false;
+    this._locked = true;
   }
 
   static getStubConfig() {
@@ -97,6 +97,41 @@ export class NachschubVorratCard extends NachschubBase {
       next.delete(id);
       this[set] = next;
     }, ms);
+  }
+
+  private _lockTimer?: ReturnType<typeof setTimeout>;
+
+  private get _lockEnabled(): boolean {
+    return this._config.sperre !== false;
+  }
+
+  /** Start/restart the idle timer; any touch while unlocked calls this. */
+  private _armLock() {
+    clearTimeout(this._lockTimer);
+    if (!this._lockEnabled || this._locked) return;
+    const ms = Math.max(5, this._config.sperre_sekunden ?? 30) * 1000;
+    this._lockTimer = setTimeout(() => {
+      // never lock under an open dialog: re-arm instead
+      if (this._menuItem || this._scanning || this._adding || this._hist) return this._armLock();
+      this._locked = true;
+    }, ms);
+  }
+
+  private _toggleLock() {
+    if (!this._lockEnabled) return;
+    this._locked = !this._locked;
+    if (this._locked) clearTimeout(this._lockTimer);
+    else this._armLock();
+  }
+
+  setConfig(config: CardConfig) {
+    super.setConfig(config);
+    if (config?.sperre === false) this._locked = false;
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    clearTimeout(this._lockTimer);
   }
 
   private async _tap(item: Item) {
@@ -185,7 +220,7 @@ export class NachschubVorratCard extends NachschubBase {
     const missing = snap ? snap.missing.length : 0;
     const history = (snap?.recent ?? []).slice(0, 5);
     const path = this._config.einkaufen_pfad ?? this._config.navigation_path;
-    return html`<div class="root">
+    return html`<div class="root" @pointerdown=${() => this._armLock()}>
       <div class="head">
         ${LOGO}
         <nachschub-press @press-long=${() => (this._scanning = true)}><h1>Vorrat</h1></nachschub-press>
@@ -212,12 +247,11 @@ export class NachschubVorratCard extends NachschubBase {
         <div class="missing" ?data-some=${missing > 0}>
           ${missing ? t("missing_n", lang, { n: missing }) : t("nothing_missing", lang)}
         </div>
-        <nachschub-press
-          @press-tap=${() => !this._locked && (this._locked = true)}
-          @press-long=${() => this._locked && (this._locked = false)}>
-          <button class="lockbtn ${this._locked ? "on" : ""}" data-lock
-            aria-label=${this._locked ? t("unlock", lang) : t("lock", lang)}>${this._locked ? "🔒" : "🔓"}</button>
-        </nachschub-press>
+        ${this._lockEnabled
+          ? html`<button class="lockbtn ${this._locked ? "on" : ""}" data-lock
+              aria-label=${this._locked ? t("unlock", lang) : t("lock", lang)}
+              @click=${() => this._toggleLock()}>${this._locked ? "🔒" : "🔓"}</button>`
+          : nothing}
       </div>
       <div class="notices">
         ${this._locked ? html`<div class="banner locked">${t("locked_hint", lang)}</div>` : nothing}
@@ -232,7 +266,7 @@ export class NachschubVorratCard extends NachschubBase {
             @tile-long=${() => this._long(i)}></nachschub-tile>`,
         )}
         ${snap && q && shown.length === 0 ? html`<div class="nohits" data-no-hits>${t("no_hits", lang)}</div>` : nothing}
-        ${snap ? html`<button class="addtile" data-add-tile aria-label=${t("add_item", lang)}
+        ${snap && !this._locked ? html`<button class="addtile" data-add-tile aria-label=${t("add_item", lang)}
           @click=${() => (this._adding = true)}>+</button>` : nothing}
       </div>
       <div class="foot">
@@ -473,9 +507,6 @@ export class NachschubVorratCard extends NachschubBase {
         }
         .foot {
           flex-direction: column;
-        }
-        .head nachschub-press:has(.lockbtn) {
-          display: none;
         }
         .tile .count {
           font-size: 14px;
