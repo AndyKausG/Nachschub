@@ -32,6 +32,8 @@ function scanViaApp(ext: ExternalBus, opts: ScanOptions): Promise<ScanResult> {
       if (done) return false;
       if (msg?.command === "bar_code/scan_result") {
         done = true;
+        // The app keeps its scanner open until the frontend closes it.
+        ext.sendMessage({ type: "bar_code/close" });
         resolve({ status: "ok", code: String(msg.payload?.rawValue ?? "").trim() });
         return true;
       }

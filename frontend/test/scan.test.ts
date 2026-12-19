@@ -22,6 +22,15 @@ describe("scanBarcode", () => {
     });
     emit({ command: "bar_code/scan_result", payload: { rawValue: " 4012345678901 ", format: "ean_13" } });
     expect(await p).toEqual({ status: "ok", code: "4012345678901" });
+    expect(external.sendMessage).toHaveBeenLastCalledWith({ type: "bar_code/close" });
+  });
+
+  it("does not send close when the user cancelled (app already closed)", async () => {
+    const { hass, external, emit } = appHass(1);
+    const p = scanBarcode(hass, opts);
+    emit({ command: "bar_code/aborted", payload: { reason: "canceled" } });
+    await p;
+    expect(external.sendMessage).toHaveBeenCalledTimes(1);
   });
 
   it("canceled -> cancelled, alternative_options -> unavailable (manual entry)", async () => {
