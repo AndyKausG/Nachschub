@@ -17,6 +17,7 @@ export interface Item {
   mhd: string | null;
   packung: string | null;
   gebinde: number;
+  korb: number | null;
   kategorie: string | null;
   foto_v: number;
   geprueft: string | null;
@@ -38,7 +39,6 @@ export interface Snapshot {
   items: Item[];
   missing: string[];
   basket: string[];
-  basket_log: Record<string, string>;
   recent: LogEntry[];
   shopping_finished_at: string | null;
   shops: string[];

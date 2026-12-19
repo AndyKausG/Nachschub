@@ -19,7 +19,9 @@ async def test_3_missing_is_exactly_active_at_or_below_threshold_and_check_resto
     await call(hass, "set_stock", item_id=b["id"], menge=2)  # above
     missing = {i.id for i in data.missing()}
     assert a["id"] in missing and b["id"] not in missing
-    await call(hass, "restock", item_id=a["id"])  # the check mark
+    await call(hass, "put_in_basket", item_id=a["id"])  # the check mark
+    assert data.get(a["id"]).bestand == 1  # not at home yet
+    await call(hass, "finish_shopping")
     assert data.get(a["id"]).bestand == 3
     assert a["id"] not in {i.id for i in data.missing()}
 

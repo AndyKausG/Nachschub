@@ -6,7 +6,7 @@ Stand: Entwicklung gegen `homeassistant 2026.2.3` (neueste auf PyPI in der Entwi
 |---|---|---|
 | 1 | Tipp auf Vorrat-Kachel: Bestand −1; zweiter Tipp innerhalb 1,5 s zählt nicht | Vitest `vorrat-card.test.ts` (Sperrzeit, „gezählt“); Browser: `frontend/e2e/run.cjs` „1: Tipp = -1, Doppeltipp zählt einmal“ |
 | 2 | Rückgängig (Leiste und Verlauf) stellt den Wert wieder her | pytest `test_undo.py`; Vitest (Leiste 5 s, Verlauf); Browser „2: Rückgängig (Leiste/Verlauf)“ |
-| 3 | „Fehlt“ = aktive Artikel mit Bestand ≤ Schwelle; Haken setzt Bestand = Soll | pytest `test_acceptance.py::test_3_*`, `test_data.py`; Browser „3: Haken setzt Bestand = Soll …“ |
+| 3 | „Fehlt“ = aktive Artikel mit Bestand ≤ Schwelle; Haken legt in den Korb (Bestand zuhause unverändert), „Einkauf beenden“ bucht auf Soll bzw. +Menge | pytest `test_acceptance.py::test_3_*`, `test_data.py`; Browser „3: Haken setzt Bestand = Soll …“ |
 | 4 | Lang-Tipp ändert Bestand und pausiert; pausiert in keiner Liste | Vitest `long-press-menu.test.ts`; pytest `test_4_*`; Browser „4: …“ (3 Prüfungen) |
 | 5 | Jede Änderung mit Zeitstempel im Log | pytest `test_acceptance.py::test_5_*`, `test_actions.py` |
 | 6 | Artikel ohne YAML anlegen/ändern | pytest `test_6_*`, `test_catalog_actions.py`; Vitest `einkaufen-card.test.ts` (Formular) |

@@ -6,7 +6,7 @@ const SYM = ["🥓","🧀","🌽","🥫","🥛","🧈","🍝","🍚","🧂","�
 export function createFake(count = 12) {
   const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const inDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
-  const base = { schwelle: 0, status: "aktiv", ean: null, laeden: [], verderblich: false, haltbarkeit_tage: null, mhd: null, packung: null, gebinde: 1, kategorie: null, foto_v: 0, geprueft: null };
+  const base = { schwelle: 0, status: "aktiv", ean: null, laeden: [], verderblich: false, haltbarkeit_tage: null, mhd: null, packung: null, gebinde: 1, korb: null, kategorie: null, foto_v: 0, geprueft: null };
   const items = NAMES.slice(0, count).map((name, i) => ({
     ...base, id: "i" + i, name, symbol: SYM[i], gruppe: GROUPS[i], soll: 3, bestand: i === 1 ? 0 : 3,
     laeden: i % 3 === 0 ? ["Lidl", "Metzger"] : i % 3 === 1 ? ["Lidl"] : ["dm"],
@@ -21,20 +21,15 @@ export function createFake(count = 12) {
   let n = 0;
   const sorted = () => [...items].sort((a, b) => (a.gruppe || "").localeCompare(b.gruppe || "") || a.name.localeCompare(b.name));
   const entryFor = (id) => log.find((e) => e.id === id);
-  const basket = () => {
-    const ids = new Set(log.filter((e) => e.art === "restock" && !e.rueckgaengig && (!finished || e.zeit > finished)).map((e) => e.item_id));
-    return sorted().filter((i) => ids.has(i.id) && i.status === "aktiv" && i.bestand > i.schwelle);
-  };
+  const basket = () => sorted().filter((i) => i.status === "aktiv" && i.korb);
   const snapshot = () => JSON.parse(JSON.stringify(rawSnapshot())); // like a websocket message: fresh objects
   const rawSnapshot = () => {
     const b = basket();
     const names = Object.fromEntries(items.map((i) => [i.id, i.name]));
-    const basket_log = {};
-    for (const e of log) if (e.art === "restock" && !e.rueckgaengig && b.some((i) => i.id === e.item_id) && (!finished || e.zeit > finished)) basket_log[e.item_id] = e.id;
     return {
       items: sorted(),
       missing: sorted().filter((i) => i.status === "aktiv" && i.bestand <= i.schwelle).map((i) => i.id),
-      basket: b.map((i) => i.id), basket_log,
+      basket: b.map((i) => i.id),
       recent: [...log].reverse().slice(0, 5).map((e) => ({ ...e, item_name: names[e.item_id] })),
       shopping_finished_at: finished,
       shops: [...new Set(items.flatMap((i) => i.laeden))].sort(),
@@ -59,7 +54,16 @@ export function createFake(count = 12) {
       t.rueckgaengig = true; write(i, "undo", Math.max(0, i.bestand - (t.nachher - t.vorher)));
     },
     check_stock: (d) => { const i = items.find((x) => x.id === d.item_id); i.geprueft = new Date().toISOString(); },
-    finish_shopping: () => { finished = new Date(Date.now() + 1e6).toISOString(); },
+    put_in_basket: (d) => {
+      const i = items.find((x) => x.id === d.item_id);
+      const g = i.gebinde || 1;
+      i.korb = d.menge ?? (g > 1 ? g : Math.max(1, i.soll - i.bestand));
+    },
+    take_from_basket: (d) => { items.find((x) => x.id === d.item_id).korb = null; },
+    finish_shopping: () => {
+      for (const i of items) { if (i.korb && i.status === "aktiv") write(i, "restock", i.bestand + i.korb); i.korb = null; }
+      finished = new Date().toISOString();
+    },
     merge_items: (d) => {
       const s = items.find((x) => x.id === d.source_id);
       const t = items.find((x) => x.id === d.target_id);

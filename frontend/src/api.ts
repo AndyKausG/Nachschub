@@ -66,6 +66,17 @@ export class NachschubApi {
     });
   }
 
+  putInBasket(id: string, menge?: number) {
+    return this.call("put_in_basket", {
+      item_id: id,
+      ...(menge !== undefined ? { menge } : {}),
+    });
+  }
+
+  takeFromBasket(id: string) {
+    return this.call("take_from_basket", { item_id: id });
+  }
+
   restock(id: string, menge?: number) {
     return this.call("restock", {
       item_id: id,

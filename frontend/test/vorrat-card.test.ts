@@ -200,6 +200,13 @@ describe("nachschub-vorrat-card", () => {
     expect(hass.callService).toHaveBeenCalledWith("nachschub", "undo", { log_id: "M1" });
   });
 
+  it("items in the basket get an \"im Korb\" pill but stay missing", async () => {
+    const { el, hass } = await mount("nachschub-vorrat-card");
+    await push(el, hass, snap([item({ bestand: 0 })], { missing: ["i1"], basket: ["i1"] }));
+    expect(q(el, "nachschub-tile .pill.basket").textContent).toBe("im Korb");
+    expect(q(el, ".missing").textContent).toContain("1");
+  });
+
   it("plus tile opens the new-item form", async () => {
     const { el, hass } = await mount("nachschub-vorrat-card");
     await push(el, hass, snap([item()]));

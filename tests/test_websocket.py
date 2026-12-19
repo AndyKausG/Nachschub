@@ -45,13 +45,15 @@ async def test_two_clients_both_updated(hass, data, hass_ws_client):  # noqa: F8
         assert (await c.receive_json())["type"] == "event"
 
 
-async def test_basket_and_log_id(hass, data, hass_ws_client):  # noqa: F811
+async def test_basket_in_snapshot(hass, data, hass_ws_client):  # noqa: F811
     await call(hass, "set_stock", item_id="i1", menge=0)
-    await call(hass, "restock", item_id="i1")
+    await call(hass, "put_in_basket", item_id="i1")
     client = await hass_ws_client(hass)
     snap = await subscribe(client)
     assert snap["basket"] == ["i1"]
-    assert snap["basket_log"]["i1"] == data.recent()[0].id
+    assert snap["missing"] == ["i1"]
+    korb = {i["id"]: i["korb"] for i in snap["items"]}
+    assert korb["i1"] == data.get("i1").soll
 
 
 async def test_unsubscribe_stops_updates(hass, data, hass_ws_client):  # noqa: F811

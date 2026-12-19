@@ -321,6 +321,30 @@
           "description": "Barcode (EAN)."
         }
       }
+    },
+    "put_in_basket": {
+      "name": "Put in basket",
+      "description": "Marks an item as bought. Stock only changes with “Finish shopping”.",
+      "fields": {
+        "item_id": {
+          "name": "Item",
+          "description": "ID of the item."
+        },
+        "menge": {
+          "name": "Amount",
+          "description": "Pieces to add (default: one pack, or up to target)."
+        }
+      }
+    },
+    "take_from_basket": {
+      "name": "Take from basket",
+      "description": "Takes an item out of the basket again.",
+      "fields": {
+        "item_id": {
+          "name": "Item",
+          "description": "ID of the item."
+        }
+      }
     }
   }
 }

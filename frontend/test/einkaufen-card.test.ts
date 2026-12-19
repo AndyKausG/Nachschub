@@ -29,7 +29,7 @@ describe("nachschub-einkaufen-card", () => {
 
   it("lists missing and basket; paused/archived appear in neither", async () => {
     const { el, hass } = await mount("nachschub-einkaufen-card");
-    await push(el, hass, snap(items, { basket: ["b"], basket_log: { b: "L9" } }));
+    await push(el, hass, snap(items, { basket: ["b"] }));
     expect(ids(qa(el, ".missing-list [data-row]"))).toEqual(["a"]);
     expect(ids(qa(el, ".basket-list [data-row]"))).toEqual(["b"]);
   });
@@ -38,7 +38,7 @@ describe("nachschub-einkaufen-card", () => {
     const { el, hass } = await mount("nachschub-einkaufen-card");
     await push(el, hass, snap(items));
     tap(q(el, '[data-row="a"] nachschub-press'));
-    expect(hass.callService).toHaveBeenCalledWith("nachschub", "restock", { item_id: "a" });
+    expect(hass.callService).toHaveBeenCalledWith("nachschub", "put_in_basket", { item_id: "a" });
   });
 
   it("long press opens the amount sheet; apply restocks with the amount", async () => {
@@ -54,14 +54,14 @@ describe("nachschub-einkaufen-card", () => {
       await stepper.updateComplete;
     }
     (q(el, ".amount [data-save]") as HTMLElement).click();
-    expect(hass.callService).toHaveBeenCalledWith("nachschub", "restock", { item_id: "a", menge: 10 });
+    expect(hass.callService).toHaveBeenCalledWith("nachschub", "put_in_basket", { item_id: "a", menge: 10 });
   });
 
   it("multi-pack: the check buys exactly one pack", async () => {
     const { el, hass } = await mount("nachschub-einkaufen-card");
     await push(el, hass, snap([item({ id: "m", name: "Mais", bestand: 1, soll: 6, schwelle: 1, gebinde: 3 })]));
     tap(q(el, '[data-row="m"] nachschub-press'));
-    expect(hass.callService).toHaveBeenCalledWith("nachschub", "restock", { item_id: "m" });
+    expect(hass.callService).toHaveBeenCalledWith("nachschub", "put_in_basket", { item_id: "m" });
   });
 
   it("multi-pack: one pack by default, more via the amount sheet", async () => {
@@ -77,22 +77,22 @@ describe("nachschub-einkaufen-card", () => {
     stepper.shadowRoot.querySelector("[data-plus]").click();
     await el.updateComplete;
     (q(el, ".amount [data-save]") as HTMLElement).click();
-    expect(hass.callService).toHaveBeenCalledWith("nachschub", "restock", { item_id: "m", menge: 7 });
+    expect(hass.callService).toHaveBeenCalledWith("nachschub", "put_in_basket", { item_id: "m", menge: 6 });
   });
 
-  it("tapping a basket entry undoes the matching purchase", async () => {
+  it("tapping a basket entry takes it out of the basket", async () => {
     const { el, hass } = await mount("nachschub-einkaufen-card");
-    await push(el, hass, snap(items, { basket: ["b"], basket_log: { b: "L9" } }));
+    await push(el, hass, snap(items, { basket: ["b"] }));
     tap(q(el, '.basket-list [data-row="b"] nachschub-press'));
-    expect(hass.callService).toHaveBeenCalledWith("nachschub", "undo", { log_id: "L9" });
+    expect(hass.callService).toHaveBeenCalledWith("nachschub", "take_from_basket", { item_id: "b" });
   });
 
   it("finish shopping calls the action; basket then empty by snapshot", async () => {
     const { el, hass } = await mount("nachschub-einkaufen-card");
-    await push(el, hass, snap(items, { basket: ["b"], basket_log: { b: "L9" } }));
+    await push(el, hass, snap(items, { basket: ["b"] }));
     (q(el, "[data-finish]") as HTMLElement).click();
     expect(hass.callService).toHaveBeenCalledWith("nachschub", "finish_shopping", {});
-    await push(el, hass, snap(items, { basket: [], basket_log: {}, shopping_finished_at: "x" }));
+    await push(el, hass, snap(items, { basket: [], shopping_finished_at: "x" }));
     expect(qa(el, ".basket-list [data-row]")).toHaveLength(0);
   });
 
@@ -202,13 +202,13 @@ describe("nachschub-einkaufen-card", () => {
 
     it("missing item is ticked off", async () => {
       const { el, hass } = await scanned([item({ id: "a", name: "Käse", bestand: 0 })], {}, "a");
-      expect(hass.callService).toHaveBeenCalledWith("nachschub", "restock", { item_id: "a" });
-      await vi.waitFor(() => expect(q(el, "[data-toast]").textContent).toContain("Käse gekauft"));
+      expect(hass.callService).toHaveBeenCalledWith("nachschub", "put_in_basket", { item_id: "a" });
+      await vi.waitFor(() => expect(q(el, "[data-toast]").textContent).toContain("Käse im Korb"));
       expect(q(el, "[data-toast]").textContent).toContain("Zuhause");
     });
 
     it("item already in the basket only reports", async () => {
-      const { el, hass } = await scanned([item({ id: "a", name: "Käse", bestand: 3, soll: 3 })], { basket: ["a"], basket_log: { a: "L" } }, "a");
+      const { el, hass } = await scanned([item({ id: "a", name: "Käse", bestand: 3, soll: 3 })], { basket: ["a"] }, "a");
       expect(hass.callService).not.toHaveBeenCalled();
       expect(q(el, "[data-toast]").textContent).toContain("liegt schon im Korb");
     });
@@ -218,14 +218,15 @@ describe("nachschub-einkaufen-card", () => {
       expect(hass.callService).not.toHaveBeenCalled();
       expect(q(el, "[data-toast]").textContent).toContain("steht nicht auf der Liste");
       (q(el, "[data-toast-buy]") as HTMLElement).click();
-      expect(hass.callService).toHaveBeenCalledWith("nachschub", "restock", { item_id: "a" });
+      expect(hass.callService).toHaveBeenCalledWith("nachschub", "put_in_basket", { item_id: "a" });
     });
   });
 
-  it("basket entry shows the new stock", async () => {
+  it("basket entry shows home stock and what is on the way", async () => {
     const { el, hass } = await mount("nachschub-einkaufen-card");
-    await push(el, hass, snap([item({ id: "b", name: "Milch", bestand: 4, soll: 4 })], { basket: ["b"], basket_log: { b: "L" } }));
-    expect(q(el, '.basket-list [data-row="b"] .sub').textContent).toContain("Bestand jetzt 4 / 4");
+    await push(el, hass, snap([item({ id: "b", name: "Milch", bestand: 1, soll: 4, korb: 3 })], { basket: ["b"], missing: ["b"] }));
+    expect(ids(qa(el, ".missing-list [data-row]"))).toEqual([]);
+    expect(q(el, '.basket-list [data-row="b"] .sub').textContent).toContain("Zuhause 1 / 4 · +3 im Korb");
   });
 
   it("perishable item: after the check a best-before sheet suggests a date; accept stores it", async () => {
@@ -235,7 +236,7 @@ describe("nachschub-einkaufen-card", () => {
     tap(q(el, '[data-row="s"] nachschub-press'));
     await vi.advanceTimersByTimeAsync(0);
     await el.updateComplete;
-    expect(hass.callService).toHaveBeenCalledWith("nachschub", "restock", { item_id: "s" });
+    expect(hass.callService).toHaveBeenCalledWith("nachschub", "put_in_basket", { item_id: "s" });
     const sheet = q(el, ".amount [data-days='5']");
     expect(sheet.className).toContain("on");
     (q(el, ".amount [data-days='7']") as HTMLElement).click();

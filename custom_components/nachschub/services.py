@@ -20,6 +20,8 @@ ALL_ACTIONS = (
     "update_item",
     "merge_items",
     "add_ean",
+    "put_in_basket",
+    "take_from_basket",
     "finish_shopping",
     "get_stock",
 )
@@ -65,6 +67,14 @@ _MERGE_SCHEMA = vol.Schema(
         vol.Optional("quelle"): str,
     }
 )
+_BASKET_SCHEMA = vol.Schema(
+    {
+        vol.Required("item_id"): str,
+        vol.Optional("menge"): vol.All(vol.Coerce(int), vol.Range(min=1)),
+    }
+)
+_ITEM_ONLY_SCHEMA = vol.Schema({vol.Required("item_id"): str})
+_FINISH_SCHEMA = vol.Schema({vol.Optional("quelle"): str})
 _EAN_SCHEMA = vol.Schema({vol.Required("item_id"): str, vol.Required("ean"): str})
 _UPDATE_SCHEMA = vol.Schema(
     {
@@ -132,8 +142,16 @@ def async_setup_services(hass: HomeAssistant) -> None:
         )
         return {"item": item.to_dict()}
 
+    async def put_in_basket(call: ServiceCall) -> None:
+        await hass.data[DOMAIN].async_put_in_basket(
+            call.data["item_id"], call.data.get("menge")
+        )
+
+    async def take_from_basket(call: ServiceCall) -> None:
+        await hass.data[DOMAIN].async_take_from_basket(call.data["item_id"])
+
     async def finish_shopping(call: ServiceCall) -> None:
-        await hass.data[DOMAIN].async_finish_shopping()
+        await hass.data[DOMAIN].async_finish_shopping(await _source(call))
 
     async def get_stock(call: ServiceCall) -> ServiceResponse:
         data = hass.data[DOMAIN]
@@ -168,7 +186,13 @@ def async_setup_services(hass: HomeAssistant) -> None:
         supports_response=optional,
     )
     hass.services.async_register(
-        DOMAIN, "finish_shopping", finish_shopping, schema=vol.Schema({})
+        DOMAIN, "put_in_basket", put_in_basket, schema=_BASKET_SCHEMA
+    )
+    hass.services.async_register(
+        DOMAIN, "take_from_basket", take_from_basket, schema=_ITEM_ONLY_SCHEMA
+    )
+    hass.services.async_register(
+        DOMAIN, "finish_shopping", finish_shopping, schema=_FINISH_SCHEMA
     )
     hass.services.async_register(
         DOMAIN,

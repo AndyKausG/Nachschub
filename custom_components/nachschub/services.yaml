@@ -195,3 +195,20 @@ add_ean:
       required: true
       selector:
         text:
+put_in_basket:
+  fields:
+    item_id:
+      required: true
+      selector:
+        text:
+    menge:
+      selector:
+        number:
+          min: 1
+          mode: box
+take_from_basket:
+  fields:
+    item_id:
+      required: true
+      selector:
+        text:

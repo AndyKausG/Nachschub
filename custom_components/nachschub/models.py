@@ -29,6 +29,7 @@ class Item:
     packung: str | None = None
     gebinde: int = 1
     kategorie: str | None = None
+    korb: int | None = None  # pieces in the shopping basket, not yet at home
     foto_v: int = 0
     geprueft: str | None = None
 
@@ -58,6 +59,7 @@ class Item:
             packung=d.get("packung"),
             gebinde=d.get("gebinde", 1),
             kategorie=d.get("kategorie"),
+            korb=d.get("korb"),
             foto_v=d.get("foto_v", 0),
             geprueft=d.get("geprueft"),
         )

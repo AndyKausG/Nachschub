@@ -94,21 +94,8 @@ class NachschubData:
         return list(reversed(shown[-n:]))
 
     def basket(self) -> list[Item]:
-        """Active items bought (not undone) since the last finish_shopping."""
-        bought = {
-            e.item_id
-            for e in self._log
-            if e.art == "restock"
-            and not e.rueckgaengig
-            and (
-                self.shopping_finished_at is None or e.zeit > self.shopping_finished_at
-            )
-        }
-        return [
-            i
-            for i in self.items
-            if i.id in bought and i.status == "aktiv" and i.bestand > i.schwelle
-        ]
+        """Active items in the basket: bought on the way, not yet at home."""
+        return [i for i in self.items if i.status == "aktiv" and i.korb]
 
     def _active_item(self, item_id: str) -> Item:
         item = self._items.get(item_id)
@@ -387,8 +374,43 @@ class NachschubData:
             await self._commit()
             return target
 
-    async def async_finish_shopping(self) -> None:
+    async def async_put_in_basket(self, item_id: str, menge: int | None) -> Item:
+        """Mark an item as bought; stock only changes at finish_shopping."""
         async with self._lock:
+            item = self._active_item(item_id)
+            if menge is None:
+                menge = (
+                    item.gebinde
+                    if item.gebinde > 1
+                    else max(1, item.soll - item.bestand)
+                )
+            if menge < 1:
+                raise _error("invalid_amount")
+            item.korb = menge
+            await self._commit()
+            return item
+
+    async def async_take_from_basket(self, item_id: str) -> Item:
+        async with self._lock:
+            item = self._items.get(item_id)
+            if item is None:
+                raise _error("item_not_found")
+            item.korb = None
+            await self._commit()
+            return item
+
+    async def async_finish_shopping(self, quelle: str = "system") -> None:
+        """Bring the basket home: add its pieces to the stock."""
+        async with self._lock:
+            for item in self._items.values():
+                if not item.korb:
+                    item.korb = None
+                    continue
+                if item.status == "aktiv":
+                    vorher = item.bestand
+                    item.bestand = vorher + item.korb
+                    self._write_log(item.id, "restock", vorher, item.bestand, quelle)
+                item.korb = None
             self.shopping_finished_at = dt_util.utcnow().isoformat()
             await self._commit()
 
@@ -396,24 +418,10 @@ class NachschubData:
         """Full state for the cards."""
         names = {i.id: i.name for i in self._items.values()}
         basket = self.basket()
-        basket_ids = {i.id for i in basket}
-        basket_log: dict[str, str] = {}
-        for e in self._log:
-            if (
-                e.art == "restock"
-                and not e.rueckgaengig
-                and e.item_id in basket_ids
-                and (
-                    self.shopping_finished_at is None
-                    or e.zeit > self.shopping_finished_at
-                )
-            ):
-                basket_log[e.item_id] = e.id
         return {
             "items": [i.to_dict() for i in self.items],
             "missing": [i.id for i in self.missing()],
             "basket": [i.id for i in basket],
-            "basket_log": basket_log,
             "recent": [
                 {
                     **{k: v for k, v in e.to_dict().items() if k != "daten"},

@@ -14,12 +14,14 @@ export class NachschubTile extends LitElement {
     photo: {},
     counted: { type: Boolean },
     pulse: { type: Boolean },
+    inBasket: { type: Boolean },
     lang: {},
   };
   declare item: Item;
   declare photo?: string;
   declare counted: boolean;
   declare pulse: boolean;
+  declare inBasket: boolean;
   declare lang: string;
   private detach?: () => void;
 
@@ -53,7 +55,9 @@ export class NachschubTile extends LitElement {
         role="button" aria-label="${i.name}, ${i.bestand} / ${i.soll}">
         <div class="img ${this.photo ? "photo" : ""}" style=${styleMap(imgStyle)}>
           ${this.photo ? nothing : html`<span class="symbol">${i.symbol}</span>`}
-          ${this.counted
+          ${this.inBasket
+            ? html`<span class="pill basket">${t("in_basket_pill", this.lang)}</span>`
+            : this.counted
             ? html`<span class="pill counted">${t("counted", this.lang)}</span>`
             : low
               ? html`<span class="pill empty-pill">${t("empty", this.lang)}</span>`
@@ -141,6 +145,9 @@ export const tileStyles = css`
   }
   .tile .pill.counted {
     background: var(--n-green);
+  }
+  .tile .pill.basket {
+    background: #b7791f;
   }
   .tile .pill.empty-pill {
     background: var(--n-red);

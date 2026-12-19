@@ -50,7 +50,8 @@ def test_all_error_keys_translated(lang):
 def test_services_and_entities_translated(lang):
     tr = json.loads((PKG / "translations" / f"{lang}.json").read_text())
     for action in (
-        "consume restock set_stock undo get_stock add_item update_item finish_shopping"
+        "consume restock set_stock undo get_stock add_item update_item "
+        "finish_shopping put_in_basket take_from_basket merge_items add_ean"
     ).split():
         assert tr["services"][action]["name"]
     assert tr["entity"]["sensor"]["missing_count"]["name"]

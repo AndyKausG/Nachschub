@@ -321,6 +321,30 @@
           "description": "Barcode (EAN)."
         }
       }
+    },
+    "put_in_basket": {
+      "name": "In den Korb",
+      "description": "Markiert einen Artikel als gekauft. Der Bestand ändert sich erst mit „Einkauf beenden“.",
+      "fields": {
+        "item_id": {
+          "name": "Artikel",
+          "description": "ID des Artikels."
+        },
+        "menge": {
+          "name": "Menge",
+          "description": "Stück, die dazukommen (Standard: eine Packung bzw. bis Soll)."
+        }
+      }
+    },
+    "take_from_basket": {
+      "name": "Aus dem Korb",
+      "description": "Nimmt einen Artikel wieder aus dem Korb.",
+      "fields": {
+        "item_id": {
+          "name": "Artikel",
+          "description": "ID des Artikels."
+        }
+      }
     }
   }
 }

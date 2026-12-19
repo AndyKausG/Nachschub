@@ -190,7 +190,7 @@ export class NachschubVorratCard extends NachschubBase {
       <div class="grid ${this._locked ? "dim" : ""}">
         ${shown.map(
           (i) => html`<nachschub-tile data-id=${i.id} .item=${i} .lang=${lang} .photo=${this.photoOf(i)}
-            .counted=${this._counted.has(i.id)} .pulse=${this._pulse.has(i.id)}
+            .inBasket=${(snap?.basket ?? []).includes(i.id)} .counted=${this._counted.has(i.id)} .pulse=${this._pulse.has(i.id)}
             @tile-tap=${() => this._tap(i)}
             @tile-long=${() => this._long(i)}></nachschub-tile>`,
         )}

@@ -79,7 +79,11 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await both.locator("nachschub-einkaufen-card >> css=.missing-list [data-row=i1] nachschub-press button").click();
   await sleep(150);
   const moved = await both.evaluate(() => [...document.querySelector("nachschub-einkaufen-card").shadowRoot.querySelectorAll(".basket-list [data-row]")].map((r) => r.dataset.row));
-  check("3: Haken setzt Bestand = Soll und verschiebt nach Im Korb", moved.includes("i1"));
+  const stockAt = () => both.evaluate(() => document.querySelector("nachschub-vorrat-card").shadowRoot.querySelector("nachschub-tile[data-id=i1]")?.textContent.replace(/\s+/g, " "));
+  check("3: Haken verschiebt nach Im Korb, Bestand zuhause bleibt", moved.includes("i1") && (await stockAt()).includes("0 / 3") && (await stockAt()).includes("im Korb"), await stockAt());
+  await both.locator("nachschub-einkaufen-card >> css=[data-finish]").click();
+  await sleep(200);
+  check("3: Einkauf beenden bucht den Bestand", (await stockAt()).includes("3 / 3"), await stockAt());
   await both.screenshot({ path: "/tmp/nachschub-both.png", fullPage: true });
 
   // more items than fit: tiles shrink to the minimum, then scroll

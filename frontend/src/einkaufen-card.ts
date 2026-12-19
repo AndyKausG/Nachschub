@@ -72,6 +72,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
     const snap = this._snap;
     if (!snap) return "";
     const n = snap.missing
+      .filter((id) => !snap.basket.includes(id))
       .map((id) => this._byId(id))
       .filter((i): i is Item => !!i && (shop === "" || i.laeden.length === 0 || i.laeden.includes(shop))).length;
     return n > 0 ? ` · ${n}` : "";
@@ -83,7 +84,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
 
   private async _bought(item: Item, menge?: number) {
     if (!this._connected) return;
-    const ok = await this.run(() => this.api!.restock(item.id, menge));
+    const ok = await this.run(() => this.api!.putInBasket(item.id, menge));
     if (ok && item.verderblich) {
       const days = item.haltbarkeit_tage ?? 5;
       this._mhd = { item, days, date: isoDate(addDays(new Date(), days)) };
@@ -112,14 +113,12 @@ export class NachschubEinkaufenCard extends NachschubBase {
     if (this._snap?.basket.includes(id)) return this._say(`${t("toast_in_basket", lang, { name })} · ${home}`);
     if (!this._snap?.missing.includes(id)) return this._say(`${t("toast_not_missing", lang, { name })} · ${home}`, id);
     await this._bought(item);
-    const now = this._byId(id) ?? item;
-    this._say(`${t("toast_bought", lang, { name })} · ${t("toast_home", lang, { a: now.bestand, b: now.soll })}`);
+    this._say(`${t("toast_bought", lang, { name })} · ${home}`);
   }
 
   private async _uncheck(item: Item) {
     if (!this._connected) return;
-    const logId = this._snap?.basket_log[item.id];
-    if (logId) await this.run(() => this.api!.undo(logId));
+    await this.run(() => this.api!.takeFromBasket(item.id));
   }
 
   private async _saveAmount() {
@@ -127,7 +126,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
     if (!a || a.n < 1) return;
     this._amount = undefined;
     const g = a.item.gebinde;
-    await this._bought(a.item, g > 1 ? a.item.bestand + a.n * g : a.n);
+    await this._bought(a.item, g > 1 ? a.n * g : a.n);
   }
 
   private _mhdIso(): string {
@@ -150,14 +149,14 @@ export class NachschubEinkaufenCard extends NachschubBase {
       <div class="txt">
         <div class="nm">${item.name}</div>
         <div class="sub">${kind === "basket"
-          ? t("basket_now", lang, { a: item.bestand, b: item.soll })
+          ? t("basket_now", lang, { a: item.bestand, b: item.soll, k: item.korb ?? 0 })
           : t("have_target", lang, { b: item.bestand, s: item.soll })}${item.gebinde > 1
           ? " · " + t("pack_of", lang, { n: this._packs(item), g: item.gebinde }) : ""}</div>
       </div>
       ${kind === "missing" ? html`<div class="qty">${this._packs(item)}</div>` : nothing}
       <nachschub-press
         @press-tap=${() => (kind === "missing" ? this._bought(item) : this._uncheck(item))}
-        @press-long=${() => kind === "missing" && (this._amount = { item, n: item.gebinde > 1 ? this._packs(item) : Math.max(1, item.soll) })}>
+        @press-long=${() => kind === "missing" && (this._amount = { item, n: this._packs(item) })}>
         <button class="check ${kind === "basket" ? "done" : ""}" aria-label=${item.name}>${kind === "basket" ? "✓" : ""}</button>
       </nachschub-press>
     </div>`;
@@ -225,7 +224,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
   private _list() {
     const lang = this.lang;
     const snap = this._snap;
-    const missingAll = snap ? snap.missing.map((id) => this._byId(id)).filter((i): i is Item => !!i) : [];
+    const missingAll = snap ? snap.missing.filter((id) => !snap.basket.includes(id)).map((id) => this._byId(id)).filter((i): i is Item => !!i) : [];
     const missing = missingAll.filter((i) => this._visibleHere(i));
     const hidden = missingAll.filter((i) => !this._visibleHere(i));
     const basket = snap ? snap.basket.map((id) => this._byId(id)).filter((i): i is Item => !!i) : [];
@@ -328,7 +327,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
             @change=${(e: CustomEvent<number>) => (this._amount = { ...a, n: e.detail })}></nachschub-stepper></div>
         <div class="sub">${a.item.gebinde > 1
           ? t("pack_of", lang, { n: a.n, g: a.item.gebinde })
-          : t("buy_note", lang, { soll: a.item.soll, n: a.n })}</div>
+          : t("buy_note", lang, { n: a.n })}</div>
         <div class="row-actions">
           <button class="btn" data-cancel @click=${() => (this._amount = undefined)}>${t("cancel", lang)}</button>
           <button class="btn primary" data-save ?disabled=${a.n < 1} @click=${() => this._saveAmount()}>${t("apply", lang)}</button>

@@ -104,23 +104,48 @@ async def test_update_cannot_set_bestand(hass, data):  # noqa: F811
         await call(hass, "update_item", item_id="i1", bestand=9)
 
 
-async def test_basket_restock_undo_finish(hass, data):  # noqa: F811
+async def test_basket_changes_stock_only_at_finish(hass, data):  # noqa: F811
     await call(hass, "set_stock", item_id="i1", menge=0)
     assert [i.id for i in data.missing()] == ["i1"]
-    await call(hass, "restock", item_id="i1")
-    assert data.missing() == []
+    await call(hass, "put_in_basket", item_id="i1")
+    # still missing at home: the goods are not there yet
+    assert data.get("i1").bestand == 0
+    assert [i.id for i in data.missing()] == ["i1"]
     assert [i.id for i in data.basket()] == ["i1"]
-    await call(hass, "undo")
+    await call(hass, "take_from_basket", item_id="i1")
     assert data.basket() == []
-    await call(hass, "restock", item_id="i1")
-    await call(hass, "finish_shopping")
+    await call(hass, "put_in_basket", item_id="i1")
+    await call(hass, "finish_shopping", quelle="Andy")
     assert data.basket() == []
+    assert data.get("i1").bestand == data.get("i1").soll
+    assert data.missing() == []
     assert data.shopping_finished_at is not None
+    entry = data.recent(1)[0]
+    assert (entry.art, entry.quelle) == ("restock", "Andy")
+    await call(hass, "undo")  # undo of the bought entry
+    assert data.get("i1").bestand == 0
+
+
+async def test_basket_adds_to_current_stock(hass, data):  # noqa: F811
+    await call(hass, "set_stock", item_id="i1", menge=0)
+    await call(hass, "put_in_basket", item_id="i1", menge=2)
+    await call(hass, "set_stock", item_id="i1", menge=1)  # used meanwhile at home
+    await call(hass, "finish_shopping")
+    assert data.get("i1").bestand == 3
+
+
+async def test_basket_default_amount_multipack(hass, data):  # noqa: F811
+    res = await add(hass, name="Mais P", soll=6, gebinde=3)
+    await call(hass, "set_stock", item_id=res["id"], menge=1)
+    await call(hass, "put_in_basket", item_id=res["id"])
+    assert data.get(res["id"]).korb == 3
+    await call(hass, "finish_shopping")
+    assert data.get(res["id"]).bestand == 4
 
 
 async def test_paused_item_not_in_missing_nor_basket(hass, data):  # noqa: F811
     await call(hass, "set_stock", item_id="i1", menge=0)
-    await call(hass, "restock", item_id="i1")
+    await call(hass, "put_in_basket", item_id="i1")
     await call(hass, "update_item", item_id="i1", status="pausiert")
     assert data.basket() == []
     await call(hass, "update_item", item_id="i1", status="aktiv")
