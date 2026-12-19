@@ -1,0 +1,68 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("../src/photos", async (orig) => ({
+  ...(await orig<typeof import("../src/photos")>()),
+  resizeImage: vi.fn().mockResolvedValue("data:image/jpeg;base64,QUJD"),
+}));
+import "../src/components/artikel-form";
+import { item } from "./helpers";
+
+async function mountForm(prefill?: any) {
+  const el: any = document.createElement("nachschub-artikel-form");
+  const api = {
+    addItem: vi.fn().mockResolvedValue(item({ id: "new" })),
+    setPhoto: vi.fn().mockResolvedValue(undefined),
+  };
+  el.api = api;
+  el.lang = "de";
+  el.shops = ["Lidl", "dm"];
+  el.groups = ["Kühl"];
+  el.prefill = prefill;
+  el.hint = prefill ? "Daten von Open Food Facts" : undefined;
+  document.body.appendChild(el);
+  await el.updateComplete;
+  return { el, api };
+}
+const q = (el: any, sel: string) => el.shadowRoot.querySelector(sel) as HTMLElement;
+afterEach(() => (document.body.innerHTML = ""));
+
+describe("nachschub-artikel-form", () => {
+  it("shows package and category chips from the scan and saves them with the ean", async () => {
+    const { el, api } = await mountForm({ name: "Stückige Tomaten", ean: "4012345678901", packung: "400 g", kategorie: "Konserven" });
+    const tags = [...el.shadowRoot.querySelectorAll(".tag")].map((t: any) => t.textContent);
+    expect(tags).toEqual(["400 g", "Konserven"]);
+    expect(q(el, ".hint").textContent).toContain("Open Food Facts");
+    for (const s of ["Lidl", "dm"]) q(el, `[data-shop="${s}"]`).click();
+    await el.updateComplete;
+    q(el, "[data-save]").click();
+    await vi.waitFor(() => expect(api.addItem).toHaveBeenCalled());
+    expect(api.addItem).toHaveBeenCalledWith({
+      name: "Stückige Tomaten", symbol: "📦", soll: 1, schwelle: 0, laeden: ["Lidl", "dm"],
+      ean: "4012345678901", packung: "400 g", kategorie: "Konserven",
+    });
+  });
+
+  it("a taken photo is uploaded after the item exists", async () => {
+    const { el, api } = await mountForm();
+    expect(q(el, ".photo").textContent).toContain("Ohne Barcode");
+    const input = q(el, "[data-photo]") as HTMLInputElement;
+    Object.defineProperty(input, "files", { value: [new Blob(["x"], { type: "image/jpeg" })] });
+    input.dispatchEvent(new Event("change"));
+    await vi.waitFor(async () => {
+      await el.updateComplete;
+      expect(q(el, ".thumb.photo")).toBeTruthy();
+    });
+    const name = q(el, "[data-field=name]") as HTMLInputElement;
+    name.value = "Reis";
+    name.dispatchEvent(new Event("input"));
+    await el.updateComplete;
+    q(el, "[data-save]").click();
+    await vi.waitFor(() => expect(api.setPhoto).toHaveBeenCalledWith("new", "data:image/jpeg;base64,QUJD"));
+  });
+
+  it("save is disabled without a name; threshold stepper starts at 0", async () => {
+    const { el } = await mountForm();
+    expect(q(el, "[data-save]").hasAttribute("disabled")).toBe(true);
+    expect((q(el, "[data-schwelle]") as any).value).toBe(0);
+  });
+});

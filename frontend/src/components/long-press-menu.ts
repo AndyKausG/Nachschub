@@ -1,97 +1,92 @@
-import { css, html, LitElement } from "lit";
+import { css, html, LitElement, nothing } from "lit";
 import { t } from "../i18n";
+import { mhdBadge } from "../mhd";
+import { resizeImage } from "../photos";
 import { baseStyles } from "../styles";
+import { thumb, uiStyles } from "../ui";
+import "../ui";
 import type { Item, Status } from "../types";
 
-type Action =
-  | "set_stock"
-  | "consume_many"
-  | "target"
-  | "threshold"
-  | "group"
-  | "name_symbol";
+type Editor = "target" | "threshold" | "group" | "name_symbol" | "stores" | "shelf_life";
 
-const ENTRIES: Action[] = [
-  "set_stock",
-  "consume_many",
-  "target",
-  "threshold",
-  "group",
-  "name_symbol",
-];
-
-/** Long-press menu of an item: edits, pause, archive. */
+/** Long-press menu of an item (sheet): quick steppers, sub-editors, pause, archive. */
 export class NachschubItemMenu extends LitElement {
   static properties = {
     item: { attribute: false },
     api: { attribute: false },
     groups: { attribute: false },
+    shops: { attribute: false },
+    photo: {},
     lang: {},
     _mode: { state: true },
-    _v1: { state: true },
-    _v2: { state: true },
+    _n: { state: true },
+    _stock: { state: true },
+    _take: { state: true },
+    _text: { state: true },
+    _sym: { state: true },
+    _sel: { state: true },
+    _perish: { state: true },
+    _newShop: { state: true },
     _busy: { state: true },
     _err: { state: true },
   };
   declare item: Item;
   declare api: any;
   declare groups: string[];
+  declare shops: string[];
+  declare photo?: string;
   declare lang: string;
-  declare _mode: Action | "";
-  declare _v1: string;
-  declare _v2: string;
+  declare _mode: Editor | "";
+  declare _n: number;
+  declare _stock: number;
+  declare _take: number;
+  declare _text: string;
+  declare _sym: string;
+  declare _sel: string[];
+  declare _perish: boolean;
+  declare _newShop: string;
   declare _busy: boolean;
   declare _err: string;
+  private _init = false;
 
   constructor() {
     super();
     this._mode = "";
-    this._v1 = "";
-    this._v2 = "";
+    this._n = 0;
+    this._stock = 0;
+    this._take = 2;
+    this._text = "";
+    this._sym = "";
+    this._sel = [];
+    this._perish = false;
+    this._newShop = "";
     this._busy = false;
     this._err = "";
     this.groups = [];
+    this.shops = [];
+  }
+
+  willUpdate() {
+    if (!this._init && this.item) {
+      this._init = true;
+      this._stock = this.item.bestand;
+    }
   }
 
   private _close() {
     this.dispatchEvent(new CustomEvent("close", { bubbles: true, composed: true }));
   }
 
-  private _open(a: Action) {
+  private _open(m: Editor) {
     const i = this.item;
-    this._mode = a;
+    this._mode = m;
     this._err = "";
-    this._v1 = {
-      set_stock: String(i.bestand),
-      consume_many: "2",
-      target: String(i.soll),
-      threshold: String(i.schwelle),
-      group: i.gruppe ?? "",
-      name_symbol: i.name,
-    }[a];
-    this._v2 = i.symbol;
-  }
-
-  private _num(): number | null {
-    return /^-?\d+$/.test(this._v1.trim()) ? Number(this._v1.trim()) : null;
-  }
-
-  private _valid(): boolean {
-    const n = this._num();
-    switch (this._mode) {
-      case "set_stock":
-      case "threshold":
-        return n !== null && n >= 0;
-      case "consume_many":
-      case "target":
-        return n !== null && n >= 1;
-      case "name_symbol":
-        return this._v1.trim() !== "";
-      case "group":
-        return true;
-      default:
-        return false;
-    }
+    this._n = m === "target" ? i.soll : m === "threshold" ? i.schwelle : i.haltbarkeit_tage ?? 7;
+    this._text = m === "group" ? i.gruppe ?? "" : i.name;
+    this._sym = i.symbol;
+    this._sel = [...i.laeden];
+    this._perish = i.verderblich;
+    this._newShop = "";
   }
 
   private async _guard(fn: () => Promise<unknown>): Promise<boolean> {
@@ -107,20 +102,31 @@ export class NachschubItemMenu extends LitElement {
     }
   }
 
-  private async _save() {
-    if (!this._valid() || this._busy) return;
+  private async _doClose(fn: () => Promise<unknown>) {
+    if (this._busy) return;
+    if (await this._guard(fn)) this._close();
+  }
+
+  private _valid(): boolean {
+    if (this._mode === "target") return this._n >= 1;
+    if (this._mode === "name_symbol") return this._text.trim() !== "";
+    return true;
+  }
+
+  private _save() {
+    if (!this._valid()) return;
     const id = this.item.id;
-    const n = this._num() as number;
-    const calls: Record<Action, () => Promise<unknown>> = {
-      set_stock: () => this.api.setStock(id, n),
-      consume_many: () => this.api.consume(id, n),
-      target: () => this.api.updateItem(id, { soll: n }),
-      threshold: () => this.api.updateItem(id, { schwelle: n }),
-      group: () => this.api.updateItem(id, { gruppe: this._v1.trim() }),
+    const calls: Record<Editor, () => Promise<unknown>> = {
+      target: () => this.api.updateItem(id, { soll: this._n }),
+      threshold: () => this.api.updateItem(id, { schwelle: this._n }),
+      group: () => this.api.updateItem(id, { gruppe: this._text.trim() }),
       name_symbol: () =>
-        this.api.updateItem(id, { name: this._v1.trim(), symbol: this._v2.trim() || this.item.symbol }),
+        this.api.updateItem(id, { name: this._text.trim(), symbol: this._sym.trim() || this.item.symbol }),
+      stores: () => this.api.updateItem(id, { laeden: this._sel }),
+      shelf_life: () =>
+        this.api.updateItem(id, { verderblich: this._perish, haltbarkeit_tage: this._perish ? this._n : null }),
     };
-    if (await this._guard(calls[this._mode as Action])) this._close();
+    return this._doClose(calls[this._mode as Editor]);
   }
 
   private async _setStatus(status: Status) {
@@ -137,119 +143,246 @@ export class NachschubItemMenu extends LitElement {
     this._close();
   }
 
+  private async _pickPhoto(e: Event) {
+    const file = (e.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    await this._guard(async () => this.api.setPhoto(this.item.id, await resizeImage(file)));
+  }
+
+  private _toggleShop(s: string) {
+    this._sel = this._sel.includes(s) ? this._sel.filter((x) => x !== s) : [...this._sel, s];
+  }
+
+  private _addShop() {
+    const s = this._newShop.trim();
+    if (!s) return;
+    if (!this._sel.includes(s)) this._sel = [...this._sel, s];
+    this._newShop = "";
+  }
+
+  private _sub(): string {
+    const i = this.item;
+    const lang = this.lang;
+    const parts = [t("stock_of", lang, { a: i.bestand, b: i.soll })];
+    const b = mhdBadge(i.mhd, lang);
+    if (i.mhd) parts.push(t("mhd_short", lang, { x: b ? b.text : i.mhd }));
+    if (i.laeden.length) parts.push(i.laeden.join(", "));
+    return parts.join(" · ");
+  }
+
   private _editor() {
     const lang = this.lang;
-    const mode = this._mode as Action;
-    const numeric = mode !== "group" && mode !== "name_symbol";
+    const m = this._mode as Editor;
+    const body =
+      m === "target" || m === "threshold"
+        ? html`<nachschub-stepper big .value=${this._n} .min=${m === "target" ? 1 : 0}
+            @change=${(e: CustomEvent<number>) => (this._n = e.detail)}></nachschub-stepper>`
+        : m === "group"
+          ? html`<input class="field" list="groups" .value=${this._text}
+                @input=${(e: Event) => (this._text = (e.target as HTMLInputElement).value)} />
+              <datalist id="groups">${this.groups.map((g) => html`<option value=${g}></option>`)}</datalist>`
+          : m === "name_symbol"
+            ? html`<div class="ns"><input class="field" data-field="name" .value=${this._text} placeholder=${t("name", lang)}
+                  @input=${(e: Event) => (this._text = (e.target as HTMLInputElement).value)} />
+                <input class="field" data-field="symbol" .value=${this._sym} placeholder=${t("symbol", lang)}
+                  @input=${(e: Event) => (this._sym = (e.target as HTMLInputElement).value)} />
+                <label class="btn photo-btn">${t("photo", lang)}
+                  <input type="file" accept="image/*" capture="environment" hidden data-photo
+                    @change=${(e: Event) => this._pickPhoto(e)} /></label>
+                ${this.photo
+                  ? html`<button class="btn" data-remove-photo @click=${() => this._guard(() => this.api.setPhoto(this.item.id, ""))}>${t("remove_photo", lang)}</button>`
+                  : nothing}</div>`
+            : m === "stores"
+              ? html`<div class="chips-wrap">
+                    ${[...new Set([...this.shops, ...this._sel])].map(
+                      (s) => html`<button class="chipx ${this._sel.includes(s) ? "on" : ""}" data-shop=${s}
+                        @click=${() => this._toggleShop(s)}>${s}</button>`,
+                    )}
+                  </div>
+                  <div class="row-actions">
+                    <input class="field" data-new-shop .value=${this._newShop} placeholder=${t("new_shop", lang)}
+                      @input=${(e: Event) => (this._newShop = (e.target as HTMLInputElement).value)} />
+                    <button class="btn" data-add-shop @click=${() => this._addShop()}>${t("add", lang)}</button>
+                  </div>
+                  <div class="sub">${t("stores_hint", lang)}</div>`
+              : html`<div class="sl"><button class="chipx ${this._perish ? "on" : ""}" data-perish
+                    @click=${() => (this._perish = !this._perish)}>${t("perishable", lang)}</button>
+                  ${this._perish
+                    ? html`<div class="mrow"><span>${t("days_n", lang, { n: "" }).trim()}</span>
+                        <nachschub-stepper big .value=${this._n} .min=${1}
+                          @change=${(e: CustomEvent<number>) => (this._n = e.detail)}></nachschub-stepper></div>`
+                    : nothing}</div>`;
     return html`<div class="editor">
-      <h3>${t(mode, lang)}</h3>
-      ${mode === "name_symbol"
-        ? html`<input data-field="name" .value=${this._v1}
-              placeholder=${t("name", lang)}
-              @input=${(e: Event) => (this._v1 = (e.target as HTMLInputElement).value)} />
-            <input data-field="symbol" .value=${this._v2}
-              placeholder=${t("symbol", lang)}
-              @input=${(e: Event) => (this._v2 = (e.target as HTMLInputElement).value)} />`
-        : html`<input .value=${this._v1}
-              inputmode=${numeric ? "numeric" : "text"}
-              list=${mode === "group" ? "groups" : ""}
-              @input=${(e: Event) => (this._v1 = (e.target as HTMLInputElement).value)} />`}
-      ${mode === "group"
-        ? html`<datalist id="groups">${this.groups.map((g) => html`<option value=${g}></option>`)}</datalist>`
-        : ""}
+      <div class="etitle">${t(m === "stores" ? "stores" : m === "shelf_life" ? "shelf_life" : m, lang)}</div>
+      ${body}
       <div class="err">${this._err}</div>
-      <div class="buttons">
-        <button data-cancel @click=${() => this._close()}>${t("cancel", lang)}</button>
-        <button data-save class="primary" ?disabled=${!this._valid() || this._busy}
+      <div class="row-actions">
+        <button class="btn" data-cancel @click=${() => (this._mode = "")}>${t("cancel", lang)}</button>
+        <button class="btn primary" data-save ?disabled=${!this._valid() || this._busy}
           @click=${() => this._save()}>${t("save", lang)}</button>
       </div>
     </div>`;
   }
 
+  private _row(action: Editor, label: string, value: string) {
+    return html`<button class="mrow link" data-action=${action} @click=${() => this._open(action)}>
+      <span class="ttl">${label}</span><span class="val">${value} ›</span></button>`;
+  }
+
   render() {
     const lang = this.lang;
-    return html`<div class="backdrop" @click=${(e: Event) => e.target === e.currentTarget && this._close()}>
-      <div class="sheet">
-        <div class="title">${this.item.symbol} ${this.item.name}</div>
+    const i = this.item;
+    return html`<nachschub-sheet @close=${() => this._close()}>
+      <div class="menu">
+        <div class="mhead">
+          ${thumb(i, this.photo, 60)}
+          <div class="mtitle"><div class="nm">${i.name}</div><div class="sub">${this._sub()}</div></div>
+          <button class="x" data-cancel aria-label=${t("close", lang)} @click=${() => this._close()}>✕</button>
+        </div>
         ${this._mode
           ? this._editor()
-          : html`<div class="entries">
-              ${ENTRIES.map(
-                (a) => html`<button data-action=${a} @click=${() => this._open(a)}>${t(a, lang)}</button>`,
-              )}
-              <button data-action="pause" @click=${() => this._setStatus("pausiert")}>${t("pause", lang)}</button>
-              <button data-action="archive" class="danger" @click=${() => this._setStatus("archiviert")}>${t("archive", lang)}</button>
-              <button data-cancel @click=${() => this._close()}>${t("cancel", lang)}</button>
+          : html`<div class="rows">
+              <div class="mrow hl">
+                <div><div class="ttl">${t("set_stock", lang)}</div><div class="sub">${t("set_stock_sub", lang)}</div></div>
+                <div class="ctl">
+                  <nachschub-stepper .value=${this._stock} .min=${0}
+                    @change=${(e: CustomEvent<number>) => (this._stock = e.detail)}></nachschub-stepper>
+                  ${this._stock !== i.bestand
+                    ? html`<button class="btn primary small" data-action="set_stock" data-apply
+                        @click=${() => this._doClose(() => this.api.setStock(i.id, this._stock))}>${t("set", lang)}</button>`
+                    : html`<button class="btn small" data-action="set_stock" disabled>${t("set", lang)}</button>`}
+                </div>
+              </div>
+              <div class="mrow">
+                <div><div class="ttl">${t("consume_many", lang)}</div><div class="sub">${t("consume_sub", lang)}</div></div>
+                <div class="ctl">
+                  <nachschub-stepper .value=${this._take} .min=${1}
+                    @change=${(e: CustomEvent<number>) => (this._take = e.detail)}></nachschub-stepper>
+                  <button class="btn primary small" data-action="consume_many"
+                    @click=${() => this._doClose(() => this.api.consume(i.id, this._take))}>${t("take", lang)}</button>
+                </div>
+              </div>
+              ${this._row("target", t("target", lang), String(i.soll))}
+              ${this._row("threshold", t("threshold", lang), String(i.schwelle))}
+              ${this._row("stores", t("stores", lang), i.laeden.join(", ") || t("stores_hint", lang))}
+              ${this._row("shelf_life", t("shelf_life", lang), i.verderblich ? t("days_n", lang, { n: i.haltbarkeit_tage ?? "?" }) : "–")}
+              ${this._row("group", t("group", lang), i.gruppe ?? "–")}
+              ${this._row("name_symbol", t("name_symbol", lang), `${i.symbol} ${i.name}`)}
+              <button class="mrow link" data-action="pause" @click=${() => this._setStatus("pausiert")}>
+                <span><span class="ttl">${t("pause_title", lang)}</span><span class="sub block">${t("pause_sub", lang)}</span></span>
+                <span class="val">${t("pause", lang)} ›</span></button>
+              <button class="mrow link danger" data-action="archive" @click=${() => this._setStatus("archiviert")}>
+                <span><span class="ttl">${t("archive", lang)}</span><span class="sub block">${t("archive_sub", lang)}</span></span>
+                <span class="val">›</span></button>
+              <div class="err">${this._err}</div>
             </div>`}
       </div>
-    </div>`;
+    </nachschub-sheet>`;
   }
 
   static styles = [
     baseStyles,
+    uiStyles,
     css`
-      .backdrop {
-        position: fixed;
-        inset: 0;
-        background: #0008;
+      .mhead {
         display: flex;
         align-items: center;
-        justify-content: center;
-        z-index: 100;
-      }
-      .sheet {
-        background: #fff;
-        border-radius: 18px;
+        gap: 14px;
         padding: 18px;
-        min-width: 280px;
-        max-width: 92vw;
       }
-      .title {
-        font-size: 20px;
+      .mtitle {
+        flex: 1;
+        min-width: 0;
+      }
+      .nm {
+        font-size: 22px;
         font-weight: 700;
-        margin-bottom: 12px;
       }
-      .entries {
-        display: grid;
-        gap: 8px;
+      .sub {
+        font-size: 13px;
+        color: #3f4a45;
       }
-      button {
-        border: 1px solid #c9d1cc;
-        background: #fff;
-        border-radius: 12px;
-        padding: 14px;
+      .sub.block {
+        display: block;
+      }
+      .x {
+        width: 40px;
+        height: 40px;
+        border-radius: 20px;
+        border: 0;
+        background: #eef0ee;
         font-size: 16px;
-        text-align: left;
+        cursor: pointer;
       }
-      button.primary {
-        background: var(--n-green);
-        color: #fff;
-        border-color: var(--n-green);
-        text-align: center;
+      .rows,
+      .editor {
+        border-top: 1px solid var(--n-border);
       }
-      button[disabled] {
-        opacity: 0.4;
+      .editor {
+        padding: 18px;
+        display: grid;
+        gap: 12px;
       }
-      button.danger {
-        color: var(--n-red);
+      .etitle {
+        font-weight: 700;
+        font-size: 18px;
       }
-      input {
+      .mrow {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 18px;
+        border: 0;
+        border-bottom: 1px solid var(--n-border);
+        background: #fff;
         width: 100%;
         box-sizing: border-box;
-        font-size: 20px;
-        padding: 12px;
-        border: 1px solid #c9d1cc;
-        border-radius: 10px;
-        margin-bottom: 8px;
+        font-family: inherit;
+        font-size: 16px;
+        text-align: left;
+        color: #1a1f1c;
       }
-      .buttons {
+      .mrow.hl {
+        background: #f3f5f2;
+      }
+      .mrow.link {
+        cursor: pointer;
+      }
+      .mrow.danger .ttl {
+        color: var(--n-red);
+      }
+      .ttl {
+        font-weight: 700;
+      }
+      .val {
+        color: #3f4a45;
+      }
+      .ctl {
         display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .btn.small {
+        padding: 10px 14px;
+        font-size: 14px;
+        border-radius: 12px;
+      }
+      .chips-wrap {
+        display: flex;
+        flex-wrap: wrap;
         gap: 8px;
-        justify-content: flex-end;
+      }
+      .photo-btn {
+        text-align: center;
       }
       .err {
         color: var(--n-red);
         min-height: 1em;
+        padding: 0 18px;
+      }
+      .editor .err {
+        padding: 0;
       }
     `,
   ];

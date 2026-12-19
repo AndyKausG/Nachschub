@@ -8,19 +8,29 @@ async function open(o: any = {}) {
     setStock: vi.fn().mockResolvedValue(undefined),
     consume: vi.fn().mockResolvedValue(undefined),
     updateItem: vi.fn().mockResolvedValue({}),
+    setPhoto: vi.fn().mockResolvedValue(undefined),
   };
-  el.item = item({ bestand: 2, soll: 4, schwelle: 1, gruppe: "Kühl", ...o });
+  el.item = item({ bestand: 2, soll: 4, schwelle: 1, gruppe: "Kühl", laeden: ["Lidl"], ...o });
   el.api = api;
   el.groups = ["Kühl", "Vorrat"];
+  el.shops = ["dm", "Lidl", "Metzger"];
   el.lang = "de";
   document.body.appendChild(el);
   await el.updateComplete;
   return { el, api };
 }
 const q = (el: any, sel: string) => el.shadowRoot.querySelector(sel) as HTMLElement;
+const qa = (el: any, sel: string) => [...el.shadowRoot.querySelectorAll(sel)] as HTMLElement[];
 async function choose(el: any, action: string) {
-  q(el, `[data-action="${action}"]`).click();
+  q(el, `.link[data-action="${action}"]`).click();
   await el.updateComplete;
+}
+async function step(stepper: any, which: "plus" | "minus", times = 1) {
+  for (let i = 0; i < times; i++) {
+    await stepper.updateComplete;
+    stepper.shadowRoot.querySelector(`[data-${which}]`).click();
+  }
+  await stepper.updateComplete;
 }
 async function type(el: any, sel: string, value: string) {
   const input = q(el, sel) as HTMLInputElement;
@@ -28,64 +38,101 @@ async function type(el: any, sel: string, value: string) {
   input.dispatchEvent(new Event("input", { bubbles: true }));
   await el.updateComplete;
 }
-async function save(el: any) {
-  q(el, "[data-save]").click();
-  await vi.waitFor(() => expect(q(el, "[data-save]")?.hasAttribute("disabled") ?? true).toBeDefined());
-  await el.updateComplete;
-}
+const saveBtn = (el: any) => q(el, "[data-save]");
 
 afterEach(() => (document.body.innerHTML = ""));
 
 describe("nachschub-item-menu", () => {
-  it("lists all entries", async () => {
-    const { el } = await open();
-    for (const a of ["set_stock", "consume_many", "target", "threshold", "group", "name_symbol", "pause", "archive"]) {
+  it("shows the status line and all entries", async () => {
+    const { el } = await open({ mhd: "2999-01-01" });
+    expect(q(el, ".mtitle .sub").textContent).toContain("Bestand 2 von 4");
+    expect(q(el, ".mtitle .sub").textContent).toContain("Lidl");
+    for (const a of ["set_stock", "consume_many", "target", "threshold", "stores", "shelf_life", "group", "name_symbol", "pause", "archive"]) {
       expect(q(el, `[data-action="${a}"]`), a).toBeTruthy();
     }
   });
 
-  it("set stock", async () => {
+  it("set stock: stepper then apply", async () => {
     const { el, api } = await open();
-    await choose(el, "set_stock");
-    expect((q(el, "input") as HTMLInputElement).value).toBe("2");
-    await type(el, "input", "7");
-    await save(el);
+    expect(q(el, "[data-apply]")).toBeNull();
+    const stepper = qa(el, "nachschub-stepper")[0];
+    await step(stepper, "plus", 5);
+    await el.updateComplete;
+    q(el, "[data-apply]").click();
     expect(api.setStock).toHaveBeenCalledWith("i1", 7);
   });
 
-  it("consume several", async () => {
+  it("consume several: default 2, adjustable", async () => {
     const { el, api } = await open();
-    await choose(el, "consume_many");
-    await type(el, "input", "3");
-    await save(el);
-    expect(api.consume).toHaveBeenCalledWith("i1", 3);
+    q(el, '[data-action="consume_many"]:not(.link)').click();
+    expect(api.consume).toHaveBeenCalledWith("i1", 2);
+    const b = await open();
+    await step(qa(b.el, "nachschub-stepper")[1], "plus");
+    q(b.el, '[data-action="consume_many"]:not(.link)').click();
+    expect(b.api.consume).toHaveBeenCalledWith("i1", 3);
   });
 
-  it("target, threshold, group, name/symbol use update_item", async () => {
-    const { el, api } = await open();
-    await choose(el, "target");
-    await type(el, "input", "6");
-    await save(el);
-    expect(api.updateItem).toHaveBeenLastCalledWith("i1", { soll: 6 });
+  it("target and threshold via steppers", async () => {
+    const a = await open();
+    await choose(a.el, "target");
+    await step(q(a.el, ".editor nachschub-stepper"), "plus", 2);
+    await a.el.updateComplete;
+    saveBtn(a.el).click();
+    expect(a.api.updateItem).toHaveBeenLastCalledWith("i1", { soll: 6 });
 
     const b = await open();
     await choose(b.el, "threshold");
-    await type(b.el, "input", "2");
-    await save(b.el);
+    await step(q(b.el, ".editor nachschub-stepper"), "plus");
+    await b.el.updateComplete;
+    saveBtn(b.el).click();
     expect(b.api.updateItem).toHaveBeenLastCalledWith("i1", { schwelle: 2 });
+  });
 
+  it("group and name/symbol", async () => {
     const c = await open();
     await choose(c.el, "group");
-    await type(c.el, "input", "Frisch");
-    await save(c.el);
+    await type(c.el, ".editor input", "Frisch");
+    saveBtn(c.el).click();
     expect(c.api.updateItem).toHaveBeenLastCalledWith("i1", { gruppe: "Frisch" });
 
     const d = await open();
     await choose(d.el, "name_symbol");
     await type(d.el, "[data-field=name]", "Salami fein");
     await type(d.el, "[data-field=symbol]", "🍖");
-    await save(d.el);
+    saveBtn(d.el).click();
     expect(d.api.updateItem).toHaveBeenLastCalledWith("i1", { name: "Salami fein", symbol: "🍖" });
+  });
+
+  it("stores: toggle existing, add a new one", async () => {
+    const { el, api } = await open();
+    await choose(el, "stores");
+    expect(qa(el, "[data-shop]").map((b) => b.getAttribute("data-shop"))).toEqual(["dm", "Lidl", "Metzger"]);
+    q(el, '[data-shop="Metzger"]').click();
+    q(el, '[data-shop="Lidl"]').click();
+    await el.updateComplete;
+    await type(el, "[data-new-shop]", "Hofladen");
+    q(el, "[data-add-shop]").click();
+    await el.updateComplete;
+    saveBtn(el).click();
+    expect(api.updateItem).toHaveBeenLastCalledWith("i1", { laeden: ["Metzger", "Hofladen"] });
+  });
+
+  it("shelf life: perishable with days, or off", async () => {
+    const { el, api } = await open();
+    await choose(el, "shelf_life");
+    q(el, "[data-perish]").click();
+    await el.updateComplete;
+    await step(q(el, ".editor nachschub-stepper"), "minus", 2);
+    await el.updateComplete;
+    saveBtn(el).click();
+    expect(api.updateItem).toHaveBeenLastCalledWith("i1", { verderblich: true, haltbarkeit_tage: 5 });
+
+    const b = await open({ verderblich: true, haltbarkeit_tage: 7 });
+    await choose(b.el, "shelf_life");
+    q(b.el, "[data-perish]").click();
+    await b.el.updateComplete;
+    saveBtn(b.el).click();
+    expect(b.api.updateItem).toHaveBeenLastCalledWith("i1", { verderblich: false, haltbarkeit_tage: null });
   });
 
   it("pause and archive act immediately and announce the previous status", async () => {
@@ -95,37 +142,27 @@ describe("nachschub-item-menu", () => {
       const closed = vi.fn();
       el.addEventListener("status-changed", (e: any) => changed(e.detail));
       el.addEventListener("close", closed);
-      await choose(el, action);
+      q(el, `[data-action="${action}"]`).click();
       await vi.waitFor(() => expect(closed).toHaveBeenCalled());
       expect(api.updateItem).toHaveBeenCalledWith("i1", { status });
       expect(changed).toHaveBeenCalledWith({ itemId: "i1", name: "Salami", previous: "aktiv" });
     }
   });
 
-  it("invalid input disables save", async () => {
-    const { el, api } = await open();
-    await choose(el, "target");
-    await type(el, "input", "0");
-    expect(q(el, "[data-save]").hasAttribute("disabled")).toBe(true);
-    q(el, "[data-save]").click();
-    expect(api.updateItem).not.toHaveBeenCalled();
-
-    const b = await open();
-    await choose(b.el, "set_stock");
-    await type(b.el, "input", "-1");
-    expect(q(b.el, "[data-save]").hasAttribute("disabled")).toBe(true);
-
+  it("invalid input disables save (empty name)", async () => {
     const c = await open();
     await choose(c.el, "name_symbol");
     await type(c.el, "[data-field=name]", "  ");
-    expect(q(c.el, "[data-save]").hasAttribute("disabled")).toBe(true);
+    expect(saveBtn(c.el).hasAttribute("disabled")).toBe(true);
+    saveBtn(c.el).click();
+    expect(c.api.updateItem).not.toHaveBeenCalled();
   });
 
   it("cancel closes without calling the server", async () => {
     const { el, api } = await open();
     const closed = vi.fn();
     el.addEventListener("close", closed);
-    q(el, "[data-cancel]").click();
+    q(el, ".x").click();
     expect(closed).toHaveBeenCalled();
     expect(api.setStock).not.toHaveBeenCalled();
   });

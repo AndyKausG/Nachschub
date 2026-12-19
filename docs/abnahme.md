@@ -1,4 +1,4 @@
-# Abnahme Stufe 1
+# Abnahme Stufe 1 und Mockup-Umfang
 
 Stand: Entwicklung gegen `homeassistant 2026.2.3` (neueste auf PyPI in der Entwicklungsumgebung). Noch nicht auf einer echten HA-Instanz geprüft.
 
@@ -23,4 +23,20 @@ Stand: Entwicklung gegen `homeassistant 2026.2.3` (neueste auf PyPI in der Entwi
 - **iPhone, Companion App:** Scan über `bar_code/scan` (Antwortweg `addCommandHandler`, Flag `hasBarCodeScanner` sind nach Doku/Erinnerung gebaut, nicht belegt). Test: „Artikel scannen“ im Kopfmenü der Einkaufen-Karte; Lang-Tipp auf „Vorrat“ in der Vorrat-Karte.
 - **Open Food Facts** aus der Entwicklungsumgebung nicht erreichbar: nur mit gemockter Antwort getestet.
 - **HA 2026.12**: Test, `hassfest` und HACS-Action laufen erst in CI/Testinstanz; Websocket-Schema (`voluptuous` vs. `probatio`) dort prüfen.
-- **Optik** gegen die Mockups nur grob verglichen (Emoji statt Fotos, Stufe 2).
+- **Optik** gegen die Mockups per Playwright-Screenshots (Handy 390 px, Tablet) verglichen, nicht auf echtem Gerät.
+- **Fotos** (Kamera/Galerie → verkleinert, ≤300 k Zeichen): Aufnahme nur im Browser-Test mit Fake-Backend belegt.
+- **Open-Food-Facts-Kategorie** (letzter Eintrag von `categories`) nur mit gemockter Antwort getestet.
+- **Scanner-Schließen** (`bar_code/close` nach Treffer): per Test belegt, auf dem iPhone noch zu bestätigen.
+
+## Mockup-Umfang (Stand jetzt)
+
+| Funktion | Beleg |
+|---|---|
+| Läden je Artikel, Filter, Hinweis „nur bei X“ | pytest `test_extended.py`; Vitest `einkaufen-card.test.ts` |
+| MHD/Haltbarkeit, Badges, MHD-Abfrage nach Kauf | pytest `test_extended.py`; Vitest `einkaufen-card.test.ts`, `vorrat-card.test.ts` |
+| Packung/Kategorie, Formular im Mockup-Stil | Vitest `artikel-form.test.ts` |
+| Fotos | pytest `test_extended.py`, `test_websocket.py`; Vitest `ui.test.ts` |
+| Zählmodus, `check_stock` | pytest `test_extended.py`; Vitest `einkaufen-card.test.ts` |
+| Sperre, Nachbestell-Button, Verlauf, Countdown | Vitest `vorrat-card.test.ts`; E2E `frontend/e2e/run.cjs` |
+
+Nicht enthalten (nicht in den Mockups): tägliche MHD-Push, Siri-Einmalartikel, Laden-Reihenfolge, Vorschläge aus dem Log.

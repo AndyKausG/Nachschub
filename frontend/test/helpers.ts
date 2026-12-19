@@ -11,6 +11,14 @@ export const item = (o: Partial<Item> = {}): Item => ({
   schwelle: 0,
   status: "aktiv",
   ean: null,
+  laeden: [],
+  verderblich: false,
+  haltbarkeit_tage: null,
+  mhd: null,
+  packung: null,
+  kategorie: null,
+  foto_v: 0,
+  geprueft: null,
   ...o,
 });
 
@@ -21,6 +29,7 @@ export const snap = (items: Item[], o: Partial<Snapshot> = {}): Snapshot => ({
   basket_log: {},
   recent: [],
   shopping_finished_at: null,
+  shops: [...new Set(items.flatMap((i) => i.laeden))].sort(),
   ...o,
 });
 

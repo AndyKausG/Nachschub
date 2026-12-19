@@ -1,13 +1,17 @@
-import { css, html, LitElement } from "lit";
+import { css, html, LitElement, nothing } from "lit";
 import { t } from "../i18n";
+import { resizeImage } from "../photos";
 import { baseStyles } from "../styles";
 import type { Item } from "../types";
+import { thumb, uiStyles } from "../ui";
+import "../ui";
 
-/** Form to create an item. Optional prefill (name, ean) is used by the scan flow. */
+/** "Neuer Artikel": name, package chips, target/threshold, shops, group, photo. */
 export class NachschubArtikelForm extends LitElement {
   static properties = {
     api: { attribute: false },
     groups: { attribute: false },
+    shops: { attribute: false },
     lang: {},
     prefill: { attribute: false },
     hint: {},
@@ -15,57 +19,94 @@ export class NachschubArtikelForm extends LitElement {
     _symbol: { state: true },
     _gruppe: { state: true },
     _soll: { state: true },
+    _schwelle: { state: true },
+    _sel: { state: true },
+    _newShop: { state: true },
+    _photo: { state: true },
     _err: { state: true },
     _busy: { state: true },
   };
   declare api: any;
   declare groups: string[];
+  declare shops: string[];
   declare lang: string;
-  declare prefill?: { name?: string; ean?: string | null };
+  declare prefill?: { name?: string; ean?: string | null; packung?: string | null; kategorie?: string | null };
   declare hint?: string;
   declare _name: string;
   declare _symbol: string;
   declare _gruppe: string;
-  declare _soll: string;
+  declare _soll: number;
+  declare _schwelle: number;
+  declare _sel: string[];
+  declare _newShop: string;
+  declare _photo?: string;
   declare _err: string;
   declare _busy: boolean;
 
   constructor() {
     super();
     this.groups = [];
+    this.shops = [];
     this._name = "";
     this._symbol = "📦";
     this._gruppe = "";
-    this._soll = "1";
+    this._soll = 1;
+    this._schwelle = 0;
+    this._sel = [];
+    this._newShop = "";
     this._err = "";
     this._busy = false;
   }
 
   willUpdate(changed: Map<string, unknown>) {
-    if (changed.has("prefill") && this.prefill?.name && !this._name) {
-      this._name = this.prefill.name;
-    }
+    if (changed.has("prefill") && this.prefill?.name && !this._name) this._name = this.prefill.name;
   }
 
   private _valid() {
-    return this._name.trim() !== "" && /^\d+$/.test(this._soll.trim()) && Number(this._soll) >= 1;
+    return this._name.trim() !== "" && this._soll >= 1;
   }
 
   private _close() {
     this.dispatchEvent(new CustomEvent("close", { bubbles: true, composed: true }));
   }
 
+  private async _pick(e: Event) {
+    const file = (e.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    try {
+      this._photo = await resizeImage(file);
+    } catch (err) {
+      this._err = err instanceof Error ? err.message : String(err);
+    }
+  }
+
+  private _toggle(s: string) {
+    this._sel = this._sel.includes(s) ? this._sel.filter((x) => x !== s) : [...this._sel, s];
+  }
+
+  private _addShop() {
+    const s = this._newShop.trim();
+    if (s && !this._sel.includes(s)) this._sel = [...this._sel, s];
+    this._newShop = "";
+  }
+
   private async _save() {
     if (!this._valid() || this._busy) return;
     this._busy = true;
     try {
+      const p = this.prefill;
       const item: Item = await this.api.addItem({
         name: this._name.trim(),
         symbol: this._symbol.trim() || "📦",
         ...(this._gruppe.trim() ? { gruppe: this._gruppe.trim() } : {}),
-        soll: Number(this._soll),
-        ...(this.prefill?.ean ? { ean: this.prefill.ean } : {}),
+        soll: this._soll,
+        schwelle: this._schwelle,
+        ...(this._sel.length ? { laeden: this._sel } : {}),
+        ...(p?.ean ? { ean: p.ean } : {}),
+        ...(p?.packung ? { packung: p.packung } : {}),
+        ...(p?.kategorie ? { kategorie: p.kategorie } : {}),
       });
+      if (this._photo) await this.api.setPhoto(item.id, this._photo);
       this.dispatchEvent(new CustomEvent("saved", { bubbles: true, composed: true, detail: item }));
       this._close();
     } catch (e) {
@@ -75,28 +116,61 @@ export class NachschubArtikelForm extends LitElement {
     }
   }
 
-  private _bind(field: "_name" | "_symbol" | "_gruppe" | "_soll") {
-    return (e: Event) => (this[field] = (e.target as HTMLInputElement).value);
-  }
-
   render() {
     const lang = this.lang;
+    const p = this.prefill;
+    const fake = { name: this._name || "?", symbol: this._symbol } as Item;
+    const allShops = [...new Set([...(this.shops ?? []), ...this._sel])];
     return html`<div class="form">
-      <h2>${t("add_item", lang)}</h2>
-      <div class="hint">${this.hint ?? ""}</div>
-      <label>${t("name", lang)}
-        <input data-field="name" .value=${this._name} @input=${this._bind("_name")} /></label>
-      <label>${t("symbol", lang)}
-        <input data-field="symbol" .value=${this._symbol} @input=${this._bind("_symbol")} /></label>
-      <label>${t("group", lang)}
-        <input data-field="gruppe" list="groups" .value=${this._gruppe} @input=${this._bind("_gruppe")} /></label>
-      <datalist id="groups">${(this.groups ?? []).map((g) => html`<option value=${g}></option>`)}</datalist>
-      <label>${t("target", lang)}
-        <input data-field="soll" inputmode="numeric" .value=${this._soll} @input=${this._bind("_soll")} /></label>
+      <h2>${t("new_item", lang)}</h2>
+      <div class="card">
+        <div class="namerow">
+          ${thumb(fake, this._photo, 56)}
+          <label class="grow">${t("name", lang)}
+            <input class="field" data-field="name" .value=${this._name}
+              @input=${(e: Event) => (this._name = (e.target as HTMLInputElement).value)} /></label>
+        </div>
+        <div class="tags">
+          ${p?.packung ? html`<span class="tag">${p.packung}</span>` : nothing}
+          ${p?.kategorie ? html`<span class="tag">${p.kategorie}</span>` : nothing}
+          ${this.hint ? html`<span class="hint">${this.hint}</span>` : nothing}
+        </div>
+      </div>
+      <div class="two">
+        <div class="card"><div class="lbl">${t("target", lang)}</div>
+          <nachschub-stepper compact data-soll .value=${this._soll} .min=${1}
+            @change=${(e: CustomEvent<number>) => (this._soll = e.detail)}></nachschub-stepper></div>
+        <div class="card"><div class="lbl">${t("threshold_long", lang)}</div>
+          <nachschub-stepper compact data-schwelle .value=${this._schwelle} .min=${0}
+            @change=${(e: CustomEvent<number>) => (this._schwelle = e.detail)}></nachschub-stepper></div>
+      </div>
+      <div class="card">
+        <div class="lbl">${t("stores", lang)} (${t("stores_hint", lang)})</div>
+        <div class="chips-wrap">
+          ${allShops.map((s) => html`<button class="chipx ${this._sel.includes(s) ? "on" : ""}" data-shop=${s}
+            @click=${() => this._toggle(s)}>${s}</button>`)}
+        </div>
+        <div class="row-actions">
+          <input class="field" data-new-shop .value=${this._newShop} placeholder=${t("new_shop", lang)}
+            @input=${(e: Event) => (this._newShop = (e.target as HTMLInputElement).value)} />
+          <button class="btn" data-add-shop @click=${() => this._addShop()}>${t("add", lang)}</button>
+        </div>
+      </div>
+      <div class="card two">
+        <label>${t("group", lang)}
+          <input class="field" data-field="gruppe" list="groups" .value=${this._gruppe}
+            @input=${(e: Event) => (this._gruppe = (e.target as HTMLInputElement).value)} /></label>
+        <label>${t("symbol", lang)}
+          <input class="field" data-field="symbol" .value=${this._symbol}
+            @input=${(e: Event) => (this._symbol = (e.target as HTMLInputElement).value)} /></label>
+        <datalist id="groups">${(this.groups ?? []).map((g) => html`<option value=${g}></option>`)}</datalist>
+      </div>
       <div class="err">${this._err}</div>
-      <div class="buttons">
-        <button data-cancel @click=${() => this._close()}>${t("cancel", lang)}</button>
-        <button data-save class="primary" ?disabled=${!this._valid() || this._busy}
+      <label class="btn photo">${p?.ean ? t("photo", lang) : t("photo_no_barcode", lang)}
+        <input type="file" accept="image/*" capture="environment" hidden data-photo @change=${(e: Event) => this._pick(e)} /></label>
+      <div class="row-actions">
+        <button class="btn" data-cancel @click=${() => this._close()}>${t("cancel", lang)}</button>
+        <button class="btn primary" data-save ?disabled=${!this._valid() || this._busy}
           @click=${() => this._save()}>${t("save", lang)}</button>
       </div>
     </div>`;
@@ -104,16 +178,43 @@ export class NachschubArtikelForm extends LitElement {
 
   static styles = [
     baseStyles,
+    uiStyles,
     css`
+      :host {
+        display: block;
+        min-width: 0;
+      }
       .form {
-        background: #fff;
-        border-radius: 16px;
-        padding: 16px;
         display: grid;
-        gap: 8px;
+        gap: 12px;
+        min-width: 0;
       }
       h2 {
         margin: 0;
+        font-size: 28px;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid var(--n-border);
+        border-radius: 16px;
+        padding: 14px;
+        display: grid;
+        gap: 10px;
+        min-width: 0;
+      }
+      .two {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 12px;
+      }
+      .namerow {
+        display: flex;
+        gap: 12px;
+        align-items: flex-end;
+      }
+      .grow {
+        flex: 1;
+        min-width: 0;
       }
       label {
         display: grid;
@@ -122,38 +223,40 @@ export class NachschubArtikelForm extends LitElement {
         font-weight: 600;
         color: #3f4a45;
       }
-      input {
-        font-size: 18px;
-        padding: 10px;
-        border: 1px solid #c9d1cc;
+      .lbl {
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .two .lbl {
+        min-height: 2.4em;
+      }
+      .tags {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .tag {
+        background: #e8ebe8;
         border-radius: 10px;
+        padding: 4px 10px;
+        font-size: 13px;
+        font-weight: 600;
       }
       .hint {
-        color: #3f4a45;
         font-size: 13px;
+        color: #3f4a45;
+      }
+      .chips-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .photo {
+        text-align: center;
       }
       .err {
         color: var(--n-red);
-      }
-      .buttons {
-        display: flex;
-        gap: 8px;
-        justify-content: flex-end;
-      }
-      button {
-        border: 1px solid #c9d1cc;
-        background: #fff;
-        border-radius: 12px;
-        padding: 12px 18px;
-        font-size: 16px;
-      }
-      button.primary {
-        background: var(--n-green);
-        color: #fff;
-        border-color: var(--n-green);
-      }
-      button[disabled] {
-        opacity: 0.4;
       }
     `,
   ];

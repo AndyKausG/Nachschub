@@ -3,18 +3,18 @@
  * Copyright 2019 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const H = globalThis, ot = H.ShadowRoot && (H.ShadyCSS === void 0 || H.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, ct = Symbol(), ut = /* @__PURE__ */ new WeakMap();
-let Ct = class {
+const B = globalThis, ut = B.ShadowRoot && (B.ShadyCSS === void 0 || B.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, _t = Symbol(), vt = /* @__PURE__ */ new WeakMap();
+let Ht = class {
   constructor(t, e, s) {
-    if (this._$cssResult$ = !0, s !== ct) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
+    if (this._$cssResult$ = !0, s !== _t) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
     this.cssText = t, this.t = e;
   }
   get styleSheet() {
     let t = this.o;
     const e = this.t;
-    if (ot && t === void 0) {
+    if (ut && t === void 0) {
       const s = e !== void 0 && e.length === 1;
-      s && (t = ut.get(e)), t === void 0 && ((this.o = t = new CSSStyleSheet()).replaceSync(this.cssText), s && ut.set(e, t));
+      s && (t = vt.get(e)), t === void 0 && ((this.o = t = new CSSStyleSheet()).replaceSync(this.cssText), s && vt.set(e, t));
     }
     return t;
   }
@@ -22,33 +22,33 @@ let Ct = class {
     return this.cssText;
   }
 };
-const Rt = (n) => new Ct(typeof n == "string" ? n : n + "", void 0, ct), y = (n, ...t) => {
-  const e = n.length === 1 ? n[0] : t.reduce((s, i, a) => s + ((r) => {
-    if (r._$cssResult$ === !0) return r.cssText;
-    if (typeof r == "number") return r;
-    throw Error("Value passed to 'css' function must be a 'css' function result: " + r + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
+const Gt = (n) => new Ht(typeof n == "string" ? n : n + "", void 0, _t), g = (n, ...t) => {
+  const e = n.length === 1 ? n[0] : t.reduce((s, i, a) => s + ((o) => {
+    if (o._$cssResult$ === !0) return o.cssText;
+    if (typeof o == "number") return o;
+    throw Error("Value passed to 'css' function must be a 'css' function result: " + o + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
   })(i) + n[a + 1], n[0]);
-  return new Ct(e, n, ct);
-}, Nt = (n, t) => {
-  if (ot) n.adoptedStyleSheets = t.map((e) => e instanceof CSSStyleSheet ? e : e.styleSheet);
+  return new Ht(e, n, _t);
+}, Xt = (n, t) => {
+  if (ut) n.adoptedStyleSheets = t.map((e) => e instanceof CSSStyleSheet ? e : e.styleSheet);
   else for (const e of t) {
-    const s = document.createElement("style"), i = H.litNonce;
+    const s = document.createElement("style"), i = B.litNonce;
     i !== void 0 && s.setAttribute("nonce", i), s.textContent = e.cssText, n.appendChild(s);
   }
-}, pt = ot ? (n) => n : (n) => n instanceof CSSStyleSheet ? ((t) => {
+}, $t = ut ? (n) => n : (n) => n instanceof CSSStyleSheet ? ((t) => {
   let e = "";
   for (const s of t.cssRules) e += s.cssText;
-  return Rt(e);
+  return Gt(e);
 })(n) : n;
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { is: Lt, defineProperty: Ht, getOwnPropertyDescriptor: jt, getOwnPropertyNames: Bt, getOwnPropertySymbols: Dt, getPrototypeOf: qt } = Object, $ = globalThis, mt = $.trustedTypes, Vt = mt ? mt.emptyScript : "", G = $.reactiveElementPolyfillSupport, M = (n, t) => n, tt = { toAttribute(n, t) {
+const { is: Jt, defineProperty: Qt, getOwnPropertyDescriptor: te, getOwnPropertyNames: ee, getOwnPropertySymbols: se, getPrototypeOf: ie } = Object, x = globalThis, xt = x.trustedTypes, ne = xt ? xt.emptyScript : "", Q = x.reactiveElementPolyfillSupport, I = (n, t) => n, it = { toAttribute(n, t) {
   switch (t) {
     case Boolean:
-      n = n ? Vt : null;
+      n = n ? ne : null;
       break;
     case Object:
     case Array:
@@ -73,44 +73,44 @@ const { is: Lt, defineProperty: Ht, getOwnPropertyDescriptor: jt, getOwnProperty
       }
   }
   return e;
-} }, Pt = (n, t) => !Lt(n, t), _t = { attribute: !0, type: String, converter: tt, reflect: !1, useDefault: !1, hasChanged: Pt };
-Symbol.metadata ?? (Symbol.metadata = Symbol("metadata")), $.litPropertyMetadata ?? ($.litPropertyMetadata = /* @__PURE__ */ new WeakMap());
-let S = class extends HTMLElement {
+} }, Nt = (n, t) => !Jt(n, t), yt = { attribute: !0, type: String, converter: it, reflect: !1, useDefault: !1, hasChanged: Nt };
+Symbol.metadata ?? (Symbol.metadata = Symbol("metadata")), x.litPropertyMetadata ?? (x.litPropertyMetadata = /* @__PURE__ */ new WeakMap());
+let C = class extends HTMLElement {
   static addInitializer(t) {
     this._$Ei(), (this.l ?? (this.l = [])).push(t);
   }
   static get observedAttributes() {
     return this.finalize(), this._$Eh && [...this._$Eh.keys()];
   }
-  static createProperty(t, e = _t) {
+  static createProperty(t, e = yt) {
     if (e.state && (e.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(t) && ((e = Object.create(e)).wrapped = !0), this.elementProperties.set(t, e), !e.noAccessor) {
       const s = Symbol(), i = this.getPropertyDescriptor(t, s, e);
-      i !== void 0 && Ht(this.prototype, t, i);
+      i !== void 0 && Qt(this.prototype, t, i);
     }
   }
   static getPropertyDescriptor(t, e, s) {
-    const { get: i, set: a } = jt(this.prototype, t) ?? { get() {
+    const { get: i, set: a } = te(this.prototype, t) ?? { get() {
       return this[e];
-    }, set(r) {
-      this[e] = r;
+    }, set(o) {
+      this[e] = o;
     } };
-    return { get: i, set(r) {
-      const o = i == null ? void 0 : i.call(this);
-      a == null || a.call(this, r), this.requestUpdate(t, o, s);
+    return { get: i, set(o) {
+      const p = i == null ? void 0 : i.call(this);
+      a == null || a.call(this, o), this.requestUpdate(t, p, s);
     }, configurable: !0, enumerable: !0 };
   }
   static getPropertyOptions(t) {
-    return this.elementProperties.get(t) ?? _t;
+    return this.elementProperties.get(t) ?? yt;
   }
   static _$Ei() {
-    if (this.hasOwnProperty(M("elementProperties"))) return;
-    const t = qt(this);
+    if (this.hasOwnProperty(I("elementProperties"))) return;
+    const t = ie(this);
     t.finalize(), t.l !== void 0 && (this.l = [...t.l]), this.elementProperties = new Map(t.elementProperties);
   }
   static finalize() {
-    if (this.hasOwnProperty(M("finalized"))) return;
-    if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(M("properties"))) {
-      const e = this.properties, s = [...Bt(e), ...Dt(e)];
+    if (this.hasOwnProperty(I("finalized"))) return;
+    if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(I("properties"))) {
+      const e = this.properties, s = [...ee(e), ...se(e)];
       for (const i of s) this.createProperty(i, e[i]);
     }
     const t = this[Symbol.metadata];
@@ -129,8 +129,8 @@ let S = class extends HTMLElement {
     const e = [];
     if (Array.isArray(t)) {
       const s = new Set(t.flat(1 / 0).reverse());
-      for (const i of s) e.unshift(pt(i));
-    } else t !== void 0 && e.push(pt(t));
+      for (const i of s) e.unshift($t(i));
+    } else t !== void 0 && e.push($t(t));
     return e;
   }
   static _$Eu(t, e) {
@@ -159,7 +159,7 @@ let S = class extends HTMLElement {
   }
   createRenderRoot() {
     const t = this.shadowRoot ?? this.attachShadow(this.constructor.shadowRootOptions);
-    return Nt(t, this.constructor.elementStyles), t;
+    return Xt(t, this.constructor.elementStyles), t;
   }
   connectedCallback() {
     var t;
@@ -184,31 +184,31 @@ let S = class extends HTMLElement {
     var a;
     const s = this.constructor.elementProperties.get(t), i = this.constructor._$Eu(t, s);
     if (i !== void 0 && s.reflect === !0) {
-      const r = (((a = s.converter) == null ? void 0 : a.toAttribute) !== void 0 ? s.converter : tt).toAttribute(e, s.type);
-      this._$Em = t, r == null ? this.removeAttribute(i) : this.setAttribute(i, r), this._$Em = null;
+      const o = (((a = s.converter) == null ? void 0 : a.toAttribute) !== void 0 ? s.converter : it).toAttribute(e, s.type);
+      this._$Em = t, o == null ? this.removeAttribute(i) : this.setAttribute(i, o), this._$Em = null;
     }
   }
   _$AK(t, e) {
-    var a, r;
+    var a, o;
     const s = this.constructor, i = s._$Eh.get(t);
     if (i !== void 0 && this._$Em !== i) {
-      const o = s.getPropertyOptions(i), l = typeof o.converter == "function" ? { fromAttribute: o.converter } : ((a = o.converter) == null ? void 0 : a.fromAttribute) !== void 0 ? o.converter : tt;
+      const p = s.getPropertyOptions(i), l = typeof p.converter == "function" ? { fromAttribute: p.converter } : ((a = p.converter) == null ? void 0 : a.fromAttribute) !== void 0 ? p.converter : it;
       this._$Em = i;
-      const u = l.fromAttribute(e, o.type);
-      this[i] = u ?? ((r = this._$Ej) == null ? void 0 : r.get(i)) ?? u, this._$Em = null;
+      const h = l.fromAttribute(e, p.type);
+      this[i] = h ?? ((o = this._$Ej) == null ? void 0 : o.get(i)) ?? h, this._$Em = null;
     }
   }
   requestUpdate(t, e, s, i = !1, a) {
-    var r;
+    var o;
     if (t !== void 0) {
-      const o = this.constructor;
-      if (i === !1 && (a = this[t]), s ?? (s = o.getPropertyOptions(t)), !((s.hasChanged ?? Pt)(a, e) || s.useDefault && s.reflect && a === ((r = this._$Ej) == null ? void 0 : r.get(t)) && !this.hasAttribute(o._$Eu(t, s)))) return;
+      const p = this.constructor;
+      if (i === !1 && (a = this[t]), s ?? (s = p.getPropertyOptions(t)), !((s.hasChanged ?? Nt)(a, e) || s.useDefault && s.reflect && a === ((o = this._$Ej) == null ? void 0 : o.get(t)) && !this.hasAttribute(p._$Eu(t, s)))) return;
       this.C(t, e, s);
     }
     this.isUpdatePending === !1 && (this._$ES = this._$EP());
   }
-  C(t, e, { useDefault: s, reflect: i, wrapped: a }, r) {
-    s && !(this._$Ej ?? (this._$Ej = /* @__PURE__ */ new Map())).has(t) && (this._$Ej.set(t, r ?? e ?? this[t]), a !== !0 || r !== void 0) || (this._$AL.has(t) || (this.hasUpdated || s || (e = void 0), this._$AL.set(t, e)), i === !0 && this._$Em !== t && (this._$Eq ?? (this._$Eq = /* @__PURE__ */ new Set())).add(t));
+  C(t, e, { useDefault: s, reflect: i, wrapped: a }, o) {
+    s && !(this._$Ej ?? (this._$Ej = /* @__PURE__ */ new Map())).has(t) && (this._$Ej.set(t, o ?? e ?? this[t]), a !== !0 || o !== void 0) || (this._$AL.has(t) || (this.hasUpdated || s || (e = void 0), this._$AL.set(t, e)), i === !0 && this._$Em !== t && (this._$Eq ?? (this._$Eq = /* @__PURE__ */ new Set())).add(t));
   }
   async _$EP() {
     this.isUpdatePending = !0;
@@ -228,13 +228,13 @@ let S = class extends HTMLElement {
     if (!this.isUpdatePending) return;
     if (!this.hasUpdated) {
       if (this.renderRoot ?? (this.renderRoot = this.createRenderRoot()), this._$Ep) {
-        for (const [a, r] of this._$Ep) this[a] = r;
+        for (const [a, o] of this._$Ep) this[a] = o;
         this._$Ep = void 0;
       }
       const i = this.constructor.elementProperties;
-      if (i.size > 0) for (const [a, r] of i) {
-        const { wrapped: o } = r, l = this[a];
-        o !== !0 || this._$AL.has(a) || l === void 0 || this.C(a, void 0, r, l);
+      if (i.size > 0) for (const [a, o] of i) {
+        const { wrapped: p } = o, l = this[a];
+        p !== !0 || this._$AL.has(a) || l === void 0 || this.C(a, void 0, o, l);
       }
     }
     let t = !1;
@@ -278,76 +278,76 @@ let S = class extends HTMLElement {
   firstUpdated(t) {
   }
 };
-S.elementStyles = [], S.shadowRootOptions = { mode: "open" }, S[M("elementProperties")] = /* @__PURE__ */ new Map(), S[M("finalized")] = /* @__PURE__ */ new Map(), G == null || G({ ReactiveElement: S }), ($.reactiveElementVersions ?? ($.reactiveElementVersions = [])).push("2.1.2");
+C.elementStyles = [], C.shadowRootOptions = { mode: "open" }, C[I("elementProperties")] = /* @__PURE__ */ new Map(), C[I("finalized")] = /* @__PURE__ */ new Map(), Q == null || Q({ ReactiveElement: C }), (x.reactiveElementVersions ?? (x.reactiveElementVersions = [])).push("2.1.2");
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const O = globalThis, ft = (n) => n, D = O.trustedTypes, bt = D ? D.createPolicy("lit-html", { createHTML: (n) => n }) : void 0, Tt = "$lit$", v = `lit$${Math.random().toFixed(9).slice(2)}$`, zt = "?" + v, Wt = `<${zt}>`, A = document, U = () => A.createComment(""), I = (n) => n === null || typeof n != "object" && typeof n != "function", lt = Array.isArray, Ft = (n) => lt(n) || typeof (n == null ? void 0 : n[Symbol.iterator]) == "function", Y = `[ 	
-\f\r]`, z = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, gt = /-->/g, vt = />/g, x = RegExp(`>|${Y}(?:([^\\s"'>=/]+)(${Y}*=${Y}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), $t = /'/g, yt = /"/g, Mt = /^(?:script|style|textarea|title)$/i, Kt = (n) => (t, ...e) => ({ _$litType$: n, strings: t, values: e }), d = Kt(1), E = Symbol.for("lit-noChange"), m = Symbol.for("lit-nothing"), xt = /* @__PURE__ */ new WeakMap(), w = A.createTreeWalker(A, 129);
-function Ot(n, t) {
-  if (!lt(n) || !n.hasOwnProperty("raw")) throw Error("invalid template strings array");
-  return bt !== void 0 ? bt.createHTML(t) : t;
+const L = globalThis, wt = (n) => n, F = L.trustedTypes, kt = F ? F.createPolicy("lit-html", { createHTML: (n) => n }) : void 0, Rt = "$lit$", $ = `lit$${Math.random().toFixed(9).slice(2)}$`, Bt = "?" + $, ae = `<${Bt}>`, E = document, D = () => E.createComment(""), U = (n) => n === null || typeof n != "object" && typeof n != "function", mt = Array.isArray, oe = (n) => mt(n) || typeof (n == null ? void 0 : n[Symbol.iterator]) == "function", tt = `[ 	
+\f\r]`, P = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, St = /-->/g, Et = />/g, y = RegExp(`>|${tt}(?:([^\\s"'>=/]+)(${tt}*=${tt}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`, "g"), At = /'/g, Ct = /"/g, jt = /^(?:script|style|textarea|title)$/i, re = (n) => (t, ...e) => ({ _$litType$: n, strings: t, values: e }), c = re(1), A = Symbol.for("lit-noChange"), d = Symbol.for("lit-nothing"), zt = /* @__PURE__ */ new WeakMap(), k = E.createTreeWalker(E, 129);
+function Ft(n, t) {
+  if (!mt(n) || !n.hasOwnProperty("raw")) throw Error("invalid template strings array");
+  return kt !== void 0 ? kt.createHTML(t) : t;
 }
-const Zt = (n, t) => {
+const le = (n, t) => {
   const e = n.length - 1, s = [];
-  let i, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", r = z;
-  for (let o = 0; o < e; o++) {
-    const l = n[o];
-    let u, p, h = -1, _ = 0;
-    for (; _ < l.length && (r.lastIndex = _, p = r.exec(l), p !== null); ) _ = r.lastIndex, r === z ? p[1] === "!--" ? r = gt : p[1] !== void 0 ? r = vt : p[2] !== void 0 ? (Mt.test(p[2]) && (i = RegExp("</" + p[2], "g")), r = x) : p[3] !== void 0 && (r = x) : r === x ? p[0] === ">" ? (r = i ?? z, h = -1) : p[1] === void 0 ? h = -2 : (h = r.lastIndex - p[2].length, u = p[1], r = p[3] === void 0 ? x : p[3] === '"' ? yt : $t) : r === yt || r === $t ? r = x : r === gt || r === vt ? r = z : (r = x, i = void 0);
-    const f = r === x && n[o + 1].startsWith("/>") ? " " : "";
-    a += r === z ? l + Wt : h >= 0 ? (s.push(u), l.slice(0, h) + Tt + l.slice(h) + v + f) : l + v + (h === -2 ? o : f);
+  let i, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", o = P;
+  for (let p = 0; p < e; p++) {
+    const l = n[p];
+    let h, _, u = -1, m = 0;
+    for (; m < l.length && (o.lastIndex = m, _ = o.exec(l), _ !== null); ) m = o.lastIndex, o === P ? _[1] === "!--" ? o = St : _[1] !== void 0 ? o = Et : _[2] !== void 0 ? (jt.test(_[2]) && (i = RegExp("</" + _[2], "g")), o = y) : _[3] !== void 0 && (o = y) : o === y ? _[0] === ">" ? (o = i ?? P, u = -1) : _[1] === void 0 ? u = -2 : (u = o.lastIndex - _[2].length, h = _[1], o = _[3] === void 0 ? y : _[3] === '"' ? Ct : At) : o === Ct || o === At ? o = y : o === St || o === Et ? o = P : (o = y, i = void 0);
+    const f = o === y && n[p + 1].startsWith("/>") ? " " : "";
+    a += o === P ? l + ae : u >= 0 ? (s.push(h), l.slice(0, u) + Rt + l.slice(u) + $ + f) : l + $ + (u === -2 ? p : f);
   }
-  return [Ot(n, a + (n[e] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), s];
+  return [Ft(n, a + (n[e] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), s];
 };
-class R {
+class H {
   constructor({ strings: t, _$litType$: e }, s) {
     let i;
     this.parts = [];
-    let a = 0, r = 0;
-    const o = t.length - 1, l = this.parts, [u, p] = Zt(t, e);
-    if (this.el = R.createElement(u, s), w.currentNode = this.el.content, e === 2 || e === 3) {
-      const h = this.el.content.firstChild;
-      h.replaceWith(...h.childNodes);
+    let a = 0, o = 0;
+    const p = t.length - 1, l = this.parts, [h, _] = le(t, e);
+    if (this.el = H.createElement(h, s), k.currentNode = this.el.content, e === 2 || e === 3) {
+      const u = this.el.content.firstChild;
+      u.replaceWith(...u.childNodes);
     }
-    for (; (i = w.nextNode()) !== null && l.length < o; ) {
+    for (; (i = k.nextNode()) !== null && l.length < p; ) {
       if (i.nodeType === 1) {
-        if (i.hasAttributes()) for (const h of i.getAttributeNames()) if (h.endsWith(Tt)) {
-          const _ = p[r++], f = i.getAttribute(h).split(v), b = /([.?@])?(.*)/.exec(_);
-          l.push({ type: 1, index: a, name: b[2], strings: f, ctor: b[1] === "." ? Gt : b[1] === "?" ? Yt : b[1] === "@" ? Jt : Z }), i.removeAttribute(h);
-        } else h.startsWith(v) && (l.push({ type: 6, index: a }), i.removeAttribute(h));
-        if (Mt.test(i.tagName)) {
-          const h = i.textContent.split(v), _ = h.length - 1;
-          if (_ > 0) {
-            i.textContent = D ? D.emptyScript : "";
-            for (let f = 0; f < _; f++) i.append(h[f], U()), w.nextNode(), l.push({ type: 2, index: ++a });
-            i.append(h[_], U());
+        if (i.hasAttributes()) for (const u of i.getAttributeNames()) if (u.endsWith(Rt)) {
+          const m = _[o++], f = i.getAttribute(u).split($), v = /([.?@])?(.*)/.exec(m);
+          l.push({ type: 1, index: a, name: v[2], strings: f, ctor: v[1] === "." ? he : v[1] === "?" ? de : v[1] === "@" ? pe : G }), i.removeAttribute(u);
+        } else u.startsWith($) && (l.push({ type: 6, index: a }), i.removeAttribute(u));
+        if (jt.test(i.tagName)) {
+          const u = i.textContent.split($), m = u.length - 1;
+          if (m > 0) {
+            i.textContent = F ? F.emptyScript : "";
+            for (let f = 0; f < m; f++) i.append(u[f], D()), k.nextNode(), l.push({ type: 2, index: ++a });
+            i.append(u[m], D());
           }
         }
-      } else if (i.nodeType === 8) if (i.data === zt) l.push({ type: 2, index: a });
+      } else if (i.nodeType === 8) if (i.data === Bt) l.push({ type: 2, index: a });
       else {
-        let h = -1;
-        for (; (h = i.data.indexOf(v, h + 1)) !== -1; ) l.push({ type: 7, index: a }), h += v.length - 1;
+        let u = -1;
+        for (; (u = i.data.indexOf($, u + 1)) !== -1; ) l.push({ type: 7, index: a }), u += $.length - 1;
       }
       a++;
     }
   }
   static createElement(t, e) {
-    const s = A.createElement("template");
+    const s = E.createElement("template");
     return s.innerHTML = t, s;
   }
 }
-function C(n, t, e = n, s) {
-  var r, o;
-  if (t === E) return t;
-  let i = s !== void 0 ? (r = e._$Co) == null ? void 0 : r[s] : e._$Cl;
-  const a = I(t) ? void 0 : t._$litDirective$;
-  return (i == null ? void 0 : i.constructor) !== a && ((o = i == null ? void 0 : i._$AO) == null || o.call(i, !1), a === void 0 ? i = void 0 : (i = new a(n), i._$AT(n, e, s)), s !== void 0 ? (e._$Co ?? (e._$Co = []))[s] = i : e._$Cl = i), i !== void 0 && (t = C(n, i._$AS(n, t.values), i, s)), t;
+function z(n, t, e = n, s) {
+  var o, p;
+  if (t === A) return t;
+  let i = s !== void 0 ? (o = e._$Co) == null ? void 0 : o[s] : e._$Cl;
+  const a = U(t) ? void 0 : t._$litDirective$;
+  return (i == null ? void 0 : i.constructor) !== a && ((p = i == null ? void 0 : i._$AO) == null || p.call(i, !1), a === void 0 ? i = void 0 : (i = new a(n), i._$AT(n, e, s)), s !== void 0 ? (e._$Co ?? (e._$Co = []))[s] = i : e._$Cl = i), i !== void 0 && (t = z(n, i._$AS(n, t.values), i, s)), t;
 }
-class Xt {
+class ce {
   constructor(t, e) {
     this._$AV = [], this._$AN = void 0, this._$AD = t, this._$AM = e;
   }
@@ -358,17 +358,17 @@ class Xt {
     return this._$AM._$AU;
   }
   u(t) {
-    const { el: { content: e }, parts: s } = this._$AD, i = ((t == null ? void 0 : t.creationScope) ?? A).importNode(e, !0);
-    w.currentNode = i;
-    let a = w.nextNode(), r = 0, o = 0, l = s[0];
+    const { el: { content: e }, parts: s } = this._$AD, i = ((t == null ? void 0 : t.creationScope) ?? E).importNode(e, !0);
+    k.currentNode = i;
+    let a = k.nextNode(), o = 0, p = 0, l = s[0];
     for (; l !== void 0; ) {
-      if (r === l.index) {
-        let u;
-        l.type === 2 ? u = new N(a, a.nextSibling, this, t) : l.type === 1 ? u = new l.ctor(a, l.name, l.strings, this, t) : l.type === 6 && (u = new Qt(a, this, t)), this._$AV.push(u), l = s[++o];
+      if (o === l.index) {
+        let h;
+        l.type === 2 ? h = new N(a, a.nextSibling, this, t) : l.type === 1 ? h = new l.ctor(a, l.name, l.strings, this, t) : l.type === 6 && (h = new ue(a, this, t)), this._$AV.push(h), l = s[++p];
       }
-      r !== (l == null ? void 0 : l.index) && (a = w.nextNode(), r++);
+      o !== (l == null ? void 0 : l.index) && (a = k.nextNode(), o++);
     }
-    return w.currentNode = A, i;
+    return k.currentNode = E, i;
   }
   p(t) {
     let e = 0;
@@ -381,7 +381,7 @@ class N {
     return ((t = this._$AM) == null ? void 0 : t._$AU) ?? this._$Cv;
   }
   constructor(t, e, s, i) {
-    this.type = 2, this._$AH = m, this._$AN = void 0, this._$AA = t, this._$AB = e, this._$AM = s, this.options = i, this._$Cv = (i == null ? void 0 : i.isConnected) ?? !0;
+    this.type = 2, this._$AH = d, this._$AN = void 0, this._$AA = t, this._$AB = e, this._$AM = s, this.options = i, this._$Cv = (i == null ? void 0 : i.isConnected) ?? !0;
   }
   get parentNode() {
     let t = this._$AA.parentNode;
@@ -395,7 +395,7 @@ class N {
     return this._$AB;
   }
   _$AI(t, e = this) {
-    t = C(this, t, e), I(t) ? t === m || t == null || t === "" ? (this._$AH !== m && this._$AR(), this._$AH = m) : t !== this._$AH && t !== E && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : Ft(t) ? this.k(t) : this._(t);
+    t = z(this, t, e), U(t) ? t === d || t == null || t === "" ? (this._$AH !== d && this._$AR(), this._$AH = d) : t !== this._$AH && t !== A && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : oe(t) ? this.k(t) : this._(t);
   }
   O(t) {
     return this._$AA.parentNode.insertBefore(t, this._$AB);
@@ -404,33 +404,33 @@ class N {
     this._$AH !== t && (this._$AR(), this._$AH = this.O(t));
   }
   _(t) {
-    this._$AH !== m && I(this._$AH) ? this._$AA.nextSibling.data = t : this.T(A.createTextNode(t)), this._$AH = t;
+    this._$AH !== d && U(this._$AH) ? this._$AA.nextSibling.data = t : this.T(E.createTextNode(t)), this._$AH = t;
   }
   $(t) {
     var a;
-    const { values: e, _$litType$: s } = t, i = typeof s == "number" ? this._$AC(t) : (s.el === void 0 && (s.el = R.createElement(Ot(s.h, s.h[0]), this.options)), s);
+    const { values: e, _$litType$: s } = t, i = typeof s == "number" ? this._$AC(t) : (s.el === void 0 && (s.el = H.createElement(Ft(s.h, s.h[0]), this.options)), s);
     if (((a = this._$AH) == null ? void 0 : a._$AD) === i) this._$AH.p(e);
     else {
-      const r = new Xt(i, this), o = r.u(this.options);
-      r.p(e), this.T(o), this._$AH = r;
+      const o = new ce(i, this), p = o.u(this.options);
+      o.p(e), this.T(p), this._$AH = o;
     }
   }
   _$AC(t) {
-    let e = xt.get(t.strings);
-    return e === void 0 && xt.set(t.strings, e = new R(t)), e;
+    let e = zt.get(t.strings);
+    return e === void 0 && zt.set(t.strings, e = new H(t)), e;
   }
   k(t) {
-    lt(this._$AH) || (this._$AH = [], this._$AR());
+    mt(this._$AH) || (this._$AH = [], this._$AR());
     const e = this._$AH;
     let s, i = 0;
-    for (const a of t) i === e.length ? e.push(s = new N(this.O(U()), this.O(U()), this, this.options)) : s = e[i], s._$AI(a), i++;
+    for (const a of t) i === e.length ? e.push(s = new N(this.O(D()), this.O(D()), this, this.options)) : s = e[i], s._$AI(a), i++;
     i < e.length && (this._$AR(s && s._$AB.nextSibling, i), e.length = i);
   }
   _$AR(t = this._$AA.nextSibling, e) {
     var s;
     for ((s = this._$AP) == null ? void 0 : s.call(this, !1, !0, e); t !== this._$AB; ) {
-      const i = ft(t).nextSibling;
-      ft(t).remove(), t = i;
+      const i = wt(t).nextSibling;
+      wt(t).remove(), t = i;
     }
   }
   setConnected(t) {
@@ -438,7 +438,7 @@ class N {
     this._$AM === void 0 && (this._$Cv = t, (e = this._$AP) == null || e.call(this, t));
   }
 }
-class Z {
+class G {
   get tagName() {
     return this.element.tagName;
   }
@@ -446,46 +446,46 @@ class Z {
     return this._$AM._$AU;
   }
   constructor(t, e, s, i, a) {
-    this.type = 1, this._$AH = m, this._$AN = void 0, this.element = t, this.name = e, this._$AM = i, this.options = a, s.length > 2 || s[0] !== "" || s[1] !== "" ? (this._$AH = Array(s.length - 1).fill(new String()), this.strings = s) : this._$AH = m;
+    this.type = 1, this._$AH = d, this._$AN = void 0, this.element = t, this.name = e, this._$AM = i, this.options = a, s.length > 2 || s[0] !== "" || s[1] !== "" ? (this._$AH = Array(s.length - 1).fill(new String()), this.strings = s) : this._$AH = d;
   }
   _$AI(t, e = this, s, i) {
     const a = this.strings;
-    let r = !1;
-    if (a === void 0) t = C(this, t, e, 0), r = !I(t) || t !== this._$AH && t !== E, r && (this._$AH = t);
+    let o = !1;
+    if (a === void 0) t = z(this, t, e, 0), o = !U(t) || t !== this._$AH && t !== A, o && (this._$AH = t);
     else {
-      const o = t;
-      let l, u;
-      for (t = a[0], l = 0; l < a.length - 1; l++) u = C(this, o[s + l], e, l), u === E && (u = this._$AH[l]), r || (r = !I(u) || u !== this._$AH[l]), u === m ? t = m : t !== m && (t += (u ?? "") + a[l + 1]), this._$AH[l] = u;
+      const p = t;
+      let l, h;
+      for (t = a[0], l = 0; l < a.length - 1; l++) h = z(this, p[s + l], e, l), h === A && (h = this._$AH[l]), o || (o = !U(h) || h !== this._$AH[l]), h === d ? t = d : t !== d && (t += (h ?? "") + a[l + 1]), this._$AH[l] = h;
     }
-    r && !i && this.j(t);
+    o && !i && this.j(t);
   }
   j(t) {
-    t === m ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, t ?? "");
+    t === d ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, t ?? "");
   }
 }
-class Gt extends Z {
+class he extends G {
   constructor() {
     super(...arguments), this.type = 3;
   }
   j(t) {
-    this.element[this.name] = t === m ? void 0 : t;
+    this.element[this.name] = t === d ? void 0 : t;
   }
 }
-class Yt extends Z {
+class de extends G {
   constructor() {
     super(...arguments), this.type = 4;
   }
   j(t) {
-    this.element.toggleAttribute(this.name, !!t && t !== m);
+    this.element.toggleAttribute(this.name, !!t && t !== d);
   }
 }
-class Jt extends Z {
+class pe extends G {
   constructor(t, e, s, i, a) {
     super(t, e, s, i, a), this.type = 5;
   }
   _$AI(t, e = this) {
-    if ((t = C(this, t, e, 0) ?? m) === E) return;
-    const s = this._$AH, i = t === m && s !== m || t.capture !== s.capture || t.once !== s.once || t.passive !== s.passive, a = t !== m && (s === m || i);
+    if ((t = z(this, t, e, 0) ?? d) === A) return;
+    const s = this._$AH, i = t === d && s !== d || t.capture !== s.capture || t.once !== s.once || t.passive !== s.passive, a = t !== d && (s === d || i);
     i && this.element.removeEventListener(this.name, this, s), a && this.element.addEventListener(this.name, this, t), this._$AH = t;
   }
   handleEvent(t) {
@@ -493,7 +493,7 @@ class Jt extends Z {
     typeof this._$AH == "function" ? this._$AH.call(((e = this.options) == null ? void 0 : e.host) ?? this.element, t) : this._$AH.handleEvent(t);
   }
 }
-class Qt {
+class ue {
   constructor(t, e, s) {
     this.element = t, this.type = 6, this._$AN = void 0, this._$AM = e, this.options = s;
   }
@@ -501,17 +501,17 @@ class Qt {
     return this._$AM._$AU;
   }
   _$AI(t) {
-    C(this, t);
+    z(this, t);
   }
 }
-const J = O.litHtmlPolyfillSupport;
-J == null || J(R, N), (O.litHtmlVersions ?? (O.litHtmlVersions = [])).push("3.3.3");
-const te = (n, t, e) => {
+const et = L.litHtmlPolyfillSupport;
+et == null || et(H, N), (L.litHtmlVersions ?? (L.litHtmlVersions = [])).push("3.3.3");
+const _e = (n, t, e) => {
   const s = (e == null ? void 0 : e.renderBefore) ?? t;
   let i = s._$litPart$;
   if (i === void 0) {
     const a = (e == null ? void 0 : e.renderBefore) ?? null;
-    s._$litPart$ = i = new N(t.insertBefore(U(), a), a, void 0, e ?? {});
+    s._$litPart$ = i = new N(t.insertBefore(D(), a), a, void 0, e ?? {});
   }
   return i._$AI(n), i;
 };
@@ -520,8 +520,8 @@ const te = (n, t, e) => {
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const k = globalThis;
-let g = class extends S {
+const S = globalThis;
+let b = class extends C {
   constructor() {
     super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
   }
@@ -532,7 +532,7 @@ let g = class extends S {
   }
   update(t) {
     const e = this.render();
-    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(t), this._$Do = te(e, this.renderRoot, this.renderOptions);
+    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(t), this._$Do = _e(e, this.renderRoot, this.renderOptions);
   }
   connectedCallback() {
     var t;
@@ -543,21 +543,21 @@ let g = class extends S {
     super.disconnectedCallback(), (t = this._$Do) == null || t.setConnected(!1);
   }
   render() {
-    return E;
+    return A;
   }
 };
-var St;
-g._$litElement$ = !0, g.finalized = !0, (St = k.litElementHydrateSupport) == null || St.call(k, { LitElement: g });
-const Q = k.litElementPolyfillSupport;
-Q == null || Q({ LitElement: g });
-(k.litElementVersions ?? (k.litElementVersions = [])).push("4.2.2");
-const wt = "nachschub";
-class j extends Error {
+var Ut;
+b._$litElement$ = !0, b.finalized = !0, (Ut = S.litElementHydrateSupport) == null || Ut.call(S, { LitElement: b });
+const st = S.litElementPolyfillSupport;
+st == null || st({ LitElement: b });
+(S.litElementVersions ?? (S.litElementVersions = [])).push("4.2.2");
+const Mt = "nachschub";
+class O extends Error {
   constructor() {
     super("not connected"), this.name = "NotConnectedError";
   }
 }
-class kt {
+class Tt {
   constructor(t, e) {
     this.hass = t, this.geraet = e;
   }
@@ -568,14 +568,14 @@ class kt {
     return this.geraet ? { quelle: this.geraet } : {};
   }
   async call(t, e) {
-    if (!this.connected) throw new j();
-    return this.hass.callService(wt, t, e);
+    if (!this.connected) throw new O();
+    return this.hass.callService(Mt, t, e);
   }
   async callResponse(t, e) {
-    if (!this.connected) throw new j();
+    if (!this.connected) throw new O();
     return (await this.hass.callWS({
       type: "call_service",
-      domain: wt,
+      domain: Mt,
       service: t,
       service_data: e,
       return_response: !0
@@ -618,28 +618,78 @@ class kt {
       ...e
     })).item;
   }
+  checkStock(t) {
+    return this.call("check_stock", { item_id: t, ...this.quelle() });
+  }
+  async setPhoto(t, e) {
+    if (!this.connected) throw new O();
+    await this.hass.callWS({ type: "nachschub/set_photo", item_id: t, data: e });
+  }
+  getPhotos(t) {
+    return this.hass.callWS({
+      type: "nachschub/get_photos",
+      ids: t
+    });
+  }
   lookupBarcode(t) {
-    if (!this.connected) throw new j();
+    if (!this.connected) throw new O();
     return this.hass.callWS({ type: "nachschub/lookup_barcode", ean: t });
   }
   finishShopping() {
     return this.call("finish_shopping", {});
   }
 }
-const dt = class dt extends g {
+class me {
   constructor() {
-    super(), this._config = {}, this._subscribing = !1, this._wasConnected = !1, this._error = "", this._connected = !0;
+    this.data = /* @__PURE__ */ new Map(), this.pending = /* @__PURE__ */ new Set();
+  }
+  get(t) {
+    if (!t.foto_v) return;
+    const e = this.data.get(t.id);
+    return e && e.v === t.foto_v ? e.url : void 0;
+  }
+  async sync(t, e, s) {
+    const i = t.filter(
+      (a) => {
+        var o;
+        return a.foto_v > 0 && ((o = this.data.get(a.id)) == null ? void 0 : o.v) !== a.foto_v && !this.pending.has(a.id + ":" + a.foto_v);
+      }
+    );
+    if (i.length) {
+      i.forEach((a) => this.pending.add(a.id + ":" + a.foto_v));
+      try {
+        const a = await e.getPhotos(i.map((o) => o.id));
+        for (const o of i)
+          a[o.id] && this.data.set(o.id, { v: o.foto_v, url: a[o.id] });
+        s();
+      } catch {
+      } finally {
+        i.forEach((a) => this.pending.delete(a.id + ":" + a.foto_v));
+      }
+    }
+  }
+}
+async function qt(n, t = 256, e = 0.8) {
+  const s = await createImageBitmap(n), i = Math.min(1, t / Math.max(s.width, s.height)), a = document.createElement("canvas");
+  return a.width = Math.round(s.width * i), a.height = Math.round(s.height * i), a.getContext("2d").drawImage(s, 0, 0, a.width, a.height), a.toDataURL("image/jpeg", e);
+}
+const ft = class ft extends b {
+  constructor() {
+    super(), this._config = {}, this.photos = new me(), this._subscribing = !1, this._wasConnected = !1, this._error = "", this._connected = !0;
   }
   setConfig(t) {
-    this._config = t ?? {}, this.api && (this.api = new kt(this.api.hass, this._config.geraet));
+    this._config = t ?? {}, this.api && (this.api = new Tt(this.api.hass, this._config.geraet));
   }
   getCardSize() {
     return 6;
   }
   set hass(t) {
-    this.api ? this.api.hass = t : this.api = new kt(t, this._config.geraet);
+    this.api ? this.api.hass = t : this.api = new Tt(t, this._config.geraet);
     const e = this.api.connected;
     this._connected = e, e && (!this._unsub || !this._wasConnected) && this._subscribe(), this._wasConnected = e;
+  }
+  photoOf(t) {
+    return this.photos.get(t);
   }
   get lang() {
     var t;
@@ -651,7 +701,7 @@ const dt = class dt extends g {
       this._subscribing = !0;
       try {
         (t = this._unsub) == null || t.call(this), this._unsub = void 0, this._unsub = await this.api.subscribe((e) => {
-          this._snap = e, this.onSnapshot(e);
+          this._snap = e, this.photos.sync(e.items, this.api, () => this.requestUpdate()), this.onSnapshot(e);
         });
       } catch (e) {
         this.showError(e);
@@ -667,7 +717,7 @@ const dt = class dt extends g {
     super.disconnectedCallback(), (t = this._unsub) == null || t.call(this), this._unsub = void 0, this._wasConnected = !1;
   }
   showError(t) {
-    if (t instanceof j) return;
+    if (t instanceof O) return;
     const e = t instanceof Error ? t.message : String(t);
     this._error = e, clearTimeout(this._errTimer), this._errTimer = setTimeout(() => this._error = "", 4e3);
   }
@@ -680,13 +730,75 @@ const dt = class dt extends g {
     }
   }
 };
-dt.properties = {
+ft.properties = {
   _snap: { state: !0 },
   _error: { state: !0 },
   _connected: { state: !0 }
 };
-let P = dt;
-const ee = {
+let M = ft;
+const fe = {
+  pause_title: "Nicht mehr überwachen",
+  expired: "abgelaufen",
+  today: "heute",
+  tomorrow: "morgen",
+  in_days: "in {n} Tagen",
+  empty: "leer",
+  lock: "Display sperren",
+  unlock: "Entsperren (lang drücken)",
+  locked_hint: "Gesperrt. Schloss lang drücken zum Entsperren.",
+  hint_vorrat: "Tippen = 1 entnommen · Lang drücken = mehr",
+  reorder_open: "{n} Artikel nachkaufen: Einkaufen öffnen",
+  stock_of: "Bestand {a} von {b}",
+  mhd_short: "MHD {x}",
+  stores: "Läden",
+  stores_hint: "leer = überall",
+  shelf_life: "Haltbarkeit (MHD)",
+  perishable: "Verderblich",
+  days_n: "{n} Tage",
+  pause_sub: "Verschwindet aus Vorrat und Einkauf, nichts wird gelöscht",
+  archive_sub: "Bestand und Verlauf bleiben im Archiv erhalten",
+  set_stock_sub: "Korrigiert nur die Zahl",
+  consume_sub: "Einmal −N statt N-mal tippen",
+  apply: "Übernehmen",
+  set: "Setzen",
+  take: "Entnehmen",
+  close: "Schließen",
+  new_shop: "Neuer Laden",
+  add: "Hinzufügen",
+  all: "Alle",
+  only_at: "{n} Artikel gibt es nur bei {shops}",
+  show_all: "Alle zeigen",
+  buy_amount_title: "Menge nur für diesen Einkauf",
+  buy: "Kaufen",
+  buy_note: "Sollmenge bleibt {soll}. Nach dem Abhaken steht der Bestand bei {n} und sinkt mit jeder Entnahme.",
+  basket_now: "Bestand jetzt {a} / {b}",
+  shopping_hint: "Haken = gekauft (Bestand auf Soll) · Lang drücken = andere Menge",
+  expiry_q: "Wie lange hält es?",
+  skip: "Überspringen",
+  accept_date: "Übernehmen: {d}",
+  expiry_hint: "Vorschlag aus der Standard-Haltbarkeit. Ein Tipp auf Übernehmen reicht.",
+  date: "Datum",
+  count_mode: "Zählmodus (Inventur)",
+  count_title: "Zählmodus: Inventur",
+  checked_n: "{a} / {b} geprüft",
+  count_hint: "Haken = „stimmt“, Bestand bleibt. Mit −/+ korrigieren.",
+  finish: "Beenden",
+  all_ok: "Alle übrigen „stimmt“",
+  new_item: "Neuer Artikel",
+  photo: "Foto aufnehmen",
+  photo_no_barcode: "Ohne Barcode: Foto aufnehmen",
+  from_off: "Daten von Open Food Facts",
+  threshold_long: "Schwellwert (Nachkauf bei)",
+  hist_consume: "{name} −{n}",
+  hist_restock: "{name} gekauft",
+  hist_set_stock: "{name} auf {n}",
+  hist_undo: "{name} zurückgenommen",
+  hist_check: "{name} geprüft",
+  remove_photo: "Foto entfernen",
+  day_one: "Tag",
+  edit: "Ändern",
+  no_items: "Noch keine Artikel. Lege den ersten in der Einkaufen-Ansicht an.",
+  stock_label: "Bestand",
   undo: "Rückgängig",
   counted: "gezählt",
   missing_n: "{n} fehlen",
@@ -706,7 +818,7 @@ const ee = {
   target: "Sollmenge",
   threshold: "Schwellwert",
   group: "Gruppe",
-  name_symbol: "Name / Symbol",
+  name_symbol: "Name / Symbol / Foto",
   name: "Name",
   symbol: "Symbol",
   pause: "Pausieren",
@@ -732,7 +844,69 @@ const ee = {
   looking_up: "Suche Produkt …",
   shopping: "Einkaufen",
   have_target: "da {b} · Soll {s}"
-}, At = {
+}, Pt = {
+  pause_title: "Stop tracking",
+  expired: "expired",
+  today: "today",
+  tomorrow: "tomorrow",
+  in_days: "in {n} days",
+  empty: "empty",
+  lock: "Lock display",
+  unlock: "Unlock (long press)",
+  locked_hint: "Locked. Long-press the lock to unlock.",
+  hint_vorrat: "Tap = took one · Long press = more",
+  reorder_open: "{n} items to buy: open shopping",
+  stock_of: "Stock {a} of {b}",
+  mhd_short: "best before {x}",
+  stores: "Shops",
+  stores_hint: "empty = everywhere",
+  shelf_life: "Shelf life (best before)",
+  perishable: "Perishable",
+  days_n: "{n} days",
+  pause_sub: "Disappears from stock and shopping, nothing is deleted",
+  archive_sub: "Stock and history stay in the archive",
+  set_stock_sub: "Only corrects the number",
+  consume_sub: "Once −N instead of tapping N times",
+  apply: "Apply",
+  set: "Set",
+  take: "Take",
+  close: "Close",
+  new_shop: "New shop",
+  add: "Add",
+  all: "All",
+  only_at: "{n} items are only available at {shops}",
+  show_all: "Show all",
+  buy_amount_title: "Amount for this shopping trip only",
+  buy: "Buy",
+  buy_note: "Target stays {soll}. After checking, stock is {n} and drops with every use.",
+  basket_now: "Stock now {a} / {b}",
+  shopping_hint: "Check = bought (stock to target) · Long press = other amount",
+  expiry_q: "How long does it keep?",
+  skip: "Skip",
+  accept_date: "Accept: {d}",
+  expiry_hint: "Suggested from the default shelf life. One tap on Accept is enough.",
+  date: "Date",
+  count_mode: "Count mode (inventory)",
+  count_title: "Count mode: inventory",
+  checked_n: "{a} / {b} checked",
+  count_hint: "Check = correct, stock stays. Fix with −/+.",
+  finish: "Finish",
+  all_ok: "Mark all remaining correct",
+  new_item: "New item",
+  photo: "Take photo",
+  photo_no_barcode: "No barcode: take a photo",
+  from_off: "Data from Open Food Facts",
+  threshold_long: "Threshold (restock at)",
+  hist_consume: "{name} −{n}",
+  hist_restock: "{name} bought",
+  hist_set_stock: "{name} to {n}",
+  hist_undo: "{name} undone",
+  hist_check: "{name} checked",
+  remove_photo: "Remove photo",
+  day_one: "day",
+  edit: "Edit",
+  no_items: "No items yet. Create the first one in the shopping view.",
+  stock_label: "Stock",
   undo: "Undo",
   counted: "counted",
   missing_n: "{n} missing",
@@ -752,7 +926,7 @@ const ee = {
   target: "Target quantity",
   threshold: "Threshold",
   group: "Group",
-  name_symbol: "Name / symbol",
+  name_symbol: "Name / symbol / photo",
   name: "Name",
   symbol: "Symbol",
   pause: "Pause",
@@ -779,12 +953,37 @@ const ee = {
   shopping: "Shopping",
   have_target: "have {b} · target {s}"
 };
-function c(n, t = "en", e = {}) {
-  let i = (t.startsWith("de") ? ee : At)[n] ?? At[n] ?? n;
-  for (const [a, r] of Object.entries(e)) i = i.replace(`{${a}}`, String(r));
+function r(n, t = "en", e = {}) {
+  let i = (t.startsWith("de") ? fe : Pt)[n] ?? Pt[n] ?? n;
+  for (const [a, o] of Object.entries(e)) i = i.replace(`{${a}}`, String(o));
   return i;
 }
-const L = y`
+const be = 864e5, Ot = (n) => `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+function ge(n) {
+  const [t, e, s] = n.split("-").map(Number);
+  return new Date(t, e - 1, s);
+}
+function It(n, t) {
+  return new Date(n.getFullYear(), n.getMonth(), n.getDate() + t);
+}
+function ve(n, t = /* @__PURE__ */ new Date()) {
+  const e = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+  return Math.round((ge(n).getTime() - e.getTime()) / be);
+}
+function Vt(n, t, e = /* @__PURE__ */ new Date()) {
+  if (!n) return;
+  const s = ve(n, e);
+  if (s < 0) return { text: r("expired", t), level: "red" };
+  if (s === 0) return { text: r("today", t), level: "red" };
+  if (s === 1) return { text: r("tomorrow", t), level: "yellow" };
+  if (s === 2) return { text: r("in_days", t, { n: 2 }), level: "yellow" };
+}
+function $e(n, t) {
+  return `${new Intl.DateTimeFormat(t.startsWith("de") ? "de-DE" : "en-GB", {
+    weekday: "short"
+  }).format(n).replace(".", "")} ${String(n.getDate()).padStart(2, "0")}.${String(n.getMonth() + 1).padStart(2, "0")}.`;
+}
+const R = g`
   :host {
     display: block;
     font-family: Inter, system-ui, sans-serif;
@@ -853,50 +1052,277 @@ const L = y`
     font-weight: 700;
     font-size: 16px;
   }
-`, se = [
-  "set_stock",
-  "consume_many",
-  "target",
-  "threshold",
-  "group",
-  "name_symbol"
-], q = class q extends g {
+`;
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+const xe = { ATTRIBUTE: 1 }, ye = (n) => (...t) => ({ _$litDirective$: n, values: t });
+let we = class {
+  constructor(t) {
+  }
+  get _$AU() {
+    return this._$AM._$AU;
+  }
+  _$AT(t, e, s) {
+    this._$Ct = t, this._$AM = e, this._$Ci = s;
+  }
+  _$AS(t, e) {
+    return this.update(t, e);
+  }
+  update(t, e) {
+    return this.render(...e);
+  }
+};
+/**
+ * @license
+ * Copyright 2018 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+const Wt = "important", ke = " !" + Wt, nt = ye(class extends we {
+  constructor(n) {
+    var t;
+    if (super(n), n.type !== xe.ATTRIBUTE || n.name !== "style" || ((t = n.strings) == null ? void 0 : t.length) > 2) throw Error("The `styleMap` directive must be used in the `style` attribute and must be the only part in the attribute.");
+  }
+  render(n) {
+    return Object.keys(n).reduce((t, e) => {
+      const s = n[e];
+      return s == null ? t : t + `${e = e.includes("-") ? e : e.replace(/(?:^(webkit|moz|ms|o)|)(?=[A-Z])/g, "-$&").toLowerCase()}:${s};`;
+    }, "");
+  }
+  update(n, [t]) {
+    const { style: e } = n.element;
+    if (this.ft === void 0) return this.ft = new Set(Object.keys(t)), this.render(t);
+    for (const s of this.ft) t[s] == null && (this.ft.delete(s), s.includes("-") ? e.removeProperty(s) : e[s] = null);
+    for (const s in t) {
+      const i = t[s];
+      if (i != null) {
+        this.ft.add(s);
+        const a = typeof i == "string" && i.endsWith(ke);
+        s.includes("-") || a ? e.setProperty(s, a ? i.slice(0, -11) : i, a ? Wt : "") : e[s] = i;
+      }
+    }
+    return A;
+  }
+}), Lt = ["#F6E3DC", "#F4E1E3", "#FAF0CF", "#E3ECF6", "#EAE4F4", "#F0EBDD", "#E1F0E5", "#F3E6D8"];
+function Kt(n) {
+  let t = 0;
+  for (const e of n) t = t * 31 + e.charCodeAt(0) >>> 0;
+  return Lt[t % Lt.length];
+}
+const q = class q extends b {
   constructor() {
-    super(), this._mode = "", this._v1 = "", this._v2 = "", this._busy = !1, this._err = "", this.groups = [];
+    super(), this.value = 0, this.min = 0, this.max = 999, this.big = !1, this.compact = !1;
+  }
+  _set(t) {
+    const e = Math.max(this.min, Math.min(this.max, t));
+    e !== this.value && this.dispatchEvent(new CustomEvent("change", { detail: e, bubbles: !0, composed: !0 }));
+  }
+  render() {
+    return c`<div class="st ${this.big ? "big" : ""} ${this.compact ? "compact" : ""}">
+      <button data-minus aria-label="−" ?disabled=${this.value <= this.min} @click=${() => this._set(this.value - 1)}>−</button>
+      <span class="val">${this.value}</span>
+      <button data-plus class="plus" aria-label="+" ?disabled=${this.value >= this.max} @click=${() => this._set(this.value + 1)}>+</button>
+    </div>`;
+  }
+};
+q.properties = {
+  value: { type: Number },
+  min: { type: Number },
+  max: { type: Number },
+  big: { type: Boolean },
+  compact: { type: Boolean }
+}, q.styles = g`
+    .st {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    button {
+      width: 44px;
+      height: 44px;
+      border-radius: 22px;
+      border: 1.5px solid #c9d1cc;
+      background: #fff;
+      font-size: 22px;
+      font-weight: 700;
+      color: #1a1f1c;
+      cursor: pointer;
+      padding: 0;
+    }
+    button.plus {
+      background: #14532d;
+      border-color: #14532d;
+      color: #fff;
+    }
+    button[disabled] {
+      opacity: 0.35;
+    }
+    .val {
+      min-width: 36px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .compact {
+      gap: 6px;
+    }
+    .compact button {
+      width: 38px;
+      height: 38px;
+      font-size: 20px;
+    }
+    .compact .val {
+      min-width: 24px;
+      font-size: 20px;
+    }
+    .big button {
+      width: 48px;
+      height: 48px;
+    }
+    .big .val {
+      font-size: 28px;
+      min-width: 56px;
+    }
+  `;
+let at = q;
+customElements.define("nachschub-stepper", at);
+const bt = class bt extends b {
+  close() {
+    this.dispatchEvent(new CustomEvent("close", { bubbles: !0, composed: !0 }));
+  }
+  render() {
+    return c`<div class="backdrop" @click=${(t) => t.target === t.currentTarget && this.close()}>
+      <div class="sheet"><slot></slot></div>
+    </div>`;
+  }
+};
+bt.styles = g`
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: #1a1f1c99;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    .sheet {
+      background: #fff;
+      border-radius: 24px;
+      width: min(92vw, 520px);
+      max-height: 90vh;
+      overflow: auto;
+      box-sizing: border-box;
+    }
+    @media (max-width: 600px) {
+      .backdrop {
+        align-items: flex-end;
+      }
+      .sheet {
+        width: 100%;
+        border-radius: 24px 24px 0 0;
+      }
+    }
+  `;
+let ot = bt;
+customElements.define("nachschub-sheet", ot);
+function w(n, t, e = 44) {
+  const s = t ? { width: `${e}px`, height: `${e}px`, backgroundImage: `url(${t})` } : { width: `${e}px`, height: `${e}px`, background: Kt(n.name), fontSize: `${Math.round(e * 0.6)}px` };
+  return c`<div class="thumb ${t ? "photo" : ""}" style=${nt(s)}>${t ? d : n.symbol}</div>`;
+}
+const X = g`
+  .thumb {
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    background-size: cover;
+    background-position: center;
+  }
+  .btn {
+    border: 1.5px solid #c9d1cc;
+    background: #fff;
+    color: #1a1f1c;
+    border-radius: 14px;
+    padding: 14px 18px;
+    font-size: 16px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .btn.primary {
+    background: #14532d;
+    border-color: #14532d;
+    color: #fff;
+  }
+  .btn.danger {
+    color: #b42318;
+  }
+  .btn[disabled] {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .chipx {
+    border: 1.5px solid #c9d1cc;
+    border-radius: 20px;
+    height: 40px;
+    padding: 0 16px;
+    background: #fff;
+    color: #1a1f1c;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .chipx.on {
+    background: #1a1f1c;
+    border-color: #1a1f1c;
+    color: #fff;
+  }
+  .row-actions {
+    display: flex;
+    gap: 10px;
+  }
+  .row-actions .btn {
+    flex: 1;
+    min-width: 0;
+  }
+  .row-actions .btn.primary {
+    flex: 1.6;
+  }
+  .row-actions input.field {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+  .row-actions .btn[data-add-shop] {
+    flex: none;
+  }
+  input.field {
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 18px;
+    padding: 12px;
+    border: 1.5px solid #c9d1cc;
+    border-radius: 12px;
+    font-family: inherit;
+  }
+`, V = class V extends b {
+  constructor() {
+    super(), this._init = !1, this._mode = "", this._n = 0, this._stock = 0, this._take = 2, this._text = "", this._sym = "", this._sel = [], this._perish = !1, this._newShop = "", this._busy = !1, this._err = "", this.groups = [], this.shops = [];
+  }
+  willUpdate() {
+    !this._init && this.item && (this._init = !0, this._stock = this.item.bestand);
   }
   _close() {
     this.dispatchEvent(new CustomEvent("close", { bubbles: !0, composed: !0 }));
   }
   _open(t) {
     const e = this.item;
-    this._mode = t, this._err = "", this._v1 = {
-      set_stock: String(e.bestand),
-      consume_many: "2",
-      target: String(e.soll),
-      threshold: String(e.schwelle),
-      group: e.gruppe ?? "",
-      name_symbol: e.name
-    }[t], this._v2 = e.symbol;
-  }
-  _num() {
-    return /^-?\d+$/.test(this._v1.trim()) ? Number(this._v1.trim()) : null;
-  }
-  _valid() {
-    const t = this._num();
-    switch (this._mode) {
-      case "set_stock":
-      case "threshold":
-        return t !== null && t >= 0;
-      case "consume_many":
-      case "target":
-        return t !== null && t >= 1;
-      case "name_symbol":
-        return this._v1.trim() !== "";
-      case "group":
-        return !0;
-      default:
-        return !1;
-    }
+    this._mode = t, this._err = "", this._n = t === "target" ? e.soll : t === "threshold" ? e.schwelle : e.haltbarkeit_tage ?? 7, this._text = t === "group" ? e.gruppe ?? "" : e.name, this._sym = e.symbol, this._sel = [...e.laeden], this._perish = e.verderblich, this._newShop = "";
   }
   async _guard(t) {
     this._busy = !0;
@@ -908,17 +1334,23 @@ const L = y`
       this._busy = !1;
     }
   }
-  async _save() {
-    if (!this._valid() || this._busy) return;
-    const t = this.item.id, e = this._num(), s = {
-      set_stock: () => this.api.setStock(t, e),
-      consume_many: () => this.api.consume(t, e),
-      target: () => this.api.updateItem(t, { soll: e }),
-      threshold: () => this.api.updateItem(t, { schwelle: e }),
-      group: () => this.api.updateItem(t, { gruppe: this._v1.trim() }),
-      name_symbol: () => this.api.updateItem(t, { name: this._v1.trim(), symbol: this._v2.trim() || this.item.symbol })
+  async _doClose(t) {
+    this._busy || await this._guard(t) && this._close();
+  }
+  _valid() {
+    return this._mode === "target" ? this._n >= 1 : this._mode === "name_symbol" ? this._text.trim() !== "" : !0;
+  }
+  _save() {
+    if (!this._valid()) return;
+    const t = this.item.id, e = {
+      target: () => this.api.updateItem(t, { soll: this._n }),
+      threshold: () => this.api.updateItem(t, { schwelle: this._n }),
+      group: () => this.api.updateItem(t, { gruppe: this._text.trim() }),
+      name_symbol: () => this.api.updateItem(t, { name: this._text.trim(), symbol: this._sym.trim() || this.item.symbol }),
+      stores: () => this.api.updateItem(t, { laeden: this._sel }),
+      shelf_life: () => this.api.updateItem(t, { verderblich: this._perish, haltbarkeit_tage: this._perish ? this._n : null })
     };
-    await this._guard(s[this._mode]) && this._close();
+    return this._doClose(e[this._mode]);
   }
   async _setStatus(t) {
     const e = this.item.status;
@@ -930,150 +1362,261 @@ const L = y`
       })
     ), this._close());
   }
+  async _pickPhoto(t) {
+    var s;
+    const e = (s = t.target.files) == null ? void 0 : s[0];
+    e && await this._guard(async () => this.api.setPhoto(this.item.id, await qt(e)));
+  }
+  _toggleShop(t) {
+    this._sel = this._sel.includes(t) ? this._sel.filter((e) => e !== t) : [...this._sel, t];
+  }
+  _addShop() {
+    const t = this._newShop.trim();
+    t && (this._sel.includes(t) || (this._sel = [...this._sel, t]), this._newShop = "");
+  }
+  _sub() {
+    const t = this.item, e = this.lang, s = [r("stock_of", e, { a: t.bestand, b: t.soll })], i = Vt(t.mhd, e);
+    return t.mhd && s.push(r("mhd_short", e, { x: i ? i.text : t.mhd })), t.laeden.length && s.push(t.laeden.join(", ")), s.join(" · ");
+  }
   _editor() {
-    const t = this.lang, e = this._mode, s = e !== "group" && e !== "name_symbol";
-    return d`<div class="editor">
-      <h3>${c(e, t)}</h3>
-      ${e === "name_symbol" ? d`<input data-field="name" .value=${this._v1}
-              placeholder=${c("name", t)}
-              @input=${(i) => this._v1 = i.target.value} />
-            <input data-field="symbol" .value=${this._v2}
-              placeholder=${c("symbol", t)}
-              @input=${(i) => this._v2 = i.target.value} />` : d`<input .value=${this._v1}
-              inputmode=${s ? "numeric" : "text"}
-              list=${e === "group" ? "groups" : ""}
-              @input=${(i) => this._v1 = i.target.value} />`}
-      ${e === "group" ? d`<datalist id="groups">${this.groups.map((i) => d`<option value=${i}></option>`)}</datalist>` : ""}
+    const t = this.lang, e = this._mode, s = e === "target" || e === "threshold" ? c`<nachschub-stepper big .value=${this._n} .min=${e === "target" ? 1 : 0}
+            @change=${(i) => this._n = i.detail}></nachschub-stepper>` : e === "group" ? c`<input class="field" list="groups" .value=${this._text}
+                @input=${(i) => this._text = i.target.value} />
+              <datalist id="groups">${this.groups.map((i) => c`<option value=${i}></option>`)}</datalist>` : e === "name_symbol" ? c`<div class="ns"><input class="field" data-field="name" .value=${this._text} placeholder=${r("name", t)}
+                  @input=${(i) => this._text = i.target.value} />
+                <input class="field" data-field="symbol" .value=${this._sym} placeholder=${r("symbol", t)}
+                  @input=${(i) => this._sym = i.target.value} />
+                <label class="btn photo-btn">${r("photo", t)}
+                  <input type="file" accept="image/*" capture="environment" hidden data-photo
+                    @change=${(i) => this._pickPhoto(i)} /></label>
+                ${this.photo ? c`<button class="btn" data-remove-photo @click=${() => this._guard(() => this.api.setPhoto(this.item.id, ""))}>${r("remove_photo", t)}</button>` : d}</div>` : e === "stores" ? c`<div class="chips-wrap">
+                    ${[.../* @__PURE__ */ new Set([...this.shops, ...this._sel])].map(
+      (i) => c`<button class="chipx ${this._sel.includes(i) ? "on" : ""}" data-shop=${i}
+                        @click=${() => this._toggleShop(i)}>${i}</button>`
+    )}
+                  </div>
+                  <div class="row-actions">
+                    <input class="field" data-new-shop .value=${this._newShop} placeholder=${r("new_shop", t)}
+                      @input=${(i) => this._newShop = i.target.value} />
+                    <button class="btn" data-add-shop @click=${() => this._addShop()}>${r("add", t)}</button>
+                  </div>
+                  <div class="sub">${r("stores_hint", t)}</div>` : c`<div class="sl"><button class="chipx ${this._perish ? "on" : ""}" data-perish
+                    @click=${() => this._perish = !this._perish}>${r("perishable", t)}</button>
+                  ${this._perish ? c`<div class="mrow"><span>${r("days_n", t, { n: "" }).trim()}</span>
+                        <nachschub-stepper big .value=${this._n} .min=${1}
+                          @change=${(i) => this._n = i.detail}></nachschub-stepper></div>` : d}</div>`;
+    return c`<div class="editor">
+      <div class="etitle">${r(e === "stores" ? "stores" : e === "shelf_life" ? "shelf_life" : e, t)}</div>
+      ${s}
       <div class="err">${this._err}</div>
-      <div class="buttons">
-        <button data-cancel @click=${() => this._close()}>${c("cancel", t)}</button>
-        <button data-save class="primary" ?disabled=${!this._valid() || this._busy}
-          @click=${() => this._save()}>${c("save", t)}</button>
+      <div class="row-actions">
+        <button class="btn" data-cancel @click=${() => this._mode = ""}>${r("cancel", t)}</button>
+        <button class="btn primary" data-save ?disabled=${!this._valid() || this._busy}
+          @click=${() => this._save()}>${r("save", t)}</button>
       </div>
     </div>`;
+  }
+  _row(t, e, s) {
+    return c`<button class="mrow link" data-action=${t} @click=${() => this._open(t)}>
+      <span class="ttl">${e}</span><span class="val">${s} ›</span></button>`;
   }
   render() {
-    const t = this.lang;
-    return d`<div class="backdrop" @click=${(e) => e.target === e.currentTarget && this._close()}>
-      <div class="sheet">
-        <div class="title">${this.item.symbol} ${this.item.name}</div>
-        ${this._mode ? this._editor() : d`<div class="entries">
-              ${se.map(
-      (e) => d`<button data-action=${e} @click=${() => this._open(e)}>${c(e, t)}</button>`
-    )}
-              <button data-action="pause" @click=${() => this._setStatus("pausiert")}>${c("pause", t)}</button>
-              <button data-action="archive" class="danger" @click=${() => this._setStatus("archiviert")}>${c("archive", t)}</button>
-              <button data-cancel @click=${() => this._close()}>${c("cancel", t)}</button>
+    const t = this.lang, e = this.item;
+    return c`<nachschub-sheet @close=${() => this._close()}>
+      <div class="menu">
+        <div class="mhead">
+          ${w(e, this.photo, 60)}
+          <div class="mtitle"><div class="nm">${e.name}</div><div class="sub">${this._sub()}</div></div>
+          <button class="x" data-cancel aria-label=${r("close", t)} @click=${() => this._close()}>✕</button>
+        </div>
+        ${this._mode ? this._editor() : c`<div class="rows">
+              <div class="mrow hl">
+                <div><div class="ttl">${r("set_stock", t)}</div><div class="sub">${r("set_stock_sub", t)}</div></div>
+                <div class="ctl">
+                  <nachschub-stepper .value=${this._stock} .min=${0}
+                    @change=${(s) => this._stock = s.detail}></nachschub-stepper>
+                  ${this._stock !== e.bestand ? c`<button class="btn primary small" data-action="set_stock" data-apply
+                        @click=${() => this._doClose(() => this.api.setStock(e.id, this._stock))}>${r("set", t)}</button>` : c`<button class="btn small" data-action="set_stock" disabled>${r("set", t)}</button>`}
+                </div>
+              </div>
+              <div class="mrow">
+                <div><div class="ttl">${r("consume_many", t)}</div><div class="sub">${r("consume_sub", t)}</div></div>
+                <div class="ctl">
+                  <nachschub-stepper .value=${this._take} .min=${1}
+                    @change=${(s) => this._take = s.detail}></nachschub-stepper>
+                  <button class="btn primary small" data-action="consume_many"
+                    @click=${() => this._doClose(() => this.api.consume(e.id, this._take))}>${r("take", t)}</button>
+                </div>
+              </div>
+              ${this._row("target", r("target", t), String(e.soll))}
+              ${this._row("threshold", r("threshold", t), String(e.schwelle))}
+              ${this._row("stores", r("stores", t), e.laeden.join(", ") || r("stores_hint", t))}
+              ${this._row("shelf_life", r("shelf_life", t), e.verderblich ? r("days_n", t, { n: e.haltbarkeit_tage ?? "?" }) : "–")}
+              ${this._row("group", r("group", t), e.gruppe ?? "–")}
+              ${this._row("name_symbol", r("name_symbol", t), `${e.symbol} ${e.name}`)}
+              <button class="mrow link" data-action="pause" @click=${() => this._setStatus("pausiert")}>
+                <span><span class="ttl">${r("pause_title", t)}</span><span class="sub block">${r("pause_sub", t)}</span></span>
+                <span class="val">${r("pause", t)} ›</span></button>
+              <button class="mrow link danger" data-action="archive" @click=${() => this._setStatus("archiviert")}>
+                <span><span class="ttl">${r("archive", t)}</span><span class="sub block">${r("archive_sub", t)}</span></span>
+                <span class="val">›</span></button>
+              <div class="err">${this._err}</div>
             </div>`}
       </div>
-    </div>`;
+    </nachschub-sheet>`;
   }
 };
-q.properties = {
+V.properties = {
   item: { attribute: !1 },
   api: { attribute: !1 },
   groups: { attribute: !1 },
+  shops: { attribute: !1 },
+  photo: {},
   lang: {},
   _mode: { state: !0 },
-  _v1: { state: !0 },
-  _v2: { state: !0 },
+  _n: { state: !0 },
+  _stock: { state: !0 },
+  _take: { state: !0 },
+  _text: { state: !0 },
+  _sym: { state: !0 },
+  _sel: { state: !0 },
+  _perish: { state: !0 },
+  _newShop: { state: !0 },
   _busy: { state: !0 },
   _err: { state: !0 }
-}, q.styles = [
-  L,
-  y`
-      .backdrop {
-        position: fixed;
-        inset: 0;
-        background: #0008;
+}, V.styles = [
+  R,
+  X,
+  g`
+      .mhead {
         display: flex;
         align-items: center;
-        justify-content: center;
-        z-index: 100;
-      }
-      .sheet {
-        background: #fff;
-        border-radius: 18px;
+        gap: 14px;
         padding: 18px;
-        min-width: 280px;
-        max-width: 92vw;
       }
-      .title {
-        font-size: 20px;
+      .mtitle {
+        flex: 1;
+        min-width: 0;
+      }
+      .nm {
+        font-size: 22px;
         font-weight: 700;
-        margin-bottom: 12px;
       }
-      .entries {
-        display: grid;
-        gap: 8px;
+      .sub {
+        font-size: 13px;
+        color: #3f4a45;
       }
-      button {
-        border: 1px solid #c9d1cc;
-        background: #fff;
-        border-radius: 12px;
-        padding: 14px;
+      .sub.block {
+        display: block;
+      }
+      .x {
+        width: 40px;
+        height: 40px;
+        border-radius: 20px;
+        border: 0;
+        background: #eef0ee;
         font-size: 16px;
-        text-align: left;
+        cursor: pointer;
       }
-      button.primary {
-        background: var(--n-green);
-        color: #fff;
-        border-color: var(--n-green);
-        text-align: center;
+      .rows,
+      .editor {
+        border-top: 1px solid var(--n-border);
       }
-      button[disabled] {
-        opacity: 0.4;
+      .editor {
+        padding: 18px;
+        display: grid;
+        gap: 12px;
       }
-      button.danger {
-        color: var(--n-red);
+      .etitle {
+        font-weight: 700;
+        font-size: 18px;
       }
-      input {
+      .mrow {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 18px;
+        border: 0;
+        border-bottom: 1px solid var(--n-border);
+        background: #fff;
         width: 100%;
         box-sizing: border-box;
-        font-size: 20px;
-        padding: 12px;
-        border: 1px solid #c9d1cc;
-        border-radius: 10px;
-        margin-bottom: 8px;
+        font-family: inherit;
+        font-size: 16px;
+        text-align: left;
+        color: #1a1f1c;
       }
-      .buttons {
+      .mrow.hl {
+        background: #f3f5f2;
+      }
+      .mrow.link {
+        cursor: pointer;
+      }
+      .mrow.danger .ttl {
+        color: var(--n-red);
+      }
+      .ttl {
+        font-weight: 700;
+      }
+      .val {
+        color: #3f4a45;
+      }
+      .ctl {
         display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .btn.small {
+        padding: 10px 14px;
+        font-size: 14px;
+        border-radius: 12px;
+      }
+      .chips-wrap {
+        display: flex;
+        flex-wrap: wrap;
         gap: 8px;
-        justify-content: flex-end;
+      }
+      .photo-btn {
+        text-align: center;
       }
       .err {
         color: var(--n-red);
         min-height: 1em;
+        padding: 0 18px;
+      }
+      .editor .err {
+        padding: 0;
       }
     `
 ];
-let et = q;
-customElements.define("nachschub-item-menu", et);
-function Ut(n, t, e, { ms: s = 600, moveTolerancePx: i = 10 } = {}) {
-  let a, r = !1, o = !1, l = 0, u = 0;
-  const p = () => {
+let rt = V;
+customElements.define("nachschub-item-menu", rt);
+function Yt(n, t, e, { ms: s = 600, moveTolerancePx: i = 10 } = {}) {
+  let a, o = !1, p = !1, l = 0, h = 0;
+  const _ = () => {
     a !== void 0 && clearTimeout(a), a = void 0;
-  }, h = (X) => {
-    const T = X;
-    r = !0, o = !1, l = T.clientX, u = T.clientY, p(), a = setTimeout(() => {
-      r && (o = !0, e());
+  }, u = (J) => {
+    const T = J;
+    o = !0, p = !1, l = T.clientX, h = T.clientY, _(), a = setTimeout(() => {
+      o && (p = !0, e());
     }, s);
-  }, _ = (X) => {
-    if (!r) return;
-    const T = X;
-    Math.hypot(T.clientX - l, T.clientY - u) > i && (r = !1, p());
+  }, m = (J) => {
+    if (!o) return;
+    const T = J;
+    Math.hypot(T.clientX - l, T.clientY - h) > i && (o = !1, _());
   }, f = () => {
-    r && (r = !1, p(), o || t());
-  }, b = () => {
-    r = !1, p();
+    o && (o = !1, _(), p || t());
+  }, v = () => {
+    o = !1, _();
   };
-  return n.addEventListener("pointerdown", h), n.addEventListener("pointermove", _), n.addEventListener("pointerup", f), n.addEventListener("pointercancel", b), n.addEventListener("pointerleave", b), () => {
-    b(), n.removeEventListener("pointerdown", h), n.removeEventListener("pointermove", _), n.removeEventListener("pointerup", f), n.removeEventListener("pointercancel", b), n.removeEventListener("pointerleave", b);
+  return n.addEventListener("pointerdown", u), n.addEventListener("pointermove", m), n.addEventListener("pointerup", f), n.addEventListener("pointercancel", v), n.addEventListener("pointerleave", v), () => {
+    v(), n.removeEventListener("pointerdown", u), n.removeEventListener("pointermove", m), n.removeEventListener("pointerup", f), n.removeEventListener("pointercancel", v), n.removeEventListener("pointerleave", v);
   };
 }
-class ie extends HTMLElement {
+class Se extends HTMLElement {
   connectedCallback() {
-    this.detach = Ut(
+    this.detach = Yt(
       this,
       () => this.dispatchEvent(new CustomEvent("press-tap", { bubbles: !0 })),
       () => this.dispatchEvent(new CustomEvent("press-long", { bubbles: !0 }))
@@ -1084,34 +1627,34 @@ class ie extends HTMLElement {
     (t = this.detach) == null || t.call(this);
   }
 }
-customElements.define("nachschub-press", ie);
-const ne = (n) => n.bestand <= n.schwelle, ae = (n) => Math.max(0, Math.min(1, n.bestand / Math.max(1, n.soll))), re = (n) => n.filter((t) => t.status === "aktiv");
-function B(n) {
+customElements.define("nachschub-press", Se);
+const Ee = (n) => n.bestand <= n.schwelle, Ae = (n) => Math.max(0, Math.min(1, n.bestand / Math.max(1, n.soll))), Ce = (n) => n.filter((t) => t.status === "aktiv");
+function j(n) {
   return [
     ...new Set(n.map((t) => t.gruppe).filter((t) => !!t))
   ].sort((t, e) => t.localeCompare(e));
 }
-function Et(n) {
+function Dt(n) {
   if (!/^\d+$/.test(n) || ![8, 12, 13, 14].includes(n.length)) return !1;
   const t = [...n].map(Number), e = t.pop();
-  return (10 - t.reverse().reduce((i, a, r) => i + a * (r % 2 === 0 ? 3 : 1), 0) % 10) % 10 === e;
+  return (10 - t.reverse().reduce((i, a, o) => i + a * (o % 2 === 0 ? 3 : 1), 0) % 10) % 10 === e;
 }
-async function oe(n, t) {
+async function ze(n, t) {
   var s, i;
   const e = (s = n == null ? void 0 : n.auth) == null ? void 0 : s.external;
   if (e && typeof e.sendMessage == "function" && typeof e.addCommandHandler == "function") {
     const a = (i = e.config) == null ? void 0 : i.hasBarCodeScanner;
-    if (a !== 0 && a !== !1) return ce(e, t);
+    if (a !== 0 && a !== !1) return Me(e, t);
   }
-  return le();
+  return Te();
 }
-function ce(n, t) {
+function Me(n, t) {
   return new Promise((e) => {
     let s = !1;
     n.addCommandHandler((i) => {
-      var a, r;
+      var a, o;
       return s ? !1 : (i == null ? void 0 : i.command) === "bar_code/scan_result" ? (s = !0, n.sendMessage({ type: "bar_code/close" }), e({ status: "ok", code: String(((a = i.payload) == null ? void 0 : a.rawValue) ?? "").trim() }), !0) : (i == null ? void 0 : i.command) === "bar_code/aborted" ? (s = !0, e(
-        ((r = i.payload) == null ? void 0 : r.reason) === "alternative_options" ? { status: "unavailable" } : { status: "cancelled" }
+        ((o = i.payload) == null ? void 0 : o.reason) === "alternative_options" ? { status: "unavailable" } : { status: "cancelled" }
       ), !0) : !1;
     }), n.sendMessage({
       type: "bar_code/scan",
@@ -1123,10 +1666,10 @@ function ce(n, t) {
     });
   });
 }
-async function le() {
-  var r;
+async function Te() {
+  var o;
   const n = globalThis.BarcodeDetector;
-  if (!n || !((r = navigator == null ? void 0 : navigator.mediaDevices) != null && r.getUserMedia)) return { status: "unavailable" };
+  if (!n || !((o = navigator == null ? void 0 : navigator.mediaDevices) != null && o.getUserMedia)) return { status: "unavailable" };
   let t;
   try {
     t = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
@@ -1139,88 +1682,140 @@ async function le() {
   i.style.cssText = "flex:1;min-height:0;object-fit:cover", i.setAttribute("playsinline", ""), i.srcObject = t;
   const a = document.createElement("button");
   return a.textContent = "✕", a.style.cssText = "padding:18px;font-size:20px", s.append(i, a), document.body.appendChild(s), await i.play().catch(() => {
-  }), new Promise((o) => {
+  }), new Promise((p) => {
     let l = !1;
-    const u = (h) => {
-      l || (l = !0, t.getTracks().forEach((_) => _.stop()), s.remove(), o(h));
+    const h = (u) => {
+      l || (l = !0, t.getTracks().forEach((m) => m.stop()), s.remove(), p(u));
     };
-    a.onclick = () => u({ status: "cancelled" });
-    const p = async () => {
+    a.onclick = () => h({ status: "cancelled" });
+    const _ = async () => {
       if (!l) {
         try {
-          const h = await e.detect(i);
-          if (h.length) return u({ status: "ok", code: String(h[0].rawValue).trim() });
+          const u = await e.detect(i);
+          if (u.length) return h({ status: "ok", code: String(u[0].rawValue).trim() });
         } catch {
         }
-        setTimeout(p, 300);
+        setTimeout(_, 300);
       }
     };
-    p();
+    _();
   });
 }
-const V = class V extends g {
+const W = class W extends b {
   constructor() {
-    super(), this.groups = [], this._name = "", this._symbol = "📦", this._gruppe = "", this._soll = "1", this._err = "", this._busy = !1;
+    super(), this.groups = [], this.shops = [], this._name = "", this._symbol = "📦", this._gruppe = "", this._soll = 1, this._schwelle = 0, this._sel = [], this._newShop = "", this._err = "", this._busy = !1;
   }
   willUpdate(t) {
     var e;
     t.has("prefill") && ((e = this.prefill) != null && e.name) && !this._name && (this._name = this.prefill.name);
   }
   _valid() {
-    return this._name.trim() !== "" && /^\d+$/.test(this._soll.trim()) && Number(this._soll) >= 1;
+    return this._name.trim() !== "" && this._soll >= 1;
   }
   _close() {
     this.dispatchEvent(new CustomEvent("close", { bubbles: !0, composed: !0 }));
   }
+  async _pick(t) {
+    var s;
+    const e = (s = t.target.files) == null ? void 0 : s[0];
+    if (e)
+      try {
+        this._photo = await qt(e);
+      } catch (i) {
+        this._err = i instanceof Error ? i.message : String(i);
+      }
+  }
+  _toggle(t) {
+    this._sel = this._sel.includes(t) ? this._sel.filter((e) => e !== t) : [...this._sel, t];
+  }
+  _addShop() {
+    const t = this._newShop.trim();
+    t && !this._sel.includes(t) && (this._sel = [...this._sel, t]), this._newShop = "";
+  }
   async _save() {
-    var t;
     if (!(!this._valid() || this._busy)) {
       this._busy = !0;
       try {
-        const e = await this.api.addItem({
+        const t = this.prefill, e = await this.api.addItem({
           name: this._name.trim(),
           symbol: this._symbol.trim() || "📦",
           ...this._gruppe.trim() ? { gruppe: this._gruppe.trim() } : {},
-          soll: Number(this._soll),
-          ...(t = this.prefill) != null && t.ean ? { ean: this.prefill.ean } : {}
+          soll: this._soll,
+          schwelle: this._schwelle,
+          ...this._sel.length ? { laeden: this._sel } : {},
+          ...t != null && t.ean ? { ean: t.ean } : {},
+          ...t != null && t.packung ? { packung: t.packung } : {},
+          ...t != null && t.kategorie ? { kategorie: t.kategorie } : {}
         });
-        this.dispatchEvent(new CustomEvent("saved", { bubbles: !0, composed: !0, detail: e })), this._close();
-      } catch (e) {
-        this._err = e instanceof Error ? e.message : String(e);
+        this._photo && await this.api.setPhoto(e.id, this._photo), this.dispatchEvent(new CustomEvent("saved", { bubbles: !0, composed: !0, detail: e })), this._close();
+      } catch (t) {
+        this._err = t instanceof Error ? t.message : String(t);
       } finally {
         this._busy = !1;
       }
     }
   }
-  _bind(t) {
-    return (e) => this[t] = e.target.value;
-  }
   render() {
-    const t = this.lang;
-    return d`<div class="form">
-      <h2>${c("add_item", t)}</h2>
-      <div class="hint">${this.hint ?? ""}</div>
-      <label>${c("name", t)}
-        <input data-field="name" .value=${this._name} @input=${this._bind("_name")} /></label>
-      <label>${c("symbol", t)}
-        <input data-field="symbol" .value=${this._symbol} @input=${this._bind("_symbol")} /></label>
-      <label>${c("group", t)}
-        <input data-field="gruppe" list="groups" .value=${this._gruppe} @input=${this._bind("_gruppe")} /></label>
-      <datalist id="groups">${(this.groups ?? []).map((e) => d`<option value=${e}></option>`)}</datalist>
-      <label>${c("target", t)}
-        <input data-field="soll" inputmode="numeric" .value=${this._soll} @input=${this._bind("_soll")} /></label>
+    const t = this.lang, e = this.prefill, s = { name: this._name || "?", symbol: this._symbol }, i = [.../* @__PURE__ */ new Set([...this.shops ?? [], ...this._sel])];
+    return c`<div class="form">
+      <h2>${r("new_item", t)}</h2>
+      <div class="card">
+        <div class="namerow">
+          ${w(s, this._photo, 56)}
+          <label class="grow">${r("name", t)}
+            <input class="field" data-field="name" .value=${this._name}
+              @input=${(a) => this._name = a.target.value} /></label>
+        </div>
+        <div class="tags">
+          ${e != null && e.packung ? c`<span class="tag">${e.packung}</span>` : d}
+          ${e != null && e.kategorie ? c`<span class="tag">${e.kategorie}</span>` : d}
+          ${this.hint ? c`<span class="hint">${this.hint}</span>` : d}
+        </div>
+      </div>
+      <div class="two">
+        <div class="card"><div class="lbl">${r("target", t)}</div>
+          <nachschub-stepper compact data-soll .value=${this._soll} .min=${1}
+            @change=${(a) => this._soll = a.detail}></nachschub-stepper></div>
+        <div class="card"><div class="lbl">${r("threshold_long", t)}</div>
+          <nachschub-stepper compact data-schwelle .value=${this._schwelle} .min=${0}
+            @change=${(a) => this._schwelle = a.detail}></nachschub-stepper></div>
+      </div>
+      <div class="card">
+        <div class="lbl">${r("stores", t)} (${r("stores_hint", t)})</div>
+        <div class="chips-wrap">
+          ${i.map((a) => c`<button class="chipx ${this._sel.includes(a) ? "on" : ""}" data-shop=${a}
+            @click=${() => this._toggle(a)}>${a}</button>`)}
+        </div>
+        <div class="row-actions">
+          <input class="field" data-new-shop .value=${this._newShop} placeholder=${r("new_shop", t)}
+            @input=${(a) => this._newShop = a.target.value} />
+          <button class="btn" data-add-shop @click=${() => this._addShop()}>${r("add", t)}</button>
+        </div>
+      </div>
+      <div class="card two">
+        <label>${r("group", t)}
+          <input class="field" data-field="gruppe" list="groups" .value=${this._gruppe}
+            @input=${(a) => this._gruppe = a.target.value} /></label>
+        <label>${r("symbol", t)}
+          <input class="field" data-field="symbol" .value=${this._symbol}
+            @input=${(a) => this._symbol = a.target.value} /></label>
+        <datalist id="groups">${(this.groups ?? []).map((a) => c`<option value=${a}></option>`)}</datalist>
+      </div>
       <div class="err">${this._err}</div>
-      <div class="buttons">
-        <button data-cancel @click=${() => this._close()}>${c("cancel", t)}</button>
-        <button data-save class="primary" ?disabled=${!this._valid() || this._busy}
-          @click=${() => this._save()}>${c("save", t)}</button>
+      <label class="btn photo">${e != null && e.ean ? r("photo", t) : r("photo_no_barcode", t)}
+        <input type="file" accept="image/*" capture="environment" hidden data-photo @change=${(a) => this._pick(a)} /></label>
+      <div class="row-actions">
+        <button class="btn" data-cancel @click=${() => this._close()}>${r("cancel", t)}</button>
+        <button class="btn primary" data-save ?disabled=${!this._valid() || this._busy}
+          @click=${() => this._save()}>${r("save", t)}</button>
       </div>
     </div>`;
   }
 };
-V.properties = {
+W.properties = {
   api: { attribute: !1 },
   groups: { attribute: !1 },
+  shops: { attribute: !1 },
   lang: {},
   prefill: { attribute: !1 },
   hint: {},
@@ -1228,20 +1823,51 @@ V.properties = {
   _symbol: { state: !0 },
   _gruppe: { state: !0 },
   _soll: { state: !0 },
+  _schwelle: { state: !0 },
+  _sel: { state: !0 },
+  _newShop: { state: !0 },
+  _photo: { state: !0 },
   _err: { state: !0 },
   _busy: { state: !0 }
-}, V.styles = [
-  L,
-  y`
+}, W.styles = [
+  R,
+  X,
+  g`
+      :host {
+        display: block;
+        min-width: 0;
+      }
       .form {
-        background: #fff;
-        border-radius: 16px;
-        padding: 16px;
         display: grid;
-        gap: 8px;
+        gap: 12px;
+        min-width: 0;
       }
       h2 {
         margin: 0;
+        font-size: 28px;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid var(--n-border);
+        border-radius: 16px;
+        padding: 14px;
+        display: grid;
+        gap: 10px;
+        min-width: 0;
+      }
+      .two {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 12px;
+      }
+      .namerow {
+        display: flex;
+        gap: 12px;
+        align-items: flex-end;
+      }
+      .grow {
+        flex: 1;
+        min-width: 0;
       }
       label {
         display: grid;
@@ -1250,46 +1876,48 @@ V.properties = {
         font-weight: 600;
         color: #3f4a45;
       }
-      input {
-        font-size: 18px;
-        padding: 10px;
-        border: 1px solid #c9d1cc;
+      .lbl {
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .two .lbl {
+        min-height: 2.4em;
+      }
+      .tags {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .tag {
+        background: #e8ebe8;
         border-radius: 10px;
+        padding: 4px 10px;
+        font-size: 13px;
+        font-weight: 600;
       }
       .hint {
-        color: #3f4a45;
         font-size: 13px;
+        color: #3f4a45;
+      }
+      .chips-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .photo {
+        text-align: center;
       }
       .err {
         color: var(--n-red);
       }
-      .buttons {
-        display: flex;
-        gap: 8px;
-        justify-content: flex-end;
-      }
-      button {
-        border: 1px solid #c9d1cc;
-        background: #fff;
-        border-radius: 12px;
-        padding: 12px 18px;
-        font-size: 16px;
-      }
-      button.primary {
-        background: var(--n-green);
-        color: #fff;
-        border-color: var(--n-green);
-      }
-      button[disabled] {
-        opacity: 0.4;
-      }
     `
 ];
-let st = V;
-customElements.define("nachschub-artikel-form", st);
-const W = class W extends g {
+let lt = W;
+customElements.define("nachschub-artikel-form", lt);
+const K = class K extends b {
   constructor() {
-    super(), this.items = [], this._step = "scanning", this._ean = "", this._err = "", this.openable = !1;
+    super(), this.items = [], this.shops = [], this._step = "scanning", this._ean = "", this._err = "", this.openable = !1;
   }
   connectedCallback() {
     super.connectedCallback(), this._scan();
@@ -1300,10 +1928,10 @@ const W = class W extends g {
   async _scan() {
     var s;
     this._step = "scanning";
-    const t = this.lang, e = await oe((s = this.api) == null ? void 0 : s.hass, {
-      title: c("scan_title", t),
-      description: c("scan_desc", t),
-      alternativeLabel: c("manual_ean", t)
+    const t = this.lang, e = await ze((s = this.api) == null ? void 0 : s.hass, {
+      title: r("scan_title", t),
+      description: r("scan_desc", t),
+      alternativeLabel: r("manual_ean", t)
     });
     if (e.status === "cancelled") return this._close();
     if (e.status === "unavailable") {
@@ -1314,8 +1942,8 @@ const W = class W extends g {
   }
   async _doLookup() {
     var t;
-    if (!Et(this._ean)) {
-      this._err = c("invalid_ean", this.lang), this._step = "manual";
+    if (!Dt(this._ean)) {
+      this._err = r("invalid_ean", this.lang), this._step = "manual";
       return;
     }
     this._step = "lookup", this._err = "";
@@ -1332,10 +1960,7 @@ const W = class W extends g {
   }
   _hint() {
     const t = this.lang, e = this._lookup;
-    if (e != null && e.lookup_failed) return c("hint_offline", t);
-    if (!(e != null && e.product)) return c("hint_not_found", t);
-    const s = e.product.menge ? ` · ${e.product.menge}` : "";
-    return c("hint_found", t, { extra: s });
+    return e != null && e.lookup_failed ? r("hint_offline", t) : e != null && e.product ? r("from_off", t) : r("hint_not_found", t);
   }
   async _reactivate(t) {
     try {
@@ -1346,55 +1971,62 @@ const W = class W extends g {
   }
   _known() {
     const t = this.lang, e = this._lookup.known_item_id, s = this.items.find((i) => i.id === e);
-    return d`<div class="known">
-      <div>${c("known_item", t, { name: (s == null ? void 0 : s.name) ?? e })}</div>
+    return c`<div class="known">
+      <div>${r("known_item", t, { name: (s == null ? void 0 : s.name) ?? e })}</div>
       <div class="err">${this._err}</div>
       <div class="buttons">
-        ${s && s.status !== "aktiv" ? d`<button data-reactivate class="primary" @click=${() => this._reactivate(e)}>${c("reactivate", t)}</button>` : ""}
-        ${this.openable ? d`<button data-open @click=${() => {
+        ${s && s.status !== "aktiv" ? c`<button data-reactivate class="primary" @click=${() => this._reactivate(e)}>${r("reactivate", t)}</button>` : ""}
+        ${this.openable ? c`<button data-open @click=${() => {
       this.dispatchEvent(new CustomEvent("open-item", { detail: e, bubbles: !0, composed: !0 })), this._close();
-    }}>${c("open", t)}</button>` : ""}
-        <button data-cancel @click=${() => this._close()}>${c("cancel", t)}</button>
+    }}>${r("open", t)}</button>` : ""}
+        <button data-cancel @click=${() => this._close()}>${r("cancel", t)}</button>
       </div>
     </div>`;
   }
   _manual() {
     const t = this.lang;
-    return d`<div class="manual">
-      <h2>${c("manual_ean", t)}</h2>
-      <input inputmode="numeric" placeholder=${c("ean", t)} .value=${this._ean}
+    return c`<div class="manual">
+      <h2>${r("manual_ean", t)}</h2>
+      <input inputmode="numeric" placeholder=${r("ean", t)} .value=${this._ean}
         @input=${(e) => this._ean = e.target.value.trim()} />
       <div class="err">${this._err}</div>
       <div class="buttons">
-        <button data-cancel @click=${() => this._close()}>${c("cancel", t)}</button>
-        <button data-ok class="primary" ?disabled=${!Et(this._ean)}
-          @click=${() => this._doLookup()}>${c("ok", t)}</button>
+        <button data-cancel @click=${() => this._close()}>${r("cancel", t)}</button>
+        <button data-ok class="primary" ?disabled=${!Dt(this._ean)}
+          @click=${() => this._doLookup()}>${r("ok", t)}</button>
       </div>
     </div>`;
   }
   render() {
+    var e, s, i, a;
     const t = this.lang;
-    return d`<div class="flow">
-      ${this._step === "manual" ? this._manual() : this._step === "known" ? this._known() : this._step === "form" ? d`<nachschub-artikel-form .api=${this.api} .lang=${t}
-                .prefill=${{ name: this._name(), ean: this._ean }}
+    return c`<div class="flow">
+      ${this._step === "manual" ? this._manual() : this._step === "known" ? this._known() : this._step === "form" ? c`<nachschub-artikel-form .api=${this.api} .lang=${t}
+                .prefill=${{ name: this._name(), ean: this._ean, packung: ((s = (e = this._lookup) == null ? void 0 : e.product) == null ? void 0 : s.menge) ?? null, kategorie: ((a = (i = this._lookup) == null ? void 0 : i.product) == null ? void 0 : a.kategorie) ?? null }}
+                .shops=${this.shops}
                 .hint=${this._hint()}
-                .groups=${[...new Set(this.items.map((e) => e.gruppe).filter(Boolean))]}
-                @close=${() => this._close()}></nachschub-artikel-form>` : d`<div class="wait">${c("looking_up", t)}</div>`}
+                .groups=${[...new Set(this.items.map((o) => o.gruppe).filter(Boolean))]}
+                @close=${() => this._close()}></nachschub-artikel-form>` : c`<div class="wait">${r("looking_up", t)}</div>`}
     </div>`;
   }
 };
-W.properties = {
+K.properties = {
   api: { attribute: !1 },
   items: { attribute: !1 },
+  shops: { attribute: !1 },
   lang: {},
   openable: { type: Boolean },
   _step: { state: !0 },
   _ean: { state: !0 },
   _lookup: { state: !0 },
   _err: { state: !0 }
-}, W.styles = [
-  L,
-  y`
+}, K.styles = [
+  R,
+  g`
+      :host {
+        display: block;
+        min-width: 0;
+      }
       .flow,
       .known,
       .manual {
@@ -1438,66 +2070,14 @@ W.properties = {
       }
     `
 ];
-let it = W;
-customElements.define("nachschub-scan-flow", it);
-/**
- * @license
- * Copyright 2017 Google LLC
- * SPDX-License-Identifier: BSD-3-Clause
- */
-const de = { ATTRIBUTE: 1 }, he = (n) => (...t) => ({ _$litDirective$: n, values: t });
-let ue = class {
-  constructor(t) {
-  }
-  get _$AU() {
-    return this._$AM._$AU;
-  }
-  _$AT(t, e, s) {
-    this._$Ct = t, this._$AM = e, this._$Ci = s;
-  }
-  _$AS(t, e) {
-    return this.update(t, e);
-  }
-  update(t, e) {
-    return this.render(...e);
-  }
-};
-/**
- * @license
- * Copyright 2018 Google LLC
- * SPDX-License-Identifier: BSD-3-Clause
- */
-const It = "important", pe = " !" + It, me = he(class extends ue {
-  constructor(n) {
-    var t;
-    if (super(n), n.type !== de.ATTRIBUTE || n.name !== "style" || ((t = n.strings) == null ? void 0 : t.length) > 2) throw Error("The `styleMap` directive must be used in the `style` attribute and must be the only part in the attribute.");
-  }
-  render(n) {
-    return Object.keys(n).reduce((t, e) => {
-      const s = n[e];
-      return s == null ? t : t + `${e = e.includes("-") ? e : e.replace(/(?:^(webkit|moz|ms|o)|)(?=[A-Z])/g, "-$&").toLowerCase()}:${s};`;
-    }, "");
-  }
-  update(n, [t]) {
-    const { style: e } = n.element;
-    if (this.ft === void 0) return this.ft = new Set(Object.keys(t)), this.render(t);
-    for (const s of this.ft) t[s] == null && (this.ft.delete(s), s.includes("-") ? e.removeProperty(s) : e[s] = null);
-    for (const s in t) {
-      const i = t[s];
-      if (i != null) {
-        this.ft.add(s);
-        const a = typeof i == "string" && i.endsWith(pe);
-        s.includes("-") || a ? e.setProperty(s, a ? i.slice(0, -11) : i, a ? It : "") : e[s] = i;
-      }
-    }
-    return E;
-  }
-}), ht = class ht extends g {
+let ct = K;
+customElements.define("nachschub-scan-flow", ct);
+const gt = class gt extends b {
   createRenderRoot() {
     return this;
   }
   connectedCallback() {
-    super.connectedCallback(), this.detach = Ut(
+    super.connectedCallback(), this.detach = Yt(
       this,
       () => this.dispatchEvent(new CustomEvent("tile-tap", { bubbles: !0 })),
       () => this.dispatchEvent(new CustomEvent("tile-long", { bubbles: !0 }))
@@ -1508,28 +2088,34 @@ const It = "important", pe = " !" + It, me = he(class extends ue {
     super.disconnectedCallback(), (t = this.detach) == null || t.call(this);
   }
   render() {
-    const t = this.item, e = ne(t);
-    return d`
-      <div class="tile ${e ? "empty" : "ok"} ${this.pulse ? "pulse" : ""}"
+    const t = this.item, e = Ee(t), s = Vt(t.mhd, this.lang), i = this.photo ? { backgroundImage: `url(${this.photo})` } : { background: Kt(t.name) };
+    return c`
+      <div class="tile ${e ? "empty" : "ok"} ${this.pulse ? "pulse" : ""} ${this.counted ? "counted-on" : ""}"
         role="button" aria-label="${t.name}, ${t.bestand} / ${t.soll}">
-        <div class="symbol">${t.symbol}</div>
+        <div class="img ${this.photo ? "photo" : ""}" style=${nt(i)}>
+          ${this.photo ? d : c`<span class="symbol">${t.symbol}</span>`}
+          ${this.counted ? c`<span class="pill counted">${r("counted", this.lang)}</span>` : e ? c`<span class="pill empty-pill">${r("empty", this.lang)}</span>` : c`<span class="okdot">✓</span>`}
+        </div>
         <div class="name">${t.name}</div>
-        <div class="count">${t.bestand} / ${t.soll}</div>
-        <div class="bar"><div style=${me({ width: `${ae(t) * 100}%` })}></div></div>
-        ${this.counted ? d`<div class="counted">${c("counted", this.lang)}</div>` : ""}
+        <div class="meta">
+          <span class="count">${t.bestand} / ${t.soll}</span>
+          ${s ? c`<span class="mhd ${s.level}">${s.text}</span>` : d}
+        </div>
+        <div class="bar"><div style=${nt({ width: `${Ae(t) * 100}%` })}></div></div>
       </div>
     `;
   }
 };
-ht.properties = {
+gt.properties = {
   item: { attribute: !1 },
+  photo: {},
   counted: { type: Boolean },
   pulse: { type: Boolean },
   lang: {}
 };
-let nt = ht;
-customElements.define("nachschub-tile", nt);
-const _e = y`
+let ht = gt;
+customElements.define("nachschub-tile", ht);
+const Pe = g`
   nachschub-tile {
     display: block;
     min-height: 0;
@@ -1538,7 +2124,6 @@ const _e = y`
     -webkit-user-select: none;
   }
   .tile {
-    position: relative;
     box-sizing: border-box;
     height: 100%;
     border: 1.5px solid var(--n-border);
@@ -1547,34 +2132,103 @@ const _e = y`
     padding: 10px;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
     gap: 4px;
     overflow: hidden;
   }
   .tile.empty {
-    border-color: #f1b5af;
-    background: #fff7f6;
+    border-color: #b42318;
+    background: #fff5f3;
+  }
+  .tile.counted-on {
+    border: 2.5px solid var(--n-green);
+    box-shadow: 0 0 0 5px #1f8a4c33;
+  }
+  .tile .img {
+    position: relative;
+    flex: 1;
+    min-height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-size: cover;
+    background-position: center;
   }
   .tile .symbol {
-    font-size: clamp(28px, 5cqw, 56px);
+    font-size: clamp(28px, 4.5cqw, 56px);
     line-height: 1;
+  }
+  .tile .okdot {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 26px;
+    height: 26px;
+    border-radius: 13px;
+    background: var(--n-green);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .tile .pill {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    border-radius: 9px;
+    padding: 2px 9px;
+  }
+  .tile .pill.counted {
+    background: var(--n-green);
+  }
+  .tile .pill.empty-pill {
+    background: var(--n-red);
   }
   .tile .name {
     font-weight: 700;
     font-size: 17px;
-    text-align: center;
+    line-height: 1.15;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tile .meta {
+    flex-wrap: wrap;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
   }
   .tile .count {
     font-size: 16px;
-    color: #4b5650;
+    font-weight: 600;
+    color: #3f4a45;
+    white-space: nowrap;
   }
   .tile.empty .count {
-    color: var(--n-red);
+    color: #3f4a45;
+  }
+  .tile .mhd {
+    white-space: nowrap;
+    font-size: 12px;
     font-weight: 700;
+    border-radius: 9px;
+    padding: 2px 9px;
+  }
+  .tile .mhd.red {
+    background: var(--n-red-bg);
+    color: var(--n-red);
+  }
+  .tile .mhd.yellow {
+    background: #fdf0c8;
+    color: #8a5a00;
   }
   .tile .bar {
-    width: 80%;
     height: 6px;
     border-radius: 3px;
     background: #e3e8e4;
@@ -1584,20 +2238,6 @@ const _e = y`
     border-radius: 3px;
     background: var(--n-green);
   }
-  .tile.empty .bar div {
-    background: var(--n-red);
-  }
-  .tile .counted {
-    position: absolute;
-    top: 6px;
-    right: 8px;
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--n-dark);
-    background: #e8f3ec;
-    border-radius: 8px;
-    padding: 2px 8px;
-  }
   .tile.pulse {
     animation: n-pulse 0.4s ease-out;
   }
@@ -1606,15 +2246,14 @@ const _e = y`
       transform: scale(1);
     }
     40% {
-      transform: scale(0.94);
-      box-shadow: 0 0 0 4px #1f8a4c55;
+      transform: scale(0.95);
     }
     100% {
       transform: scale(1);
     }
   }
 `;
-class fe {
+class Oe {
   constructor(t = 1500, e = () => performance.now()) {
     this.ms = t, this.now = e, this.last = /* @__PURE__ */ new Map();
   }
@@ -1626,9 +2265,13 @@ class fe {
     return this.isLocked(t) ? !1 : (this.last.set(t, this.now()), !0);
   }
 }
-const be = 104, F = class F extends P {
+const Ie = 132, Le = c`<svg class="logo" width="40" height="40" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="28" fill="#14532D"></rect><rect x="22" y="22" width="40" height="40" rx="9" fill="#E8F3EC"></rect><rect x="66" y="22" width="40" height="40" rx="9" fill="#E8F3EC"></rect><rect x="22" y="66" width="40" height="40" rx="9" fill="#E8F3EC"></rect><rect x="67.5" y="67.5" width="37" height="37" rx="8" fill="none" stroke="#F2C12E" stroke-width="3" stroke-dasharray="6 5"></rect><path d="M86 98 V76 M76 85 L86 75 L96 85" fill="none" stroke="#F2C12E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path></svg>`;
+function De(n) {
+  history.pushState(null, "", n), window.dispatchEvent(new CustomEvent("location-changed"));
+}
+const Y = class Y extends M {
   constructor() {
-    super(), this._lock = new fe(1500), this._rows = 1, this._group = "", this._counted = /* @__PURE__ */ new Set(), this._pulse = /* @__PURE__ */ new Set(), this._scanning = !1;
+    super(), this._lock = new Oe(1500), this._rows = 1, this._group = "", this._counted = /* @__PURE__ */ new Set(), this._pulse = /* @__PURE__ */ new Set(), this._scanning = !1, this._locked = !1;
   }
   static getStubConfig() {
     return {};
@@ -1651,88 +2294,128 @@ const be = 104, F = class F extends P {
   }
   async _tap(t) {
     var s, i;
-    if (!this._connected || !this._lock.tryAcquire(t.id)) return;
+    if (!this._connected || this._locked || !this._lock.tryAcquire(t.id)) return;
     this._flag("_counted", t.id, 1500), this._flag("_pulse", t.id, 400), this._pending = { itemId: t.id, lastId: (i = (s = this._snap) == null ? void 0 : s.recent[0]) == null ? void 0 : i.id }, await this.run(() => this.api.consume(t.id)) || (this._pending = void 0);
+  }
+  _long(t) {
+    this._locked || (this._menuItem = t);
   }
   _undo(t) {
     return this._bar = void 0, this.run(() => this.api.undo(t));
   }
   _statusChanged(t) {
     const { itemId: e, name: s, previous: i } = t.detail;
-    this._showBar(`${s}`, () => this.api.updateItem(e, { status: i }));
+    this._showBar(s, () => this.api.updateItem(e, { status: i }));
   }
   _barRun() {
     const t = this._bar;
     this._bar = void 0, t && this.run(t.run);
   }
   _time(t) {
-    return new Date(t).toLocaleTimeString(this.lang, {
-      hour: "2-digit",
-      minute: "2-digit"
-    });
+    return new Date(t).toLocaleTimeString(this.lang, { hour: "2-digit", minute: "2-digit" });
+  }
+  _describe(t) {
+    const e = this.lang, s = t.item_name;
+    switch (t.art) {
+      case "consume":
+        return r("hist_consume", e, { name: s, n: t.vorher - t.nachher });
+      case "restock":
+        return r("hist_restock", e, { name: s });
+      case "set_stock":
+        return r("hist_set_stock", e, { name: s, n: t.nachher });
+      case "undo":
+        return r("hist_undo", e, { name: s });
+      default:
+        return r("hist_check", e, { name: s });
+    }
   }
   updated() {
     const t = this.renderRoot.querySelector(".grid");
     t && (t.style.setProperty("--rows", String(this._rows)), this._config.spalten && t.style.setProperty("--cols", String(this._config.spalten)));
   }
   render() {
-    const t = this.lang, e = this._snap, s = e ? re(e.items) : [], i = this._group ? s.filter((o) => o.gruppe === this._group) : s, a = this._config.spalten;
+    const t = this.lang, e = this._snap, s = e ? Ce(e.items) : [], i = this._group ? s.filter((h) => h.gruppe === this._group) : s, a = this._config.spalten;
     this._rows = Math.max(1, Math.ceil(i.length / (a ?? 6)));
-    const r = e ? e.missing.length : 0;
-    return d`<div class="root">
+    const o = e ? e.missing.length : 0, p = ((e == null ? void 0 : e.recent) ?? []).slice(0, 5), l = this._config.einkaufen_pfad;
+    return c`<div class="root">
       <div class="head">
+        ${Le}
         <nachschub-press @press-long=${() => this._scanning = !0}><h1>Vorrat</h1></nachschub-press>
         <div class="chips">
-          ${B(s).length ? ["", ...B(s)].map(
-      (o) => d`<button class="chip ${this._group === o ? "active" : ""}"
-                  @click=${() => this._group = o}>${o === "" ? c("all_groups", t) : o}</button>`
-    ) : ""}
+          ${j(s).length ? ["", ...j(s)].map(
+      (h) => c`<button class="chip ${this._group === h ? "active" : ""}"
+                  @click=${() => this._group = h}>${h === "" ? r("all_groups", t) : h}</button>`
+    ) : d}
         </div>
-        <div class="missing" ?data-some=${r > 0}>
-          ${r ? c("missing_n", t, { n: r }) : c("nothing_missing", t)}
+        <div class="missing" ?data-some=${o > 0}>
+          ${o ? r("missing_n", t, { n: o }) : r("nothing_missing", t)}
         </div>
+        <nachschub-press
+          @press-tap=${() => !this._locked && (this._locked = !0)}
+          @press-long=${() => this._locked && (this._locked = !1)}>
+          <button class="lockbtn ${this._locked ? "on" : ""}" data-lock
+            aria-label=${this._locked ? r("unlock", t) : r("lock", t)}>${this._locked ? "🔒" : "🔓"}</button>
+        </nachschub-press>
       </div>
-      ${this._connected ? "" : d`<div class="banner">${c("disconnected", t)}</div>`}
-      ${this._error ? d`<div class="error">${c("action_failed", t)}: ${this._error}</div>` : ""}
-      <div class="grid">
+      <div class="notices">
+        ${this._locked ? c`<div class="banner locked">${r("locked_hint", t)}</div>` : d}
+        ${this._connected ? d : c`<div class="banner">${r("disconnected", t)}</div>`}
+        ${this._error ? c`<div class="error">${r("action_failed", t)}: ${this._error}</div>` : d}
+      </div>
+      <div class="grid ${this._locked ? "dim" : ""}">
         ${i.map(
-      (o) => d`<nachschub-tile data-id=${o.id} .item=${o} .lang=${t}
-            .counted=${this._counted.has(o.id)} .pulse=${this._pulse.has(o.id)}
-            @tile-tap=${() => this._tap(o)}
-            @tile-long=${() => this._menuItem = o}></nachschub-tile>`
+      (h) => c`<nachschub-tile data-id=${h.id} .item=${h} .lang=${t} .photo=${this.photoOf(h)}
+            .counted=${this._counted.has(h.id)} .pulse=${this._pulse.has(h.id)}
+            @tile-tap=${() => this._tap(h)}
+            @tile-long=${() => this._long(h)}></nachschub-tile>`
     )}
       </div>
-      ${this._bar ? d`<div class="undo-bar"><span>${this._bar.text}</span>
-            <button @click=${() => this._barRun()}>${c("undo", t)}</button></div>` : ""}
-      ${e && e.recent.length ? d`<div class="history"><h2>${c("recent", t)}</h2><ul>
-            ${e.recent.slice(0, 5).map(
-      (o) => d`<li><span>${this._time(o.zeit)} · ${o.item_name} ·
-                ${o.vorher}→${o.nachher} · ${o.quelle}</span>
-                ${o.rueckgaengig || o.art === "undo" ? "" : d`<button @click=${() => this._undo(o.id)}>${c("undo", t)}</button>`}</li>`
-    )}</ul></div>` : ""}
-      ${this._scanning ? d`<div class="scan-overlay"><nachschub-scan-flow .api=${this.api} .lang=${t}
-            .items=${(e == null ? void 0 : e.items) ?? []} .openable=${!0}
-            @open-item=${(o) => this._menuItem = e == null ? void 0 : e.items.find((l) => l.id === o.detail)}
-            @close=${() => this._scanning = !1}></nachschub-scan-flow></div>` : ""}
-      ${this._menuItem ? d`<nachschub-item-menu .item=${this._menuItem} .api=${this.api}
-            .groups=${B(s)} .lang=${t}
-            @status-changed=${(o) => this._statusChanged(o)}
-            @close=${() => this._menuItem = void 0}></nachschub-item-menu>` : ""}
+      <div class="foot">
+        <div class="left">
+          <div class="bar-slot">
+            ${this._bar ? c`<div class="undo-bar"><span class="txt">${this._bar.text}</span>
+                  <button @click=${() => this._barRun()}>${r("undo", t)}</button>
+                  <svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"></circle></svg></div>` : d}
+          </div>
+          ${l && o ? c`<button class="reorder" data-reorder @click=${() => De(l)}>${r("reorder_open", t, { n: o })}</button>` : d}
+          <div class="hint">${r("hint_vorrat", t)}</div>
+        </div>
+        <div class="history">
+          ${p.length ? c`<h2>${r("recent", t)}</h2><ul>
+                ${p.map(
+      (h) => c`<li><span class="time">${this._time(h.zeit)}</span>
+                    <span class="what">${this._describe(h)}</span>
+                    <span class="who">${h.quelle}</span>
+                    ${h.rueckgaengig || h.art === "undo" ? c`<span class="nobtn"></span>` : c`<button @click=${() => this._undo(h.id)}>${r("undo", t)}</button>`}</li>`
+    )}</ul>` : d}
+        </div>
+      </div>
+      ${this._scanning ? c`<div class="scan-overlay"><nachschub-scan-flow .api=${this.api} .lang=${t}
+            .items=${(e == null ? void 0 : e.items) ?? []} .shops=${(e == null ? void 0 : e.shops) ?? []} .openable=${!0}
+            @open-item=${(h) => this._menuItem = e == null ? void 0 : e.items.find((_) => _.id === h.detail)}
+            @close=${() => this._scanning = !1}></nachschub-scan-flow></div>` : d}
+      ${this._menuItem ? c`<nachschub-item-menu .item=${(e == null ? void 0 : e.items.find((h) => h.id === this._menuItem.id)) ?? this._menuItem}
+            .api=${this.api} .groups=${j(s)} .shops=${(e == null ? void 0 : e.shops) ?? []}
+            .photo=${this.photoOf(this._menuItem)} .lang=${t}
+            @status-changed=${(h) => this._statusChanged(h)}
+            @close=${() => this._menuItem = void 0}></nachschub-item-menu>` : d}
     </div>`;
   }
 };
-F.properties = {
-  ...P.properties,
+Y.properties = {
+  ...M.properties,
   _group: { state: !0 },
   _counted: { state: !0 },
   _pulse: { state: !0 },
   _bar: { state: !0 },
   _menuItem: { state: !0 },
-  _scanning: { state: !0 }
-}, F.styles = [
-  L,
-  _e,
-  y`
+  _scanning: { state: !0 },
+  _locked: { state: !0 }
+}, Y.styles = [
+  R,
+  X,
+  Pe,
+  g`
       :host {
         container-type: inline-size;
         height: 100%;
@@ -1753,13 +2436,18 @@ F.properties = {
         gap: 16px;
         flex-wrap: wrap;
       }
+      .logo {
+        flex: none;
+        border-radius: 10px;
+      }
       h1 {
         margin: 0;
-        font-size: 28px;
+        font-size: 32px;
       }
       h2 {
-        font-size: 16px;
-        margin: 12px 0 4px;
+        font-size: 12px;
+        margin: 0 0 4px;
+        color: #3f4a45;
       }
       .chips {
         display: flex;
@@ -1781,6 +2469,28 @@ F.properties = {
         background: var(--n-red-bg);
         color: var(--n-red);
       }
+      .lockbtn {
+        width: 44px;
+        height: 44px;
+        border-radius: 22px;
+        border: 1.5px solid #c9d1cc;
+        background: #fff;
+        font-size: 20px;
+      }
+      .lockbtn.on {
+        background: #1a1f1c;
+        border-color: #1a1f1c;
+      }
+      nachschub-press {
+        display: block;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .banner.locked {
+        background: #e8f3ec;
+        color: var(--n-dark);
+      }
       .grid {
         --cols: 6;
         flex: 1;
@@ -1789,8 +2499,11 @@ F.properties = {
         gap: 14px;
         margin-top: 10px;
         grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-        grid-template-rows: repeat(var(--rows), minmax(${y`${be}px`}, 1fr));
+        grid-template-rows: repeat(var(--rows), minmax(${g`${Ie}px`}, 1fr));
         overflow: auto;
+      }
+      .grid.dim {
+        opacity: 0.6;
       }
       @container (max-width: 900px) {
         .grid {
@@ -1799,20 +2512,96 @@ F.properties = {
       }
       @container (max-width: 520px) {
         .grid {
-          --cols: 2;
+          --cols: 3;
+        }
+        h1 {
+          font-size: 28px;
+        }
+        .foot {
+          flex-direction: column;
+        }
+        .head nachschub-press:has(.lockbtn) {
+          display: none;
+        }
+        .tile .count {
+          font-size: 14px;
         }
       }
-      .scan-overlay {
-        position: fixed;
-        inset: 0;
-        background: #0008;
-        z-index: 90;
+      .foot {
+        display: flex;
+        gap: 24px;
+        margin-top: 12px;
+        align-items: flex-start;
+      }
+      .left {
+        flex: 1;
+        min-width: 0;
+        display: grid;
+        gap: 8px;
+      }
+      .bar-slot {
+        min-height: 0;
+      }
+      .undo-bar {
+        position: relative;
         display: flex;
         align-items: center;
-        justify-content: center;
+        gap: 14px;
+        background: #1a1f1c;
+        color: #fff;
+        border-radius: 16px;
+        padding: 12px 16px;
+        font-size: 20px;
+        font-weight: 700;
       }
-      .scan-overlay nachschub-scan-flow {
-        width: min(92vw, 420px);
+      .undo-bar .txt {
+        flex: 1;
+      }
+      .undo-bar button {
+        background: #f2c12e;
+        color: #1a1f1c;
+        border: 0;
+        border-radius: 12px;
+        padding: 14px 24px;
+        font-weight: 700;
+        font-size: 18px;
+        cursor: pointer;
+      }
+      .ring {
+        width: 28px;
+        height: 28px;
+        transform: rotate(-90deg);
+      }
+      .ring circle {
+        fill: none;
+        stroke: #f2c12e;
+        stroke-width: 4;
+        stroke-dasharray: 94.25;
+        stroke-dashoffset: 0;
+        animation: n-ring 5s linear forwards;
+      }
+      @keyframes n-ring {
+        to {
+          stroke-dashoffset: 94.25;
+        }
+      }
+      .reorder {
+        background: var(--n-dark);
+        color: #fff;
+        border: 0;
+        border-radius: 14px;
+        padding: 16px;
+        font-size: 17px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .hint {
+        font-size: 12px;
+        color: #3f4a45;
+      }
+      .history {
+        flex: 1.4;
+        min-width: 0;
       }
       .history ul {
         list-style: none;
@@ -1820,25 +2609,54 @@ F.properties = {
         padding: 0;
       }
       .history li {
-        display: flex;
-        justify-content: space-between;
+        display: grid;
+        grid-template-columns: 52px 1fr auto 100px;
         align-items: center;
-        padding: 4px 0;
+        gap: 10px;
+        padding: 3px 0;
         font-size: 14px;
       }
+      .history .time {
+        font-weight: 700;
+      }
+      .history .who {
+        color: #3f4a45;
+      }
       .history button {
-        border: 1px solid #c9d1cc;
+        border: 1.5px solid #c9d1cc;
         background: #fff;
-        border-radius: 8px;
-        padding: 6px 12px;
+        border-radius: 10px;
+        padding: 8px 10px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .scan-overlay {
+        position: fixed;
+        inset: 0;
+        background: #1a1f1c99;
+        z-index: 90;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .scan-overlay nachschub-scan-flow {
+        width: min(92vw, 460px);
+        max-height: 92vh;
+        overflow: auto;
       }
     `
 ];
-let at = F;
-customElements.define("nachschub-vorrat-card", at);
-const K = class K extends P {
+let dt = Y;
+customElements.define("nachschub-vorrat-card", dt);
+const Zt = "nachschub-store", Ue = () => {
+  try {
+    return localStorage.getItem(Zt) ?? "";
+  } catch {
+    return "";
+  }
+}, Z = class Z extends M {
   constructor() {
-    super(), this._view = "list", this._menu = !1;
+    super(), this._view = "list", this._menu = !1, this._store = Ue(), this._checked = /* @__PURE__ */ new Set();
   }
   static getStubConfig() {
     return {};
@@ -1847,8 +2665,22 @@ const K = class K extends P {
     var e;
     return (e = this._snap) == null ? void 0 : e.items.find((s) => s.id === t);
   }
-  async _check(t) {
-    this._connected && await this.run(() => this.api.restock(t.id));
+  _setStore(t) {
+    this._store = t;
+    try {
+      localStorage.setItem(Zt, t);
+    } catch {
+    }
+  }
+  _visibleHere(t) {
+    return !this._store || t.laeden.length === 0 || t.laeden.includes(this._store);
+  }
+  async _bought(t, e) {
+    if (!this._connected) return;
+    if (await this.run(() => this.api.restock(t.id, e)) && t.verderblich) {
+      const i = t.haltbarkeit_tage ?? 5;
+      this._mhd = { item: t, days: i, date: Ot(It(/* @__PURE__ */ new Date(), i)) };
+    }
   }
   async _uncheck(t) {
     var s;
@@ -1856,110 +2688,207 @@ const K = class K extends P {
     const e = (s = this._snap) == null ? void 0 : s.basket_log[t.id];
     e && await this.run(() => this.api.undo(e));
   }
-  _amountValid() {
-    var e;
-    const t = ((e = this._amount) == null ? void 0 : e.value.trim()) ?? "";
-    return /^\d+$/.test(t) && Number(t) >= 1;
-  }
   async _saveAmount() {
     const t = this._amount;
-    !t || !this._amountValid() || !this._connected || (this._amount = void 0, await this.run(() => this.api.restock(t.item.id, Number(t.value))));
+    !t || t.n < 1 || (this._amount = void 0, await this._bought(t.item, t.n));
+  }
+  _mhdIso() {
+    const t = this._mhd;
+    return t.days === "date" ? t.date : Ot(It(/* @__PURE__ */ new Date(), t.days));
+  }
+  async _saveMhd() {
+    const t = this._mhd;
+    if (!t) return;
+    const e = this._mhdIso();
+    this._mhd = void 0, await this.run(() => this.api.updateItem(t.item.id, { mhd: e }));
   }
   _row(t, e) {
     const s = this.lang;
-    return d`<div class="row ${e}" data-row=${t.id}>
-      <div class="sym">${t.symbol}</div>
+    return c`<div class="row ${e}" data-row=${t.id}>
+      ${w(t, this.photoOf(t), 44)}
       <div class="txt">
         <div class="nm">${t.name}</div>
-        <div class="sub">${c("have_target", s, { b: t.bestand, s: t.soll })}</div>
+        <div class="sub">${e === "basket" ? r("basket_now", s, { a: t.bestand, b: t.soll }) : r("have_target", s, { b: t.bestand, s: t.soll })}</div>
       </div>
-      ${e === "missing" ? d`<div class="qty">${Math.max(1, t.soll - t.bestand)}</div>` : ""}
+      ${e === "missing" ? c`<div class="qty">${Math.max(1, t.soll - t.bestand)}</div>` : d}
       <nachschub-press
-        @press-tap=${() => e === "missing" ? this._check(t) : this._uncheck(t)}
-        @press-long=${() => e === "missing" && (this._amount = { item: t, value: String(t.soll) })}>
-        <button class="check ${e === "basket" ? "done" : ""}" aria-label=${t.name}>
-          ${e === "basket" ? "✓" : ""}
-        </button>
+        @press-tap=${() => e === "missing" ? this._bought(t) : this._uncheck(t)}
+        @press-long=${() => e === "missing" && (this._amount = { item: t, n: Math.max(1, t.soll) })}>
+        <button class="check ${e === "basket" ? "done" : ""}" aria-label=${t.name}>${e === "basket" ? "✓" : ""}</button>
       </nachschub-press>
     </div>`;
   }
   _allItems() {
     var s;
     const t = this.lang, e = ((s = this._snap) == null ? void 0 : s.items) ?? [];
-    return d`<div class="all-items">
-      <button data-back @click=${() => this._view = "list"}>←</button>
+    return c`<div class="all-items">
+      <button class="btn" data-back @click=${() => this._view = "list"}>←</button>
       ${e.map(
-      (i) => d`<div class="row" data-row=${i.id}>
-          <div class="sym">${i.symbol}</div>
+      (i) => c`<div class="row" data-row=${i.id}>
+          ${w(i, this.photoOf(i), 44)}
           <div class="txt"><div class="nm">${i.name}</div>
-            <div class="sub">${i.status === "aktiv" ? "" : c(i.status === "pausiert" ? "paused" : "archived", t)}</div></div>
-          ${i.status === "aktiv" ? d`<button data-pause @click=${() => this.run(() => this.api.updateItem(i.id, { status: "pausiert" }))}>${c("pause", t)}</button>` : d`<button data-reactivate @click=${() => this.run(() => this.api.updateItem(i.id, { status: "aktiv" }))}>${c("reactivate", t)}</button>`}
+            <div class="sub">${i.status === "aktiv" ? "" : r(i.status === "pausiert" ? "paused" : "archived", t)}</div></div>
+          ${i.status === "aktiv" ? c`<button class="btn small" data-pause @click=${() => this.run(() => this.api.updateItem(i.id, { status: "pausiert" }))}>${r("pause", t)}</button>` : c`<button class="btn small" data-reactivate @click=${() => this.run(() => this.api.updateItem(i.id, { status: "aktiv" }))}>${r("reactivate", t)}</button>`}
         </div>`
     )}
     </div>`;
   }
-  render() {
-    const t = this.lang, e = this._snap, s = e ? e.missing.map((a) => this._byId(a)).filter((a) => !!a) : [], i = e ? e.basket.map((a) => this._byId(a)).filter((a) => !!a) : [];
-    return d`<div class="root">
-      <div class="head">
-        <h1>${c("shopping", t)}</h1>
-        <button class="menu-btn" data-menu @click=${() => this._menu = !this._menu}>⋮</button>
+  async _checkAll() {
+    var e;
+    const t = (((e = this._snap) == null ? void 0 : e.items) ?? []).filter((s) => s.status === "aktiv" && !this._checked.has(s.id));
+    for (const s of t) {
+      if (!await this.run(() => this.api.checkStock(s.id))) return;
+      this._checked = new Set(this._checked).add(s.id);
+    }
+  }
+  _countView() {
+    var a;
+    const t = this.lang, e = (((a = this._snap) == null ? void 0 : a.items) ?? []).filter((o) => o.status === "aktiv"), s = e.filter((o) => this._checked.has(o.id)).length, i = (o) => this._checked = new Set(this._checked).add(o);
+    return c`<div class="count">
+      <div class="count-banner"><span>${r("count_title", t)}</span>
+        <span data-progress>${r("checked_n", t, { a: s, b: e.length })}</span></div>
+      <div class="progress"><div class="pbar" data-pbar=${e.length ? Math.round(s / e.length * 100) : 0}></div></div>
+      <div class="hint">${r("count_hint", t)}</div>
+      <div class="count-list">
+        ${e.map(
+      (o) => c`<div class="row ${this._checked.has(o.id) ? "ok" : ""}" data-row=${o.id}>
+            ${w(o, this.photoOf(o), 44)}
+            <div class="txt"><div class="nm">${o.name}</div><div class="sub">Soll ${o.soll}</div></div>
+            <nachschub-stepper compact .value=${o.bestand} .min=${0}
+              @change=${async (p) => {
+        await this.run(() => this.api.setStock(o.id, p.detail)) && i(o.id);
+      }}></nachschub-stepper>
+            <button class="check ${this._checked.has(o.id) ? "done" : ""}" data-ok aria-label="stimmt"
+              @click=${async () => {
+        await this.run(() => this.api.checkStock(o.id)) && i(o.id);
+      }}>${this._checked.has(o.id) ? "✓" : ""}</button>
+          </div>`
+    )}
       </div>
-      <div class="menu-slot">
-        ${this._menu ? d`<div class="menu">
-              <button data-menu-action="add_item" @click=${() => {
-      this._menu = !1, this._view = "add";
-    }}>${c("add_item", t)}</button>
-              <button data-menu-action="scan_item" @click=${() => {
-      this._menu = !1, this._view = "scan";
-    }}>${c("scan_item", t)}</button>
-              <button data-menu-action="all_items" @click=${() => {
-      this._menu = !1, this._view = "all";
-    }}>${c("all_items", t)}</button>
-            </div>` : ""}
-      </div>
-      <div class="notices">
-        ${this._connected ? "" : d`<div class="banner">${c("disconnected", t)}</div>`}
-        ${this._error ? d`<div class="error">${c("action_failed", t)}: ${this._error}</div>` : ""}
-      </div>
-      <div class="body">
-        ${this._view === "add" ? d`<nachschub-artikel-form .api=${this.api} .lang=${t}
-              .groups=${B((e == null ? void 0 : e.items) ?? [])}
-              @close=${() => this._view = "list"}></nachschub-artikel-form>` : this._view === "scan" ? d`<nachschub-scan-flow .api=${this.api} .lang=${t}
-                .items=${(e == null ? void 0 : e.items) ?? []}
-                @close=${() => this._view = "list"}></nachschub-scan-flow>` : this._view === "all" ? this._allItems() : d`<div class="lists">
-                <div class="section">${c("to_buy", t)} (${s.length})</div>
-                <div class="missing-list">${s.map((a) => this._row(a, "missing"))}</div>
-                <div class="section">${c("in_basket", t)} (${i.length})</div>
-                <div class="basket-list">${i.map((a) => this._row(a, "basket"))}</div>
-                <div class="finish-slot">
-                  ${i.length ? d`<button data-finish class="finish" ?disabled=${!this._connected}
-                        @click=${() => this.run(() => this.api.finishShopping())}>${c("finish_shopping", t)}</button>` : ""}
-                </div>
-              </div>`}
-      </div>
-      <div class="amount-slot">
-        ${this._amount ? d`<div class="amount">
-              <div class="nm">${this._amount.item.symbol} ${this._amount.item.name}</div>
-              <input inputmode="numeric" .value=${this._amount.value}
-                @input=${(a) => this._amount = { ...this._amount, value: a.target.value }} />
-              <div class="buttons">
-                <button data-cancel @click=${() => this._amount = void 0}>${c("cancel", t)}</button>
-                <button data-save class="primary" ?disabled=${!this._amountValid()} @click=${() => this._saveAmount()}>${c("save", t)}</button>
-              </div>
-            </div>` : ""}
+      <div class="count-foot row-actions">
+        <button class="btn" data-finish-count @click=${() => {
+      this._view = "list";
+    }}>${r("finish", t)}</button>
+        <button class="btn primary" data-all-ok @click=${() => this._checkAll()}>${r("all_ok", t)}</button>
       </div>
     </div>`;
   }
+  _list() {
+    const t = this.lang, e = this._snap, s = e ? e.missing.map((l) => this._byId(l)).filter((l) => !!l) : [], i = s.filter((l) => this._visibleHere(l)), a = s.filter((l) => !this._visibleHere(l)), o = e ? e.basket.map((l) => this._byId(l)).filter((l) => !!l) : [], p = [...new Set(a.flatMap((l) => l.laeden))];
+    return c`<div class="lists">
+      <div class="section">${r("to_buy", t)} (${i.length})</div>
+      <div class="missing-list">${i.map((l) => this._row(l, "missing"))}</div>
+      <div class="section">${r("in_basket", t)} (${o.length})</div>
+      <div class="basket-list">${o.map((l) => this._row(l, "basket"))}</div>
+      <div class="hidden-slot">
+        ${a.length ? c`<div class="hidden-note"><span>${r("only_at", t, { n: a.length, shops: p.join(", ") })}</span>
+              <button data-show-all @click=${() => this._setStore("")}>${r("show_all", t)}</button></div>` : d}
+      </div>
+    </div>`;
+  }
+  render() {
+    const t = this.lang, e = this._snap, s = (e == null ? void 0 : e.shops) ?? [], i = (e == null ? void 0 : e.basket.length) ?? 0;
+    return c`<div class="root">
+      <div class="head">
+        <h1>${r("shopping", t)}</h1>
+        <button class="menu-btn" data-menu aria-label="Menü" @click=${() => this._menu = !this._menu}>⋯</button>
+      </div>
+      <div class="menu-slot">
+        ${this._menu ? c`<div class="menu">
+              <button data-menu-action="add_item" @click=${() => {
+      this._menu = !1, this._view = "add";
+    }}>${r("add_item", t)}</button>
+              <button data-menu-action="scan_item" @click=${() => {
+      this._menu = !1, this._view = "scan";
+    }}>${r("scan_item", t)}</button>
+              <button data-menu-action="count_mode" @click=${() => {
+      this._menu = !1, this._checked = /* @__PURE__ */ new Set(), this._view = "count";
+    }}>${r("count_mode", t)}</button>
+              <button data-menu-action="all_items" @click=${() => {
+      this._menu = !1, this._view = "all";
+    }}>${r("all_items", t)}</button>
+            </div>` : d}
+      </div>
+      <div class="stores">
+        ${s.length && this._view === "list" ? ["", ...s].map((a) => c`<button class="chipx ${this._store === a ? "on" : ""}" data-store=${a}
+              @click=${() => this._setStore(a)}>${a === "" ? r("all", t) : a}</button>`) : d}
+      </div>
+      <div class="notices">
+        ${this._connected ? d : c`<div class="banner">${r("disconnected", t)}</div>`}
+        ${this._error ? c`<div class="error">${r("action_failed", t)}: ${this._error}</div>` : d}
+      </div>
+      <div class="body">
+        ${this._view === "add" ? c`<nachschub-artikel-form .api=${this.api} .lang=${t} .groups=${j((e == null ? void 0 : e.items) ?? [])}
+              .shops=${s} @close=${() => this._view = "list"}></nachschub-artikel-form>` : this._view === "scan" ? c`<nachschub-scan-flow .api=${this.api} .lang=${t} .items=${(e == null ? void 0 : e.items) ?? []} .shops=${s}
+                @close=${() => this._view = "list"}></nachschub-scan-flow>` : this._view === "all" ? this._allItems() : this._view === "count" ? this._countView() : this._list()}
+      </div>
+      <div class="foot-slot">
+        ${this._view === "list" ? c`<div class="foot"><div class="hint">${r("shopping_hint", t)}</div>
+              <button class="btn primary finish" data-finish ?disabled=${!this._connected || i === 0}
+                @click=${() => this.run(() => this.api.finishShopping())}>${r("finish_shopping", t)}</button></div>` : d}
+      </div>
+      <div class="sheets">
+        ${this._amount ? this._amountSheet() : d}
+        ${this._mhd ? this._mhdSheet() : d}
+      </div>
+    </div>`;
+  }
+  _amountSheet() {
+    const t = this.lang, e = this._amount;
+    return c`<nachschub-sheet @close=${() => this._amount = void 0}>
+      <div class="amount">
+        <div class="sheet-head">${w(e.item, this.photoOf(e.item), 52)}
+          <div><div class="nm big">${e.item.name}</div><div class="sub">${r("buy_amount_title", t)}</div></div></div>
+        <div class="buyrow"><span class="lbl">${r("buy", t)}</span>
+          <nachschub-stepper big .value=${e.n} .min=${1}
+            @change=${(s) => this._amount = { ...e, n: s.detail }}></nachschub-stepper></div>
+        <div class="sub">${r("buy_note", t, { soll: e.item.soll, n: e.n })}</div>
+        <div class="row-actions">
+          <button class="btn" data-cancel @click=${() => this._amount = void 0}>${r("cancel", t)}</button>
+          <button class="btn primary" data-save ?disabled=${e.n < 1} @click=${() => this._saveAmount()}>${r("apply", t)}</button>
+        </div>
+      </div>
+    </nachschub-sheet>`;
+  }
+  _mhdSheet() {
+    const t = this.lang, e = this._mhd, s = [.../* @__PURE__ */ new Set([3, 5, 7, ...typeof e.days == "number" ? [e.days] : []])].sort((l, h) => l - h), i = this._mhdIso(), [a, o, p] = i.split("-").map(Number);
+    return c`<nachschub-sheet @close=${() => this._mhd = void 0}>
+      <div class="amount">
+        <div class="sheet-head">${w(e.item, this.photoOf(e.item), 52)}
+          <div><div class="nm big">${e.item.name}</div><div class="sub">${r("expiry_q", t)}</div></div></div>
+        <div class="chips-wrap">
+          ${s.map((l) => c`<button class="chipx ${e.days === l ? "on" : ""}" data-days=${l}
+            @click=${() => this._mhd = { ...e, days: l }}>${r("days_n", t, { n: l })}</button>`)}
+          <button class="chipx ${e.days === "date" ? "on" : ""}" data-days="date"
+            @click=${() => this._mhd = { ...e, days: "date" }}>${r("date", t)}</button>
+        </div>
+        ${e.days === "date" ? c`<input class="field" type="date" data-date .value=${e.date}
+              @input=${(l) => this._mhd = { ...e, date: l.target.value }} />` : d}
+        <div class="sub">${r("expiry_hint", t)}</div>
+        <div class="row-actions">
+          <button class="btn" data-skip @click=${() => this._mhd = void 0}>${r("skip", t)}</button>
+          <button class="btn primary" data-save ?disabled=${!i} @click=${() => this._saveMhd()}>${r("accept_date", t, { d: $e(new Date(a, o - 1, p), t) })}</button>
+        </div>
+      </div>
+    </nachschub-sheet>`;
+  }
+  updated() {
+    const t = this.renderRoot.querySelector(".pbar");
+    t && (t.style.width = `${t.getAttribute("data-pbar") ?? 0}%`);
+  }
 };
-K.properties = {
-  ...P.properties,
+Z.properties = {
+  ...M.properties,
   _view: { state: !0 },
   _menu: { state: !0 },
-  _amount: { state: !0 }
-}, K.styles = [
-  L,
-  y`
+  _store: { state: !0 },
+  _amount: { state: !0 },
+  _mhd: { state: !0 },
+  _checked: { state: !0 }
+}, Z.styles = [
+  R,
+  X,
+  g`
       .root {
         background: var(--n-bg);
         padding: 12px 16px;
@@ -1976,12 +2905,13 @@ K.properties = {
         font-size: 28px;
       }
       .menu-btn {
-        width: 44px;
-        height: 44px;
-        border-radius: 22px;
-        border: 1px solid #c9d1cc;
+        width: 48px;
+        height: 48px;
+        border-radius: 24px;
+        border: 1.5px solid #c9d1cc;
         background: #fff;
         font-size: 22px;
+        font-weight: 700;
       }
       .menu {
         display: grid;
@@ -1992,14 +2922,25 @@ K.properties = {
         padding: 8px;
         margin: 6px 0;
       }
-      .menu button,
-      .all-items button,
-      .amount button {
+      .menu button {
         border: 1px solid #c9d1cc;
         background: #fff;
         border-radius: 10px;
-        padding: 10px 14px;
+        padding: 12px 14px;
         font-size: 15px;
+        text-align: left;
+        cursor: pointer;
+      }
+      .stores {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 8px 0;
+      }
+      .chips-wrap {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
       }
       .section {
         font-size: 13px;
@@ -2017,45 +2958,45 @@ K.properties = {
         padding: 10px 12px;
         margin-bottom: 8px;
       }
-      .row.basket {
-        opacity: 0.75;
+      .row.basket,
+      .row.ok {
+        background: #e8f6ed;
+        border-color: #bfe3cb;
       }
-      .sym {
-        width: 44px;
-        height: 44px;
-        border-radius: 10px;
-        background: #e8f3ec;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 26px;
+      .row.basket .nm {
+        text-decoration: line-through;
       }
       .txt {
         flex: 1;
         min-width: 0;
       }
       .nm {
-        font-size: 15px;
-        font-weight: 600;
+        font-size: 16px;
+        font-weight: 700;
+      }
+      .nm.big {
+        font-size: 20px;
       }
       .sub {
         font-size: 12px;
         color: #3f4a45;
       }
       .qty {
-        font-size: 15px;
+        font-size: 17px;
         font-weight: 700;
-        width: 28px;
+        min-width: 28px;
         text-align: center;
       }
       .check {
-        width: 44px;
-        height: 44px;
-        border-radius: 22px;
+        width: 56px;
+        height: 56px;
+        border-radius: 28px;
         border: 2px solid var(--n-green);
         background: #fff;
-        font-size: 22px;
+        font-size: 26px;
         color: #fff;
+        cursor: pointer;
+        padding: 0;
       }
       .check.done {
         background: var(--n-green);
@@ -2066,50 +3007,122 @@ K.properties = {
         user-select: none;
         -webkit-user-select: none;
       }
-      .finish {
-        width: 100%;
-        background: var(--n-dark);
-        color: #fff;
-        border: 0;
+      .hidden-note {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        align-items: center;
+        border: 1.5px dashed #b9c4bc;
         border-radius: 14px;
-        padding: 14px;
-        font-size: 16px;
-        font-weight: 700;
+        padding: 12px 14px;
+        font-size: 14px;
         margin-top: 8px;
+        color: #3f4a45;
       }
-      .amount {
+      .hidden-note button {
+        border: 0;
+        background: none;
+        color: var(--n-dark);
+        font-weight: 700;
+        text-decoration: underline;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      .foot {
         position: sticky;
-        bottom: 8px;
-        background: #fff;
-        border: 1px solid #c9d1cc;
-        border-radius: 14px;
-        padding: 12px;
+        bottom: 0;
+        background: var(--n-bg);
+        padding: 12px 0 4px;
         display: grid;
         gap: 8px;
       }
-      .amount input {
-        font-size: 20px;
-        padding: 10px;
-        border: 1px solid #c9d1cc;
-        border-radius: 10px;
+      .hint {
+        font-size: 12px;
+        color: #3f4a45;
       }
-      .amount .buttons {
+      .finish {
+        width: 100%;
+        padding: 18px;
+        font-size: 17px;
+        border-radius: 16px;
+      }
+      .btn.small {
+        padding: 10px 14px;
+        font-size: 14px;
+      }
+      .amount {
+        padding: 20px;
+        display: grid;
+        gap: 14px;
+      }
+      .sheet-head {
         display: flex;
-        gap: 8px;
-        justify-content: flex-end;
+        gap: 12px;
+        align-items: center;
       }
-      .amount .primary {
-        background: var(--n-green);
+      .buyrow {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #f3f5f2;
+        border-radius: 14px;
+        padding: 10px 14px;
+      }
+      .lbl {
+        font-weight: 700;
+      }
+      .count-banner {
+        display: flex;
+        justify-content: space-between;
+        background: var(--n-dark);
         color: #fff;
-        border-color: var(--n-green);
+        border-radius: 14px;
+        padding: 14px 16px;
+        font-weight: 700;
       }
-      .amount [disabled] {
-        opacity: 0.4;
+      .progress {
+        height: 6px;
+        background: #dfe5e0;
+        border-radius: 3px;
+        margin: 8px 0;
+      }
+      .pbar {
+        height: 100%;
+        border-radius: 3px;
+        background: var(--n-green);
+        width: 0;
+      }
+      .count-list {
+        margin-top: 8px;
+      }
+      .count-list .row {
+        gap: 8px;
+      }
+      .count-list .check {
+        width: 46px;
+        height: 46px;
+        border-radius: 23px;
+        flex: none;
+      }
+      .count-list .nm,
+      .row .nm {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .count-foot {
+        position: sticky;
+        bottom: 0;
+        background: var(--n-bg);
+        padding: 12px 0 4px;
+      }
+      .all-items .row {
+        margin-top: 8px;
       }
     `
 ];
-let rt = K;
-customElements.define("nachschub-einkaufen-card", rt);
+let pt = Z;
+customElements.define("nachschub-einkaufen-card", pt);
 window.customCards = window.customCards ?? [];
 window.customCards.push(
   {

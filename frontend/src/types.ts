@@ -10,6 +10,14 @@ export interface Item {
   schwelle: number;
   status: Status;
   ean: string | null;
+  laeden: string[];
+  verderblich: boolean;
+  haltbarkeit_tage: number | null;
+  mhd: string | null;
+  packung: string | null;
+  kategorie: string | null;
+  foto_v: number;
+  geprueft: string | null;
 }
 
 export interface LogEntry {
@@ -31,6 +39,7 @@ export interface Snapshot {
   basket_log: Record<string, string>;
   recent: LogEntry[];
   shopping_finished_at: string | null;
+  shops: string[];
 }
 
 export interface Hass {
@@ -59,4 +68,10 @@ export interface ItemFields {
   schwelle?: number;
   ean?: string | null;
   status?: Status;
+  laeden?: string[];
+  verderblich?: boolean;
+  haltbarkeit_tage?: number | null;
+  mhd?: string | null;
+  packung?: string | null;
+  kategorie?: string | null;
 }

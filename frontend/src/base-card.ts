@@ -1,10 +1,12 @@
 import { LitElement } from "lit";
 import { NachschubApi, NotConnectedError } from "./api";
-import type { Hass, Snapshot } from "./types";
+import { PhotoCache } from "./photos";
+import type { Hass, Item, Snapshot } from "./types";
 
 export interface CardConfig {
   geraet?: string;
   spalten?: number;
+  einkaufen_pfad?: string;
 }
 
 /** Shared subscription, connection state and error handling for both cards. */
@@ -17,6 +19,7 @@ export abstract class NachschubBase extends LitElement {
 
   protected _config: CardConfig = {};
   protected api?: NachschubApi;
+  protected photos = new PhotoCache();
   declare protected _snap?: Snapshot;
   declare protected _error: string;
   declare protected _connected: boolean;
@@ -49,6 +52,10 @@ export abstract class NachschubBase extends LitElement {
     this._wasConnected = connected;
   }
 
+  protected photoOf(item: Item): string | undefined {
+    return this.photos.get(item);
+  }
+
   get lang(): string {
     return this.api?.hass.language ?? "en";
   }
@@ -61,6 +68,7 @@ export abstract class NachschubBase extends LitElement {
       this._unsub = undefined;
       this._unsub = await this.api.subscribe((s) => {
         this._snap = s;
+        void this.photos.sync(s.items, this.api!, () => this.requestUpdate());
         this.onSnapshot(s);
       });
     } catch (e) {

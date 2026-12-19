@@ -44,14 +44,14 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const b2 = await tile("i2").boundingBox();
   await page.mouse.move(b2.x + b2.width / 2, b2.y + b2.height / 2);
   await page.mouse.down(); await sleep(700); await page.mouse.up();
-  await page.locator("nachschub-vorrat-card >> css=nachschub-item-menu >> css=[data-action=set_stock]").click();
-  await page.locator("nachschub-vorrat-card >> css=nachschub-item-menu >> css=input").fill("0");
-  await page.locator("nachschub-vorrat-card >> css=nachschub-item-menu >> css=[data-save]").click();
+  const minus = page.locator("nachschub-vorrat-card >> css=nachschub-item-menu >> css=nachschub-stepper >> nth=0 >> css=[data-minus]");
+  for (let k = 0; k < 3; k++) { await minus.click(); await sleep(60); }
+  await page.locator("nachschub-vorrat-card >> css=nachschub-item-menu >> css=[data-apply]").click();
   await sleep(150);
   check("4: Lang-Tipp ändert Bestand", (await text("i2")).includes("0 / 3"));
   await page.mouse.move(b2.x + b2.width / 2, b2.y + b2.height / 2);
   await page.mouse.down(); await sleep(700); await page.mouse.up();
-  await page.locator("nachschub-vorrat-card >> css=nachschub-item-menu >> css=[data-action=pause]").click();
+  await page.locator("nachschub-vorrat-card >> css=nachschub-item-menu >> css=.link[data-action=pause]").click();
   await sleep(200);
   const both = await ctx.newPage();
   await both.goto(BASE + "?card=both&n=12");
@@ -83,7 +83,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await many.evaluate(async () => { for (let k = 0; k < 48; k++) await window.fake.hass.callWS({ type: "call_service", service: "add_item", service_data: { name: "Extra " + k, soll: 2 } }); });
   await sleep(200);
   const big = await many.evaluate(() => { const g = document.querySelector("nachschub-vorrat-card").shadowRoot.querySelector(".grid"); const t = g.querySelector("nachschub-tile"); return { sh: g.scrollHeight, ch: g.clientHeight, th: t.getBoundingClientRect().height }; });
-  check("Layout: >12 Artikel -> Kacheln mind. 104px, dann Scrollen", big.th >= 103 && big.sh > big.ch, JSON.stringify(big));
+  check("Layout: >12 Artikel -> Kacheln mind. 132px, dann Scrollen", big.th >= 131 && big.sh > big.ch, JSON.stringify(big));
 
   await browser.close();
   const failed = results.filter((r) => !r[0]);

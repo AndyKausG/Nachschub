@@ -116,6 +116,61 @@ describe("nachschub-vorrat-card", () => {
     expect(hass.callService).not.toHaveBeenCalled();
   });
 
+  it("tile shows ✓ when stocked, 'leer' when empty and an MHD badge", async () => {
+    const { el, hass } = await mount("nachschub-vorrat-card");
+    const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+    const iso = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, "0")}-${String(tomorrow.getDate()).padStart(2, "0")}`;
+    await push(el, hass, snap([
+      item({ id: "a", name: "A" }),
+      item({ id: "b", name: "B", bestand: 0 }),
+      item({ id: "c", name: "C", mhd: iso }),
+    ]));
+    expect(q(el, '[data-id="a"] .okdot')).toBeTruthy();
+    expect(q(el, '[data-id="b"] .empty-pill').textContent).toBe("leer");
+    expect(q(el, '[data-id="c"] .mhd.yellow').textContent).toBe("morgen");
+    expect(q(el, '[data-id="a"] .mhd')).toBeNull();
+  });
+
+  it("display lock: taps and long presses do nothing until the lock is long-pressed", async () => {
+    const { el, hass } = await mount("nachschub-vorrat-card");
+    await push(el, hass, snap([item()]));
+    tap(q(el, ".head nachschub-press:has([data-lock])"));
+    await el.updateComplete;
+    expect(q(el, ".banner.locked")).toBeTruthy();
+    tap(q(el, '[data-id="i1"]'));
+    longPress(q(el, '[data-id="i1"]'));
+    await el.updateComplete;
+    expect(hass.callService).not.toHaveBeenCalled();
+    expect(q(el, "nachschub-item-menu")).toBeNull();
+    longPress(q(el, ".head nachschub-press:has([data-lock])"));
+    await el.updateComplete;
+    expect(q(el, ".banner.locked")).toBeNull();
+    tap(q(el, '[data-id="i1"]'));
+    expect(hass.callService).toHaveBeenCalledTimes(1);
+  });
+
+  it("phone variant: reorder button opens the shopping view", async () => {
+    const { el, hass } = await mount("nachschub-vorrat-card", { einkaufen_pfad: "/lovelace/einkaufen" });
+    await push(el, hass, snap([item({ bestand: 0 })]));
+    const located = vi.fn();
+    window.addEventListener("location-changed", located);
+    (q(el, "[data-reorder]") as HTMLElement).click();
+    expect(location.pathname).toBe("/lovelace/einkaufen");
+    expect(located).toHaveBeenCalled();
+    expect(q(el, "[data-reorder]").textContent).toContain("1 Artikel nachkaufen");
+    window.removeEventListener("location-changed", located);
+  });
+
+  it("history rows describe the action with device", async () => {
+    const { el, hass } = await mount("nachschub-vorrat-card");
+    await push(el, hass, snap([item()], { recent: [
+      { id: "L1", zeit: "2026-12-19T18:42:00+00:00", item_id: "i1", art: "consume", vorher: 2, nachher: 1, quelle: "Tablet Küche", rueckgaengig: false, item_name: "Salami" },
+    ] }));
+    const row = q(el, ".history li");
+    expect(row.textContent).toContain("Salami −1");
+    expect(row.textContent).toContain("Tablet Küche");
+  });
+
   it("history shows at most 5 entries; undone entries have no undo button", async () => {
     const { el, hass } = await mount("nachschub-vorrat-card");
     const mk = (n: number, r = false) => ({ id: `L${n}`, zeit: "2026-12-19T10:00:00+00:00",

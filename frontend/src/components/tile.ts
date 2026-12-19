@@ -1,19 +1,23 @@
-import { css, html, LitElement } from "lit";
+import { css, html, LitElement, nothing } from "lit";
 import { styleMap } from "lit/directives/style-map.js";
-import { attachLongPress } from "../longpress";
+import { tint } from "../colors";
 import { fillRatio, isLow } from "../format";
 import { t } from "../i18n";
+import { attachLongPress } from "../longpress";
+import { mhdBadge } from "../mhd";
 import type { Item } from "../types";
 
 /** One stock tile (light DOM, styled by the card). Emits tile-tap / tile-long. */
 export class NachschubTile extends LitElement {
   static properties = {
     item: { attribute: false },
+    photo: {},
     counted: { type: Boolean },
     pulse: { type: Boolean },
     lang: {},
   };
   declare item: Item;
+  declare photo?: string;
   declare counted: boolean;
   declare pulse: boolean;
   declare lang: string;
@@ -40,16 +44,27 @@ export class NachschubTile extends LitElement {
   render() {
     const i = this.item;
     const low = isLow(i);
+    const badge = mhdBadge(i.mhd, this.lang);
+    const imgStyle = this.photo
+      ? { backgroundImage: `url(${this.photo})` }
+      : { background: tint(i.name) };
     return html`
-      <div class="tile ${low ? "empty" : "ok"} ${this.pulse ? "pulse" : ""}"
+      <div class="tile ${low ? "empty" : "ok"} ${this.pulse ? "pulse" : ""} ${this.counted ? "counted-on" : ""}"
         role="button" aria-label="${i.name}, ${i.bestand} / ${i.soll}">
-        <div class="symbol">${i.symbol}</div>
+        <div class="img ${this.photo ? "photo" : ""}" style=${styleMap(imgStyle)}>
+          ${this.photo ? nothing : html`<span class="symbol">${i.symbol}</span>`}
+          ${this.counted
+            ? html`<span class="pill counted">${t("counted", this.lang)}</span>`
+            : low
+              ? html`<span class="pill empty-pill">${t("empty", this.lang)}</span>`
+              : html`<span class="okdot">✓</span>`}
+        </div>
         <div class="name">${i.name}</div>
-        <div class="count">${i.bestand} / ${i.soll}</div>
+        <div class="meta">
+          <span class="count">${i.bestand} / ${i.soll}</span>
+          ${badge ? html`<span class="mhd ${badge.level}">${badge.text}</span>` : nothing}
+        </div>
         <div class="bar"><div style=${styleMap({ width: `${fillRatio(i) * 100}%` })}></div></div>
-        ${this.counted
-          ? html`<div class="counted">${t("counted", this.lang)}</div>`
-          : ""}
       </div>
     `;
   }
@@ -65,7 +80,6 @@ export const tileStyles = css`
     -webkit-user-select: none;
   }
   .tile {
-    position: relative;
     box-sizing: border-box;
     height: 100%;
     border: 1.5px solid var(--n-border);
@@ -74,34 +88,103 @@ export const tileStyles = css`
     padding: 10px;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
     gap: 4px;
     overflow: hidden;
   }
   .tile.empty {
-    border-color: #f1b5af;
-    background: #fff7f6;
+    border-color: #b42318;
+    background: #fff5f3;
+  }
+  .tile.counted-on {
+    border: 2.5px solid var(--n-green);
+    box-shadow: 0 0 0 5px #1f8a4c33;
+  }
+  .tile .img {
+    position: relative;
+    flex: 1;
+    min-height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-size: cover;
+    background-position: center;
   }
   .tile .symbol {
-    font-size: clamp(28px, 5cqw, 56px);
+    font-size: clamp(28px, 4.5cqw, 56px);
     line-height: 1;
+  }
+  .tile .okdot {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 26px;
+    height: 26px;
+    border-radius: 13px;
+    background: var(--n-green);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .tile .pill {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    border-radius: 9px;
+    padding: 2px 9px;
+  }
+  .tile .pill.counted {
+    background: var(--n-green);
+  }
+  .tile .pill.empty-pill {
+    background: var(--n-red);
   }
   .tile .name {
     font-weight: 700;
     font-size: 17px;
-    text-align: center;
+    line-height: 1.15;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tile .meta {
+    flex-wrap: wrap;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
   }
   .tile .count {
     font-size: 16px;
-    color: #4b5650;
+    font-weight: 600;
+    color: #3f4a45;
+    white-space: nowrap;
   }
   .tile.empty .count {
-    color: var(--n-red);
+    color: #3f4a45;
+  }
+  .tile .mhd {
+    white-space: nowrap;
+    font-size: 12px;
     font-weight: 700;
+    border-radius: 9px;
+    padding: 2px 9px;
+  }
+  .tile .mhd.red {
+    background: var(--n-red-bg);
+    color: var(--n-red);
+  }
+  .tile .mhd.yellow {
+    background: #fdf0c8;
+    color: #8a5a00;
   }
   .tile .bar {
-    width: 80%;
     height: 6px;
     border-radius: 3px;
     background: #e3e8e4;
@@ -111,20 +194,6 @@ export const tileStyles = css`
     border-radius: 3px;
     background: var(--n-green);
   }
-  .tile.empty .bar div {
-    background: var(--n-red);
-  }
-  .tile .counted {
-    position: absolute;
-    top: 6px;
-    right: 8px;
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--n-dark);
-    background: #e8f3ec;
-    border-radius: 8px;
-    padding: 2px 8px;
-  }
   .tile.pulse {
     animation: n-pulse 0.4s ease-out;
   }
@@ -133,8 +202,7 @@ export const tileStyles = css`
       transform: scale(1);
     }
     40% {
-      transform: scale(0.94);
-      box-shadow: 0 0 0 4px #1f8a4c55;
+      transform: scale(0.95);
     }
     100% {
       transform: scale(1);

@@ -4,10 +4,16 @@ const GROUPS = ["Kühl","Kühl","Vorrat","Vorrat","Kühl","Kühl","Vorrat","Vorr
 const SYM = ["🥓","🧀","🌽","🥫","🥛","🧈","🍝","🍚","🧂","🌾","🥚","🥣"];
 
 export function createFake(count = 12) {
+  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const inDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
+  const base = { schwelle: 0, status: "aktiv", ean: null, laeden: [], verderblich: false, haltbarkeit_tage: null, mhd: null, packung: null, kategorie: null, foto_v: 0, geprueft: null };
   const items = NAMES.slice(0, count).map((name, i) => ({
-    id: "i" + i, name, symbol: SYM[i], gruppe: GROUPS[i], soll: 3, bestand: i === 1 ? 0 : 3,
-    schwelle: 0, status: "aktiv", ean: null,
+    ...base, id: "i" + i, name, symbol: SYM[i], gruppe: GROUPS[i], soll: 3, bestand: i === 1 ? 0 : 3,
+    laeden: i % 3 === 0 ? ["Lidl", "Metzger"] : i % 3 === 1 ? ["Lidl"] : ["dm"],
+    verderblich: i === 0 || i === 4, haltbarkeit_tage: i === 0 ? 5 : i === 4 ? 7 : null,
+    mhd: i === 0 ? inDays(0) : i === 4 ? inDays(1) : null,
   }));
+  const photos = {};
   const log = [];
   let finished = null;
   const subs = new Set();
@@ -30,6 +36,7 @@ export function createFake(count = 12) {
       basket: b.map((i) => i.id), basket_log,
       recent: [...log].reverse().slice(0, 5).map((e) => ({ ...e, item_name: names[e.item_id] })),
       shopping_finished_at: finished,
+      shops: [...new Set(items.flatMap((i) => i.laeden))].sort(),
     };
   };
   const push = () => subs.forEach((cb) => cb(snapshot()));
@@ -46,9 +53,10 @@ export function createFake(count = 12) {
       const i = items.find((x) => x.id === t.item_id);
       t.rueckgaengig = true; write(i, "undo", Math.max(0, i.bestand - (t.nachher - t.vorher)));
     },
+    check_stock: (d) => { const i = items.find((x) => x.id === d.item_id); i.geprueft = new Date().toISOString(); },
     finish_shopping: () => { finished = new Date(Date.now() + 1e6).toISOString(); },
     update_item: (d) => { const i = items.find((x) => x.id === d.item_id); const { item_id, ...rest } = d; Object.assign(i, rest); return { item: i }; },
-    add_item: (d) => { const i = { id: "n" + ++n, symbol: "📦", gruppe: null, soll: 1, schwelle: 0, status: "aktiv", ean: null, bestand: d.soll ?? 1, ...d }; items.push(i); return { item: i }; },
+    add_item: (d) => { const i = { ...base, id: "n" + ++n, symbol: "📦", gruppe: null, soll: 1, bestand: d.soll ?? 1, ...d }; items.push(i); return { item: i }; },
   };
   const hass = {
     connected: true, language: "de",
@@ -56,6 +64,8 @@ export function createFake(count = 12) {
     async callService(domain, service, data = {}) { hass.calls.push([service, data]); services[service](data); push(); },
     async callWS(msg) {
       if (msg.type === "call_service") { hass.calls.push([msg.service, msg.service_data]); const r = services[msg.service](msg.service_data); push(); return { response: r }; }
+      if (msg.type === "nachschub/set_photo") { const i = items.find((x) => x.id === msg.item_id); if (msg.data) photos[i.id] = msg.data; else delete photos[i.id]; i.foto_v += 1; push(); return null; }
+      if (msg.type === "nachschub/get_photos") return Object.fromEntries(msg.ids.filter((id) => photos[id]).map((id) => [id, photos[id]]));
       throw new Error("unsupported " + msg.type);
     },
     connection: { async subscribeMessage(cb) { subs.add(cb); cb(snapshot()); return () => subs.delete(cb); } },

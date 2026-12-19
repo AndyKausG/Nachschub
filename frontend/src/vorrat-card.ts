@@ -1,4 +1,4 @@
-import { css, html } from "lit";
+import { css, html, nothing } from "lit";
 import { NachschubBase } from "./base-card";
 import "./components/long-press-menu";
 import "./components/press";
@@ -9,9 +9,16 @@ import { groups, visible } from "./format";
 import { t } from "./i18n";
 import { Lockout } from "./lockout";
 import { baseStyles } from "./styles";
-import type { Item, Snapshot, Status } from "./types";
+import type { Item, LogEntry, Snapshot, Status } from "./types";
+import { uiStyles } from "./ui";
 
-const MIN_TILE_PX = 104;
+const MIN_TILE_PX = 132;
+const LOGO = html`<svg class="logo" width="40" height="40" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="28" fill="#14532D"></rect><rect x="22" y="22" width="40" height="40" rx="9" fill="#E8F3EC"></rect><rect x="66" y="22" width="40" height="40" rx="9" fill="#E8F3EC"></rect><rect x="22" y="66" width="40" height="40" rx="9" fill="#E8F3EC"></rect><rect x="67.5" y="67.5" width="37" height="37" rx="8" fill="none" stroke="#F2C12E" stroke-width="3" stroke-dasharray="6 5"></rect><path d="M86 98 V76 M76 85 L86 75 L96 85" fill="none" stroke="#F2C12E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path></svg>`;
+
+export function navigate(path: string) {
+  history.pushState(null, "", path);
+  window.dispatchEvent(new CustomEvent("location-changed"));
+}
 
 export class NachschubVorratCard extends NachschubBase {
   static properties = {
@@ -22,6 +29,7 @@ export class NachschubVorratCard extends NachschubBase {
     _bar: { state: true },
     _menuItem: { state: true },
     _scanning: { state: true },
+    _locked: { state: true },
   };
 
   private _lock = new Lockout(1500);
@@ -31,8 +39,10 @@ export class NachschubVorratCard extends NachschubBase {
   declare protected _bar?: { text: string; run: () => Promise<unknown> };
   declare protected _menuItem?: Item;
   declare protected _scanning: boolean;
+  declare protected _locked: boolean;
   private _pending?: { itemId: string; lastId?: string };
   private _barTimer?: ReturnType<typeof setTimeout>;
+  private _rows = 1;
 
   constructor() {
     super();
@@ -40,6 +50,7 @@ export class NachschubVorratCard extends NachschubBase {
     this._counted = new Set();
     this._pulse = new Set();
     this._scanning = false;
+    this._locked = false;
   }
 
   static getStubConfig() {
@@ -73,13 +84,18 @@ export class NachschubVorratCard extends NachschubBase {
   }
 
   private async _tap(item: Item) {
-    if (!this._connected) return;
+    if (!this._connected || this._locked) return;
     if (!this._lock.tryAcquire(item.id)) return;
     this._flag("_counted", item.id, 1500);
     this._flag("_pulse", item.id, 400);
     this._pending = { itemId: item.id, lastId: this._snap?.recent[0]?.id };
     const ok = await this.run(() => this.api!.consume(item.id));
     if (!ok) this._pending = undefined;
+  }
+
+  private _long(item: Item) {
+    if (this._locked) return;
+    this._menuItem = item;
   }
 
   private _undo(logId: string) {
@@ -89,7 +105,7 @@ export class NachschubVorratCard extends NachschubBase {
 
   private _statusChanged(e: CustomEvent<{ itemId: string; name: string; previous: Status }>) {
     const { itemId, name, previous } = e.detail;
-    this._showBar(`${name}`, () => this.api!.updateItem(itemId, { status: previous }));
+    this._showBar(name, () => this.api!.updateItem(itemId, { status: previous }));
   }
 
   private _barRun() {
@@ -99,13 +115,25 @@ export class NachschubVorratCard extends NachschubBase {
   }
 
   private _time(zeit: string) {
-    return new Date(zeit).toLocaleTimeString(this.lang, {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    return new Date(zeit).toLocaleTimeString(this.lang, { hour: "2-digit", minute: "2-digit" });
   }
 
-  private _rows = 1;
+  private _describe(e: LogEntry): string {
+    const lang = this.lang;
+    const name = e.item_name;
+    switch (e.art) {
+      case "consume":
+        return t("hist_consume", lang, { name, n: e.vorher - e.nachher });
+      case "restock":
+        return t("hist_restock", lang, { name });
+      case "set_stock":
+        return t("hist_set_stock", lang, { name, n: e.nachher });
+      case "undo":
+        return t("hist_undo", lang, { name });
+      default:
+        return t("hist_check", lang, { name });
+    }
+  }
 
   protected updated() {
     const grid = this.renderRoot.querySelector<HTMLElement>(".grid");
@@ -122,8 +150,11 @@ export class NachschubVorratCard extends NachschubBase {
     const cols = this._config.spalten;
     this._rows = Math.max(1, Math.ceil(shown.length / (cols ?? 6)));
     const missing = snap ? snap.missing.length : 0;
+    const history = (snap?.recent ?? []).slice(0, 5);
+    const path = this._config.einkaufen_pfad;
     return html`<div class="root">
       <div class="head">
+        ${LOGO}
         <nachschub-press @press-long=${() => (this._scanning = true)}><h1>Vorrat</h1></nachschub-press>
         <div class="chips">
           ${groups(items).length
@@ -131,55 +162,78 @@ export class NachschubVorratCard extends NachschubBase {
                 (g) => html`<button class="chip ${this._group === g ? "active" : ""}"
                   @click=${() => (this._group = g)}>${g === "" ? t("all_groups", lang) : g}</button>`,
               )
-            : ""}
+            : nothing}
         </div>
         <div class="missing" ?data-some=${missing > 0}>
           ${missing ? t("missing_n", lang, { n: missing }) : t("nothing_missing", lang)}
         </div>
+        <nachschub-press
+          @press-tap=${() => !this._locked && (this._locked = true)}
+          @press-long=${() => this._locked && (this._locked = false)}>
+          <button class="lockbtn ${this._locked ? "on" : ""}" data-lock
+            aria-label=${this._locked ? t("unlock", lang) : t("lock", lang)}>${this._locked ? "🔒" : "🔓"}</button>
+        </nachschub-press>
       </div>
-      ${!this._connected ? html`<div class="banner">${t("disconnected", lang)}</div>` : ""}
-      ${this._error
-        ? html`<div class="error">${t("action_failed", lang)}: ${this._error}</div>`
-        : ""}
-      <div class="grid">
+      <div class="notices">
+        ${this._locked ? html`<div class="banner locked">${t("locked_hint", lang)}</div>` : nothing}
+        ${!this._connected ? html`<div class="banner">${t("disconnected", lang)}</div>` : nothing}
+        ${this._error ? html`<div class="error">${t("action_failed", lang)}: ${this._error}</div>` : nothing}
+      </div>
+      <div class="grid ${this._locked ? "dim" : ""}">
         ${shown.map(
-          (i) => html`<nachschub-tile data-id=${i.id} .item=${i} .lang=${lang}
+          (i) => html`<nachschub-tile data-id=${i.id} .item=${i} .lang=${lang} .photo=${this.photoOf(i)}
             .counted=${this._counted.has(i.id)} .pulse=${this._pulse.has(i.id)}
             @tile-tap=${() => this._tap(i)}
-            @tile-long=${() => (this._menuItem = i)}></nachschub-tile>`,
+            @tile-long=${() => this._long(i)}></nachschub-tile>`,
         )}
       </div>
-      ${this._bar
-        ? html`<div class="undo-bar"><span>${this._bar.text}</span>
-            <button @click=${() => this._barRun()}>${t("undo", lang)}</button></div>`
-        : ""}
-      ${snap && snap.recent.length
-        ? html`<div class="history"><h2>${t("recent", lang)}</h2><ul>
-            ${snap.recent.slice(0, 5).map(
-              (e) => html`<li><span>${this._time(e.zeit)} · ${e.item_name} ·
-                ${e.vorher}→${e.nachher} · ${e.quelle}</span>
-                ${e.rueckgaengig || e.art === "undo"
-                  ? ""
-                  : html`<button @click=${() => this._undo(e.id)}>${t("undo", lang)}</button>`}</li>`,
-            )}</ul></div>`
-        : ""}
+      <div class="foot">
+        <div class="left">
+          <div class="bar-slot">
+            ${this._bar
+              ? html`<div class="undo-bar"><span class="txt">${this._bar.text}</span>
+                  <button @click=${() => this._barRun()}>${t("undo", lang)}</button>
+                  <svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"></circle></svg></div>`
+              : nothing}
+          </div>
+          ${path && missing
+            ? html`<button class="reorder" data-reorder @click=${() => navigate(path)}>${t("reorder_open", lang, { n: missing })}</button>`
+            : nothing}
+          <div class="hint">${t("hint_vorrat", lang)}</div>
+        </div>
+        <div class="history">
+          ${history.length
+            ? html`<h2>${t("recent", lang)}</h2><ul>
+                ${history.map(
+                  (e) => html`<li><span class="time">${this._time(e.zeit)}</span>
+                    <span class="what">${this._describe(e)}</span>
+                    <span class="who">${e.quelle}</span>
+                    ${e.rueckgaengig || e.art === "undo"
+                      ? html`<span class="nobtn"></span>`
+                      : html`<button @click=${() => this._undo(e.id)}>${t("undo", lang)}</button>`}</li>`,
+                )}</ul>`
+            : nothing}
+        </div>
+      </div>
       ${this._scanning
         ? html`<div class="scan-overlay"><nachschub-scan-flow .api=${this.api} .lang=${lang}
-            .items=${snap?.items ?? []} .openable=${true}
+            .items=${snap?.items ?? []} .shops=${snap?.shops ?? []} .openable=${true}
             @open-item=${(e: CustomEvent<string>) => (this._menuItem = snap?.items.find((i) => i.id === e.detail))}
             @close=${() => (this._scanning = false)}></nachschub-scan-flow></div>`
-        : ""}
+        : nothing}
       ${this._menuItem
-        ? html`<nachschub-item-menu .item=${this._menuItem} .api=${this.api}
-            .groups=${groups(items)} .lang=${lang}
+        ? html`<nachschub-item-menu .item=${snap?.items.find((i) => i.id === this._menuItem!.id) ?? this._menuItem}
+            .api=${this.api} .groups=${groups(items)} .shops=${snap?.shops ?? []}
+            .photo=${this.photoOf(this._menuItem)} .lang=${lang}
             @status-changed=${(e: CustomEvent) => this._statusChanged(e)}
             @close=${() => (this._menuItem = undefined)}></nachschub-item-menu>`
-        : ""}
+        : nothing}
     </div>`;
   }
 
   static styles = [
     baseStyles,
+    uiStyles,
     tileStyles,
     css`
       :host {
@@ -202,13 +256,18 @@ export class NachschubVorratCard extends NachschubBase {
         gap: 16px;
         flex-wrap: wrap;
       }
+      .logo {
+        flex: none;
+        border-radius: 10px;
+      }
       h1 {
         margin: 0;
-        font-size: 28px;
+        font-size: 32px;
       }
       h2 {
-        font-size: 16px;
-        margin: 12px 0 4px;
+        font-size: 12px;
+        margin: 0 0 4px;
+        color: #3f4a45;
       }
       .chips {
         display: flex;
@@ -230,6 +289,28 @@ export class NachschubVorratCard extends NachschubBase {
         background: var(--n-red-bg);
         color: var(--n-red);
       }
+      .lockbtn {
+        width: 44px;
+        height: 44px;
+        border-radius: 22px;
+        border: 1.5px solid #c9d1cc;
+        background: #fff;
+        font-size: 20px;
+      }
+      .lockbtn.on {
+        background: #1a1f1c;
+        border-color: #1a1f1c;
+      }
+      nachschub-press {
+        display: block;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .banner.locked {
+        background: #e8f3ec;
+        color: var(--n-dark);
+      }
       .grid {
         --cols: 6;
         flex: 1;
@@ -241,6 +322,9 @@ export class NachschubVorratCard extends NachschubBase {
         grid-template-rows: repeat(var(--rows), minmax(${css`${MIN_TILE_PX}px`}, 1fr));
         overflow: auto;
       }
+      .grid.dim {
+        opacity: 0.6;
+      }
       @container (max-width: 900px) {
         .grid {
           --cols: 4;
@@ -248,20 +332,96 @@ export class NachschubVorratCard extends NachschubBase {
       }
       @container (max-width: 520px) {
         .grid {
-          --cols: 2;
+          --cols: 3;
+        }
+        h1 {
+          font-size: 28px;
+        }
+        .foot {
+          flex-direction: column;
+        }
+        .head nachschub-press:has(.lockbtn) {
+          display: none;
+        }
+        .tile .count {
+          font-size: 14px;
         }
       }
-      .scan-overlay {
-        position: fixed;
-        inset: 0;
-        background: #0008;
-        z-index: 90;
+      .foot {
+        display: flex;
+        gap: 24px;
+        margin-top: 12px;
+        align-items: flex-start;
+      }
+      .left {
+        flex: 1;
+        min-width: 0;
+        display: grid;
+        gap: 8px;
+      }
+      .bar-slot {
+        min-height: 0;
+      }
+      .undo-bar {
+        position: relative;
         display: flex;
         align-items: center;
-        justify-content: center;
+        gap: 14px;
+        background: #1a1f1c;
+        color: #fff;
+        border-radius: 16px;
+        padding: 12px 16px;
+        font-size: 20px;
+        font-weight: 700;
       }
-      .scan-overlay nachschub-scan-flow {
-        width: min(92vw, 420px);
+      .undo-bar .txt {
+        flex: 1;
+      }
+      .undo-bar button {
+        background: #f2c12e;
+        color: #1a1f1c;
+        border: 0;
+        border-radius: 12px;
+        padding: 14px 24px;
+        font-weight: 700;
+        font-size: 18px;
+        cursor: pointer;
+      }
+      .ring {
+        width: 28px;
+        height: 28px;
+        transform: rotate(-90deg);
+      }
+      .ring circle {
+        fill: none;
+        stroke: #f2c12e;
+        stroke-width: 4;
+        stroke-dasharray: 94.25;
+        stroke-dashoffset: 0;
+        animation: n-ring 5s linear forwards;
+      }
+      @keyframes n-ring {
+        to {
+          stroke-dashoffset: 94.25;
+        }
+      }
+      .reorder {
+        background: var(--n-dark);
+        color: #fff;
+        border: 0;
+        border-radius: 14px;
+        padding: 16px;
+        font-size: 17px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .hint {
+        font-size: 12px;
+        color: #3f4a45;
+      }
+      .history {
+        flex: 1.4;
+        min-width: 0;
       }
       .history ul {
         list-style: none;
@@ -269,17 +429,40 @@ export class NachschubVorratCard extends NachschubBase {
         padding: 0;
       }
       .history li {
-        display: flex;
-        justify-content: space-between;
+        display: grid;
+        grid-template-columns: 52px 1fr auto 100px;
         align-items: center;
-        padding: 4px 0;
+        gap: 10px;
+        padding: 3px 0;
         font-size: 14px;
       }
+      .history .time {
+        font-weight: 700;
+      }
+      .history .who {
+        color: #3f4a45;
+      }
       .history button {
-        border: 1px solid #c9d1cc;
+        border: 1.5px solid #c9d1cc;
         background: #fff;
-        border-radius: 8px;
-        padding: 6px 12px;
+        border-radius: 10px;
+        padding: 8px 10px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .scan-overlay {
+        position: fixed;
+        inset: 0;
+        background: #1a1f1c99;
+        z-index: 90;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .scan-overlay nachschub-scan-flow {
+        width: min(92vw, 460px);
+        max-height: 92vh;
+        overflow: auto;
       }
     `,
   ];

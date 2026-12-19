@@ -14,6 +14,7 @@ export class NachschubScanFlow extends LitElement {
   static properties = {
     api: { attribute: false },
     items: { attribute: false },
+    shops: { attribute: false },
     lang: {},
     openable: { type: Boolean },
     _step: { state: true },
@@ -23,6 +24,7 @@ export class NachschubScanFlow extends LitElement {
   };
   declare api: any;
   declare items: Item[];
+  declare shops: string[];
   declare lang: string;
   declare openable: boolean;
   declare _step: Step;
@@ -33,6 +35,7 @@ export class NachschubScanFlow extends LitElement {
   constructor() {
     super();
     this.items = [];
+    this.shops = [];
     this._step = "scanning";
     this._ean = "";
     this._err = "";
@@ -95,8 +98,7 @@ export class NachschubScanFlow extends LitElement {
     const l = this._lookup;
     if (l?.lookup_failed) return t("hint_offline", lang);
     if (!l?.product) return t("hint_not_found", lang);
-    const extra = l.product.menge ? ` · ${l.product.menge}` : "";
-    return t("hint_found", lang, { extra });
+    return t("from_off", lang);
   }
 
   private async _reactivate(id: string) {
@@ -151,7 +153,8 @@ export class NachschubScanFlow extends LitElement {
           ? this._known()
           : this._step === "form"
             ? html`<nachschub-artikel-form .api=${this.api} .lang=${lang}
-                .prefill=${{ name: this._name(), ean: this._ean }}
+                .prefill=${{ name: this._name(), ean: this._ean, packung: this._lookup?.product?.menge ?? null, kategorie: this._lookup?.product?.kategorie ?? null }}
+                .shops=${this.shops}
                 .hint=${this._hint()}
                 .groups=${[...new Set(this.items.map((i) => i.gruppe).filter(Boolean))]}
                 @close=${() => this._close()}></nachschub-artikel-form>`
@@ -162,6 +165,10 @@ export class NachschubScanFlow extends LitElement {
   static styles = [
     baseStyles,
     css`
+      :host {
+        display: block;
+        min-width: 0;
+      }
       .flow,
       .known,
       .manual {

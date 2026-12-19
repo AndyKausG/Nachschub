@@ -2,7 +2,12 @@ import type { Hass, Item, ItemFields, Snapshot } from "./types";
 
 export interface BarcodeLookup {
   known_item_id: string | null;
-  product: { name: string; marke: string | null; menge: string | null } | null;
+  product: {
+    name: string;
+    marke: string | null;
+    menge: string | null;
+    kategorie: string | null;
+  } | null;
   lookup_failed: boolean;
 }
 
@@ -90,6 +95,22 @@ export class NachschubApi {
       ...fields,
     });
     return res.item;
+  }
+
+  checkStock(id: string) {
+    return this.call("check_stock", { item_id: id, ...this.quelle() });
+  }
+
+  async setPhoto(id: string, data: string): Promise<void> {
+    if (!this.connected) throw new NotConnectedError();
+    await this.hass.callWS({ type: "nachschub/set_photo", item_id: id, data });
+  }
+
+  getPhotos(ids: string[]): Promise<Record<string, string>> {
+    return this.hass.callWS<Record<string, string>>({
+      type: "nachschub/get_photos",
+      ids,
+    });
   }
 
   lookupBarcode(ean: string): Promise<BarcodeLookup> {

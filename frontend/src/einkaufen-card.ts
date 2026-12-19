@@ -1,30 +1,50 @@
-import { css, html } from "lit";
+import { css, html, nothing } from "lit";
 import { NachschubBase } from "./base-card";
 import "./components/artikel-form";
 import "./components/press";
 import "./components/scan-flow";
 import { groups } from "./format";
 import { t } from "./i18n";
+import { addDays, isoDate, shortDate } from "./mhd";
 import { baseStyles } from "./styles";
 import type { Item } from "./types";
+import { thumb, uiStyles } from "./ui";
+import "./ui";
 
-type View = "list" | "all" | "add" | "scan";
+type View = "list" | "all" | "add" | "scan" | "count";
+
+const STORE_KEY = "nachschub-store";
+const loadStore = (): string => {
+  try {
+    return localStorage.getItem(STORE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+};
 
 export class NachschubEinkaufenCard extends NachschubBase {
   static properties = {
     ...NachschubBase.properties,
     _view: { state: true },
     _menu: { state: true },
+    _store: { state: true },
     _amount: { state: true },
+    _mhd: { state: true },
+    _checked: { state: true },
   };
   declare protected _view: View;
   declare protected _menu: boolean;
-  declare protected _amount?: { item: Item; value: string };
+  declare protected _store: string;
+  declare protected _amount?: { item: Item; n: number };
+  declare protected _mhd?: { item: Item; days: number | "date"; date: string };
+  declare protected _checked: Set<string>;
 
   constructor() {
     super();
     this._view = "list";
     this._menu = false;
+    this._store = loadStore();
+    this._checked = new Set();
   }
 
   static getStubConfig() {
@@ -35,9 +55,26 @@ export class NachschubEinkaufenCard extends NachschubBase {
     return this._snap?.items.find((i) => i.id === id);
   }
 
-  private async _check(item: Item) {
+  private _setStore(s: string) {
+    this._store = s;
+    try {
+      localStorage.setItem(STORE_KEY, s);
+    } catch {
+      /* storage may be unavailable */
+    }
+  }
+
+  private _visibleHere(i: Item): boolean {
+    return !this._store || i.laeden.length === 0 || i.laeden.includes(this._store);
+  }
+
+  private async _bought(item: Item, menge?: number) {
     if (!this._connected) return;
-    await this.run(() => this.api!.restock(item.id));
+    const ok = await this.run(() => this.api!.restock(item.id, menge));
+    if (ok && item.verderblich) {
+      const days = item.haltbarkeit_tage ?? 5;
+      this._mhd = { item, days, date: isoDate(addDays(new Date(), days)) };
+    }
   }
 
   private async _uncheck(item: Item) {
@@ -46,35 +83,41 @@ export class NachschubEinkaufenCard extends NachschubBase {
     if (logId) await this.run(() => this.api!.undo(logId));
   }
 
-  private _amountValid() {
-    const v = this._amount?.value.trim() ?? "";
-    return /^\d+$/.test(v) && Number(v) >= 1;
-  }
-
   private async _saveAmount() {
     const a = this._amount;
-    if (!a || !this._amountValid() || !this._connected) return;
+    if (!a || a.n < 1) return;
     this._amount = undefined;
-    await this.run(() => this.api!.restock(a.item.id, Number(a.value)));
+    await this._bought(a.item, a.n);
+  }
+
+  private _mhdIso(): string {
+    const m = this._mhd!;
+    return m.days === "date" ? m.date : isoDate(addDays(new Date(), m.days));
+  }
+
+  private async _saveMhd() {
+    const m = this._mhd;
+    if (!m) return;
+    const iso = this._mhdIso();
+    this._mhd = undefined;
+    await this.run(() => this.api!.updateItem(m.item.id, { mhd: iso }));
   }
 
   private _row(item: Item, kind: "missing" | "basket") {
     const lang = this.lang;
     return html`<div class="row ${kind}" data-row=${item.id}>
-      <div class="sym">${item.symbol}</div>
+      ${thumb(item, this.photoOf(item), 44)}
       <div class="txt">
         <div class="nm">${item.name}</div>
-        <div class="sub">${t("have_target", lang, { b: item.bestand, s: item.soll })}</div>
+        <div class="sub">${kind === "basket"
+          ? t("basket_now", lang, { a: item.bestand, b: item.soll })
+          : t("have_target", lang, { b: item.bestand, s: item.soll })}</div>
       </div>
-      ${kind === "missing"
-        ? html`<div class="qty">${Math.max(1, item.soll - item.bestand)}</div>`
-        : ""}
+      ${kind === "missing" ? html`<div class="qty">${Math.max(1, item.soll - item.bestand)}</div>` : nothing}
       <nachschub-press
-        @press-tap=${() => (kind === "missing" ? this._check(item) : this._uncheck(item))}
-        @press-long=${() => kind === "missing" && (this._amount = { item, value: String(item.soll) })}>
-        <button class="check ${kind === "basket" ? "done" : ""}" aria-label=${item.name}>
-          ${kind === "basket" ? "✓" : ""}
-        </button>
+        @press-tap=${() => (kind === "missing" ? this._bought(item) : this._uncheck(item))}
+        @press-long=${() => kind === "missing" && (this._amount = { item, n: Math.max(1, item.soll) })}>
+        <button class="check ${kind === "basket" ? "done" : ""}" aria-label=${item.name}>${kind === "basket" ? "✓" : ""}</button>
       </nachschub-press>
     </div>`;
   }
@@ -83,85 +126,191 @@ export class NachschubEinkaufenCard extends NachschubBase {
     const lang = this.lang;
     const items = this._snap?.items ?? [];
     return html`<div class="all-items">
-      <button data-back @click=${() => (this._view = "list")}>←</button>
+      <button class="btn" data-back @click=${() => (this._view = "list")}>←</button>
       ${items.map(
         (i) => html`<div class="row" data-row=${i.id}>
-          <div class="sym">${i.symbol}</div>
+          ${thumb(i, this.photoOf(i), 44)}
           <div class="txt"><div class="nm">${i.name}</div>
             <div class="sub">${i.status === "aktiv" ? "" : t(i.status === "pausiert" ? "paused" : "archived", lang)}</div></div>
           ${i.status === "aktiv"
-            ? html`<button data-pause @click=${() => this.run(() => this.api!.updateItem(i.id, { status: "pausiert" }))}>${t("pause", lang)}</button>`
-            : html`<button data-reactivate @click=${() => this.run(() => this.api!.updateItem(i.id, { status: "aktiv" }))}>${t("reactivate", lang)}</button>`}
+            ? html`<button class="btn small" data-pause @click=${() => this.run(() => this.api!.updateItem(i.id, { status: "pausiert" }))}>${t("pause", lang)}</button>`
+            : html`<button class="btn small" data-reactivate @click=${() => this.run(() => this.api!.updateItem(i.id, { status: "aktiv" }))}>${t("reactivate", lang)}</button>`}
         </div>`,
       )}
+    </div>`;
+  }
+
+  private async _checkAll() {
+    const items = (this._snap?.items ?? []).filter((i) => i.status === "aktiv" && !this._checked.has(i.id));
+    for (const i of items) {
+      if (!(await this.run(() => this.api!.checkStock(i.id)))) return;
+      this._checked = new Set(this._checked).add(i.id);
+    }
+  }
+
+  private _countView() {
+    const lang = this.lang;
+    const items = (this._snap?.items ?? []).filter((i) => i.status === "aktiv");
+    const done = items.filter((i) => this._checked.has(i.id)).length;
+    const mark = (id: string) => (this._checked = new Set(this._checked).add(id));
+    return html`<div class="count">
+      <div class="count-banner"><span>${t("count_title", lang)}</span>
+        <span data-progress>${t("checked_n", lang, { a: done, b: items.length })}</span></div>
+      <div class="progress"><div class="pbar" data-pbar=${items.length ? Math.round((done / items.length) * 100) : 0}></div></div>
+      <div class="hint">${t("count_hint", lang)}</div>
+      <div class="count-list">
+        ${items.map(
+          (i) => html`<div class="row ${this._checked.has(i.id) ? "ok" : ""}" data-row=${i.id}>
+            ${thumb(i, this.photoOf(i), 44)}
+            <div class="txt"><div class="nm">${i.name}</div><div class="sub">Soll ${i.soll}</div></div>
+            <nachschub-stepper compact .value=${i.bestand} .min=${0}
+              @change=${async (e: CustomEvent<number>) => {
+                if (await this.run(() => this.api!.setStock(i.id, e.detail))) mark(i.id);
+              }}></nachschub-stepper>
+            <button class="check ${this._checked.has(i.id) ? "done" : ""}" data-ok aria-label="stimmt"
+              @click=${async () => {
+                if (await this.run(() => this.api!.checkStock(i.id))) mark(i.id);
+              }}>${this._checked.has(i.id) ? "✓" : ""}</button>
+          </div>`,
+        )}
+      </div>
+      <div class="count-foot row-actions">
+        <button class="btn" data-finish-count @click=${() => { this._view = "list"; }}>${t("finish", lang)}</button>
+        <button class="btn primary" data-all-ok @click=${() => this._checkAll()}>${t("all_ok", lang)}</button>
+      </div>
+    </div>`;
+  }
+
+  private _list() {
+    const lang = this.lang;
+    const snap = this._snap;
+    const missingAll = snap ? snap.missing.map((id) => this._byId(id)).filter((i): i is Item => !!i) : [];
+    const missing = missingAll.filter((i) => this._visibleHere(i));
+    const hidden = missingAll.filter((i) => !this._visibleHere(i));
+    const basket = snap ? snap.basket.map((id) => this._byId(id)).filter((i): i is Item => !!i) : [];
+    const hiddenShops = [...new Set(hidden.flatMap((i) => i.laeden))];
+    return html`<div class="lists">
+      <div class="section">${t("to_buy", lang)} (${missing.length})</div>
+      <div class="missing-list">${missing.map((i) => this._row(i, "missing"))}</div>
+      <div class="section">${t("in_basket", lang)} (${basket.length})</div>
+      <div class="basket-list">${basket.map((i) => this._row(i, "basket"))}</div>
+      <div class="hidden-slot">
+        ${hidden.length
+          ? html`<div class="hidden-note"><span>${t("only_at", lang, { n: hidden.length, shops: hiddenShops.join(", ") })}</span>
+              <button data-show-all @click=${() => this._setStore("")}>${t("show_all", lang)}</button></div>`
+          : nothing}
+      </div>
     </div>`;
   }
 
   render() {
     const lang = this.lang;
     const snap = this._snap;
-    const missing = snap ? snap.missing.map((id) => this._byId(id)).filter((i): i is Item => !!i) : [];
-    const basket = snap ? snap.basket.map((id) => this._byId(id)).filter((i): i is Item => !!i) : [];
+    const shops = snap?.shops ?? [];
+    const basketCount = snap?.basket.length ?? 0;
     return html`<div class="root">
       <div class="head">
         <h1>${t("shopping", lang)}</h1>
-        <button class="menu-btn" data-menu @click=${() => (this._menu = !this._menu)}>⋮</button>
+        <button class="menu-btn" data-menu aria-label="Menü" @click=${() => (this._menu = !this._menu)}>⋯</button>
       </div>
       <div class="menu-slot">
         ${this._menu
           ? html`<div class="menu">
               <button data-menu-action="add_item" @click=${() => { this._menu = false; this._view = "add"; }}>${t("add_item", lang)}</button>
               <button data-menu-action="scan_item" @click=${() => { this._menu = false; this._view = "scan"; }}>${t("scan_item", lang)}</button>
+              <button data-menu-action="count_mode" @click=${() => { this._menu = false; this._checked = new Set(); this._view = "count"; }}>${t("count_mode", lang)}</button>
               <button data-menu-action="all_items" @click=${() => { this._menu = false; this._view = "all"; }}>${t("all_items", lang)}</button>
             </div>`
-          : ""}
+          : nothing}
+      </div>
+      <div class="stores">
+        ${shops.length && this._view === "list"
+          ? ["", ...shops].map((s) => html`<button class="chipx ${this._store === s ? "on" : ""}" data-store=${s}
+              @click=${() => this._setStore(s)}>${s === "" ? t("all", lang) : s}</button>`)
+          : nothing}
       </div>
       <div class="notices">
-        ${!this._connected ? html`<div class="banner">${t("disconnected", lang)}</div>` : ""}
-        ${this._error ? html`<div class="error">${t("action_failed", lang)}: ${this._error}</div>` : ""}
+        ${!this._connected ? html`<div class="banner">${t("disconnected", lang)}</div>` : nothing}
+        ${this._error ? html`<div class="error">${t("action_failed", lang)}: ${this._error}</div>` : nothing}
       </div>
       <div class="body">
         ${this._view === "add"
-          ? html`<nachschub-artikel-form .api=${this.api} .lang=${lang}
-              .groups=${groups(snap?.items ?? [])}
-              @close=${() => (this._view = "list")}></nachschub-artikel-form>`
+          ? html`<nachschub-artikel-form .api=${this.api} .lang=${lang} .groups=${groups(snap?.items ?? [])}
+              .shops=${shops} @close=${() => (this._view = "list")}></nachschub-artikel-form>`
           : this._view === "scan"
-            ? html`<nachschub-scan-flow .api=${this.api} .lang=${lang}
-                .items=${snap?.items ?? []}
+            ? html`<nachschub-scan-flow .api=${this.api} .lang=${lang} .items=${snap?.items ?? []} .shops=${shops}
                 @close=${() => (this._view = "list")}></nachschub-scan-flow>`
-          : this._view === "all"
-            ? this._allItems()
-            : html`<div class="lists">
-                <div class="section">${t("to_buy", lang)} (${missing.length})</div>
-                <div class="missing-list">${missing.map((i) => this._row(i, "missing"))}</div>
-                <div class="section">${t("in_basket", lang)} (${basket.length})</div>
-                <div class="basket-list">${basket.map((i) => this._row(i, "basket"))}</div>
-                <div class="finish-slot">
-                  ${basket.length
-                    ? html`<button data-finish class="finish" ?disabled=${!this._connected}
-                        @click=${() => this.run(() => this.api!.finishShopping())}>${t("finish_shopping", lang)}</button>`
-                    : ""}
-                </div>
-              </div>`}
+            : this._view === "all"
+              ? this._allItems()
+              : this._view === "count"
+                ? this._countView()
+                : this._list()}
       </div>
-      <div class="amount-slot">
-        ${this._amount
-          ? html`<div class="amount">
-              <div class="nm">${this._amount.item.symbol} ${this._amount.item.name}</div>
-              <input inputmode="numeric" .value=${this._amount.value}
-                @input=${(e: Event) => (this._amount = { ...this._amount!, value: (e.target as HTMLInputElement).value })} />
-              <div class="buttons">
-                <button data-cancel @click=${() => (this._amount = undefined)}>${t("cancel", lang)}</button>
-                <button data-save class="primary" ?disabled=${!this._amountValid()} @click=${() => this._saveAmount()}>${t("save", lang)}</button>
-              </div>
-            </div>`
-          : ""}
+      <div class="foot-slot">
+        ${this._view === "list"
+          ? html`<div class="foot"><div class="hint">${t("shopping_hint", lang)}</div>
+              <button class="btn primary finish" data-finish ?disabled=${!this._connected || basketCount === 0}
+                @click=${() => this.run(() => this.api!.finishShopping())}>${t("finish_shopping", lang)}</button></div>`
+          : nothing}
+      </div>
+      <div class="sheets">
+        ${this._amount ? this._amountSheet() : nothing}
+        ${this._mhd ? this._mhdSheet() : nothing}
       </div>
     </div>`;
   }
 
+  private _amountSheet() {
+    const lang = this.lang;
+    const a = this._amount!;
+    return html`<nachschub-sheet @close=${() => (this._amount = undefined)}>
+      <div class="amount">
+        <div class="sheet-head">${thumb(a.item, this.photoOf(a.item), 52)}
+          <div><div class="nm big">${a.item.name}</div><div class="sub">${t("buy_amount_title", lang)}</div></div></div>
+        <div class="buyrow"><span class="lbl">${t("buy", lang)}</span>
+          <nachschub-stepper big .value=${a.n} .min=${1}
+            @change=${(e: CustomEvent<number>) => (this._amount = { ...a, n: e.detail })}></nachschub-stepper></div>
+        <div class="sub">${t("buy_note", lang, { soll: a.item.soll, n: a.n })}</div>
+        <div class="row-actions">
+          <button class="btn" data-cancel @click=${() => (this._amount = undefined)}>${t("cancel", lang)}</button>
+          <button class="btn primary" data-save ?disabled=${a.n < 1} @click=${() => this._saveAmount()}>${t("apply", lang)}</button>
+        </div>
+      </div>
+    </nachschub-sheet>`;
+  }
+
+  private _mhdSheet() {
+    const lang = this.lang;
+    const m = this._mhd!;
+    const options = [...new Set([3, 5, 7, ...(typeof m.days === "number" ? [m.days] : [])])].sort((a, b) => a - b);
+    const iso = this._mhdIso();
+    const [y, mo, d] = iso.split("-").map(Number);
+    return html`<nachschub-sheet @close=${() => (this._mhd = undefined)}>
+      <div class="amount">
+        <div class="sheet-head">${thumb(m.item, this.photoOf(m.item), 52)}
+          <div><div class="nm big">${m.item.name}</div><div class="sub">${t("expiry_q", lang)}</div></div></div>
+        <div class="chips-wrap">
+          ${options.map((n) => html`<button class="chipx ${m.days === n ? "on" : ""}" data-days=${n}
+            @click=${() => (this._mhd = { ...m, days: n })}>${t("days_n", lang, { n })}</button>`)}
+          <button class="chipx ${m.days === "date" ? "on" : ""}" data-days="date"
+            @click=${() => (this._mhd = { ...m, days: "date" })}>${t("date", lang)}</button>
+        </div>
+        ${m.days === "date"
+          ? html`<input class="field" type="date" data-date .value=${m.date}
+              @input=${(e: Event) => (this._mhd = { ...m, date: (e.target as HTMLInputElement).value })} />`
+          : nothing}
+        <div class="sub">${t("expiry_hint", lang)}</div>
+        <div class="row-actions">
+          <button class="btn" data-skip @click=${() => (this._mhd = undefined)}>${t("skip", lang)}</button>
+          <button class="btn primary" data-save ?disabled=${!iso} @click=${() => this._saveMhd()}>${t("accept_date", lang, { d: shortDate(new Date(y, mo - 1, d), lang) })}</button>
+        </div>
+      </div>
+    </nachschub-sheet>`;
+  }
+
   static styles = [
     baseStyles,
+    uiStyles,
     css`
       .root {
         background: var(--n-bg);
@@ -179,12 +328,13 @@ export class NachschubEinkaufenCard extends NachschubBase {
         font-size: 28px;
       }
       .menu-btn {
-        width: 44px;
-        height: 44px;
-        border-radius: 22px;
-        border: 1px solid #c9d1cc;
+        width: 48px;
+        height: 48px;
+        border-radius: 24px;
+        border: 1.5px solid #c9d1cc;
         background: #fff;
         font-size: 22px;
+        font-weight: 700;
       }
       .menu {
         display: grid;
@@ -195,14 +345,25 @@ export class NachschubEinkaufenCard extends NachschubBase {
         padding: 8px;
         margin: 6px 0;
       }
-      .menu button,
-      .all-items button,
-      .amount button {
+      .menu button {
         border: 1px solid #c9d1cc;
         background: #fff;
         border-radius: 10px;
-        padding: 10px 14px;
+        padding: 12px 14px;
         font-size: 15px;
+        text-align: left;
+        cursor: pointer;
+      }
+      .stores {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 8px 0;
+      }
+      .chips-wrap {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
       }
       .section {
         font-size: 13px;
@@ -220,45 +381,45 @@ export class NachschubEinkaufenCard extends NachschubBase {
         padding: 10px 12px;
         margin-bottom: 8px;
       }
-      .row.basket {
-        opacity: 0.75;
+      .row.basket,
+      .row.ok {
+        background: #e8f6ed;
+        border-color: #bfe3cb;
       }
-      .sym {
-        width: 44px;
-        height: 44px;
-        border-radius: 10px;
-        background: #e8f3ec;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 26px;
+      .row.basket .nm {
+        text-decoration: line-through;
       }
       .txt {
         flex: 1;
         min-width: 0;
       }
       .nm {
-        font-size: 15px;
-        font-weight: 600;
+        font-size: 16px;
+        font-weight: 700;
+      }
+      .nm.big {
+        font-size: 20px;
       }
       .sub {
         font-size: 12px;
         color: #3f4a45;
       }
       .qty {
-        font-size: 15px;
+        font-size: 17px;
         font-weight: 700;
-        width: 28px;
+        min-width: 28px;
         text-align: center;
       }
       .check {
-        width: 44px;
-        height: 44px;
-        border-radius: 22px;
+        width: 56px;
+        height: 56px;
+        border-radius: 28px;
         border: 2px solid var(--n-green);
         background: #fff;
-        font-size: 22px;
+        font-size: 26px;
         color: #fff;
+        cursor: pointer;
+        padding: 0;
       }
       .check.done {
         background: var(--n-green);
@@ -269,47 +430,124 @@ export class NachschubEinkaufenCard extends NachschubBase {
         user-select: none;
         -webkit-user-select: none;
       }
-      .finish {
-        width: 100%;
-        background: var(--n-dark);
-        color: #fff;
-        border: 0;
+      .hidden-note {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        align-items: center;
+        border: 1.5px dashed #b9c4bc;
         border-radius: 14px;
-        padding: 14px;
-        font-size: 16px;
-        font-weight: 700;
+        padding: 12px 14px;
+        font-size: 14px;
         margin-top: 8px;
+        color: #3f4a45;
       }
-      .amount {
+      .hidden-note button {
+        border: 0;
+        background: none;
+        color: var(--n-dark);
+        font-weight: 700;
+        text-decoration: underline;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      .foot {
         position: sticky;
-        bottom: 8px;
-        background: #fff;
-        border: 1px solid #c9d1cc;
-        border-radius: 14px;
-        padding: 12px;
+        bottom: 0;
+        background: var(--n-bg);
+        padding: 12px 0 4px;
         display: grid;
         gap: 8px;
       }
-      .amount input {
-        font-size: 20px;
-        padding: 10px;
-        border: 1px solid #c9d1cc;
-        border-radius: 10px;
+      .hint {
+        font-size: 12px;
+        color: #3f4a45;
       }
-      .amount .buttons {
+      .finish {
+        width: 100%;
+        padding: 18px;
+        font-size: 17px;
+        border-radius: 16px;
+      }
+      .btn.small {
+        padding: 10px 14px;
+        font-size: 14px;
+      }
+      .amount {
+        padding: 20px;
+        display: grid;
+        gap: 14px;
+      }
+      .sheet-head {
         display: flex;
-        gap: 8px;
-        justify-content: flex-end;
+        gap: 12px;
+        align-items: center;
       }
-      .amount .primary {
-        background: var(--n-green);
+      .buyrow {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #f3f5f2;
+        border-radius: 14px;
+        padding: 10px 14px;
+      }
+      .lbl {
+        font-weight: 700;
+      }
+      .count-banner {
+        display: flex;
+        justify-content: space-between;
+        background: var(--n-dark);
         color: #fff;
-        border-color: var(--n-green);
+        border-radius: 14px;
+        padding: 14px 16px;
+        font-weight: 700;
       }
-      .amount [disabled] {
-        opacity: 0.4;
+      .progress {
+        height: 6px;
+        background: #dfe5e0;
+        border-radius: 3px;
+        margin: 8px 0;
+      }
+      .pbar {
+        height: 100%;
+        border-radius: 3px;
+        background: var(--n-green);
+        width: 0;
+      }
+      .count-list {
+        margin-top: 8px;
+      }
+      .count-list .row {
+        gap: 8px;
+      }
+      .count-list .check {
+        width: 46px;
+        height: 46px;
+        border-radius: 23px;
+        flex: none;
+      }
+      .count-list .nm,
+      .row .nm {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .count-foot {
+        position: sticky;
+        bottom: 0;
+        background: var(--n-bg);
+        padding: 12px 0 4px;
+      }
+      .all-items .row {
+        margin-top: 8px;
       }
     `,
   ];
+
+  protected updated() {
+    const bar = this.renderRoot.querySelector<HTMLElement>(".pbar");
+    if (bar) bar.style.width = `${bar.getAttribute("data-pbar") ?? 0}%`;
+  }
 }
 customElements.define("nachschub-einkaufen-card", NachschubEinkaufenCard);

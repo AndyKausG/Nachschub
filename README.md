@@ -20,8 +20,9 @@ Tablet (Küche, Vorrat), Dashboard-Ansicht „Panel“ oder „Masonry“:
 
 ```yaml
 type: custom:nachschub-vorrat-card
-geraet: Küchentablet   # optional: Bezeichnung im Verlauf, sonst der HA-Benutzer
-spalten: 6             # optional
+geraet: Küchentablet          # optional: Bezeichnung im Verlauf, sonst der HA-Benutzer
+spalten: 6                    # optional
+einkaufen_pfad: /lovelace/einkaufen   # optional: Button „Nachschub bestellen“ bei fehlenden Artikeln
 ```
 
 Handy (Einkaufen):
@@ -31,8 +32,9 @@ type: custom:nachschub-einkaufen-card
 geraet: Handy          # optional
 ```
 
-- **Vorrat:** Tippen = 1 entnommen (Sperrzeit 1,5 s je Kachel). Lang-Tipp (0,6 s): Bestand setzen, mehrere entnommen, Sollmenge, Schwellwert, Gruppe, Name/Symbol, Pausieren, Archivieren. Rückgängig-Leiste (5 s) und Verlauf der letzten 5 Aktionen. Lang-Tipp auf die Überschrift „Vorrat“: Artikel per Barcode anlegen.
-- **Einkaufen:** „Fehlt“ und „Im Korb“. Haken = gekauft (Bestand = Soll), Tipp auf einen Eintrag im Korb nimmt zurück, Lang-Tipp auf den Haken = abweichende Kaufmenge. „Einkauf beenden“ leert den Korb. Kopfmenü: Artikel anlegen, Artikel scannen, alle Artikel (auch pausierte und archivierte).
+- **Vorrat:** Tippen = 1 entnommen (Sperrzeit 1,5 s je Kachel). Kacheln mit Foto/Symbol, Farbe nach Status, Haken-Punkt = frisch geprüft, „leer“-Pille, MHD-Badge („morgen“, „heute“, „abgelaufen“). Gruppenfilter, „N fehlen“, Sperre (Tippen sperrt, Lang-Tipp entsperrt; ab 520 px ausgeblendet). Lang-Tipp (0,6 s) öffnet das Menü: Bestand setzen, mehrere entnommen, Sollmenge, Schwellwert, Läden, Haltbarkeit, Gruppe, Name/Symbol/Foto, Pausieren, Archivieren. Rückgängig-Leiste (5 s, Countdown-Ring) und Verlauf „Zuletzt“. Lang-Tipp auf die Überschrift: Artikel per Barcode anlegen.
+- **Einkaufen:** Kopfmenü: Artikel anlegen, Artikel scannen, Zählmodus, alle Artikel. Laden-Filter (Auswahl bleibt gespeichert, Hinweis auf ausgeblendete Artikel). „Fehlt“ und „Im Korb“ (durchgestrichen, mit „Bestand jetzt a / b“). Haken = gekauft (Bestand = Soll), Lang-Tipp auf den Haken = abweichende Kaufmenge. Bei verderblichen Artikeln folgt die MHD-Abfrage (Tage oder Datum, überspringbar). „Einkauf beenden“ leert den Korb.
+- **Zählmodus:** Bestand je Artikel mit Stepper korrigieren oder per Haken als „stimmt“ bestätigen; „Alles stimmt“ und „Zählen beenden“. Bestätigte Artikel erscheinen mit Haken-Punkt.
 
 ## Artikel scannen
 
@@ -40,7 +42,7 @@ geraet: Handy          # optional
 
 ## Actions
 
-`nachschub.consume`, `restock`, `set_stock`, `undo`, `get_stock`, `add_item`, `update_item`, `finish_shopping`. Nichts wird gelöscht, nur pausiert oder archiviert.
+`nachschub.consume`, `restock`, `set_stock`, `check_stock`, `undo`, `get_stock`, `add_item`, `update_item`, `finish_shopping`. Nichts wird gelöscht, nur pausiert oder archiviert.
 
 ## Entitäten
 

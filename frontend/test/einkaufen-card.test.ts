@@ -41,16 +41,18 @@ describe("nachschub-einkaufen-card", () => {
     expect(hass.callService).toHaveBeenCalledWith("nachschub", "restock", { item_id: "a" });
   });
 
-  it("long press asks for an amount and restocks with it", async () => {
+  it("long press opens the amount sheet; apply restocks with the amount", async () => {
     const { el, hass } = await mount("nachschub-einkaufen-card");
     await push(el, hass, snap(items));
     longPress(q(el, '[data-row="a"] nachschub-press'));
     await el.updateComplete;
     expect(hass.callService).not.toHaveBeenCalled();
-    const input = q(el, ".amount input") as HTMLInputElement;
-    input.value = "10";
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-    await el.updateComplete;
+    const stepper: any = q(el, ".amount nachschub-stepper");
+    for (let k = 0; k < 9; k++) {
+      stepper.shadowRoot.querySelector("[data-plus]").click();
+      await el.updateComplete;
+      await stepper.updateComplete;
+    }
     (q(el, ".amount [data-save]") as HTMLElement).click();
     expect(hass.callService).toHaveBeenCalledWith("nachschub", "restock", { item_id: "a", menge: 10 });
   });
@@ -86,7 +88,7 @@ describe("nachschub-einkaufen-card", () => {
     );
   });
 
-  it("add item form creates an item", async () => {
+  it("add item form creates an item with shops", async () => {
     const { el, hass } = await mount("nachschub-einkaufen-card");
     await push(el, hass, snap(items));
     (q(el, "[data-menu]") as HTMLElement).click();
@@ -101,12 +103,20 @@ describe("nachschub-einkaufen-card", () => {
       i.dispatchEvent(new Event("input", { bubbles: true }));
     };
     set("[data-field=name]", "Reis");
-    set("[data-field=soll]", "2");
+    set("[data-new-shop]", "Hofladen");
+    await form.updateComplete;
+    form.shadowRoot.querySelector("[data-add-shop]").click();
+    await form.updateComplete;
+    const soll: any = form.shadowRoot.querySelector("[data-soll]");
+    soll.shadowRoot.querySelector("[data-plus]").click();
     await form.updateComplete;
     form.shadowRoot.querySelector("[data-save]").click();
     await vi.advanceTimersByTimeAsync(0);
     expect(hass.callWS).toHaveBeenCalledWith(
-      expect.objectContaining({ service: "add_item", service_data: expect.objectContaining({ name: "Reis", soll: 2 }) }),
+      expect.objectContaining({
+        service: "add_item",
+        service_data: expect.objectContaining({ name: "Reis", soll: 2, laeden: ["Hofladen"] }),
+      }),
     );
   });
 
@@ -118,6 +128,104 @@ describe("nachschub-einkaufen-card", () => {
     (q(el, '[data-menu-action="scan_item"]') as HTMLElement).click();
     await el.updateComplete;
     expect(q(el, "nachschub-scan-flow")).toBeTruthy();
+  });
+
+  it("store filter hides items of other shops and offers to show all", async () => {
+    const { el, hass } = await mount("nachschub-einkaufen-card");
+    const its = [
+      item({ id: "a", name: "Käse", bestand: 0, laeden: ["Lidl"] }),
+      item({ id: "b", name: "Wurst", bestand: 0, laeden: ["Metzger"] }),
+      item({ id: "c", name: "Salz", bestand: 0, laeden: [] }),
+    ];
+    await push(el, hass, snap(its));
+    expect(ids(qa(el, ".missing-list [data-row]"))).toEqual(["a", "b", "c"]);
+    (q(el, '[data-store="Lidl"]') as HTMLElement).click();
+    await el.updateComplete;
+    expect(ids(qa(el, ".missing-list [data-row]"))).toEqual(["a", "c"]);
+    expect(q(el, ".hidden-note").textContent).toContain("1 Artikel gibt es nur bei Metzger");
+    (q(el, "[data-show-all]") as HTMLElement).click();
+    await el.updateComplete;
+    expect(ids(qa(el, ".missing-list [data-row]"))).toEqual(["a", "b", "c"]);
+    expect(q(el, ".hidden-note")).toBeNull();
+  });
+
+  it("basket entry shows the new stock", async () => {
+    const { el, hass } = await mount("nachschub-einkaufen-card");
+    await push(el, hass, snap([item({ id: "b", name: "Milch", bestand: 4, soll: 4 })], { basket: ["b"], basket_log: { b: "L" } }));
+    expect(q(el, '.basket-list [data-row="b"] .sub').textContent).toContain("Bestand jetzt 4 / 4");
+  });
+
+  it("perishable item: after the check a best-before sheet suggests a date; accept stores it", async () => {
+    const { el, hass } = await mount("nachschub-einkaufen-card");
+    const salami = item({ id: "s", name: "Salami", bestand: 0, verderblich: true, haltbarkeit_tage: 5 });
+    await push(el, hass, snap([salami]));
+    tap(q(el, '[data-row="s"] nachschub-press'));
+    await vi.advanceTimersByTimeAsync(0);
+    await el.updateComplete;
+    expect(hass.callService).toHaveBeenCalledWith("nachschub", "restock", { item_id: "s" });
+    const sheet = q(el, ".amount [data-days='5']");
+    expect(sheet.className).toContain("on");
+    (q(el, ".amount [data-days='7']") as HTMLElement).click();
+    await el.updateComplete;
+    (q(el, ".amount [data-save]") as HTMLElement).click();
+    await vi.advanceTimersByTimeAsync(0);
+    const call = hass.callWS.mock.calls.find((c: any) => c[0].service === "update_item")[0];
+    const expected = new Date(); expected.setDate(expected.getDate() + 7);
+    const iso = `${expected.getFullYear()}-${String(expected.getMonth() + 1).padStart(2, "0")}-${String(expected.getDate()).padStart(2, "0")}`;
+    expect(call.service_data).toEqual({ item_id: "s", mhd: iso });
+  });
+
+  it("perishable: skip leaves the date alone; non-perishable shows no sheet", async () => {
+    const { el, hass } = await mount("nachschub-einkaufen-card");
+    await push(el, hass, snap([
+      item({ id: "s", name: "Salami", bestand: 0, verderblich: true }),
+      item({ id: "k", name: "Salz", bestand: 0 }),
+    ]));
+    tap(q(el, '[data-row="k"] nachschub-press'));
+    await vi.advanceTimersByTimeAsync(0);
+    await el.updateComplete;
+    expect(q(el, ".amount")).toBeNull();
+    tap(q(el, '[data-row="s"] nachschub-press'));
+    await vi.advanceTimersByTimeAsync(0);
+    await el.updateComplete;
+    (q(el, ".amount [data-skip]") as HTMLElement).click();
+    await el.updateComplete;
+    expect(q(el, ".amount")).toBeNull();
+    expect(hass.callWS).not.toHaveBeenCalled();
+  });
+
+  it("count mode: progress, stepper corrects, check keeps, 'all remaining' checks the rest", async () => {
+    const { el, hass } = await mount("nachschub-einkaufen-card");
+    await push(el, hass, snap([
+      item({ id: "a", name: "A", bestand: 4, soll: 6 }),
+      item({ id: "b", name: "B", bestand: 1, soll: 2 }),
+      item({ id: "c", name: "C", bestand: 2, soll: 3 }),
+    ]));
+    (q(el, "[data-menu]") as HTMLElement).click();
+    await el.updateComplete;
+    (q(el, '[data-menu-action="count_mode"]') as HTMLElement).click();
+    await el.updateComplete;
+    expect(q(el, "[data-progress]").textContent).toContain("0 / 3 geprüft");
+    (q(el, '[data-row="a"] [data-ok]') as HTMLElement).click();
+    await vi.advanceTimersByTimeAsync(0);
+    await el.updateComplete;
+    expect(hass.callService).toHaveBeenCalledWith("nachschub", "check_stock", { item_id: "a" });
+    expect(q(el, "[data-progress]").textContent).toContain("1 / 3 geprüft");
+    const stepper: any = q(el, '[data-row="b"] nachschub-stepper');
+    stepper.shadowRoot.querySelector("[data-plus]").click();
+    await vi.advanceTimersByTimeAsync(0);
+    await el.updateComplete;
+    expect(hass.callService).toHaveBeenCalledWith("nachschub", "set_stock", { item_id: "b", menge: 2 });
+    (q(el, "[data-all-ok]") as HTMLElement).click();
+    await vi.advanceTimersByTimeAsync(0);
+    await vi.advanceTimersByTimeAsync(0);
+    await el.updateComplete;
+    const checks = hass.callService.mock.calls.filter((c: any) => c[1] === "check_stock").map((c: any) => c[2].item_id);
+    expect(checks).toEqual(["a", "c"]);
+    expect(q(el, "[data-progress]").textContent).toContain("3 / 3 geprüft");
+    (q(el, "[data-finish-count]") as HTMLElement).click();
+    await el.updateComplete;
+    expect(q(el, ".missing-list")).toBeTruthy();
   });
 
   it("disconnected: banner and no restock", async () => {
