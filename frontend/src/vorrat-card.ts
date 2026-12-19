@@ -212,9 +212,8 @@ export class NachschubVorratCard extends NachschubBase {
         ? html`<nachschub-sheet @close=${() => (this._hist = false)}><div class="history">
             <h2>${t("recent", lang)}</h2><ul>
               ${history.map(
-                (e) => html`<li><span class="time">${this._time(e.zeit)}</span>
-                  <span class="what">${this._describe(e)}</span>
-                  <span class="who">${e.quelle}</span>
+                (e) => html`<li><div class="txt"><div class="what">${this._describe(e)}</div>
+                    <div class="meta">${this._time(e.zeit)} · ${e.quelle}</div></div>
                   ${e.rueckgaengig || e.art === "undo"
                     ? html`<span class="nobtn"></span>`
                     : html`<button @click=${() => this._undo(e.id)}>${t("undo", lang)}</button>`}</li>`,
@@ -432,6 +431,34 @@ export class NachschubVorratCard extends NachschubBase {
       }
       .history {
         min-width: 0;
+        padding: 4px 16px 16px;
+      }
+      .history h2 {
+        margin: 0 0 8px;
+        font-size: 18px;
+      }
+      .history ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .history li {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 0;
+        border-top: 1px solid #eef1ef;
+      }
+      .history .what {
+        font-size: 16px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+      }
+      .history .meta {
+        font-size: 13px;
+        color: #3f4a45;
+        margin-top: 2px;
       }
       .histbtn {
         border: 0;
@@ -442,25 +469,6 @@ export class NachschubVorratCard extends NachschubBase {
         cursor: pointer;
         margin-left: 8px;
         padding: 4px 6px;
-      }
-      .history ul {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-      }
-      .history li {
-        display: grid;
-        grid-template-columns: 52px 1fr auto 100px;
-        align-items: center;
-        gap: 10px;
-        padding: 3px 0;
-        font-size: 14px;
-      }
-      .history .time {
-        font-weight: 700;
-      }
-      .history .who {
-        color: #3f4a45;
       }
       .history button {
         border: 1.5px solid #c9d1cc;
