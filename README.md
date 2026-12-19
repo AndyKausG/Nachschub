@@ -22,7 +22,7 @@ Tablet (Küche, Vorrat), Dashboard-Ansicht „Panel“ oder „Masonry“:
 type: custom:nachschub-vorrat-card
 geraet: Küchentablet          # optional: Bezeichnung im Verlauf, sonst der HA-Benutzer
 spalten: 6                    # optional
-einkaufen_pfad: /lovelace/einkaufen   # optional: Button „Nachschub bestellen“ bei fehlenden Artikeln
+einkaufen_pfad: /lovelace/einkaufen   # (Alias: navigation_path) optional: Button „Nachschub bestellen“ bei fehlenden Artikeln
 ```
 
 Handy (Einkaufen):
@@ -32,7 +32,7 @@ type: custom:nachschub-einkaufen-card
 geraet: Handy          # optional
 ```
 
-- **Vorrat:** Tippen = 1 entnommen (Sperrzeit 1,5 s je Kachel). Kacheln mit Foto/Symbol, Farbe nach Status, Haken-Punkt = frisch geprüft, „leer“-Pille, MHD-Badge („morgen“, „heute“, „abgelaufen“). Gruppenfilter, „N fehlen“, Sperre (Tippen sperrt, Lang-Tipp entsperrt; ab 520 px ausgeblendet). Lang-Tipp (0,6 s) öffnet das Menü: Bestand setzen (wirkt direkt), Sollmenge, Läden, Haltbarkeit, „Weitere Einstellungen“ (Schwellwert, Stück je Packung, Gruppe, Name/Symbol/Foto, Zusammenführen; Gruppe und Symbol: auswählen oder neu anlegen), Pausieren, Archivieren. Rückgängig-Leiste (5 s, Countdown-Ring); der Verlauf „Zuletzt“ öffnet sich über einen Knopf. Lang-Tipp auf die Überschrift: Artikel per Barcode anlegen.
+- **Vorrat:** Tippen = 1 entnommen (Sperrzeit 1,5 s je Kachel). Kacheln mit Foto/Symbol, Farbe nach Status, Haken-Punkt = frisch geprüft, „leer“-Pille, MHD-Badge („morgen“, „heute“, „abgelaufen“). Gruppenfilter, „N fehlen“, Sperre (Tippen sperrt, Lang-Tipp entsperrt; ab 520 px ausgeblendet). Lang-Tipp (0,6 s) öffnet das Menü: Bestand setzen (wirkt direkt), Sollmenge, Läden, Haltbarkeit, „Weitere Einstellungen“ (Schwellwert, Stück je Packung, Gruppe, Name/Symbol/Foto, Zusammenführen; Gruppe und Symbol: auswählen oder neu anlegen), Pausieren, Archivieren. Rückgängig-Leiste (5 s, Countdown-Ring); der Verlauf „Zuletzt“ öffnet sich über einen Knopf. Lang-Tipp auf die Überschrift: Artikel per Barcode anlegen. Die gestrichelte Plus-Kachel am Ende des Rasters legt einen Dauerartikel von Hand an.
 - **Einkaufen:** Kopfmenü: Artikel anlegen, Artikel scannen, Zählmodus, alle Artikel. Laden-Filter mit Anzahl fehlender Artikel je Laden (nur wenn welche fehlen; Auswahl bleibt gespeichert, Hinweis auf ausgeblendete Artikel). Scan-Knopf (▦) im Kopf: Barcode scannen hakt einen fehlenden Artikel direkt ab; liegt er schon im Korb oder steht nicht auf der Liste, kommt ein Hinweis (mit „Trotzdem kaufen“). „Fehlt“ und „Im Korb“ (durchgestrichen, mit „Bestand jetzt a / b“). Haken = gekauft (Bestand = Soll), Lang-Tipp auf den Haken = abweichende Kaufmenge. Bei verderblichen Artikeln folgt die MHD-Abfrage (Tage oder Datum, überspringbar). „Einkauf beenden“ leert den Korb.
 - **Mehrfachpackungen:** „Stück je Packung“ (z. B. 3 Konserven, ein Barcode). Der Bestand zählt Einzelstücke (Tippen = 1 Dose). Der Haken beim Einkaufen bucht genau eine Packung dazu (Bestand +3); mehr Packungen über Lang-Tipp auf den Haken. „Fehlt“ gilt weiter bei Bestand ≤ Schwellwert. Aus Open Food Facts („3 x 150 g“) wird der Wert vorgeschlagen.
 - **Zusammenführen:** gleichwertige Artikel (z. B. Passierte Tomaten Lidl/Aldi) im Lang-Tipp-Menü in einen anderen Artikel überführen: Bestand addiert, Läden und Barcodes vereint (ein Artikel kann mehrere EANs haben), Quelle wird archiviert. Über den Verlauf rückgängig zu machen (Bestand, Läden, Barcodes, Quelle wieder aktiv).
@@ -40,11 +40,11 @@ geraet: Handy          # optional
 
 ## Artikel scannen
 
-Über die Home Assistant Companion App (nativer Scanner). Produktdaten kommen von [Open Food Facts](https://world.openfoodfacts.org) (kostenlos, vom HA-Server abgefragt); ohne Treffer oder Verbindung legst du den Artikel von Hand an, die EAN bleibt gespeichert. Ohne Companion App: Kamera nur, wenn der Browser `BarcodeDetector` kann und die Seite über HTTPS läuft; sonst manuelle EAN-Eingabe.
+Über die Home Assistant Companion App (nativer Scanner). Produktdaten kommen von [Open Food Facts](https://world.openfoodfacts.org) (kostenlos, vom HA-Server abgefragt); **Datenschutz:** Dabei wird der gescannte Barcode (EAN) an Open Food Facts übertragen, sonst nichts. Ohne Treffer oder Verbindung legst du den Artikel von Hand an, oder ordnest den Barcode einem vorhandenen Artikel zu (ein Artikel kann mehrere Barcodes haben), die EAN bleibt gespeichert. Ohne Companion App: Kamera nur, wenn der Browser `BarcodeDetector` kann und die Seite über HTTPS läuft; sonst manuelle EAN-Eingabe.
 
 ## Actions
 
-`nachschub.consume`, `restock`, `set_stock`, `check_stock`, `merge_items`, `undo`, `get_stock`, `add_item`, `update_item`, `finish_shopping`. Nichts wird gelöscht, nur pausiert oder archiviert.
+`nachschub.consume`, `restock`, `set_stock`, `check_stock`, `merge_items`, `add_ean`, `undo`, `get_stock`, `add_item`, `update_item`, `finish_shopping`. Nichts wird gelöscht, nur pausiert oder archiviert.
 
 ## Entitäten
 

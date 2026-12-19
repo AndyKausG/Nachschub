@@ -90,6 +90,11 @@ export class NachschubApi {
     return res.item;
   }
 
+  async addEan(id: string, ean: string): Promise<Item> {
+    const res = await this.callResponse<{ item: Item }>("add_ean", { item_id: id, ean });
+    return res.item;
+  }
+
   async mergeItem(sourceId: string, targetId: string): Promise<Item> {
     const res = await this.callResponse<{ item: Item }>("merge_items", {
       source_id: sourceId,

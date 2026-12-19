@@ -140,4 +140,25 @@ describe("nachschub-scan-flow", () => {
     await vi.waitFor(() => expect(seen).toEqual(["i1"]));
     expect(closed).toBe(true);
   });
+
+  it("unknown barcode can be assigned to an existing item (buy mode reports it)", async () => {
+    vi.mocked(scanBarcode).mockResolvedValue({ status: "ok", code: "4012345678901" });
+    const api: any = { ...mkApi({ known_item_id: null, product: null, lookup_failed: false }), addEan: vi.fn().mockResolvedValue({}) };
+    const seen: string[] = [];
+    const el: any = document.createElement("nachschub-scan-flow");
+    Object.assign(el, { api, items: [item({ id: "i1", name: "Sahne" }), item({ id: "i2", name: "Milch" })], lang: "de", mode: "buy" });
+    el.addEventListener("item-scanned", (e: any) => seen.push(e.detail));
+    document.body.appendChild(el);
+    await vi.waitFor(() => expect(q(el, "[data-assign]")).toBeTruthy());
+    q(el, "[data-assign]").click();
+    await el.updateComplete;
+    const f = q(el, "[data-assign-filter]") as HTMLInputElement;
+    f.value = "sah";
+    f.dispatchEvent(new Event("input"));
+    await el.updateComplete;
+    expect(el.shadowRoot.querySelectorAll("[data-assign-to]")).toHaveLength(1);
+    q(el, '[data-assign-to="i1"]').click();
+    await vi.waitFor(() => expect(api.addEan).toHaveBeenCalledWith("i1", "4012345678901"));
+    expect(seen).toEqual(["i1"]);
+  });
 });

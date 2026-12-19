@@ -108,10 +108,12 @@ export class NachschubEinkaufenCard extends NachschubBase {
     const lang = this.lang;
     const name = item.name;
     if (item.status !== "aktiv") return this._say(t("toast_inactive", lang, { name }));
-    if (this._snap?.basket.includes(id)) return this._say(t("toast_in_basket", lang, { name }));
-    if (!this._snap?.missing.includes(id)) return this._say(t("toast_not_missing", lang, { name }), id);
+    const home = t("toast_home", lang, { a: item.bestand, b: item.soll });
+    if (this._snap?.basket.includes(id)) return this._say(`${t("toast_in_basket", lang, { name })} · ${home}`);
+    if (!this._snap?.missing.includes(id)) return this._say(`${t("toast_not_missing", lang, { name })} · ${home}`, id);
     await this._bought(item);
-    this._say(t("toast_bought", lang, { name }));
+    const now = this._byId(id) ?? item;
+    this._say(`${t("toast_bought", lang, { name })} · ${t("toast_home", lang, { a: now.bestand, b: now.soll })}`);
   }
 
   private async _uncheck(item: Item) {

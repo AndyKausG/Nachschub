@@ -204,6 +204,7 @@ describe("nachschub-einkaufen-card", () => {
       const { el, hass } = await scanned([item({ id: "a", name: "Käse", bestand: 0 })], {}, "a");
       expect(hass.callService).toHaveBeenCalledWith("nachschub", "restock", { item_id: "a" });
       await vi.waitFor(() => expect(q(el, "[data-toast]").textContent).toContain("Käse gekauft"));
+      expect(q(el, "[data-toast]").textContent).toContain("Zuhause");
     });
 
     it("item already in the basket only reports", async () => {

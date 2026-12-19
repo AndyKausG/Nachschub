@@ -307,6 +307,20 @@
           "description": "ID of the item that stays."
         }
       }
+    },
+    "add_ean": {
+      "name": "Assign barcode",
+      "description": "Assigns another barcode to an item.",
+      "fields": {
+        "item_id": {
+          "name": "Item",
+          "description": "ID of the item."
+        },
+        "ean": {
+          "name": "EAN",
+          "description": "Barcode (EAN)."
+        }
+      }
     }
   }
 }

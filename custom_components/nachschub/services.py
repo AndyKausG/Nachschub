@@ -19,6 +19,7 @@ ALL_ACTIONS = (
     "add_item",
     "update_item",
     "merge_items",
+    "add_ean",
     "finish_shopping",
     "get_stock",
 )
@@ -64,6 +65,7 @@ _MERGE_SCHEMA = vol.Schema(
         vol.Optional("quelle"): str,
     }
 )
+_EAN_SCHEMA = vol.Schema({vol.Required("item_id"): str, vol.Required("ean"): str})
 _UPDATE_SCHEMA = vol.Schema(
     {
         vol.Required("item_id"): str,
@@ -124,6 +126,12 @@ def async_setup_services(hass: HomeAssistant) -> None:
         )
         return {"item": item.to_dict()}
 
+    async def add_ean(call: ServiceCall) -> ServiceResponse:
+        item = await hass.data[DOMAIN].async_add_ean(
+            call.data["item_id"], call.data["ean"]
+        )
+        return {"item": item.to_dict()}
+
     async def finish_shopping(call: ServiceCall) -> None:
         await hass.data[DOMAIN].async_finish_shopping()
 
@@ -150,6 +158,13 @@ def async_setup_services(hass: HomeAssistant) -> None:
         "merge_items",
         merge_items,
         schema=_MERGE_SCHEMA,
+        supports_response=optional,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        "add_ean",
+        add_ean,
+        schema=_EAN_SCHEMA,
         supports_response=optional,
     )
     hass.services.async_register(

@@ -307,6 +307,20 @@
           "description": "ID des Artikels, der bleibt."
         }
       }
+    },
+    "add_ean": {
+      "name": "Barcode zuordnen",
+      "description": "Ordnet einem Artikel einen weiteren Barcode zu.",
+      "fields": {
+        "item_id": {
+          "name": "Artikel",
+          "description": "ID des Artikels."
+        },
+        "ean": {
+          "name": "EAN",
+          "description": "Barcode (EAN)."
+        }
+      }
     }
   }
 }

@@ -185,3 +185,13 @@ merge_items:
       required: true
       selector:
         text:
+add_ean:
+  fields:
+    item_id:
+      required: true
+      selector:
+        text:
+    ean:
+      required: true
+      selector:
+        text:

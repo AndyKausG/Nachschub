@@ -17,7 +17,7 @@ const LOGO = html`<svg class="logo" width="40" height="40" viewBox="0 0 128 128"
 
 export function navigate(path: string) {
   history.pushState(null, "", path);
-  window.dispatchEvent(new CustomEvent("location-changed"));
+  window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
 }
 
 export class NachschubVorratCard extends NachschubBase {
@@ -30,6 +30,7 @@ export class NachschubVorratCard extends NachschubBase {
     _menuItem: { state: true },
     _scanning: { state: true },
     _hist: { state: true },
+    _adding: { state: true },
     _locked: { state: true },
   };
 
@@ -41,6 +42,7 @@ export class NachschubVorratCard extends NachschubBase {
   declare protected _menuItem?: Item;
   declare protected _scanning: boolean;
   declare protected _hist: boolean;
+  declare protected _adding: boolean;
   declare protected _locked: boolean;
   private _pending?: { itemId: string; lastId?: string };
   private _barTimer?: ReturnType<typeof setTimeout>;
@@ -53,6 +55,7 @@ export class NachschubVorratCard extends NachschubBase {
     this._pulse = new Set();
     this._scanning = false;
     this._hist = false;
+    this._adding = false;
     this._locked = false;
   }
 
@@ -153,10 +156,10 @@ export class NachschubVorratCard extends NachschubBase {
     const items = snap ? visible(snap.items) : [];
     const shown = this._group ? items.filter((i) => i.gruppe === this._group) : items;
     const cols = this._config.spalten;
-    this._rows = Math.max(1, Math.ceil(shown.length / (cols ?? 6)));
+    this._rows = Math.max(1, Math.ceil((shown.length + 1) / (cols ?? 6)));
     const missing = snap ? snap.missing.length : 0;
     const history = (snap?.recent ?? []).slice(0, 5);
-    const path = this._config.einkaufen_pfad;
+    const path = this._config.einkaufen_pfad ?? this._config.navigation_path;
     return html`<div class="root">
       <div class="head">
         ${LOGO}
@@ -191,6 +194,8 @@ export class NachschubVorratCard extends NachschubBase {
             @tile-tap=${() => this._tap(i)}
             @tile-long=${() => this._long(i)}></nachschub-tile>`,
         )}
+        ${snap ? html`<button class="addtile" data-add-tile aria-label=${t("add_item", lang)}
+          @click=${() => (this._adding = true)}>+</button>` : nothing}
       </div>
       <div class="foot">
         <div class="left">
@@ -218,6 +223,11 @@ export class NachschubVorratCard extends NachschubBase {
                     ? html`<span class="nobtn"></span>`
                     : html`<button @click=${() => this._undo(e.id)}>${t("undo", lang)}</button>`}</li>`,
               )}</ul></div></nachschub-sheet>`
+        : nothing}
+      ${this._adding
+        ? html`<div class="scan-overlay"><div class="add-wrap"><nachschub-artikel-form .api=${this.api} .lang=${lang}
+            .groups=${groups(items)} .shops=${snap?.shops ?? []}
+            @close=${() => (this._adding = false)}></nachschub-artikel-form></div></div>`
         : nothing}
       ${this._scanning
         ? html`<div class="scan-overlay"><nachschub-scan-flow .api=${this.api} .lang=${lang}
@@ -325,6 +335,27 @@ export class NachschubVorratCard extends NachschubBase {
         grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
         grid-template-rows: repeat(var(--rows), minmax(${css`${MIN_TILE_PX}px`}, 1fr));
         overflow: auto;
+      }
+      .addtile {
+        align-self: start;
+        aspect-ratio: 4 / 5;
+        max-height: 100%;
+        border: 2px dashed #c9d1cc;
+        border-radius: 16px;
+        background: transparent;
+        color: #3f4a45;
+        font-size: 44px;
+        font-weight: 300;
+        cursor: pointer;
+      }
+      .add-wrap {
+        width: min(92vw, 460px);
+        max-height: 92vh;
+        overflow: auto;
+        background: var(--n-bg);
+        border-radius: 16px;
+        padding: 12px;
+        box-sizing: border-box;
       }
       .grid nachschub-tile {
         align-self: start;

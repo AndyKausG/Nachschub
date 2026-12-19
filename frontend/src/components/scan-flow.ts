@@ -7,7 +7,7 @@ import { baseStyles } from "../styles";
 import type { Item } from "../types";
 import "./artikel-form";
 
-type Step = "scanning" | "manual" | "lookup" | "known" | "form";
+type Step = "scanning" | "manual" | "lookup" | "known" | "form" | "assign";
 
 /** Scan (or type) an EAN, then add the item or point to the existing one. */
 export class NachschubScanFlow extends LitElement {
@@ -22,6 +22,7 @@ export class NachschubScanFlow extends LitElement {
     _ean: { state: true },
     _lookup: { state: true },
     _err: { state: true },
+    _filter: { state: true },
   };
   declare api: any;
   declare items: Item[];
@@ -33,6 +34,7 @@ export class NachschubScanFlow extends LitElement {
   declare _ean: string;
   declare _lookup?: BarcodeLookup;
   declare _err: string;
+  declare _filter: string;
 
   constructor() {
     super();
@@ -41,6 +43,7 @@ export class NachschubScanFlow extends LitElement {
     this._step = "scanning";
     this._ean = "";
     this._err = "";
+    this._filter = "";
     this.openable = false;
     this.mode = "add";
   }
@@ -119,6 +122,31 @@ export class NachschubScanFlow extends LitElement {
     }
   }
 
+  private async _assignTo(id: string) {
+    try {
+      await this.api.addEan(id, this._ean);
+      if (this.mode === "buy") {
+        this.dispatchEvent(new CustomEvent("item-scanned", { detail: id, bubbles: true, composed: true }));
+      }
+      this._close();
+    } catch (e) {
+      this._err = e instanceof Error ? e.message : String(e);
+    }
+  }
+
+  private _assign() {
+    const lang = this.lang;
+    const f = this._filter.trim().toLowerCase();
+    const cands = this.items.filter((i) => i.status !== "archiviert" && i.name.toLowerCase().includes(f));
+    return html`<div class="manual"><div>${t("assign_title", lang, { ean: this._ean })}</div>
+      <input data-assign-filter .value=${this._filter} placeholder=${t("merge_filter", lang)}
+        @input=${(e: Event) => (this._filter = (e.target as HTMLInputElement).value)} />
+      <div class="cands">${cands.map((i) => html`<button data-assign-to=${i.id} @click=${() => this._assignTo(i.id)}>${i.symbol} ${i.name}</button>`)}</div>
+      <div class="err">${this._err}</div>
+      <div class="buttons"><button data-back @click=${() => (this._step = "form")}>${t("cancel", lang)}</button></div>
+    </div>`;
+  }
+
   private _known() {
     const lang = this.lang;
     const id = this._lookup!.known_item_id!;
@@ -160,13 +188,16 @@ export class NachschubScanFlow extends LitElement {
         ? this._manual()
         : this._step === "known"
           ? this._known()
+          : this._step === "assign"
+            ? this._assign()
           : this._step === "form"
-            ? html`<nachschub-artikel-form .api=${this.api} .lang=${lang}
+            ? html`<div class="formwrap"><button class="link" data-assign @click=${() => { this._filter = ""; this._step = "assign"; }}>${t("assign_ean", lang)}</button>
+              <nachschub-artikel-form .api=${this.api} .lang=${lang}
                 .prefill=${{ name: this._name(), ean: this._ean, packung: this._lookup?.product?.menge ?? null, gebinde: this._lookup?.product?.gebinde ?? 1, kategorie: this._lookup?.product?.kategorie ?? null }}
                 .shops=${this.shops}
                 .hint=${this._hint()}
                 .groups=${[...new Set(this.items.map((i) => i.gruppe).filter(Boolean))]}
-                @close=${() => this._close()}></nachschub-artikel-form>`
+                @close=${() => this._close()}></nachschub-artikel-form></div>`
             : html`<div class="wait">${t("looking_up", lang)}</div>`}
     </div>`;
   }
@@ -186,6 +217,26 @@ export class NachschubScanFlow extends LitElement {
         padding: 16px;
         display: grid;
         gap: 10px;
+      }
+      .formwrap {
+        display: grid;
+        gap: 10px;
+      }
+      .link {
+        border: 0;
+        background: none;
+        color: var(--n-dark);
+        font-weight: 700;
+        text-align: left;
+        padding: 4px 0;
+        cursor: pointer;
+      }
+      .cands {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        max-height: 240px;
+        overflow: auto;
       }
       .wait {
         padding: 16px;

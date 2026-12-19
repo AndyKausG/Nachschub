@@ -325,6 +325,27 @@ class NachschubData:
         await self._commit()
         return undo
 
+    async def async_add_ean(self, item_id: str, ean: str) -> Item:
+        """Assign one more barcode to an item (brands/packs change)."""
+        async with self._lock:
+            item = self._items.get(item_id)
+            if item is None:
+                raise _error("item_not_found")
+            ean = ean.strip()
+            if not is_valid_ean(ean):
+                raise _error("invalid_ean")
+            if ean in item.all_eans():
+                return item
+            changed = Item.from_dict(item.to_dict())
+            if not changed.ean:
+                changed.ean = ean
+            else:
+                changed.weitere_eans = [*changed.weitere_eans, ean]
+            self._validate(changed)
+            self._items[item_id] = changed
+            await self._commit()
+            return changed
+
     async def async_merge_items(
         self, source_id: str, target_id: str, quelle: str
     ) -> Item:

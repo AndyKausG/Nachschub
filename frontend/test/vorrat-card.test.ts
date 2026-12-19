@@ -200,6 +200,14 @@ describe("nachschub-vorrat-card", () => {
     expect(hass.callService).toHaveBeenCalledWith("nachschub", "undo", { log_id: "M1" });
   });
 
+  it("plus tile opens the new-item form", async () => {
+    const { el, hass } = await mount("nachschub-vorrat-card");
+    await push(el, hass, snap([item()]));
+    q(el, "[data-add-tile]").click();
+    await el.updateComplete;
+    expect(q(el, "nachschub-artikel-form")).toBeTruthy();
+  });
+
   it("disconnect blocks taps and shows a banner; reconnect resubscribes", async () => {
     const { el, hass } = await mount("nachschub-vorrat-card");
     await push(el, hass, snap([item()]));

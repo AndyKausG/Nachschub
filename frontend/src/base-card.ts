@@ -7,6 +7,7 @@ export interface CardConfig {
   geraet?: string;
   spalten?: number;
   einkaufen_pfad?: string;
+  navigation_path?: string;
 }
 
 /** Shared subscription, connection state and error handling for both cards. */

@@ -221,3 +221,19 @@ async def test_merge_rejects_same_and_archived(hass, data):  # noqa: F811
     with pytest.raises(ServiceValidationError) as err:
         await data.async_merge_items(b["id"], a["id"], "x")
     assert err.value.translation_key == "item_not_active"
+
+
+async def test_add_ean_assigns_and_finds(hass, data):  # noqa: F811
+    a = await add(hass, name="Sahne")
+    b = await add(hass, name="Milch 3", ean="4006381333931")
+    await data.async_add_ean(a["id"], "4012345678901")
+    assert data.get(a["id"]).ean == "4012345678901"
+    assert data.known_item_for_ean("4012345678901").id == a["id"]
+    with pytest.raises(ServiceValidationError) as err:
+        await data.async_add_ean(a["id"], "4006381333931")  # belongs to b
+    assert err.value.translation_key == "duplicate_ean"
+    with pytest.raises(ServiceValidationError) as err:
+        await data.async_add_ean(a["id"], "123")
+    assert err.value.translation_key == "invalid_ean"
+    assert data.get(a["id"]).weitere_eans == []  # failed attempts leave no trace
+    assert b
