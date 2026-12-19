@@ -1,0 +1,43 @@
+consume:
+  fields:
+    item_id:
+      required: true
+      selector:
+        text:
+    menge:
+      selector:
+        number:
+          min: 1
+          mode: box
+    quelle:
+      selector:
+        text:
+restock:
+  fields:
+    item_id:
+      required: true
+      selector:
+        text:
+    menge:
+      selector:
+        number:
+          min: 0
+          mode: box
+    quelle:
+      selector:
+        text:
+set_stock:
+  fields:
+    item_id:
+      required: true
+      selector:
+        text:
+    menge:
+      required: true
+      selector:
+        number:
+          min: 0
+          mode: box
+    quelle:
+      selector:
+        text:

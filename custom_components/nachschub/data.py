@@ -3,12 +3,21 @@
 from __future__ import annotations
 
 import asyncio
+import uuid
+from typing import Literal
 
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.storage import Store
+from homeassistant.util import dt as dt_util
 
-from .const import STORAGE_CATALOG, STORAGE_LOG
+from .const import DOMAIN, SIGNAL_UPDATED, STORAGE_CATALOG, STORAGE_LOG
 from .models import Item, LogEntry
+
+
+def _error(key: str) -> ServiceValidationError:
+    return ServiceValidationError(translation_domain=DOMAIN, translation_key=key)
 
 
 class NachschubData:
@@ -75,3 +84,60 @@ class NachschubData:
             for i in self.items
             if i.id in bought and i.status == "aktiv" and i.bestand > i.schwelle
         ]
+
+    def _active_item(self, item_id: str) -> Item:
+        item = self._items.get(item_id)
+        if item is None:
+            raise _error("item_not_found")
+        if item.status != "aktiv":
+            raise _error("item_not_active")
+        return item
+
+    def _write_log(
+        self, item_id: str, art: str, vorher: int, nachher: int, quelle: str
+    ) -> LogEntry:
+        entry = LogEntry(
+            id=uuid.uuid4().hex,
+            zeit=dt_util.utcnow().isoformat(),
+            item_id=item_id,
+            art=art,
+            vorher=vorher,
+            nachher=nachher,
+            quelle=quelle,
+        )
+        self._log.append(entry)
+        return entry
+
+    async def _commit(self) -> None:
+        await self._async_save()
+        async_dispatcher_send(self.hass, SIGNAL_UPDATED)
+
+    async def async_apply(
+        self,
+        item_id: str,
+        art: Literal["consume", "restock", "set_stock"],
+        menge: int | None,
+        quelle: str,
+    ) -> LogEntry:
+        """Change stock of an active item and log it."""
+        async with self._lock:
+            item = self._active_item(item_id)
+            vorher = item.bestand
+            if art == "consume":
+                menge = 1 if menge is None else menge
+                if menge < 1:
+                    raise _error("invalid_amount")
+                nachher = max(0, vorher - menge)
+            elif art == "restock":
+                menge = item.soll if menge is None else menge
+                if menge < 0:
+                    raise _error("invalid_amount")
+                nachher = menge
+            else:
+                if menge is None or menge < 0:
+                    raise _error("invalid_amount")
+                nachher = menge
+            item.bestand = nachher
+            entry = self._write_log(item_id, art, vorher, nachher, quelle)
+            await self._commit()
+            return entry
