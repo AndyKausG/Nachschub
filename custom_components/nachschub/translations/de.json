@@ -1,0 +1,213 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Nachschub",
+        "description": "Nachschub einrichten? Es sind keine Angaben nötig."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Nachschub ist bereits eingerichtet."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "missing_count": {
+        "name": "Fehlende Artikel"
+      }
+    }
+  },
+  "exceptions": {
+    "item_not_found": {
+      "message": "Artikel nicht gefunden."
+    },
+    "item_not_active": {
+      "message": "Der Artikel ist pausiert oder archiviert."
+    },
+    "invalid_amount": {
+      "message": "Ungültige Menge."
+    },
+    "log_not_found": {
+      "message": "Aktion im Verlauf nicht gefunden."
+    },
+    "already_undone": {
+      "message": "Diese Aktion wurde bereits zurückgenommen."
+    },
+    "nothing_to_undo": {
+      "message": "Es gibt nichts zum Zurücknehmen."
+    },
+    "invalid_name": {
+      "message": "Der Name darf nicht leer sein."
+    },
+    "duplicate_name": {
+      "message": "Ein Artikel mit diesem Namen existiert bereits."
+    },
+    "invalid_soll": {
+      "message": "Die Sollmenge muss mindestens 1 sein."
+    },
+    "invalid_schwelle": {
+      "message": "Der Schwellwert darf nicht negativ sein."
+    },
+    "invalid_ean": {
+      "message": "Ungültige EAN (8, 12, 13 oder 14 Ziffern)."
+    },
+    "duplicate_ean": {
+      "message": "Ein Artikel mit dieser EAN existiert bereits."
+    },
+    "lookup_failed": {
+      "message": "Produktabfrage fehlgeschlagen."
+    }
+  },
+  "services": {
+    "consume": {
+      "name": "Entnehmen",
+      "description": "Bestand verringern (Standard 1).",
+      "fields": {
+        "item_id": {
+          "name": "Artikel",
+          "description": "ID des Artikels."
+        },
+        "menge": {
+          "name": "Menge",
+          "description": "Menge."
+        },
+        "quelle": {
+          "name": "Quelle",
+          "description": "Gerät oder Benutzer (Standard: auslösender Benutzer)."
+        }
+      }
+    },
+    "restock": {
+      "name": "Aufstocken",
+      "description": "Bestand auf Soll oder abweichende Menge setzen.",
+      "fields": {
+        "item_id": {
+          "name": "Artikel",
+          "description": "ID des Artikels."
+        },
+        "menge": {
+          "name": "Menge",
+          "description": "Menge."
+        },
+        "quelle": {
+          "name": "Quelle",
+          "description": "Gerät oder Benutzer (Standard: auslösender Benutzer)."
+        }
+      }
+    },
+    "set_stock": {
+      "name": "Bestand setzen",
+      "description": "Bestand setzen.",
+      "fields": {
+        "item_id": {
+          "name": "Artikel",
+          "description": "ID des Artikels."
+        },
+        "menge": {
+          "name": "Menge",
+          "description": "Menge."
+        },
+        "quelle": {
+          "name": "Quelle",
+          "description": "Gerät oder Benutzer (Standard: auslösender Benutzer)."
+        }
+      }
+    },
+    "undo": {
+      "name": "Rückgängig",
+      "description": "Eine Aktion zurücknehmen.",
+      "fields": {
+        "log_id": {
+          "name": "Aktion",
+          "description": "ID der Log-Aktion (Standard: letzte)."
+        },
+        "quelle": {
+          "name": "Quelle",
+          "description": "Gerät oder Benutzer (Standard: auslösender Benutzer)."
+        }
+      }
+    },
+    "get_stock": {
+      "name": "Bestand abfragen",
+      "description": "Bestand und Fehlliste zurückgeben.",
+      "fields": {}
+    },
+    "add_item": {
+      "name": "Artikel anlegen",
+      "description": "Neuen Artikel anlegen.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "Name des Artikels."
+        },
+        "symbol": {
+          "name": "Symbol",
+          "description": "Emoji oder mdi:-Icon."
+        },
+        "gruppe": {
+          "name": "Gruppe",
+          "description": "Freier Text, optional."
+        },
+        "soll": {
+          "name": "Sollmenge",
+          "description": "Sollmenge (mindestens 1)."
+        },
+        "bestand": {
+          "name": "Bestand",
+          "description": "Anfangsbestand (Standard: Soll)."
+        },
+        "schwelle": {
+          "name": "Schwellwert",
+          "description": "Nachkaufen ab diesem Bestand."
+        },
+        "ean": {
+          "name": "EAN",
+          "description": "Barcode, optional."
+        }
+      }
+    },
+    "update_item": {
+      "name": "Artikel ändern",
+      "description": "Artikel ändern, auch Status.",
+      "fields": {
+        "item_id": {
+          "name": "Artikel",
+          "description": "ID des Artikels."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Name des Artikels."
+        },
+        "symbol": {
+          "name": "Symbol",
+          "description": "Emoji oder mdi:-Icon."
+        },
+        "gruppe": {
+          "name": "Gruppe",
+          "description": "Freier Text, optional."
+        },
+        "soll": {
+          "name": "Sollmenge",
+          "description": "Sollmenge (mindestens 1)."
+        },
+        "schwelle": {
+          "name": "Schwellwert",
+          "description": "Nachkaufen ab diesem Bestand."
+        },
+        "status": {
+          "name": "Status",
+          "description": "aktiv, pausiert oder archiviert."
+        },
+        "ean": {
+          "name": "EAN",
+          "description": "Barcode, optional."
+        }
+      }
+    },
+    "finish_shopping": {
+      "name": "Einkauf beenden",
+      "description": "„Im Korb“ leeren.",
+      "fields": {}
+    }
+  }
+}
