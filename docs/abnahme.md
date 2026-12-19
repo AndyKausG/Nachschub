@@ -28,6 +28,11 @@ Stand: Entwicklung gegen `homeassistant 2026.2.3` (neueste auf PyPI in der Entwi
 - **Optik** gegen die Mockups per Playwright-Screenshots (Handy 390 px, Tablet) verglichen, nicht auf echtem Gerät.
 - **Fotos** (Kamera/Galerie → verkleinert, ≤300 k Zeichen): Aufnahme nur im Browser-Test mit Fake-Backend belegt.
 - **Open-Food-Facts-Kategorie** (letzter Eintrag von `categories`) nur mit gemockter Antwort getestet.
+- **Eigene Symbole** (35, `frontend/src/symbols.ts`): Optik nur per Screenshot (`docs/symbole-vorschau.png`), nicht auf Tablet/iPhone; Zahnpasta und Küchenrolle zeichnerisch schwach.
+- **Gruppe aus Open Food Facts** (`GROUP_RULES`, Tags `categories_tags`): nur mit gemockten Tags getestet, echte Treffer offen.
+- **Zuletzt gekauft:** Feld `gekauft` neu, wird erst bei „Einkauf beenden“ gesetzt; bis zum nächsten Einkauf ist die Schnellauswahl leer.
+- **Einkaufen auf dem Handy** (Suche, −/+ im Korb, Leerzustand): nur Demo-Screenshots (390 px) und Tests, nicht auf dem iPhone bestätigt.
+- **Veraltete Anzeige auf dem Handy:** Nach HACS-Update HA neu starten und in der Companion App den Frontend-Cache leeren (sonst läuft altes JS).
 - **Scanner-Schließen** (`bar_code/close` nach Treffer): per Test belegt, auf dem iPhone noch zu bestätigen.
 
 ## Mockup-Umfang (Stand jetzt)
@@ -49,6 +54,12 @@ Stand: Entwicklung gegen `homeassistant 2026.2.3` (neueste auf PyPI in der Entwi
 | Bestandsansicht (nur lesen) | Vitest `bestand-card.test.ts` |
 | MHD-Schalter im Formular | Vitest `artikel-form.test.ts` |
 | Gewichtsware (Code mit 2…): Artikelteil, ohne OFF | pytest `test_extended.py`, `test_websocket.py`; Vitest `scan-flow.test.ts` |
+| Eigene SVG-Symbole (35), Auswahl im Picker, Vorbelegung je Standardgruppe | Vitest `symbols.test.ts`, `artikel-form.test.ts`; E2E „Symbol: nachschub:dose wird als SVG gerendert“ |
+| Gruppe aus OFF-Kategorien vorbelegen (Standardgruppen, vorhandene Gruppe hat Vorrang) | pytest `test_barcode.py` (`suggest_group`, Lookup); Vitest `artikel-form.test.ts` |
+| Einkaufsliste: Fortschrittskarte, Gruppen, Leerzustand mit MHD-Hinweis und letztem Einkauf | Vitest `einkaufen-card.test.ts` |
+| Einkaufen: Suche über alle Artikel, „Zuletzt gekauft“ (ohne EAN), Neu anlegen aus der Suche, Rückgängig | pytest `test_catalog_actions.py` (`gekauft`); Vitest `einkaufen-card.test.ts` |
+| Einkaufen: Menge im Korb sofort per −/+ (Packungen bei Mehrfachpackungen), Mengenpille öffnet Fenster | Vitest `einkaufen-card.test.ts` |
+| Vorrat: gesperrt nur Symbole, entsperrt Foto; `spalten` auf schmalen Karten gedeckelt | Vitest `vorrat-card.test.ts`; E2E „Handy: spalten: 6 wird auf 3 Spalten begrenzt“ |
 | Nachbestell-Button, Verlauf, Countdown | Vitest `vorrat-card.test.ts`; E2E `frontend/e2e/run.cjs` |
 
-Nicht enthalten (nicht in den Mockups): tägliche MHD-Push, Siri-Einmalartikel, Laden-Reihenfolge, Vorschläge aus dem Log.
+Nicht enthalten (nicht in den Mockups): tägliche MHD-Push, Siri-Einmalartikel, Laden-Reihenfolge, Vorschläge aus dem Log. Gemerkte Ideen: `docs/ideen.md`.
