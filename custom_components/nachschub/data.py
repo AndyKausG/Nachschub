@@ -141,3 +141,33 @@ class NachschubData:
             entry = self._write_log(item_id, art, vorher, nachher, quelle)
             await self._commit()
             return entry
+
+    async def async_undo(self, log_id: str | None, quelle: str) -> LogEntry:
+        """Revert the difference of one logged action (never below 0)."""
+        async with self._lock:
+            if log_id is None:
+                target = next(
+                    (
+                        e
+                        for e in reversed(self._log)
+                        if e.art != "undo" and not e.rueckgaengig
+                    ),
+                    None,
+                )
+                if target is None:
+                    raise _error("nothing_to_undo")
+            else:
+                target = next((e for e in self._log if e.id == log_id), None)
+                if target is None or target.art == "undo":
+                    raise _error("log_not_found")
+                if target.rueckgaengig:
+                    raise _error("already_undone")
+            item = self._items.get(target.item_id)
+            if item is None:
+                raise _error("item_not_found")
+            vorher = item.bestand
+            item.bestand = max(0, vorher - (target.nachher - target.vorher))
+            target.rueckgaengig = True
+            entry = self._write_log(item.id, "undo", vorher, item.bestand, quelle)
+            await self._commit()
+            return entry

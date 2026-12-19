@@ -41,3 +41,11 @@ set_stock:
     quelle:
       selector:
         text:
+undo:
+  fields:
+    log_id:
+      selector:
+        text:
+    quelle:
+      selector:
+        text:

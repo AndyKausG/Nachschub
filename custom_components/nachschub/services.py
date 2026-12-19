@@ -8,6 +8,7 @@ from homeassistant.core import HomeAssistant, ServiceCall
 from .const import DOMAIN
 
 ACTIONS = ("consume", "restock", "set_stock")
+ALL_ACTIONS = (*ACTIONS, "undo")
 
 _AMOUNT = vol.All(vol.Coerce(int), vol.Range(min=0))
 _SCHEMA = vol.Schema(
@@ -17,6 +18,9 @@ _SCHEMA = vol.Schema(
         vol.Optional("quelle"): str,
     }
 )
+
+
+_UNDO_SCHEMA = vol.Schema({vol.Optional("log_id"): str, vol.Optional("quelle"): str})
 
 
 async def _source(call: ServiceCall) -> str:
@@ -44,7 +48,12 @@ def async_setup_services(hass: HomeAssistant) -> None:
     for art in ACTIONS:
         hass.services.async_register(DOMAIN, art, _make(art), schema=_SCHEMA)
 
+    async def undo(call: ServiceCall) -> None:
+        await hass.data[DOMAIN].async_undo(call.data.get("log_id"), await _source(call))
+
+    hass.services.async_register(DOMAIN, "undo", undo, schema=_UNDO_SCHEMA)
+
 
 def async_unload_services(hass: HomeAssistant) -> None:
-    for art in ACTIONS:
+    for art in ALL_ACTIONS:
         hass.services.async_remove(DOMAIN, art)
