@@ -88,9 +88,9 @@ automation:
             {% for i in ablauf['items'] %}{{ i.name }} ({{ 'abgelaufen' if i.in_tagen < 0 else 'in ' ~ i.in_tagen ~ ' Tagen' }}){{ ', ' if not loop.last }}{% endfor %}
 ```
 
-## Artikel scannen Findet Open Food Facts den Code nicht, fragt die HA-Instanz nacheinander Open Beauty Facts (Drogerie, Gruppe „Drogerie“) und Open Products Facts ab; dabei geht der Barcode (EAN) an diese beiden Dienste. **Scan-Diagnose:** Einkaufen-Karte → ⋯ → „Scan-Diagnose“ zeigt Rohantwort des Scanners (Format, Wert), Länge, Prüfziffer, Präfix, bei Gewichtsware den Artikelteil und die Antwort der Datenbankabfrage; Kopieren-Knopf für Fehlerberichte.
+## Artikel scannen
 
-Über die Home Assistant Companion App (nativer Scanner). Produktdaten kommen von [Open Food Facts](https://world.openfoodfacts.org) (kostenlos, vom HA-Server abgefragt); **Datenschutz:** Dabei wird der gescannte Barcode (EAN) an Open Food Facts übertragen, sonst nichts. Ohne Treffer oder Verbindung legst du den Artikel von Hand an, oder ordnest den Barcode einem vorhandenen Artikel zu (ein Artikel kann mehrere Barcodes haben), die EAN bleibt gespeichert. Ohne Companion App: Kamera nur, wenn der Browser `BarcodeDetector` kann und die Seite über HTTPS läuft; sonst manuelle EAN-Eingabe.
+Über die Home Assistant Companion App (nativer Scanner). Produktdaten kommen von [Open Food Facts](https://world.openfoodfacts.org) (kostenlos, vom HA-Server abgefragt); **Datenschutz:** Dabei wird der gescannte Barcode (EAN) an Open Food Facts übertragen, sonst nichts. Ohne Treffer oder Verbindung legst du den Artikel von Hand an, oder ordnest den Barcode einem vorhandenen Artikel zu (ein Artikel kann mehrere Barcodes haben), die EAN bleibt gespeichert. Ohne Companion App: Kamera nur, wenn der Browser `BarcodeDetector` kann und die Seite über HTTPS läuft; sonst manuelle EAN-Eingabe. Findet Open Food Facts den Code nicht, fragt die HA-Instanz nacheinander Open Beauty Facts (Drogerie, Gruppe „Drogerie“) und Open Products Facts ab; dabei geht der Barcode (EAN) an diese beiden Dienste. **Scan-Diagnose:** Einkaufen-Karte → ⋯ → „Scan-Diagnose“ zeigt Rohantwort des Scanners (Format, Wert), Länge, Prüfziffer, Präfix, bei Gewichtsware den Artikelteil und die Antwort der Datenbankabfrage; Kopieren-Knopf für Fehlerberichte.
 
 ## Actions
 
