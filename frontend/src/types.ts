@@ -1,0 +1,62 @@
+export type Status = "aktiv" | "pausiert" | "archiviert";
+
+export interface Item {
+  id: string;
+  name: string;
+  symbol: string;
+  gruppe: string | null;
+  soll: number;
+  bestand: number;
+  schwelle: number;
+  status: Status;
+  ean: string | null;
+}
+
+export interface LogEntry {
+  id: string;
+  zeit: string;
+  item_id: string;
+  art: string;
+  vorher: number;
+  nachher: number;
+  quelle: string;
+  rueckgaengig: boolean;
+  item_name: string;
+}
+
+export interface Snapshot {
+  items: Item[];
+  missing: string[];
+  basket: string[];
+  basket_log: Record<string, string>;
+  recent: LogEntry[];
+  shopping_finished_at: string | null;
+}
+
+export interface Hass {
+  connected?: boolean;
+  language?: string;
+  callService(
+    domain: string,
+    service: string,
+    data?: Record<string, unknown>,
+  ): Promise<unknown>;
+  callWS<T = unknown>(msg: Record<string, unknown>): Promise<T>;
+  connection: {
+    subscribeMessage<T>(
+      cb: (msg: T) => void,
+      msg: Record<string, unknown>,
+    ): Promise<() => void>;
+  };
+}
+
+export interface ItemFields {
+  name?: string;
+  symbol?: string;
+  gruppe?: string | null;
+  soll?: number;
+  bestand?: number;
+  schwelle?: number;
+  ean?: string | null;
+  status?: Status;
+}
