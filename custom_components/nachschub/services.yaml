@@ -212,3 +212,10 @@ take_from_basket:
       required: true
       selector:
         text:
+get_expiring:
+  fields:
+    tage:
+      selector:
+        number:
+          min: 0
+          mode: box

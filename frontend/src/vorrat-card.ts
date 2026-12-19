@@ -8,6 +8,7 @@ import { tileStyles } from "./components/tile";
 import { groups, visible } from "./format";
 import { t } from "./i18n";
 import { Lockout } from "./lockout";
+import { daysUntil } from "./mhd";
 import { baseStyles } from "./styles";
 import type { Item, LogEntry, Snapshot, Status } from "./types";
 import { uiStyles } from "./ui";
@@ -32,6 +33,7 @@ export class NachschubVorratCard extends NachschubBase {
     _hist: { state: true },
     _adding: { state: true },
     _query: { state: true },
+    _mhdOnly: { state: true },
     _searching: { state: true },
     _locked: { state: true },
   };
@@ -46,6 +48,7 @@ export class NachschubVorratCard extends NachschubBase {
   declare protected _hist: boolean;
   declare protected _adding: boolean;
   declare protected _query: string;
+  declare protected _mhdOnly: boolean;
   declare protected _searching: boolean;
   declare protected _locked: boolean;
   private _pending?: { itemId: string; lastId?: string };
@@ -61,6 +64,7 @@ export class NachschubVorratCard extends NachschubBase {
     this._hist = false;
     this._adding = false;
     this._query = "";
+    this._mhdOnly = false;
     this._searching = false;
     this._locked = false;
   }
@@ -163,8 +167,13 @@ export class NachschubVorratCard extends NachschubBase {
     const q = this._query.trim().toLowerCase();
     const shown = items
       .filter((i) => !this._group || i.gruppe === this._group)
+      .filter((i) => !this._mhdOnly || !!i.mhd)
       .filter((i) => !q || i.name.toLowerCase().includes(q) || (i.gruppe ?? "").toLowerCase().includes(q));
     const cols = this._config.spalten;
+    if (this._mhdOnly) shown.sort((a, b) => (a.mhd ?? "").localeCompare(b.mhd ?? ""));
+    const withMhd = items.filter((i) => i.mhd);
+    const warn = snap?.warn_tage ?? 3;
+    const expiring = withMhd.filter((i) => daysUntil(i.mhd!) <= warn).length;
     this._rows = Math.max(1, Math.ceil((shown.length + 1) / (cols ?? 6)));
     const missing = snap ? snap.missing.length : 0;
     const history = (snap?.recent ?? []).slice(0, 5);
@@ -179,6 +188,10 @@ export class NachschubVorratCard extends NachschubBase {
                 (g) => html`<button class="chip ${this._group === g ? "active" : ""}"
                   @click=${() => (this._group = g)}>${g === "" ? t("all_groups", lang) : g}</button>`,
               )
+            : nothing}
+          ${withMhd.length
+            ? html`<button class="chip mhdchip ${this._mhdOnly ? "active" : ""} ${expiring ? "warn" : ""}" data-mhd-filter
+                @click=${() => (this._mhdOnly = !this._mhdOnly)}>${t("mhd_chip", lang)}${expiring ? ` · ${expiring}` : ""}</button>`
             : nothing}
         </div>
         ${this._searching
@@ -305,6 +318,10 @@ export class NachschubVorratCard extends NachschubBase {
         display: flex;
         gap: 8px;
         flex-wrap: wrap;
+      }
+      .chip.mhdchip.warn:not(.active) {
+        color: var(--n-red);
+        border-color: var(--n-red);
       }
       .searchbtn {
         margin-left: auto;

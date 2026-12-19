@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import re
 import uuid
-from datetime import date
+from datetime import date, timedelta
 from typing import Literal
 
 from homeassistant.core import HomeAssistant
@@ -16,6 +16,7 @@ from homeassistant.util import dt as dt_util
 
 from .barcode import is_valid_ean
 from .const import (
+    DEFAULT_WARN_DAYS,
     DOMAIN,
     MAX_PHOTO_CHARS,
     SIGNAL_UPDATED,
@@ -51,6 +52,7 @@ class NachschubData:
         self._items: dict[str, Item] = {}
         self._log: list[LogEntry] = []
         self.shopping_finished_at: str | None = None
+        self.warn_days: int = DEFAULT_WARN_DAYS
         self._lock = asyncio.Lock()
 
     async def async_load(self) -> None:
@@ -92,6 +94,21 @@ class NachschubData:
         """Newest first; stock checks are not shown."""
         shown = [e for e in self._log if e.art != "check"]
         return list(reversed(shown[-n:]))
+
+    def with_mhd(self) -> list[Item]:
+        """Active items with a best-before date, soonest first."""
+        return sorted(
+            (i for i in self.items if i.status == "aktiv" and i.mhd),
+            key=lambda i: i.mhd or "",
+        )
+
+    def expiring(self, days: int | None = None) -> list[Item]:
+        """Active items whose best-before date is within `days` (or already past)."""
+        limit = (
+            dt_util.now().date()
+            + timedelta(days=self.warn_days if days is None else days)
+        ).isoformat()
+        return [i for i in self.with_mhd() if (i.mhd or "") <= limit]
 
     def basket(self) -> list[Item]:
         """Active items in the basket: bought on the way, not yet at home."""
@@ -430,6 +447,7 @@ class NachschubData:
                 for e in self.recent(5)
             ],
             "shopping_finished_at": self.shopping_finished_at,
+            "warn_tage": self.warn_days,
             "shops": sorted(
                 {s for i in self._items.values() for s in i.laeden},
                 key=str.casefold,

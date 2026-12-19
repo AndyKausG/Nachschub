@@ -42,6 +42,7 @@ export interface Snapshot {
   recent: LogEntry[];
   shopping_finished_at: string | null;
   shops: string[];
+  warn_tage?: number;
 }
 
 export interface Hass {

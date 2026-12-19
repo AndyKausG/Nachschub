@@ -1,0 +1,68 @@
+import { afterEach, describe, expect, it } from "vitest";
+import "../src/mhd-card";
+import { item, mount, snap } from "./helpers";
+
+const q = (el: any, sel: string) => el.shadowRoot.querySelector(sel) as HTMLElement;
+const qa = (el: any, sel: string) => [...el.shadowRoot.querySelectorAll(sel)] as HTMLElement[];
+const iso = (n: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+afterEach(() => (document.body.innerHTML = ""));
+
+const items = [
+  item({ id: "a", name: "Konserve", mhd: iso(300) }),
+  item({ id: "b", name: "Quark", mhd: iso(1) }),
+  item({ id: "c", name: "Joghurt", mhd: iso(-2) }),
+  item({ id: "d", name: "Reis" }),
+  item({ id: "e", name: "Pausiert", mhd: iso(1), status: "pausiert" }),
+];
+
+describe("nachschub-mhd-card", () => {
+  it("lists active items with a date, soonest first, with colored urgency", async () => {
+    const { el, hass } = await mount("nachschub-mhd-card");
+    hass.sub(snap(items, { warn_tage: 3 }));
+    await el.updateComplete;
+    const rows = qa(el, "[data-row]");
+    expect(rows.map((r) => r.getAttribute("data-row"))).toEqual(["c", "b", "a"]);
+    expect(rows[0].classList.contains("red")).toBe(true);
+    expect(rows[0].textContent).toContain("seit 2 Tagen abgelaufen");
+    expect(rows[1].classList.contains("yellow")).toBe(true);
+    expect(rows[1].textContent).toContain("morgen");
+    expect(rows[2].classList.contains("ok")).toBe(true);
+  });
+
+  it("config tage limits the list", async () => {
+    const { el, hass } = await mount("nachschub-mhd-card", { tage: 7 });
+    hass.sub(snap(items));
+    await el.updateComplete;
+    expect(qa(el, "[data-row]").map((r) => r.getAttribute("data-row"))).toEqual(["c", "b"]);
+  });
+
+  it("tap opens the sheet: save a new date, or remove it", async () => {
+    const { el, hass } = await mount("nachschub-mhd-card");
+    hass.sub(snap(items));
+    await el.updateComplete;
+    q(el, '[data-row="b"]').click();
+    await el.updateComplete;
+    const input = q(el, "[data-date]") as HTMLInputElement;
+    input.value = "2027-01-15";
+    input.dispatchEvent(new Event("input"));
+    await el.updateComplete;
+    q(el, "[data-save]").click();
+    expect(hass.callWS).toHaveBeenCalledWith(expect.objectContaining({ service: "update_item", service_data: expect.objectContaining({ item_id: "b", mhd: "2027-01-15" }) }));
+    await el.updateComplete;
+    q(el, '[data-row="a"]').click();
+    await el.updateComplete;
+    q(el, "[data-remove]").click();
+    expect(hass.callWS).toHaveBeenCalledWith(expect.objectContaining({ service: "update_item", service_data: expect.objectContaining({ item_id: "a", mhd: null }) }));
+  });
+
+  it("empty state", async () => {
+    const { el, hass } = await mount("nachschub-mhd-card");
+    hass.sub(snap([item({ id: "d", name: "Reis" })]));
+    await el.updateComplete;
+    expect(q(el, "[data-empty]")).toBeTruthy();
+  });
+});

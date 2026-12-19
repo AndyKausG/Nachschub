@@ -14,6 +14,9 @@
     "sensor": {
       "missing_count": {
         "name": "Fehlende Artikel"
+      },
+      "expiring_count": {
+        "name": "Ablaufende Artikel"
       }
     }
   },
@@ -343,6 +346,29 @@
         "item_id": {
           "name": "Artikel",
           "description": "ID des Artikels."
+        }
+      }
+    },
+    "get_expiring": {
+      "name": "MHD-Warnliste",
+      "description": "Liefert Artikel, deren MHD in den nächsten Tagen abläuft oder schon abgelaufen ist.",
+      "fields": {
+        "tage": {
+          "name": "Tage",
+          "description": "Zeitraum in Tagen (Standard: Warnschwelle aus den Einstellungen)."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Nachschub: Einstellungen",
+        "data": {
+          "warn_days": "Warnschwelle (Tage vor MHD)"
+        },
+        "data_description": {
+          "warn_days": "Artikel mit MHD innerhalb dieser Tage (oder abgelaufen) zählen als ablaufend."
         }
       }
     }

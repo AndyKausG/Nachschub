@@ -8,6 +8,7 @@ export interface CardConfig {
   spalten?: number;
   einkaufen_pfad?: string;
   navigation_path?: string;
+  tage?: number;
 }
 
 /** Shared subscription, connection state and error handling for both cards. */

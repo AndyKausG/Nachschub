@@ -42,6 +42,7 @@ Stand: Entwicklung gegen `homeassistant 2026.2.3` (neueste auf PyPI in der Entwi
 | Verlauf hinter Knopf (Sheet) | Vitest `vorrat-card.test.ts`; E2E |
 | Artikel zusammenführen, mehrere EANs (`merge_items`) | pytest `test_extended.py` (inkl. Undo); Vitest `long-press-menu.test.ts`, `vorrat-card.test.ts` |
 | Laden-Chips mit Anzahl, Scan beim Einkauf (abhaken per Barcode) | Vitest `einkaufen-card.test.ts`, `scan-flow.test.ts`; Scan selbst nur gemockt |
+| MHD-Karte, MHD-Filter, Sensor/Service/Warnschwelle für Benachrichtigung | pytest `test_extended.py`; Vitest `mhd-card.test.ts`, `vorrat-card.test.ts`; Push selbst nicht geprüft (Automation-Beispiel im README) |
 | Sperre, Nachbestell-Button, Verlauf, Countdown | Vitest `vorrat-card.test.ts`; E2E `frontend/e2e/run.cjs` |
 
 Nicht enthalten (nicht in den Mockups): tägliche MHD-Push, Siri-Einmalartikel, Laden-Reihenfolge, Vorschläge aus dem Log.

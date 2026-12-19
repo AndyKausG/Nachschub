@@ -14,6 +14,9 @@
     "sensor": {
       "missing_count": {
         "name": "Missing items"
+      },
+      "expiring_count": {
+        "name": "Expiring items"
       }
     }
   },
@@ -343,6 +346,29 @@
         "item_id": {
           "name": "Item",
           "description": "ID of the item."
+        }
+      }
+    },
+    "get_expiring": {
+      "name": "Best-before warnings",
+      "description": "Returns items whose best-before date is near or already past.",
+      "fields": {
+        "tage": {
+          "name": "Days",
+          "description": "Time window in days (default: threshold from the options)."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Nachschub: options",
+        "data": {
+          "warn_days": "Warning threshold (days before best-before)"
+        },
+        "data_description": {
+          "warn_days": "Items with a best-before date within this many days (or past) count as expiring."
         }
       }
     }

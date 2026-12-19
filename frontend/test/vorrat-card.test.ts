@@ -233,6 +233,20 @@ describe("nachschub-vorrat-card", () => {
     expect(qa(el, "nachschub-tile")).toHaveLength(2);
   });
 
+  it("MHD chip counts expiring items and filters to items with a date, soonest first", async () => {
+    const { el, hass } = await mount("nachschub-vorrat-card");
+    const iso = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+    await push(el, hass, snap([
+      item({ id: "a", name: "Konserve", mhd: iso(300) }),
+      item({ id: "b", name: "Quark", mhd: iso(1) }),
+      item({ id: "c", name: "Reis" }),
+    ], { warn_tage: 3 }));
+    expect(q(el, "[data-mhd-filter]").textContent).toContain("MHD · 1");
+    q(el, "[data-mhd-filter]").click();
+    await el.updateComplete;
+    expect(qa(el, "nachschub-tile").map((t) => t.getAttribute("data-id"))).toEqual(["b", "a"]);
+  });
+
   it("plus tile opens the new-item form", async () => {
     const { el, hass } = await mount("nachschub-vorrat-card");
     await push(el, hass, snap([item()]));

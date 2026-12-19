@@ -38,13 +38,42 @@ geraet: Handy          # optional
 - **Zusammenführen:** gleichwertige Artikel (z. B. Passierte Tomaten Lidl/Aldi) im Lang-Tipp-Menü in einen anderen Artikel überführen: Bestand addiert, Läden und Barcodes vereint (ein Artikel kann mehrere EANs haben), Quelle wird archiviert. Über den Verlauf rückgängig zu machen (Bestand, Läden, Barcodes, Quelle wieder aktiv).
 - **Zählmodus:** Bestand je Artikel mit Stepper korrigieren oder per Haken als „stimmt“ bestätigen; „Alles stimmt“ und „Zählen beenden“. Bestätigte Artikel erscheinen mit Haken-Punkt.
 
+### Haltbarkeit (MHD)
+
+Karte mit allen Artikeln, die ein MHD haben, nach Ablauf sortiert (rot = abgelaufen/heute, gelb = innerhalb der Warnschwelle). Tippen öffnet Datum ändern oder entfernen. In der Vorrat-Karte zeigt der Chip „MHD · N“ die Zahl der ablaufenden Artikel und filtert auf Artikel mit MHD.
+
+```yaml
+type: custom:nachschub-mhd-card
+tage: 14        # optional: nur Artikel, die innerhalb von 14 Tagen ablaufen
+```
+
+**Benachrichtigung:** Nachschub verschickt selbst nichts, sondern liefert die Daten für eine Automatisierung. Die Warnschwelle (Standard 3 Tage) stellst du unter Einstellungen → Geräte & Dienste → Nachschub → Konfigurieren ein. Der Sensor „Ablaufende Artikel“ zählt Artikel innerhalb der Schwelle oder abgelaufen (Attribut `artikel` mit Name, Datum, `in_tagen`); der Service `nachschub.get_expiring` liefert dieselbe Liste (optional `tage`).
+
+```yaml
+automation:
+  - alias: Nachschub MHD-Warnung
+    trigger:
+      - platform: time
+        at: "08:00:00"
+    action:
+      - action: nachschub.get_expiring
+        response_variable: ablauf
+      - condition: template
+        value_template: "{{ ablauf['items'] | length > 0 }}"
+      - action: notify.mobile_app_dein_handy   # eigenen Notify-Dienst eintragen
+        data:
+          title: "MHD läuft ab"
+          message: >
+            {% for i in ablauf['items'] %}{{ i.name }} ({{ 'abgelaufen' if i.in_tagen < 0 else 'in ' ~ i.in_tagen ~ ' Tagen' }}){{ ', ' if not loop.last }}{% endfor %}
+```
+
 ## Artikel scannen
 
 Über die Home Assistant Companion App (nativer Scanner). Produktdaten kommen von [Open Food Facts](https://world.openfoodfacts.org) (kostenlos, vom HA-Server abgefragt); **Datenschutz:** Dabei wird der gescannte Barcode (EAN) an Open Food Facts übertragen, sonst nichts. Ohne Treffer oder Verbindung legst du den Artikel von Hand an, oder ordnest den Barcode einem vorhandenen Artikel zu (ein Artikel kann mehrere Barcodes haben), die EAN bleibt gespeichert. Ohne Companion App: Kamera nur, wenn der Browser `BarcodeDetector` kann und die Seite über HTTPS läuft; sonst manuelle EAN-Eingabe.
 
 ## Actions
 
-`nachschub.consume`, `restock`, `set_stock`, `check_stock`, `merge_items`, `add_ean`, `put_in_basket`, `take_from_basket`, `undo`, `get_stock`, `add_item`, `update_item`, `finish_shopping`. Nichts wird gelöscht, nur pausiert oder archiviert.
+`nachschub.consume`, `restock`, `set_stock`, `check_stock`, `merge_items`, `add_ean`, `get_expiring`, `put_in_basket`, `take_from_basket`, `undo`, `get_stock`, `add_item`, `update_item`, `finish_shopping`. Nichts wird gelöscht, nur pausiert oder archiviert.
 
 ## Entitäten
 

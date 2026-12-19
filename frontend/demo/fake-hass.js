@@ -31,7 +31,7 @@ export function createFake(count = 12) {
       missing: sorted().filter((i) => i.status === "aktiv" && i.bestand <= i.schwelle).map((i) => i.id),
       basket: b.map((i) => i.id),
       recent: [...log].reverse().slice(0, 5).map((e) => ({ ...e, item_name: names[e.item_id] })),
-      shopping_finished_at: finished,
+      shopping_finished_at: finished, warn_tage: 3,
       shops: [...new Set(items.flatMap((i) => i.laeden))].sort(),
     };
   };

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import date
+
 import voluptuous as vol
 from homeassistant.core import (
     HomeAssistant,
@@ -9,6 +11,7 @@ from homeassistant.core import (
     ServiceResponse,
     SupportsResponse,
 )
+from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
 
@@ -20,6 +23,7 @@ ALL_ACTIONS = (
     "update_item",
     "merge_items",
     "add_ean",
+    "get_expiring",
     "put_in_basket",
     "take_from_basket",
     "finish_shopping",
@@ -75,6 +79,9 @@ _BASKET_SCHEMA = vol.Schema(
 )
 _ITEM_ONLY_SCHEMA = vol.Schema({vol.Required("item_id"): str})
 _FINISH_SCHEMA = vol.Schema({vol.Optional("quelle"): str})
+_EXPIRING_SCHEMA = vol.Schema(
+    {vol.Optional("tage"): vol.All(vol.Coerce(int), vol.Range(min=0))}
+)
 _EAN_SCHEMA = vol.Schema({vol.Required("item_id"): str, vol.Required("ean"): str})
 _UPDATE_SCHEMA = vol.Schema(
     {
@@ -142,6 +149,21 @@ def async_setup_services(hass: HomeAssistant) -> None:
         )
         return {"item": item.to_dict()}
 
+    async def get_expiring(call: ServiceCall) -> ServiceResponse:
+        data = hass.data[DOMAIN]
+        today = dt_util.now().date()
+        return {
+            "items": [
+                {
+                    "id": i.id,
+                    "name": i.name,
+                    "mhd": i.mhd,
+                    "in_tagen": (date.fromisoformat(i.mhd) - today).days,
+                }
+                for i in data.expiring(call.data.get("tage"))
+            ]
+        }
+
     async def put_in_basket(call: ServiceCall) -> None:
         await hass.data[DOMAIN].async_put_in_basket(
             call.data["item_id"], call.data.get("menge")
@@ -184,6 +206,13 @@ def async_setup_services(hass: HomeAssistant) -> None:
         add_ean,
         schema=_EAN_SCHEMA,
         supports_response=optional,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        "get_expiring",
+        get_expiring,
+        schema=_EXPIRING_SCHEMA,
+        supports_response=SupportsResponse.ONLY,
     )
     hass.services.async_register(
         DOMAIN, "put_in_basket", put_in_basket, schema=_BASKET_SCHEMA

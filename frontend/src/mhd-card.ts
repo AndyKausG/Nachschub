@@ -1,0 +1,185 @@
+import { css, html, nothing } from "lit";
+import { NachschubBase } from "./base-card";
+import { t } from "./i18n";
+import { addDays, daysUntil, isoDate, parseIso, shortDate } from "./mhd";
+import { baseStyles } from "./styles";
+import type { Item } from "./types";
+import { thumb, uiStyles } from "./ui";
+import "./ui";
+
+/** All items with a best-before date, soonest first. Tap a row to change or remove the date. */
+export class NachschubMhdCard extends NachschubBase {
+  static properties = {
+    ...NachschubBase.properties,
+    _edit: { state: true },
+    _date: { state: true },
+  };
+  declare protected _edit?: Item;
+  declare protected _date: string;
+
+  constructor() {
+    super();
+    this._date = "";
+  }
+
+  private _open(item: Item) {
+    this._edit = item;
+    this._date = item.mhd ?? isoDate(addDays(new Date(), 7));
+  }
+
+  private async _save(mhd: string | null) {
+    const it = this._edit;
+    if (!it) return;
+    this._edit = undefined;
+    await this.run(() => this.api!.updateItem(it.id, { mhd }));
+  }
+
+  private _rows(): Item[] {
+    const limit = this._config.tage;
+    return (this._snap?.items ?? [])
+      .filter((i) => i.status === "aktiv" && i.mhd)
+      .filter((i) => limit === undefined || daysUntil(i.mhd!) <= limit)
+      .sort((a, b) => a.mhd!.localeCompare(b.mhd!));
+  }
+
+  private _level(days: number): "red" | "yellow" | "ok" {
+    const warn = this._snap?.warn_tage ?? 3;
+    return days <= 0 ? "red" : days <= warn ? "yellow" : "ok";
+  }
+
+  private _when(days: number): string {
+    const lang = this.lang;
+    if (days < 0) return t("mhd_expired_days", lang, { n: -days });
+    if (days === 0) return t("today", lang);
+    if (days === 1) return t("tomorrow", lang);
+    return t("mhd_in_days", lang, { n: days });
+  }
+
+  render() {
+    const lang = this.lang;
+    const rows = this._rows();
+    return html`<div class="root">
+      <h1>${t("mhd_title", lang)}</h1>
+      ${!this._connected ? html`<div class="banner">${t("disconnected", lang)}</div>` : nothing}
+      ${this._error ? html`<div class="error">${t("action_failed", lang)}: ${this._error}</div>` : nothing}
+      <div class="list">
+        ${rows.length === 0 && this._snap ? html`<div class="empty" data-empty>${t("mhd_empty", lang)}</div>` : nothing}
+        ${rows.map((i) => {
+          const d = daysUntil(i.mhd!);
+          return html`<button class="row ${this._level(d)}" data-row=${i.id} @click=${() => this._open(i)}>
+            ${thumb(i, this.photoOf(i), 44)}
+            <span class="txt"><span class="nm">${i.name}</span>
+              <span class="sub">${shortDate(parseIso(i.mhd!), lang)} · ${i.bestand} / ${i.soll}</span></span>
+            <span class="when">${this._when(d)}</span></button>`;
+        })}
+      </div>
+      ${this._edit ? this._sheet() : nothing}
+    </div>`;
+  }
+
+  private _sheet() {
+    const lang = this.lang;
+    const it = this._edit!;
+    return html`<nachschub-sheet @close=${() => (this._edit = undefined)}>
+      <div class="edit">
+        <div class="sheet-head">${thumb(it, this.photoOf(it), 52)}<div class="nm big">${it.name}</div></div>
+        <label>${t("mhd_new_date", lang)}
+          <input class="field" type="date" data-date .value=${this._date}
+            @input=${(e: Event) => (this._date = (e.target as HTMLInputElement).value)} /></label>
+        <div class="row-actions">
+          <button class="btn" data-remove @click=${() => this._save(null)}>${t("mhd_remove", lang)}</button>
+          <button class="btn primary" data-save ?disabled=${!this._date}
+            @click=${() => this._save(this._date)}>${t("save", lang)}</button>
+        </div>
+      </div>
+    </nachschub-sheet>`;
+  }
+
+  static styles = [
+    baseStyles,
+    uiStyles,
+    css`
+      .root {
+        background: var(--n-bg);
+        padding: 12px 16px;
+        box-sizing: border-box;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 28px;
+      }
+      .list {
+        display: grid;
+        gap: 8px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        text-align: left;
+        background: #fff;
+        border: 1px solid var(--n-border);
+        border-left: 6px solid var(--n-green);
+        border-radius: 14px;
+        padding: 10px 12px;
+        font: inherit;
+        cursor: pointer;
+      }
+      .row.yellow {
+        border-left-color: #e0a100;
+      }
+      .row.red {
+        border-left-color: var(--n-red);
+      }
+      .txt {
+        flex: 1;
+        min-width: 0;
+        display: grid;
+      }
+      .nm {
+        font-weight: 700;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .nm.big {
+        font-size: 20px;
+      }
+      .sub {
+        font-size: 13px;
+        color: #3f4a45;
+      }
+      .when {
+        font-weight: 700;
+      }
+      .row.red .when {
+        color: var(--n-red);
+      }
+      .row.yellow .when {
+        color: #8a5a00;
+      }
+      .empty {
+        padding: 16px;
+        color: #3f4a45;
+        font-weight: 600;
+      }
+      .edit {
+        display: grid;
+        gap: 12px;
+        padding: 16px;
+      }
+      .sheet-head {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      label {
+        display: grid;
+        gap: 4px;
+        font-weight: 600;
+      }
+    `,
+  ];
+}
+customElements.define("nachschub-mhd-card", NachschubMhdCard);

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 from typing import Any
 
 from homeassistant.components.sensor import SensorEntity, SensorStateClass
@@ -9,6 +10,8 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.event import async_track_time_change
+from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, SIGNAL_UPDATED
 from .data import NachschubData
@@ -27,7 +30,7 @@ async def async_setup_entry(
         if new:
             async_add_entities(new)
 
-    async_add_entities([MissingSensor(data)])
+    async_add_entities([MissingSensor(data), ExpiringSensor(data)])
     _add_new()
     entry.async_on_unload(async_dispatcher_connect(hass, SIGNAL_UPDATED, _add_new))
 
@@ -101,3 +104,40 @@ class MissingSensor(_Base):
     @property
     def native_value(self) -> int:
         return len(self._data.missing())
+
+
+class ExpiringSensor(_Base):
+    """Items whose best-before date is near or past (threshold in the options)."""
+
+    _attr_unique_id = "expiring_count"
+    _attr_has_entity_name = True
+    _attr_translation_key = "expiring_count"
+    _attr_icon = "mdi:calendar-alert"
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        # the date changes without any data change: refresh shortly after midnight
+        self.async_on_remove(
+            async_track_time_change(
+                self.hass, lambda _now: self._refresh(), hour=0, minute=1, second=0
+            )
+        )
+
+    @property
+    def native_value(self) -> int:
+        return len(self._data.expiring())
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        today = dt_util.now().date()
+        return {
+            "tage": self._data.warn_days,
+            "artikel": [
+                {
+                    "name": i.name,
+                    "mhd": i.mhd,
+                    "in_tagen": (date.fromisoformat(i.mhd) - today).days,
+                }
+                for i in self._data.expiring()
+            ],
+        }

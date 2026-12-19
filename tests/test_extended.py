@@ -237,3 +237,60 @@ async def test_add_ean_assigns_and_finds(hass, data):  # noqa: F811
     assert err.value.translation_key == "invalid_ean"
     assert data.get(a["id"]).weitere_eans == []  # failed attempts leave no trace
     assert b
+
+
+async def test_expiring_list_and_sensor(hass, data):  # noqa: F811
+    from datetime import timedelta
+
+    from homeassistant.helpers import entity_registry as er
+    from homeassistant.util import dt as dt_util
+
+    today = dt_util.now().date()
+    soon = await add(
+        hass, name="Frischkäse", mhd=(today + timedelta(days=2)).isoformat()
+    )
+    past = await add(
+        hass, name="Joghurt X", mhd=(today - timedelta(days=1)).isoformat()
+    )
+    await add(hass, name="Konserve", mhd=(today + timedelta(days=200)).isoformat())
+    await add(hass, name="Reis Z")
+    assert [i.id for i in data.expiring()] == [past["id"], soon["id"]]
+    assert [i.id for i in data.expiring(300)][-1] != soon["id"]
+    await hass.async_block_till_done()
+    ent = er.async_get(hass).async_get_entity_id("sensor", DOMAIN, "expiring_count")
+    state = hass.states.get(ent)
+    assert state.state == "2"
+    assert [a["name"] for a in state.attributes["artikel"]] == [
+        "Joghurt X",
+        "Frischkäse",
+    ]
+    assert state.attributes["artikel"][0]["in_tagen"] == -1
+
+
+async def test_get_expiring_service(hass, data):  # noqa: F811
+    from datetime import timedelta
+
+    from homeassistant.util import dt as dt_util
+
+    today = dt_util.now().date()
+    await add(hass, name="Quark", mhd=(today + timedelta(days=10)).isoformat())
+    res = await hass.services.async_call(
+        DOMAIN, "get_expiring", {"tage": 14}, blocking=True, return_response=True
+    )
+    assert [i["name"] for i in res["items"]] == ["Quark"]
+    assert res["items"][0]["in_tagen"] == 10
+    res = await hass.services.async_call(
+        DOMAIN, "get_expiring", {}, blocking=True, return_response=True
+    )
+    assert res["items"] == []
+
+
+async def test_options_flow_sets_threshold(hass, data):  # noqa: F811
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"warn_days": 10}
+    )
+    await hass.async_block_till_done()
+    assert data.warn_days == 10
+    assert data.snapshot()["warn_tage"] == 10

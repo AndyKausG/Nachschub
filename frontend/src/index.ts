@@ -1,5 +1,6 @@
 import "./vorrat-card";
 import "./einkaufen-card";
+import "./mhd-card";
 
 declare global {
   interface Window {
@@ -18,5 +19,10 @@ window.customCards.push(
     type: "nachschub-einkaufen-card",
     name: "Nachschub Einkaufen",
     description: "Fehlt und Im Korb: Haken = gekauft",
+  },
+  {
+    type: "nachschub-mhd-card",
+    name: "Nachschub Haltbarkeit",
+    description: "Artikel mit MHD, nach Ablauf sortiert",
   },
 );
