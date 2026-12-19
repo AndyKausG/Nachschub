@@ -79,6 +79,26 @@ describe("nachschub-einkaufen-card", () => {
     expect(qa(el, "[data-progress-card]").length).toBe(0);
   });
 
+  it("empty state: all stocked, expiring item and last shopping", async () => {
+    const { el, hass } = await mount("nachschub-einkaufen-card");
+    const d = new Date();
+    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    await push(el, hass, snap(
+      [item({ id: "a", name: "Milch", bestand: 2, soll: 2, mhd: iso }), item({ id: "b", name: "Mais", bestand: 3, soll: 3 })],
+      { shopping_finished_at: "2026-12-19T10:00:00" },
+    ));
+    expect(q(el, "[data-empty] h2").textContent).toBe("Alles da");
+    expect(q(el, "[data-soon]").textContent).toContain("Milch läuft bald ab");
+    expect(q(el, "[data-last]").textContent).toContain("Letzter Einkauf:");
+    expect(qa(el, ".prog").length).toBe(0);
+  });
+
+  it("empty state is not shown while something is in the basket", async () => {
+    const { el, hass } = await mount("nachschub-einkaufen-card");
+    await push(el, hass, snap([item({ id: "a", name: "Milch", bestand: 0, soll: 2 })], { basket: ["a"] }));
+    expect(qa(el, "[data-empty]").length).toBe(0);
+  });
+
   it("multi-pack: the check buys exactly one pack", async () => {
     const { el, hass } = await mount("nachschub-einkaufen-card");
     await push(el, hass, snap([item({ id: "m", name: "Mais", bestand: 1, soll: 6, schwelle: 1, gebinde: 3 })]));
@@ -328,7 +348,7 @@ describe("nachschub-einkaufen-card", () => {
     expect(q(el, "[data-progress]").textContent).toContain("3 / 3 geprüft");
     (q(el, "[data-finish-count]") as HTMLElement).click();
     await el.updateComplete;
-    expect(q(el, ".missing-list")).toBeTruthy();
+    expect(q(el, "[data-empty]")).toBeTruthy();
   });
 
   it("disconnected: banner and no restock", async () => {

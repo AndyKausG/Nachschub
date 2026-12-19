@@ -5,7 +5,8 @@ import "./components/press";
 import "./components/scan-flow";
 import { groups } from "./format";
 import { t } from "./i18n";
-import { addDays, isoDate, shortDate } from "./mhd";
+import { addDays, daysUntil, isoDate, mhdBadge, shortDate } from "./mhd";
+import { renderSymbol } from "./symbols";
 import { baseStyles } from "./styles";
 import type { Item } from "./types";
 import { thumb, uiStyles } from "./ui";
@@ -221,6 +222,31 @@ export class NachschubEinkaufenCard extends NachschubBase {
     </div>`;
   }
 
+  /** Nothing to buy: friendly hint plus expiry and last-shopping info. */
+  private _empty() {
+    const lang = this.lang;
+    const snap = this._snap;
+    const warn = snap?.warn_tage ?? 3;
+    const soon = (snap?.items ?? [])
+      .filter((i) => i.status === "aktiv" && i.mhd && daysUntil(i.mhd) <= warn && i.bestand > 0)
+      .sort((a, b) => (a.mhd ?? "").localeCompare(b.mhd ?? ""))[0];
+    const last = snap?.shopping_finished_at ? new Date(snap.shopping_finished_at) : null;
+    const lastOk = last && !Number.isNaN(last.getTime());
+    return html`<div class="lists empty" data-empty>
+      <div class="big">${renderSymbol("nachschub:tuete")}</div>
+      <h2>${t("all_there", lang)}</h2>
+      <p>${t("all_there_hint", lang)}</p>
+      ${soon
+        ? html`<div class="info warn" data-soon>${thumb(soon, this.photoOf(soon), 44)}
+            <div><b>${t("expiry_soon", lang, { name: soon.name })}</b>
+              <small>${mhdBadge(soon.mhd, lang)?.text ?? shortDate(new Date(soon.mhd + "T00:00"), lang)}</small></div></div>`
+        : nothing}
+      ${lastOk
+        ? html`<div class="info" data-last><div><b>${t("last_shopping", lang, { d: shortDate(last, lang) })}</b></div></div>`
+        : nothing}
+    </div>`;
+  }
+
   private _list() {
     const lang = this.lang;
     const snap = this._snap;
@@ -230,6 +256,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
     const basket = snap ? snap.basket.map((id) => this._byId(id)).filter((i): i is Item => !!i) : [];
     const hiddenShops = [...new Set(hidden.flatMap((i) => i.laeden))];
     const total = missing.length + basket.length;
+    if (total === 0 && hidden.length === 0) return this._empty();
     const buckets = new Map<string, Item[]>();
     for (const i of missing) buckets.set(i.gruppe ?? "", [...(buckets.get(i.gruppe ?? "") ?? []), i]);
     const names = [...buckets.keys()].sort((a, b) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b)));
@@ -548,6 +575,49 @@ export class NachschubEinkaufenCard extends NachschubBase {
       }
       .row.basket {
         opacity: 0.7;
+      }
+      .empty {
+        text-align: center;
+        padding-top: 24px;
+      }
+      .empty .big {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        background: #e8f0dc;
+        margin: 0 auto 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 92px;
+      }
+      .empty h2 {
+        margin: 0 0 6px;
+        font-size: 24px;
+      }
+      .empty p {
+        color: #3f4a45;
+        margin: 0 16px 22px;
+      }
+      .info {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        text-align: left;
+        background: #e8f0dc;
+        border-radius: 14px;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+      }
+      .info.warn {
+        background: #fff3e0;
+      }
+      .info b,
+      .info small {
+        display: block;
+      }
+      .info small {
+        color: #3f4a45;
       }
       .check {
         width: 56px;
