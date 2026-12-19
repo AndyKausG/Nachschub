@@ -93,7 +93,13 @@ async def test_ws_hit_and_offline(hass, data, hass_ws_client, aioclient_mock):  
     assert res["success"]
     assert res["result"] == {
         "known_item_id": None,
-        "product": {"name": "Milch", "marke": "M", "menge": None, "kategorie": None, "gebinde": 1},
+        "product": {
+            "name": "Milch",
+            "marke": "M",
+            "menge": None,
+            "kategorie": None,
+            "gebinde": 1,
+        },
         "lookup_failed": False,
     }
     aioclient_mock.clear_requests()
