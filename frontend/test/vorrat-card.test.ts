@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "../src/vorrat-card";
+import { effectiveCols } from "../src/vorrat-card";
 import { item, longPress, mount, snap, tap } from "./helpers";
 
 const q = (el: any, sel: string) => el.shadowRoot.querySelector(sel) as HTMLElement;
@@ -333,6 +334,16 @@ describe("nachschub-vorrat-card", () => {
     q(el, "[data-search-input]").dispatchEvent(new KeyboardEvent("keydown", { key: "e", bubbles: true, composed: true }));
     window.removeEventListener("keydown", onWin);
     expect(seen).toEqual([]);
+  });
+
+  it("configured columns are capped on narrow cards", () => {
+    expect(effectiveCols(6, 1280)).toBe(6);
+    expect(effectiveCols(6, 800)).toBe(4);
+    expect(effectiveCols(6, 390)).toBe(3);
+    expect(effectiveCols(2, 390)).toBe(2);
+    expect(effectiveCols(undefined, 390)).toBe(3);
+    expect(effectiveCols(undefined, 1280)).toBe(6);
+    expect(effectiveCols(6, 0)).toBe(6); // width unknown yet
   });
 
   it("plus tile opens the new-item form", async () => {

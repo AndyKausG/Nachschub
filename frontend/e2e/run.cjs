@@ -104,6 +104,17 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const big = await many.evaluate(() => { const g = document.querySelector("nachschub-vorrat-card").shadowRoot.querySelector(".grid"); const t = g.querySelector("nachschub-tile"); return { sh: g.scrollHeight, ch: g.clientHeight, th: t.getBoundingClientRect().height }; });
   check("Layout: >12 Artikel -> Kacheln mind. 132px, dann Scrollen", big.th >= 131 && big.sh > big.ch, JSON.stringify(big));
 
+  // Handy: konfigurierte 6 Spalten werden auf 3 begrenzt
+  const ph = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await ph.goto(BASE + "?card=vorrat&n=12");
+  await sleep(500);
+  await ph.evaluate(() => document.querySelector("nachschub-vorrat-card").setConfig({ sperre: false, spalten: 6 }));
+  await sleep(400);
+  const phoneCols = await ph.evaluate(() => getComputedStyle(document.querySelector("nachschub-vorrat-card").shadowRoot.querySelector(".grid")).gridTemplateColumns.split(" ").length);
+  check("Handy: spalten: 6 wird auf 3 Spalten begrenzt", phoneCols === 3, String(phoneCols));
+  await ph.screenshot({ path: "/tmp/phone6.png" });
+  await ph.close();
+
   // Sperre: startet gesperrt, Schloss entsperrt, sperrt nach Ruhezeit wieder (8 s im Demo)
   const lockp = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   await lockp.goto(BASE + "?card=vorrat&n=12&sperre=1");

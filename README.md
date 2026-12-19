@@ -21,7 +21,7 @@ Tablet (Küche, Vorrat), Dashboard-Ansicht „Panel“ oder „Masonry“:
 ```yaml
 type: custom:nachschub-vorrat-card
 geraet: Küchentablet          # optional: Bezeichnung im Verlauf, sonst der HA-Benutzer
-spalten: 6                    # optional
+spalten: 6                    # optional; auf schmalen Karten gedeckelt (≤520 px: 3, ≤900 px: 4)
 sperre_sekunden: 30            # optional: Ruhezeit im Erfassen-Modus (Standard 30)
 bearbeiten_sekunden: 60        # optional: Ruhezeit im Bearbeiten-Modus (Standard 60)
 einkaufen_pfad: /lovelace/einkaufen   # (Alias: navigation_path) optional: Button „Nachschub bestellen“ bei fehlenden Artikeln

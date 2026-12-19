@@ -15,6 +15,12 @@ import { uiStyles } from "./ui";
 
 const MIN_TILE_PX = 132;
 
+/** Configured columns, capped by the card width so a phone never gets 6 tiny columns. */
+export function effectiveCols(configured: number | undefined, width: number): number {
+  const cap = width > 0 && width <= 520 ? 3 : width > 0 && width <= 900 ? 4 : Infinity;
+  return Math.min(configured || 6, cap);
+}
+
 /** locked: look only · capture: tap = -1 · edit: tap opens the menu · free: no lock configured */
 type Mode = "locked" | "capture" | "edit" | "free";
 const LOGO = html`<svg class="logo" width="40" height="40" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="28" fill="#14532D"></rect><rect x="22" y="22" width="40" height="40" rx="9" fill="#E8F3EC"></rect><rect x="66" y="22" width="40" height="40" rx="9" fill="#E8F3EC"></rect><rect x="22" y="66" width="40" height="40" rx="9" fill="#E8F3EC"></rect><rect x="67.5" y="67.5" width="37" height="37" rx="8" fill="none" stroke="#F2C12E" stroke-width="3" stroke-dasharray="6 5"></rect><path d="M86 98 V76 M76 85 L86 75 L96 85" fill="none" stroke="#F2C12E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path></svg>`;
@@ -39,6 +45,7 @@ export class NachschubVorratCard extends NachschubBase {
     _mhdOnly: { state: true },
     _searching: { state: true },
     _mode: { state: true },
+    _width: { state: true },
   };
 
   private _lock = new Lockout(1500);
@@ -54,6 +61,8 @@ export class NachschubVorratCard extends NachschubBase {
   declare protected _mhdOnly: boolean;
   declare protected _searching: boolean;
   declare protected _mode: Mode;
+  declare protected _width: number;
+  private _ro?: ResizeObserver;
   private _pending?: { itemId: string; lastId?: string };
   private _barTimer?: ReturnType<typeof setTimeout>;
   private _rows = 1;
@@ -70,6 +79,7 @@ export class NachschubVorratCard extends NachschubBase {
     this._mhdOnly = false;
     this._searching = false;
     this._mode = "locked";
+    this._width = 0;
   }
 
   static getStubConfig() {
@@ -138,8 +148,17 @@ export class NachschubVorratCard extends NachschubBase {
     if (config?.sperre === false) this._mode = "free";
   }
 
+  connectedCallback() {
+    super.connectedCallback();
+    if (typeof ResizeObserver !== "undefined") {
+      this._ro = new ResizeObserver((entries) => (this._width = Math.round(entries[0].contentRect.width)));
+      this._ro.observe(this);
+    }
+  }
+
   disconnectedCallback() {
     super.disconnectedCallback();
+    this._ro?.disconnect();
     clearTimeout(this._lockTimer);
   }
 
@@ -205,7 +224,7 @@ export class NachschubVorratCard extends NachschubBase {
     const grid = this.renderRoot.querySelector<HTMLElement>(".grid");
     if (!grid) return;
     grid.style.setProperty("--rows", String(this._rows));
-    if (this._config.spalten) grid.style.setProperty("--cols", String(this._config.spalten));
+    grid.style.setProperty("--cols", String(effectiveCols(this._config.spalten, this._width)));
   }
 
   /** Focus synchronously inside the tap: Android WebViews only bind the keyboard then. */
@@ -224,12 +243,12 @@ export class NachschubVorratCard extends NachschubBase {
       .filter((i) => !this._group || i.gruppe === this._group)
       .filter((i) => !this._mhdOnly || !!i.mhd)
       .filter((i) => !q || i.name.toLowerCase().includes(q) || (i.gruppe ?? "").toLowerCase().includes(q));
-    const cols = this._config.spalten;
+    const cols = effectiveCols(this._config.spalten, this._width);
     if (this._mhdOnly) shown.sort((a, b) => (a.mhd ?? "").localeCompare(b.mhd ?? ""));
     const withMhd = items.filter((i) => i.mhd);
     const warn = snap?.warn_tage ?? 3;
     const expiring = withMhd.filter((i) => daysUntil(i.mhd!) <= warn).length;
-    this._rows = Math.max(1, Math.ceil((shown.length + 1) / (cols ?? 6)));
+    this._rows = Math.max(1, Math.ceil((shown.length + 1) / cols));
     const missing = snap ? snap.missing.length : 0;
     const history = (snap?.recent ?? []).slice(0, 5);
     const path = this._config.einkaufen_pfad ?? this._config.navigation_path;
@@ -543,6 +562,14 @@ export class NachschubVorratCard extends NachschubBase {
         }
         .tile .count {
           font-size: 14px;
+        }
+        .grid nachschub-tile,
+        .addtile {
+          aspect-ratio: auto;
+          max-height: none;
+        }
+        .addtile {
+          min-height: 120px;
         }
       }
       .foot {
