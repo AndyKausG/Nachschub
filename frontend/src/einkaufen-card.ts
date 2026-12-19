@@ -36,6 +36,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
     _mhd: { state: true },
     _checked: { state: true },
     _q: { state: true },
+    _allQ: { state: true },
     _fromSearch: { state: true },
     _prefill: { state: true },
   };
@@ -48,6 +49,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
   declare protected _mhd?: { item: Item; days: number | "date"; date: string };
   declare protected _checked: Set<string>;
   declare protected _q: string;
+  declare protected _allQ: string;
   declare protected _fromSearch: boolean;
   declare protected _prefill?: { name: string };
 
@@ -58,6 +60,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
     this._store = loadStore();
     this._checked = new Set();
     this._q = "";
+    this._allQ = "";
     this._fromSearch = false;
   }
 
@@ -134,6 +137,14 @@ export class NachschubEinkaufenCard extends NachschubBase {
     await this._bought(item, undefined, info?.mhd);
     const mhdNote = info?.mhd ? ` · MHD ${shortDate(new Date(info.mhd + "T00:00"), lang)}` : "";
     this._say(`${t("toast_bought", lang, { name })} · ${home}${mhdNote}`);
+  }
+
+  /** A new item created while shopping: straight into the basket. */
+  private async _created(item: Item) {
+    const info = this._scanInfo;
+    this._scanInfo = undefined;
+    await this._bought(item, undefined, info?.mhd);
+    this._say(t("toast_bought", this.lang, { name: item.name }), undefined, item.id);
   }
 
   /** Search hit or quick pick: into the basket, with undo. */
@@ -215,7 +226,11 @@ export class NachschubEinkaufenCard extends NachschubBase {
 
   /** Instant amount change in the basket (packs for multi-packs). */
   private _setBasket(item: Item, n: number) {
-    if (!this._connected || n < 1) return;
+    if (!this._connected || n < 0) return;
+    if (n === 0) {
+      void this._uncheck(item); // minus at 1 takes it out of the basket again
+      return;
+    }
     const g = Math.max(1, item.gebinde);
     void this.run(() => this.api!.putInBasket(item.id, n * g));
   }
@@ -231,7 +246,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
           : t("have_target", lang, { b: item.bestand, s: item.soll })}${item.gebinde > 1
           ? " · " + t("pack_of", lang, { n: this._packs(item), g: item.gebinde }) : ""}</div>
         ${kind === "basket"
-          ? html`<nachschub-stepper compact data-basket-step .min=${1}
+          ? html`<nachschub-stepper compact data-basket-step .min=${0}
               .value=${Math.max(1, Math.round((item.korb ?? 1) / Math.max(1, item.gebinde)))}
               @change=${(e: CustomEvent<number>) => this._setBasket(item, e.detail)}></nachschub-stepper>`
           : nothing}
@@ -249,9 +264,15 @@ export class NachschubEinkaufenCard extends NachschubBase {
 
   private _allItems() {
     const lang = this.lang;
-    const items = this._snap?.items ?? [];
+    const q = this._allQ.trim().toLowerCase();
+    const items = (this._snap?.items ?? []).filter(
+      (i) => !q || i.name.toLowerCase().includes(q) || (i.gruppe ?? "").toLowerCase().includes(q),
+    );
     return html`<div class="all-items">
-      <button class="btn" data-back @click=${() => (this._view = "list")}>←</button>
+      <button class="btn" data-back @click=${() => { this._view = "list"; this._allQ = ""; }}>←</button>
+      <input class="field" data-all-search type="text" inputmode="search" enterkeyhint="search" autocomplete="off"
+        autocapitalize="off" spellcheck="false" .value=${this._allQ} placeholder=${t("search_items", lang)}
+        @input=${(e: Event) => (this._allQ = (e.target as HTMLInputElement).value)} />
       ${items.map(
         (i) => html`<div class="row" data-row=${i.id}>
           ${thumb(i, this.photoOf(i), 44)}
@@ -420,6 +441,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
           : this._view === "scanbuy"
             ? html`<nachschub-scan-flow .api=${this.api} .lang=${lang} .items=${snap?.items ?? []} .shops=${shops} mode="buy"
                 @scan-info=${(e: CustomEvent<Gs1>) => (this._scanInfo = e.detail)}
+                @item-created=${(e: CustomEvent<Item>) => void this._created(e.detail)}
                 @item-scanned=${(e: CustomEvent<string>) => void this._scanned(e.detail)}
                 @close=${() => (this._view = "list")}></nachschub-scan-flow>`
           : this._view === "scan"
@@ -881,6 +903,12 @@ export class NachschubEinkaufenCard extends NachschubBase {
       }
       .all-items .row {
         margin-top: 8px;
+      }
+      .all-items .field {
+        width: 100%;
+        box-sizing: border-box;
+        margin: 10px 0 2px;
+        border-radius: 14px;
       }
     `,
   ];

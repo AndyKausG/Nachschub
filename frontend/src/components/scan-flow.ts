@@ -208,6 +208,12 @@ export class NachschubScanFlow extends LitElement {
                 .prefill=${{ name: this._name(), ean: this._ean, packung: this._lookup?.product?.menge ?? null, gebinde: this._lookup?.product?.gebinde ?? 1, kategorie: this._lookup?.product?.kategorie ?? null, gruppe: this._lookup?.product?.gruppe ?? null }}
                 .shops=${this.shops}
                 .hint=${this._hint()}
+                ?bought=${this.mode === "buy"}
+                @saved=${(e: CustomEvent<Item>) => {
+                  if (this.mode !== "buy") return;
+                  this._announce();
+                  this.dispatchEvent(new CustomEvent("item-created", { detail: e.detail, bubbles: true, composed: true }));
+                }}
                 .groups=${[...new Set(this.items.map((i) => i.gruppe).filter(Boolean))]}
                 @close=${() => this._close()}></nachschub-artikel-form></div>`
             : html`<div class="wait">${t("looking_up", lang)}</div>`}

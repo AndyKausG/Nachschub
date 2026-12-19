@@ -162,6 +162,33 @@ describe("nachschub-scan-flow", () => {
     expect(seen).toEqual(["i1"]);
   });
 
+  it("buy mode: a newly created item starts at stock 0 and is reported as created", async () => {
+    vi.mocked(scanBarcode).mockResolvedValue({ status: "ok", code: "4012345678901" });
+    const api = mkApi({ known_item_id: null, product: { name: "Hafermilch", marke: null, menge: null }, lookup_failed: false });
+    const created: any[] = [];
+    const el: any = document.createElement("nachschub-scan-flow");
+    Object.assign(el, { api, items: [item()], lang: "de", mode: "buy" });
+    el.addEventListener("item-created", (e: any) => created.push(e.detail));
+    document.body.appendChild(el);
+    await vi.waitFor(() => expect(form(el)).toBeTruthy());
+    const f = form(el);
+    await f.updateComplete;
+    f.shadowRoot.querySelector("[data-save]").click();
+    await vi.waitFor(() => expect(created.length).toBe(1));
+    expect(api.addItem).toHaveBeenCalledWith(expect.objectContaining({ bestand: 0 }));
+  });
+
+  it("add mode: a newly created item keeps the default stock and no created event", async () => {
+    vi.mocked(scanBarcode).mockResolvedValue({ status: "ok", code: "4012345678901" });
+    const api = mkApi({ known_item_id: null, product: { name: "Hafermilch", marke: null, menge: null }, lookup_failed: false });
+    const el = await start(api);
+    const f = form(el);
+    await f.updateComplete;
+    f.shadowRoot.querySelector("[data-save]").click();
+    await vi.waitFor(() => expect(api.addItem).toHaveBeenCalled());
+    expect(api.addItem.mock.calls[0][0].bestand).toBeUndefined();
+  });
+
   it("weighed-goods code: no product data, form with the weighed-goods hint", async () => {
     vi.mocked(scanBarcode).mockResolvedValue({ status: "ok", code: "2244448007407" });
     const api = mkApi({ known_item_id: null, product: null, lookup_failed: false, variable: true, ean: "2244448" });

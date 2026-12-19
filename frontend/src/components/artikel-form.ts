@@ -19,6 +19,7 @@ export class NachschubArtikelForm extends LitElement {
     lang: {},
     prefill: { attribute: false },
     hint: {},
+    bought: { type: Boolean },
     _name: { state: true },
     _symbol: { state: true },
     _gruppe: { state: true },
@@ -39,6 +40,8 @@ export class NachschubArtikelForm extends LitElement {
   declare lang: string;
   declare prefill?: { name?: string; ean?: string | null; packung?: string | null; gebinde?: number; kategorie?: string | null; gruppe?: string | null };
   declare hint?: string;
+  /** created while shopping: nothing at home yet, so stock starts at 0 */
+  declare bought?: boolean;
   declare _name: string;
   declare _symbol: string;
   declare _gruppe: string;
@@ -121,6 +124,7 @@ export class NachschubArtikelForm extends LitElement {
         symbol: this._symbol.trim() || "📦",
         ...(this._gruppe.trim() ? { gruppe: this._gruppe.trim() } : {}),
         soll: this._soll,
+        ...(this.bought ? { bestand: 0 } : {}),
         schwelle: this._schwelle,
         ...(this._gebinde > 1 ? { gebinde: this._gebinde } : {}),
         ...(this._perish ? { verderblich: true, haltbarkeit_tage: this._days } : {}),

@@ -158,6 +158,33 @@ describe("nachschub-einkaufen-card", () => {
     expect(hass.callService).toHaveBeenCalledWith("nachschub", "put_in_basket", { item_id: "a", menge: 3 });
   });
 
+  it("basket row: minus at 1 takes the item out of the basket", async () => {
+    const { el, hass } = await mount("nachschub-einkaufen-card");
+    await push(el, hass, snap([item({ id: "a", name: "Rumpsteak", bestand: 0, soll: 1, korb: 1 })], { basket: ["a"] }));
+    const st: any = q(el, '[data-row="a"] [data-basket-step]');
+    st.dispatchEvent(new CustomEvent("change", { detail: 0 }));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(hass.callService).toHaveBeenCalledWith("nachschub", "take_from_basket", { item_id: "a" });
+  });
+
+  it("all items view has a search over name and group", async () => {
+    const { el, hass } = await mount("nachschub-einkaufen-card");
+    await push(el, hass, snap([
+      item({ id: "a", name: "Rumpsteak", gruppe: "Fleisch" }),
+      item({ id: "b", name: "Mais", gruppe: "Konserven" }),
+    ]));
+    (q(el, "[data-menu]") as HTMLElement).click();
+    await el.updateComplete;
+    (q(el, '[data-menu-action="all_items"]') as HTMLElement).click();
+    await el.updateComplete;
+    expect(qa(el, ".all-items [data-row]").length).toBe(2);
+    const input = q(el, "[data-all-search]") as HTMLInputElement;
+    input.value = "fleis";
+    input.dispatchEvent(new Event("input"));
+    await el.updateComplete;
+    expect(ids(qa(el, ".all-items [data-row]"))).toEqual(["a"]);
+  });
+
   it("basket row of a multi-pack counts packs, saves pieces", async () => {
     const { el, hass } = await mount("nachschub-einkaufen-card");
     await push(el, hass, snap([item({ id: "m", name: "Mais", bestand: 0, soll: 6, gebinde: 3, korb: 3 })], { basket: ["m"] }));
