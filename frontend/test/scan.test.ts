@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { scanBarcode } from "../src/scan";
+import { getLastScan, scanBarcode, scanEnv } from "../src/scan";
 
 function appHass(flag?: number) {
   const handlers: Array<(m: any) => boolean | void> = [];
@@ -23,6 +23,17 @@ describe("scanBarcode", () => {
     emit({ command: "bar_code/scan_result", payload: { rawValue: " 4012345678901 ", format: "ean_13" } });
     expect(await p).toEqual({ status: "ok", code: "4012345678901" });
     expect(external.sendMessage).toHaveBeenLastCalledWith({ type: "bar_code/close" });
+  });
+
+  it("remembers the raw scanner message for the diagnosis", async () => {
+    const { hass, emit } = appHass(1);
+    const p = scanBarcode(hass, opts);
+    emit({ command: "bar_code/scan_result", payload: { rawValue: "2244448007407", format: "ean_13" } });
+    await p;
+    const last = getLastScan()!;
+    expect(last.via).toBe("app");
+    expect(JSON.parse(last.raw).payload.format).toBe("ean_13");
+    expect(scanEnv(hass)).toMatchObject({ externalBus: true, hasBarCodeScanner: 1 });
   });
 
   it("does not send close when the user cancelled (app already closed)", async () => {

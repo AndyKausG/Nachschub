@@ -98,6 +98,7 @@ export const GROUP_SYMBOLS: Record<string, string> = {
   "Obst & Gemüse": "nachschub:apfel",
   Genuss: "nachschub:schokolade",
   Haushalt: "nachschub:spuelmittel",
+  Drogerie: "nachschub:shampoo",
 };
 
 export const DEFAULT_SYMBOL = "📦";

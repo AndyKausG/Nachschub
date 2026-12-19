@@ -176,6 +176,16 @@ describe("nachschub-einkaufen-card", () => {
     expect(q(el, ".amount nachschub-stepper")).toBeTruthy();
   });
 
+  it("menu has a scan diagnosis entry that opens and closes the diagnosis", async () => {
+    const { el, hass } = await mount("nachschub-einkaufen-card");
+    await push(el, hass, snap(items));
+    (q(el, "[data-menu]") as HTMLElement).click();
+    await el.updateComplete;
+    (q(el, '[data-menu-action="diag"]') as HTMLElement).click();
+    await el.updateComplete;
+    expect(q(el, "nachschub-scan-diag")).toBeTruthy();
+  });
+
   it("multi-pack: the check buys exactly one pack", async () => {
     const { el, hass } = await mount("nachschub-einkaufen-card");
     await push(el, hass, snap([item({ id: "m", name: "Mais", bestand: 1, soll: 6, schwelle: 1, gebinde: 3 })]));

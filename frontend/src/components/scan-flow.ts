@@ -112,7 +112,8 @@ export class NachschubScanFlow extends LitElement {
     if (l?.variable) return t("hint_variable", lang);
     if (l?.lookup_failed) return t("hint_offline", lang);
     if (!l?.product) return t("hint_not_found", lang);
-    return t("from_off", lang);
+    const src = l.product.quelle;
+    return t(src === "obf" ? "from_obf" : src === "opf" ? "from_opf" : "from_off", lang);
   }
 
   private async _reactivate(id: string) {

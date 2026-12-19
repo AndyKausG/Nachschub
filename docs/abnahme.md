@@ -33,6 +33,7 @@ Stand: Entwicklung gegen `homeassistant 2026.2.3` (neueste auf PyPI in der Entwi
 - **Zuletzt gekauft:** Feld `gekauft` neu, wird erst bei „Einkauf beenden“ gesetzt; bis zum nächsten Einkauf ist die Schnellauswahl leer.
 - **Einkaufen auf dem Handy** (Suche, −/+ im Korb, Leerzustand): nur Demo-Screenshots (390 px) und Tests, nicht auf dem iPhone bestätigt.
 - **Veraltete Anzeige auf dem Handy:** Nach HACS-Update HA neu starten und in der Companion App den Frontend-Cache leeren (sonst läuft altes JS).
+- **Gewichtsware aus dem Kaufland (Steak-Etiketten):** Erkennung nicht bestätigt, Auswertung mit der Scan-Diagnose offen.
 - **Scanner-Schließen** (`bar_code/close` nach Treffer): per Test belegt, auf dem iPhone noch zu bestätigen.
 
 ## Mockup-Umfang (Stand jetzt)
@@ -60,6 +61,8 @@ Stand: Entwicklung gegen `homeassistant 2026.2.3` (neueste auf PyPI in der Entwi
 | Einkaufen: Suche über alle Artikel, „Zuletzt gekauft“ (ohne EAN), Neu anlegen aus der Suche, Rückgängig | pytest `test_catalog_actions.py` (`gekauft`); Vitest `einkaufen-card.test.ts` |
 | Einkaufen: Menge im Korb sofort per −/+ (Packungen bei Mehrfachpackungen), Mengenpille öffnet Fenster | Vitest `einkaufen-card.test.ts` |
 | Vorrat: gesperrt nur Symbole, entsperrt Foto; `spalten` auf schmalen Karten gedeckelt | Vitest `vorrat-card.test.ts`; E2E „Handy: spalten: 6 wird auf 3 Spalten begrenzt“ |
+| Barcode-Fallback Open Beauty/Products Facts, Quelle im Hinweis | pytest `test_barcode.py`; nur gemockt, echte Antworten offen |
+| Scan-Diagnose (Rohwert, Prüfziffer, Präfix, Abfrage) | Vitest `scan-diag.test.ts`, `scan.test.ts`; Anzeige per Demo-Screenshot |
 | Nachbestell-Button, Verlauf, Countdown | Vitest `vorrat-card.test.ts`; E2E `frontend/e2e/run.cjs` |
 
 Nicht enthalten (nicht in den Mockups): tägliche MHD-Push, Siri-Einmalartikel, Laden-Reihenfolge, Vorschläge aus dem Log. Gemerkte Ideen: `docs/ideen.md`.

@@ -2,6 +2,7 @@ import { css, html, nothing } from "lit";
 import { NachschubBase } from "./base-card";
 import "./components/artikel-form";
 import "./components/press";
+import "./components/scan-diag";
 import "./components/scan-flow";
 import { groups } from "./format";
 import { t } from "./i18n";
@@ -12,7 +13,7 @@ import type { Item } from "./types";
 import { thumb, uiStyles } from "./ui";
 import "./ui";
 
-type View = "list" | "all" | "add" | "scan" | "scanbuy" | "count";
+type View = "list" | "all" | "add" | "scan" | "scanbuy" | "count" | "diag";
 
 const STORE_KEY = "nachschub-store";
 const loadStore = (): string => {
@@ -376,6 +377,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
               <button data-menu-action="scan_item" @click=${() => { this._menu = false; this._view = "scan"; }}>${t("scan_item", lang)}</button>
               <button data-menu-action="count_mode" @click=${() => { this._menu = false; this._checked = new Set(); this._view = "count"; }}>${t("count_mode", lang)}</button>
               <button data-menu-action="all_items" @click=${() => { this._menu = false; this._view = "all"; }}>${t("all_items", lang)}</button>
+              <button data-menu-action="diag" class="muted" @click=${() => { this._menu = false; this._view = "diag"; }}>${t("diag", lang)}</button>
             </div>`
           : nothing}
       </div>
@@ -412,6 +414,8 @@ export class NachschubEinkaufenCard extends NachschubBase {
           : this._view === "scan"
             ? html`<nachschub-scan-flow .api=${this.api} .lang=${lang} .items=${snap?.items ?? []} .shops=${shops}
                 @close=${() => (this._view = "list")}></nachschub-scan-flow>`
+            : this._view === "diag"
+              ? html`<nachschub-scan-diag .api=${this.api} .lang=${lang} @close=${() => (this._view = "list")}></nachschub-scan-diag>`
             : this._view === "all"
               ? this._allItems()
               : this._view === "count"
@@ -558,6 +562,10 @@ export class NachschubEinkaufenCard extends NachschubBase {
         font-size: 15px;
         text-align: left;
         cursor: pointer;
+      }
+      .menu button.muted {
+        color: #6b756f;
+        font-size: 13px;
       }
       .stores {
         display: flex;

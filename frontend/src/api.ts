@@ -9,6 +9,7 @@ export interface BarcodeLookup {
     gebinde?: number;
     kategorie: string | null;
     gruppe?: string | null;
+    quelle?: string;
   } | null;
   lookup_failed: boolean;
   variable?: boolean;

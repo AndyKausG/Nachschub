@@ -15,6 +15,28 @@ interface ExternalBus {
   addCommandHandler(handler: (msg: any) => boolean | void): void;
 }
 
+export interface LastScan {
+  at: string;
+  via: "app" | "camera";
+  raw: string;
+}
+let last: LastScan | undefined;
+const remember = (via: LastScan["via"], raw: unknown) => {
+  last = { at: new Date().toISOString(), via, raw: typeof raw === "string" ? raw : JSON.stringify(raw) };
+};
+/** Raw result of the latest scan (for the diagnosis view). */
+export const getLastScan = (): LastScan | undefined => last;
+
+/** What this device offers for scanning (diagnosis). */
+export function scanEnv(hass: any) {
+  const ext = hass?.auth?.external;
+  return {
+    externalBus: !!ext && typeof ext.sendMessage === "function",
+    hasBarCodeScanner: ext?.config?.hasBarCodeScanner ?? null,
+    barcodeDetector: !!(globalThis as any).BarcodeDetector,
+  };
+}
+
 /** Scan through the Companion App (External Bus), else the camera, else unavailable. */
 export async function scanBarcode(hass: any, opts: ScanOptions): Promise<ScanResult> {
   const ext: ExternalBus | undefined = hass?.auth?.external;
@@ -30,6 +52,7 @@ function scanViaApp(ext: ExternalBus, opts: ScanOptions): Promise<ScanResult> {
     let done = false;
     ext.addCommandHandler((msg) => {
       if (done) return false;
+      if (msg?.command === "bar_code/scan_result" || msg?.command === "bar_code/aborted") remember("app", msg);
       if (msg?.command === "bar_code/scan_result") {
         done = true;
         // The app keeps its scanner open until the frontend closes it.
@@ -97,7 +120,10 @@ async function scanViaCamera(): Promise<ScanResult> {
       if (stopped) return;
       try {
         const found = await detector.detect(video);
-        if (found.length) return finish({ status: "ok", code: String(found[0].rawValue).trim() });
+        if (found.length) {
+          remember("camera", { rawValue: found[0].rawValue, format: found[0].format });
+          return finish({ status: "ok", code: String(found[0].rawValue).trim() });
+        }
       } catch {
         /* keep trying */
       }
