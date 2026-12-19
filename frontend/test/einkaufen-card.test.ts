@@ -99,6 +99,55 @@ describe("nachschub-einkaufen-card", () => {
     expect(qa(el, "[data-empty]").length).toBe(0);
   });
 
+  describe("search and quick pick", () => {
+    const list = [
+      item({ id: "a", name: "Rumpsteak", bestand: 2, soll: 2, gruppe: "Fleisch", gekauft: "2026-12-18T10:00:00" }),
+      item({ id: "b", name: "Hack", bestand: 1, soll: 2, gekauft: "2026-12-19T10:00:00" }),
+      item({ id: "c", name: "Milch", bestand: 2, soll: 2, ean: "4012345678901", gekauft: "2026-12-19T11:00:00" }),
+      item({ id: "d", name: "Salz", bestand: 1, soll: 1 }),
+    ];
+    const type = async (el: any, v: string) => {
+      const input = q(el, "[data-search-input]") as HTMLInputElement;
+      input.value = v;
+      input.dispatchEvent(new Event("input"));
+      await el.updateComplete;
+    };
+
+    it("quick pick: recently bought items without barcode, newest first, tap = basket + undo", async () => {
+      const { el, hass } = await mount("nachschub-einkaufen-card");
+      await push(el, hass, snap(list));
+      expect(qa(el, "[data-recent]").map((e) => e.getAttribute("data-recent"))).toEqual(["b", "a"]);
+      q(el, '[data-recent="a"]').click();
+      await vi.advanceTimersByTimeAsync(0);
+      await el.updateComplete;
+      expect(hass.callService).toHaveBeenCalledWith("nachschub", "put_in_basket", { item_id: "a" });
+      expect(q(el, "[data-toast]").textContent).toContain("Rumpsteak im Korb");
+      expect(q(el, "[data-toast-undo]")).toBeTruthy();
+    });
+
+    it("search finds all active items by name or group and buys without missing", async () => {
+      const { el, hass } = await mount("nachschub-einkaufen-card");
+      await push(el, hass, snap(list));
+      await type(el, "fleis");
+      expect(qa(el, "[data-hit]").map((e) => e.getAttribute("data-hit"))).toEqual(["a"]);
+      q(el, "[data-hit-add]").click();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(hass.callService).toHaveBeenCalledWith("nachschub", "put_in_basket", { item_id: "a" });
+    });
+
+    it("no hit offers to create the item from the search text", async () => {
+      const { el, hass } = await mount("nachschub-einkaufen-card");
+      await push(el, hass, snap(list));
+      await type(el, "Entrecôte");
+      expect(qa(el, "[data-hit]").length).toBe(0);
+      expect(q(el, "[data-create]").textContent).toContain("Entrecôte");
+      q(el, "[data-create]").click();
+      await el.updateComplete;
+      const form: any = q(el, "nachschub-artikel-form");
+      expect(form.prefill.name).toBe("Entrecôte");
+    });
+  });
+
   it("multi-pack: the check buys exactly one pack", async () => {
     const { el, hass } = await mount("nachschub-einkaufen-card");
     await push(el, hass, snap([item({ id: "m", name: "Mais", bestand: 1, soll: 6, schwelle: 1, gebinde: 3 })]));

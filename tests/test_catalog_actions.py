@@ -126,6 +126,15 @@ async def test_basket_changes_stock_only_at_finish(hass, data):  # noqa: F811
     assert data.get("i1").bestand == 0
 
 
+async def test_finish_shopping_stamps_gekauft_only_for_basket_items(hass, data):  # noqa: F811
+    await call(hass, "put_in_basket", item_id="i1")
+    await call(hass, "finish_shopping")
+    assert data.get("i1").gekauft is not None
+    others = [i for i in data.items if i.id != "i1"]
+    assert all(i.gekauft is None for i in others)
+    assert data.snapshot()["items"][0].keys() >= {"gekauft"}
+
+
 async def test_basket_adds_to_current_stock(hass, data):  # noqa: F811
     await call(hass, "set_stock", item_id="i1", menge=0)
     await call(hass, "put_in_basket", item_id="i1", menge=2)

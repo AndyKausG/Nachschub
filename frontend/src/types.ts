@@ -21,6 +21,7 @@ export interface Item {
   kategorie: string | null;
   foto_v: number;
   geprueft: string | null;
+  gekauft?: string | null;
 }
 
 export interface LogEntry {

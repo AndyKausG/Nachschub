@@ -22,6 +22,7 @@ export const item = (o: Partial<Item> = {}): Item => ({
   kategorie: null,
   foto_v: 0,
   geprueft: null,
+  gekauft: null,
   ...o,
 });
 

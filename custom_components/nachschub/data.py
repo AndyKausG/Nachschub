@@ -377,6 +377,8 @@ class NachschubData:
             target.weitere_eans = [*target.weitere_eans, *eans]
             mhds = [m for m in (target.mhd, source.mhd) if m]
             target.mhd = min(mhds) if mhds else None
+            bought = [b for b in (target.gekauft, source.gekauft) if b]
+            target.gekauft = max(bought) if bought else None
             if source.verderblich:
                 target.verderblich = True
                 target.haltbarkeit_tage = (
@@ -419,10 +421,12 @@ class NachschubData:
     async def async_finish_shopping(self, quelle: str = "system") -> None:
         """Bring the basket home: add its pieces to the stock."""
         async with self._lock:
+            now = dt_util.utcnow().isoformat()
             for item in self._items.values():
                 if not item.korb:
                     item.korb = None
                     continue
+                item.gekauft = now
                 if item.status == "aktiv":
                     vorher = item.bestand
                     item.bestand = vorher + item.korb

@@ -32,6 +32,7 @@ class Item:
     korb: int | None = None  # pieces in the shopping basket, not yet at home
     foto_v: int = 0
     geprueft: str | None = None
+    gekauft: str | None = None  # last time bought (finish shopping)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -62,6 +63,7 @@ class Item:
             korb=d.get("korb"),
             foto_v=d.get("foto_v", 0),
             geprueft=d.get("geprueft"),
+            gekauft=d.get("gekauft"),
         )
 
 

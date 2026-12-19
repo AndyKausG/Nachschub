@@ -33,15 +33,21 @@ export class NachschubEinkaufenCard extends NachschubBase {
     _amount: { state: true },
     _mhd: { state: true },
     _checked: { state: true },
+    _q: { state: true },
+    _fromSearch: { state: true },
+    _prefill: { state: true },
   };
   declare protected _view: View;
   declare protected _menu: boolean;
-  declare protected _toast?: { text: string; itemId?: string };
+  declare protected _toast?: { text: string; itemId?: string; undoId?: string };
   private _toastTimer?: ReturnType<typeof setTimeout>;
   declare protected _store: string;
   declare protected _amount?: { item: Item; n: number };
   declare protected _mhd?: { item: Item; days: number | "date"; date: string };
   declare protected _checked: Set<string>;
+  declare protected _q: string;
+  declare protected _fromSearch: boolean;
+  declare protected _prefill?: { name: string };
 
   constructor() {
     super();
@@ -49,6 +55,8 @@ export class NachschubEinkaufenCard extends NachschubBase {
     this._menu = false;
     this._store = loadStore();
     this._checked = new Set();
+    this._q = "";
+    this._fromSearch = false;
   }
 
   static getStubConfig() {
@@ -97,8 +105,8 @@ export class NachschubEinkaufenCard extends NachschubBase {
     return item.gebinde > 1 ? 1 : Math.max(1, item.soll - item.bestand);
   }
 
-  private _say(text: string, itemId?: string) {
-    this._toast = { text, itemId };
+  private _say(text: string, itemId?: string, undoId?: string) {
+    this._toast = { text, itemId, undoId };
     clearTimeout(this._toastTimer);
     if (!itemId) this._toastTimer = setTimeout(() => (this._toast = undefined), 4000);
   }
@@ -115,6 +123,57 @@ export class NachschubEinkaufenCard extends NachschubBase {
     if (!this._snap?.missing.includes(id)) return this._say(`${t("toast_not_missing", lang, { name })} · ${home}`, id);
     await this._bought(item);
     this._say(`${t("toast_bought", lang, { name })} · ${home}`);
+  }
+
+  /** Search hit or quick pick: into the basket, with undo. */
+  private async _quickBuy(item: Item) {
+    if (!this._connected) return;
+    const lang = this.lang;
+    await this._bought(item);
+    this._say(t("added_to_basket", lang, { name: item.name, a: item.bestand, b: item.soll }), undefined, item.id);
+    this._q = "";
+  }
+
+  private _searchPanel() {
+    const lang = this.lang;
+    const snap = this._snap;
+    const inBasket = new Set(snap?.basket ?? []);
+    const active = (snap?.items ?? []).filter((i) => i.status === "aktiv");
+    const q = this._q.trim().toLowerCase();
+    let body;
+    if (q) {
+      const hits = active
+        .filter((i) => i.name.toLowerCase().includes(q) || (i.gruppe ?? "").toLowerCase().includes(q))
+        .slice(0, 20);
+      body = html`<div class="hits">
+        ${hits.map((i) => html`<div class="row hit" data-hit=${i.id}>
+          ${thumb(i, this.photoOf(i), 44)}
+          <div class="txt"><div class="nm">${i.name}</div>
+            <div class="sub">${t("have_target", lang, { b: i.bestand, s: i.soll })}</div></div>
+          ${inBasket.has(i.id)
+            ? html`<span class="pill">${t("in_basket_pill", lang)}</span>`
+            : html`<button class="check addbtn" data-hit-add aria-label=${i.name} @click=${() => this._quickBuy(i)}>+</button>`}
+        </div>`)}
+        <button class="btn create" data-create @click=${() => { this._prefill = { name: this._q.trim() }; this._fromSearch = true; this._view = "add"; }}>
+          ${t("create_named", lang, { q: this._q.trim() })}</button>
+      </div>`;
+    } else {
+      const recent = active
+        .filter((i) => i.gekauft && !i.ean && !inBasket.has(i.id))
+        .sort((a, b) => (b.gekauft ?? "").localeCompare(a.gekauft ?? ""))
+        .slice(0, 10);
+      body = recent.length
+        ? html`<div class="recent"><div class="section">${t("recent_bought", lang)}</div>
+            <div class="chips-wrap">${recent.map((i) => html`<button class="chipx qb" data-recent=${i.id}
+              @click=${() => this._quickBuy(i)}><span class="qs">${renderSymbol(i.symbol)}</span> ${i.name}</button>`)}</div></div>`
+        : nothing;
+    }
+    return html`<div class="searchpanel">
+      <input class="field" data-search-input type="text" inputmode="search" enterkeyhint="search" autocomplete="off"
+        autocapitalize="off" spellcheck="false" .value=${this._q} placeholder=${t("search_items", lang)}
+        @input=${(e: Event) => (this._q = (e.target as HTMLInputElement).value)} />
+      ${body}
+    </div>`;
   }
 
   private async _uncheck(item: Item) {
@@ -256,12 +315,14 @@ export class NachschubEinkaufenCard extends NachschubBase {
     const basket = snap ? snap.basket.map((id) => this._byId(id)).filter((i): i is Item => !!i) : [];
     const hiddenShops = [...new Set(hidden.flatMap((i) => i.laeden))];
     const total = missing.length + basket.length;
-    if (total === 0 && hidden.length === 0) return this._empty();
+    if (this._q.trim() !== "") return this._searchPanel();
+    if (total === 0 && hidden.length === 0) return html`<div class="lists">${this._searchPanel()}${this._empty()}</div>`;
     const buckets = new Map<string, Item[]>();
     for (const i of missing) buckets.set(i.gruppe ?? "", [...(buckets.get(i.gruppe ?? "") ?? []), i]);
     const names = [...buckets.keys()].sort((a, b) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b)));
     const headed = names.some((n) => n !== "");
     return html`<div class="lists">
+      ${this._searchPanel()}
       ${total > 0
         ? html`<div class="prog" data-progress-card><b>${t("progress_n", lang, { a: basket.length, b: total })}</b>
             <div class="ibar"><i data-w=${Math.round((basket.length / total) * 100)}></i></div></div>`
@@ -318,13 +379,18 @@ export class NachschubEinkaufenCard extends NachschubBase {
               ${this._toast.itemId
                 ? html`<button data-toast-buy @click=${() => { const id = this._toast!.itemId!; this._toast = undefined; const it = this._byId(id); if (it) void this._bought(it); }}>${t("buy_anyway", lang)}</button>`
                 : nothing}
+              ${this._toast.undoId
+                ? html`<button data-toast-undo @click=${() => { const id = this._toast!.undoId!; this._toast = undefined; const it = this._byId(id); if (it) void this._uncheck(it); }}>${t("undo", lang)}</button>`
+                : nothing}
               <button data-toast-close aria-label=${t("close", lang)} @click=${() => (this._toast = undefined)}>✕</button></div>`
           : nothing}
       </div>
       <div class="body">
         ${this._view === "add"
           ? html`<nachschub-artikel-form .api=${this.api} .lang=${lang} .groups=${groups(snap?.items ?? [])}
-              .shops=${shops} @close=${() => (this._view = "list")}></nachschub-artikel-form>`
+              .shops=${shops} .prefill=${this._prefill}
+              @saved=${(e: CustomEvent<Item>) => { if (this._fromSearch) void this._quickBuy(e.detail); }}
+              @close=${() => { this._view = "list"; this._fromSearch = false; this._prefill = undefined; }}></nachschub-artikel-form>`
           : this._view === "scanbuy"
             ? html`<nachschub-scan-flow .api=${this.api} .lang=${lang} .items=${snap?.items ?? []} .shops=${shops} mode="buy"
                 @item-scanned=${(e: CustomEvent<string>) => void this._scanned(e.detail)}
@@ -540,6 +606,40 @@ export class NachschubEinkaufenCard extends NachschubBase {
       }
       .qty::before {
         content: "+";
+      }
+      .searchpanel .field {
+        width: 100%;
+        box-sizing: border-box;
+        margin: 8px 0;
+        border-radius: 14px;
+      }
+      .qb {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+      }
+      .qs {
+        font-size: 20px;
+        line-height: 1;
+        display: inline-flex;
+      }
+      .pill {
+        background: #e8f0dc;
+        border-radius: 12px;
+        padding: 4px 10px;
+        font-weight: 700;
+        font-size: 13px;
+      }
+      .check.addbtn {
+        color: var(--n-green);
+        font-size: 30px;
+        line-height: 1;
+        flex: none;
+      }
+      .btn.create {
+        width: 100%;
+        margin-top: 4px;
       }
       .prog {
         background: #fff;
