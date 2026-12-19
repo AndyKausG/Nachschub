@@ -808,6 +808,7 @@ const ve = {
   hist_check: "{name} geprüft",
   hist_merge: "{name} zusammengeführt (Bestand {n})",
   merge: "Zusammenführen",
+  more_settings: "Weitere Einstellungen",
   pack: "Stück je Packung",
   merge_title: "In welchen Artikel soll dieser aufgehen?",
   merge_filter: "Artikel suchen",
@@ -927,6 +928,7 @@ const ve = {
   hist_check: "{name} checked",
   hist_merge: "{name} merged (stock {n})",
   merge: "Merge",
+  more_settings: "More settings",
   pack: "Pieces per pack",
   merge_title: "Which item should this one be merged into?",
   merge_filter: "Search items",
@@ -1438,13 +1440,23 @@ let ct = W;
 customElements.define("nachschub-picker", ct);
 const K = class K extends g {
   constructor() {
-    super(), this._init = !1, this._mode = "", this._n = 0, this._stock = 0, this._take = 2, this._text = "", this._sym = "", this._sel = [], this._perish = !1, this._newShop = "", this._busy = !1, this._err = "", this.groups = [], this.shops = [], this.items = [], this._mergeTo = "";
+    super(), this._init = !1, this._mode = "", this._n = 0, this._stock = 0, this._take = 2, this._text = "", this._sym = "", this._sel = [], this._perish = !1, this._newShop = "", this._busy = !1, this._err = "", this.groups = [], this.shops = [], this.items = [], this._mergeTo = "", this._more = !1;
+  }
+  disconnectedCallback() {
+    super.disconnectedCallback(), this._flushStock();
+  }
+  /** "Bestand setzen" applies itself shortly after the last tap. */
+  _setStockSoon(t) {
+    this._stock = t, clearTimeout(this._flushTimer), this._flushTimer = setTimeout(() => this._flushStock(), 700);
+  }
+  _flushStock() {
+    this._flushTimer !== void 0 && (clearTimeout(this._flushTimer), this._flushTimer = void 0, this._stock !== this.item.bestand && this._guard(() => this.api.setStock(this.item.id, this._stock)));
   }
   willUpdate() {
     !this._init && this.item && (this._init = !0, this._stock = this.item.bestand);
   }
   _close() {
-    this.dispatchEvent(new CustomEvent("close", { bubbles: !0, composed: !0 }));
+    this._flushStock(), this.dispatchEvent(new CustomEvent("close", { bubbles: !0, composed: !0 }));
   }
   _open(t) {
     const e = this.item;
@@ -1581,9 +1593,7 @@ const K = class K extends g {
                 <div><div class="ttl">${o("set_stock", t)}</div><div class="sub">${o("set_stock_sub", t)}</div></div>
                 <div class="ctl">
                   <nachschub-stepper .value=${this._stock} .min=${0}
-                    @change=${(s) => this._stock = s.detail}></nachschub-stepper>
-                  ${this._stock !== e.bestand ? l`<button class="btn primary small" data-action="set_stock" data-apply
-                        @click=${() => this._doClose(() => this.api.setStock(e.id, this._stock))}>${o("set", t)}</button>` : l`<button class="btn small" data-action="set_stock" disabled>${o("set", t)}</button>`}
+                    @change=${(s) => this._setStockSoon(s.detail)}></nachschub-stepper>
                 </div>
               </div>
               <div class="mrow">
@@ -1596,13 +1606,17 @@ const K = class K extends g {
                 </div>
               </div>
               ${this._row("target", o("target", t), String(e.soll))}
-              ${this._row("threshold", o("threshold", t), String(e.schwelle))}
-              ${this._row("pack", o("pack_size", t), String(e.gebinde))}
-              ${this._row("merge", o("merge", t), "")}
               ${this._row("stores", o("stores", t), e.laeden.join(", ") || o("stores_hint", t))}
               ${this._row("shelf_life", o("shelf_life", t), e.verderblich ? o("days_n", t, { n: e.haltbarkeit_tage ?? "?" }) : "–")}
-              ${this._row("group", o("group", t), e.gruppe ?? "–")}
-              ${this._row("name_symbol", o("name_symbol", t), `${e.symbol} ${e.name}`)}
+              <button class="mrow link" data-action="more" @click=${() => this._more = !this._more}>
+                <span class="ttl">${o("more_settings", t)}</span><span class="val">${this._more ? "⌃" : "›"}</span></button>
+              ${this._more ? l`<div class="more">
+                    ${this._row("threshold", o("threshold", t), String(e.schwelle))}
+                    ${this._row("pack", o("pack_size", t), String(e.gebinde))}
+                    ${this._row("group", o("group", t), e.gruppe ?? "–")}
+                    ${this._row("name_symbol", o("name_symbol", t), e.name)}
+                    ${this._row("merge", o("merge", t), "")}
+                  </div>` : d}
               <button class="mrow link" data-action="pause" @click=${() => this._setStatus("pausiert")}>
                 <span><span class="ttl">${o("pause_title", t)}</span><span class="sub block">${o("pause_sub", t)}</span></span>
                 <span class="val">${o("pause", t)} ›</span></button>
@@ -1622,6 +1636,7 @@ K.properties = {
   shops: { attribute: !1 },
   items: { attribute: !1 },
   _mergeTo: { state: !0 },
+  _more: { state: !0 },
   photo: {},
   lang: {},
   _mode: { state: !0 },
@@ -1670,6 +1685,9 @@ K.properties = {
         cursor: pointer;
       }
       .rows,
+      .more {
+        background: #f8f9f7;
+      }
       .mergebody {
         display: grid;
         gap: 10px;

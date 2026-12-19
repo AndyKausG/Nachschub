@@ -24,6 +24,10 @@ async function open(o: any = {}) {
 const q = (el: any, sel: string) => el.shadowRoot.querySelector(sel) as HTMLElement;
 const qa = (el: any, sel: string) => [...el.shadowRoot.querySelectorAll(sel)] as HTMLElement[];
 async function choose(el: any, action: string) {
+  if (!q(el, `.link[data-action="${action}"]`)) {
+    q(el, '[data-action="more"]').click();
+    await el.updateComplete;
+  }
   q(el, `.link[data-action="${action}"]`).click();
   await el.updateComplete;
 }
@@ -49,19 +53,37 @@ describe("nachschub-item-menu", () => {
     const { el } = await open({ mhd: "2999-01-01" });
     expect(q(el, ".mtitle .sub").textContent).toContain("Bestand 2 von 4");
     expect(q(el, ".mtitle .sub").textContent).toContain("Lidl");
-    for (const a of ["set_stock", "consume_many", "target", "threshold", "stores", "shelf_life", "group", "name_symbol", "pause", "archive"]) {
+    for (const a of ["consume_many", "target", "stores", "shelf_life", "more", "pause", "archive"]) {
+      expect(q(el, `[data-action="${a}"]`), a).toBeTruthy();
+    }
+    expect(q(el, '[data-action="threshold"]')).toBeNull();
+    q(el, '[data-action="more"]').click();
+    await el.updateComplete;
+    for (const a of ["threshold", "pack", "group", "name_symbol", "merge"]) {
       expect(q(el, `[data-action="${a}"]`), a).toBeTruthy();
     }
   });
 
-  it("set stock: stepper then apply", async () => {
+  it("set stock applies itself shortly after the last tap, once", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const { el, api } = await open();
+      const stepper = qa(el, "nachschub-stepper")[0];
+      await step(stepper, "plus", 5);
+      expect(api.setStock).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(800);
+      expect(api.setStock).toHaveBeenCalledTimes(1);
+      expect(api.setStock).toHaveBeenCalledWith("i1", 7);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("closing the menu flushes a pending stock change", async () => {
     const { el, api } = await open();
-    expect(q(el, "[data-apply]")).toBeNull();
-    const stepper = qa(el, "nachschub-stepper")[0];
-    await step(stepper, "plus", 5);
-    await el.updateComplete;
-    q(el, "[data-apply]").click();
-    expect(api.setStock).toHaveBeenCalledWith("i1", 7);
+    await step(qa(el, "nachschub-stepper")[0], "minus", 1);
+    q(el, "[data-cancel]").click();
+    expect(api.setStock).toHaveBeenCalledWith("i1", 1);
   });
 
   it("consume several: default 2, adjustable", async () => {

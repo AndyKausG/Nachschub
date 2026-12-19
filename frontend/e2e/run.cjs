@@ -49,7 +49,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await page.mouse.down(); await sleep(700); await page.mouse.up();
   const minus = page.locator("nachschub-vorrat-card >> css=nachschub-item-menu >> css=nachschub-stepper >> nth=0 >> css=[data-minus]");
   for (let k = 0; k < 3; k++) { await minus.click(); await sleep(60); }
-  await page.locator("nachschub-vorrat-card >> css=nachschub-item-menu >> css=[data-apply]").click();
+  await sleep(900);
+  check("4: Bestand setzen wirkt ohne Knopf", (await text("i2")).includes("0 / 3"));
+  await page.locator("nachschub-vorrat-card >> css=nachschub-item-menu >> css=[data-cancel]").click();
   await sleep(150);
   check("4: Lang-Tipp ändert Bestand", (await text("i2")).includes("0 / 3"));
   await page.mouse.move(b2.x + b2.width / 2, b2.y + b2.height / 2);

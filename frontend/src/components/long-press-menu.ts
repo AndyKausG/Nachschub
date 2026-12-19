@@ -18,6 +18,7 @@ export class NachschubItemMenu extends LitElement {
     shops: { attribute: false },
     items: { attribute: false },
     _mergeTo: { state: true },
+    _more: { state: true },
     photo: {},
     lang: {},
     _mode: { state: true },
@@ -38,6 +39,8 @@ export class NachschubItemMenu extends LitElement {
   declare shops: string[];
   declare items: Item[];
   declare _mergeTo: string;
+  declare _more: boolean;
+  private _flushTimer?: ReturnType<typeof setTimeout>;
   declare photo?: string;
   declare lang: string;
   declare _mode: Editor | "";
@@ -70,6 +73,26 @@ export class NachschubItemMenu extends LitElement {
     this.shops = [];
     this.items = [];
     this._mergeTo = "";
+    this._more = false;
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this._flushStock();
+  }
+
+  /** "Bestand setzen" applies itself shortly after the last tap. */
+  private _setStockSoon(n: number) {
+    this._stock = n;
+    clearTimeout(this._flushTimer);
+    this._flushTimer = setTimeout(() => this._flushStock(), 700);
+  }
+
+  private _flushStock() {
+    if (this._flushTimer === undefined) return;
+    clearTimeout(this._flushTimer);
+    this._flushTimer = undefined;
+    if (this._stock !== this.item.bestand) void this._guard(() => this.api.setStock(this.item.id, this._stock));
   }
 
   willUpdate() {
@@ -80,6 +103,7 @@ export class NachschubItemMenu extends LitElement {
   }
 
   private _close() {
+    this._flushStock();
     this.dispatchEvent(new CustomEvent("close", { bubbles: true, composed: true }));
   }
 
@@ -281,11 +305,7 @@ export class NachschubItemMenu extends LitElement {
                 <div><div class="ttl">${t("set_stock", lang)}</div><div class="sub">${t("set_stock_sub", lang)}</div></div>
                 <div class="ctl">
                   <nachschub-stepper .value=${this._stock} .min=${0}
-                    @change=${(e: CustomEvent<number>) => (this._stock = e.detail)}></nachschub-stepper>
-                  ${this._stock !== i.bestand
-                    ? html`<button class="btn primary small" data-action="set_stock" data-apply
-                        @click=${() => this._doClose(() => this.api.setStock(i.id, this._stock))}>${t("set", lang)}</button>`
-                    : html`<button class="btn small" data-action="set_stock" disabled>${t("set", lang)}</button>`}
+                    @change=${(e: CustomEvent<number>) => this._setStockSoon(e.detail)}></nachschub-stepper>
                 </div>
               </div>
               <div class="mrow">
@@ -298,13 +318,19 @@ export class NachschubItemMenu extends LitElement {
                 </div>
               </div>
               ${this._row("target", t("target", lang), String(i.soll))}
-              ${this._row("threshold", t("threshold", lang), String(i.schwelle))}
-              ${this._row("pack", t("pack_size", lang), String(i.gebinde))}
-              ${this._row("merge", t("merge", lang), "")}
               ${this._row("stores", t("stores", lang), i.laeden.join(", ") || t("stores_hint", lang))}
               ${this._row("shelf_life", t("shelf_life", lang), i.verderblich ? t("days_n", lang, { n: i.haltbarkeit_tage ?? "?" }) : "–")}
-              ${this._row("group", t("group", lang), i.gruppe ?? "–")}
-              ${this._row("name_symbol", t("name_symbol", lang), `${i.symbol} ${i.name}`)}
+              <button class="mrow link" data-action="more" @click=${() => (this._more = !this._more)}>
+                <span class="ttl">${t("more_settings", lang)}</span><span class="val">${this._more ? "⌃" : "›"}</span></button>
+              ${this._more
+                ? html`<div class="more">
+                    ${this._row("threshold", t("threshold", lang), String(i.schwelle))}
+                    ${this._row("pack", t("pack_size", lang), String(i.gebinde))}
+                    ${this._row("group", t("group", lang), i.gruppe ?? "–")}
+                    ${this._row("name_symbol", t("name_symbol", lang), i.name)}
+                    ${this._row("merge", t("merge", lang), "")}
+                  </div>`
+                : nothing}
               <button class="mrow link" data-action="pause" @click=${() => this._setStatus("pausiert")}>
                 <span><span class="ttl">${t("pause_title", lang)}</span><span class="sub block">${t("pause_sub", lang)}</span></span>
                 <span class="val">${t("pause", lang)} ›</span></button>
@@ -352,6 +378,9 @@ export class NachschubItemMenu extends LitElement {
         cursor: pointer;
       }
       .rows,
+      .more {
+        background: #f8f9f7;
+      }
       .mergebody {
         display: grid;
         gap: 10px;
