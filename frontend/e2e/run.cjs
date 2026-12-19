@@ -36,9 +36,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await sleep(150);
   check("2: Rückgängig (Leiste) stellt Wert wieder her", (await text("i0")).includes("3 / 3"));
   await sleep(1600); await click(); await sleep(150);
+  await page.locator("nachschub-vorrat-card >> css=[data-history]").click();
+  await sleep(100);
   await page.locator("nachschub-vorrat-card >> css=.history li button").first().click();
   await sleep(150);
   check("2: Rückgängig (Verlauf) stellt Wert wieder her", (await text("i0")).includes("3 / 3"));
+  await page.mouse.click(3, 3); await sleep(150);
 
   // 4: long press -> set stock 0 and pause; in no list
   const b2 = await tile("i2").boundingBox();

@@ -16,6 +16,7 @@ export const item = (o: Partial<Item> = {}): Item => ({
   haltbarkeit_tage: null,
   mhd: null,
   packung: null,
+  gebinde: 1,
   kategorie: null,
   foto_v: 0,
   geprueft: null,

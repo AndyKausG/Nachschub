@@ -226,7 +226,108 @@ export const uiStyles = css`
     border: 1.5px solid #c9d1cc;
     border-radius: 12px;
     font-family: inherit;
+    background: #fff;
+    color: #1a1f1c;
   }
 `;
+
+export const DEFAULT_SYMBOLS = [
+  "📦", "🥫", "🍝", "🍚", "🥛", "🧀", "🥚", "🍞", "🍎", "🥕", "🍅", "🧅", "🧂", "🫒",
+  "☕", "🍫", "🥜", "🌽", "🐟", "🥩", "🥤", "🍺", "🍷", "🧴", "🧻", "🧼",
+];
+
+/** Choose one of the options or create a new one (like the shop chips).
+ *  Fires `change` with the new value ("" = none, only if `allowNone`). */
+export class NachschubPicker extends LitElement {
+  static properties = {
+    options: { attribute: false },
+    value: {},
+    placeholder: {},
+    addLabel: {},
+    allowNone: { type: Boolean },
+    symbols: { type: Boolean },
+    _text: { state: true },
+  };
+  declare options: string[];
+  declare value: string;
+  declare placeholder: string;
+  declare addLabel: string;
+  declare allowNone: boolean;
+  declare symbols: boolean;
+  declare _text: string;
+
+  constructor() {
+    super();
+    this.options = [];
+    this.value = "";
+    this.placeholder = "";
+    this.addLabel = "+";
+    this.allowNone = false;
+    this.symbols = false;
+    this._text = "";
+  }
+
+  private _set(v: string) {
+    this.value = v;
+    this.dispatchEvent(new CustomEvent("change", { detail: v, bubbles: true, composed: true }));
+  }
+
+  private _pick(o: string) {
+    this._set(this.value === o && this.allowNone ? "" : o);
+  }
+
+  private _add() {
+    const v = this._text.trim();
+    if (!v) return;
+    this._text = "";
+    this._set(v);
+  }
+
+  render() {
+    const opts = [...new Set([...(this.options ?? []), ...(this.value ? [this.value] : [])])];
+    return html`<div class="pick">
+      <div class="chips-wrap">
+        ${opts.map((o) => html`<button class="chipx ${this.symbols ? "sym" : ""} ${o === this.value ? "on" : ""}"
+          data-opt=${o} @click=${() => this._pick(o)}>${o}</button>`)}
+      </div>
+      <div class="row-actions">
+        <input class="field" data-new .value=${this._text} placeholder=${this.placeholder}
+          @input=${(e: Event) => (this._text = (e.target as HTMLInputElement).value)}
+          @keydown=${(e: KeyboardEvent) => e.key === "Enter" && this._add()} />
+        <button class="btn" data-add @click=${() => this._add()}>${this.addLabel}</button>
+      </div>
+    </div>`;
+  }
+
+  static styles = [
+    uiStyles,
+    css`
+      :host {
+        display: block;
+        min-width: 0;
+      }
+      .pick {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+        min-width: 0;
+      }
+      .chips-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .chipx.sym {
+        font-size: 22px;
+        padding: 0 10px;
+        min-width: 44px;
+      }
+      .row-actions .btn {
+        flex: none;
+      }
+    `,
+  ];
+}
+customElements.define("nachschub-picker", NachschubPicker);
 
 export { t };

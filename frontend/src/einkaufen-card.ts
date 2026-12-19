@@ -77,6 +77,11 @@ export class NachschubEinkaufenCard extends NachschubBase {
     }
   }
 
+  /** Packs needed to reach the target (1 piece per pack by default). */
+  private _packs(item: Item): number {
+    return Math.max(1, Math.ceil(Math.max(0, item.soll - item.bestand) / Math.max(1, item.gebinde)));
+  }
+
   private async _uncheck(item: Item) {
     if (!this._connected) return;
     const logId = this._snap?.basket_log[item.id];
@@ -87,7 +92,8 @@ export class NachschubEinkaufenCard extends NachschubBase {
     const a = this._amount;
     if (!a || a.n < 1) return;
     this._amount = undefined;
-    await this._bought(a.item, a.n);
+    const g = a.item.gebinde;
+    await this._bought(a.item, g > 1 ? a.item.bestand + a.n * g : a.n);
   }
 
   private _mhdIso(): string {
@@ -111,12 +117,13 @@ export class NachschubEinkaufenCard extends NachschubBase {
         <div class="nm">${item.name}</div>
         <div class="sub">${kind === "basket"
           ? t("basket_now", lang, { a: item.bestand, b: item.soll })
-          : t("have_target", lang, { b: item.bestand, s: item.soll })}</div>
+          : t("have_target", lang, { b: item.bestand, s: item.soll })}${item.gebinde > 1
+          ? " · " + t("pack_of", lang, { n: this._packs(item), g: item.gebinde }) : ""}</div>
       </div>
-      ${kind === "missing" ? html`<div class="qty">${Math.max(1, item.soll - item.bestand)}</div>` : nothing}
+      ${kind === "missing" ? html`<div class="qty">${this._packs(item)}</div>` : nothing}
       <nachschub-press
         @press-tap=${() => (kind === "missing" ? this._bought(item) : this._uncheck(item))}
-        @press-long=${() => kind === "missing" && (this._amount = { item, n: Math.max(1, item.soll) })}>
+        @press-long=${() => kind === "missing" && (this._amount = { item, n: item.gebinde > 1 ? this._packs(item) : Math.max(1, item.soll) })}>
         <button class="check ${kind === "basket" ? "done" : ""}" aria-label=${item.name}>${kind === "basket" ? "✓" : ""}</button>
       </nachschub-press>
     </div>`;
@@ -270,7 +277,9 @@ export class NachschubEinkaufenCard extends NachschubBase {
         <div class="buyrow"><span class="lbl">${t("buy", lang)}</span>
           <nachschub-stepper big .value=${a.n} .min=${1}
             @change=${(e: CustomEvent<number>) => (this._amount = { ...a, n: e.detail })}></nachschub-stepper></div>
-        <div class="sub">${t("buy_note", lang, { soll: a.item.soll, n: a.n })}</div>
+        <div class="sub">${a.item.gebinde > 1
+          ? t("pack_of", lang, { n: a.n, g: a.item.gebinde })
+          : t("buy_note", lang, { soll: a.item.soll, n: a.n })}</div>
         <div class="row-actions">
           <button class="btn" data-cancel @click=${() => (this._amount = undefined)}>${t("cancel", lang)}</button>
           <button class="btn primary" data-save ?disabled=${a.n < 1} @click=${() => this._saveAmount()}>${t("apply", lang)}</button>

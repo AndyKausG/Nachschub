@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 import aiohttp
@@ -31,6 +32,7 @@ class ProductInfo:
     marke: str | None = None
     menge: str | None = None
     kategorie: str | None = None
+    gebinde: int = 1
 
     def to_dict(self) -> dict[str, str | None]:
         return {
@@ -38,7 +40,17 @@ class ProductInfo:
             "marke": self.marke,
             "menge": self.menge,
             "kategorie": self.kategorie,
+            "gebinde": self.gebinde,
         }
+
+
+_MULTI = re.compile(r"(\d{1,2})\s*[x×]\s*\d", re.IGNORECASE)
+
+
+def parse_gebinde(menge: str | None) -> int:
+    """'450 g (3 x 150 g)' -> 3; otherwise 1."""
+    m = _MULTI.search(menge or "")
+    return max(1, int(m.group(1))) if m else 1
 
 
 def is_valid_ean(ean: str) -> bool:
@@ -84,5 +96,6 @@ async def async_lookup(hass: HomeAssistant, ean: str) -> ProductInfo | None:
             menge=(product.get("quantity") or "").strip() or None,
             kategorie=(product.get("categories") or "").split(",")[-1].strip() or None,
         )
+        info.gebinde = parse_gebinde(info.menge)
     cache[ean] = info
     return info

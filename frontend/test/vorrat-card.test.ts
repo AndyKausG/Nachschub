@@ -166,6 +166,8 @@ describe("nachschub-vorrat-card", () => {
     await push(el, hass, snap([item()], { recent: [
       { id: "L1", zeit: "2026-12-19T18:42:00+00:00", item_id: "i1", art: "consume", vorher: 2, nachher: 1, quelle: "Tablet Küche", rueckgaengig: false, item_name: "Salami" },
     ] }));
+    q(el, "[data-history]").click();
+    await el.updateComplete;
     const row = q(el, ".history li");
     expect(row.textContent).toContain("Salami −1");
     expect(row.textContent).toContain("Tablet Küche");
@@ -176,6 +178,9 @@ describe("nachschub-vorrat-card", () => {
     const mk = (n: number, r = false) => ({ id: `L${n}`, zeit: "2026-12-19T10:00:00+00:00",
       item_id: "i1", art: "consume", vorher: 3, nachher: 2, quelle: "x", rueckgaengig: r, item_name: "Salami" });
     await push(el, hass, snap([item()], { recent: [mk(1), mk(2, true), mk(3), mk(4), mk(5)] }));
+    expect(q(el, ".history")).toBeNull();
+    q(el, "[data-history]").click();
+    await el.updateComplete;
     const rows = qa(el, ".history li");
     expect(rows).toHaveLength(5);
     expect(rows[1].querySelector("button")).toBeNull();

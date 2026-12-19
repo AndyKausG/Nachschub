@@ -6,12 +6,13 @@ const SYM = ["🥓","🧀","🌽","🥫","🥛","🧈","🍝","🍚","🧂","�
 export function createFake(count = 12) {
   const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const inDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
-  const base = { schwelle: 0, status: "aktiv", ean: null, laeden: [], verderblich: false, haltbarkeit_tage: null, mhd: null, packung: null, kategorie: null, foto_v: 0, geprueft: null };
+  const base = { schwelle: 0, status: "aktiv", ean: null, laeden: [], verderblich: false, haltbarkeit_tage: null, mhd: null, packung: null, gebinde: 1, kategorie: null, foto_v: 0, geprueft: null };
   const items = NAMES.slice(0, count).map((name, i) => ({
     ...base, id: "i" + i, name, symbol: SYM[i], gruppe: GROUPS[i], soll: 3, bestand: i === 1 ? 0 : 3,
     laeden: i % 3 === 0 ? ["Lidl", "Metzger"] : i % 3 === 1 ? ["Lidl"] : ["dm"],
     verderblich: i === 0 || i === 4, haltbarkeit_tage: i === 0 ? 5 : i === 4 ? 7 : null,
     mhd: i === 0 ? inDays(0) : i === 4 ? inDays(1) : null,
+    gebinde: i === 2 ? 3 : 1,
   }));
   const photos = {};
   const log = [];
@@ -46,7 +47,11 @@ export function createFake(count = 12) {
   };
   const services = {
     consume: (d) => { const i = items.find((x) => x.id === d.item_id); write(i, "consume", Math.max(0, i.bestand - (d.menge ?? 1))); },
-    restock: (d) => { const i = items.find((x) => x.id === d.item_id); write(i, "restock", d.menge ?? i.soll); },
+    restock: (d) => {
+      const i = items.find((x) => x.id === d.item_id);
+      const g = i.gebinde || 1;
+      write(i, "restock", d.menge ?? (g > 1 ? i.bestand + Math.max(1, Math.ceil(Math.max(0, i.soll - i.bestand) / g)) * g : i.soll));
+    },
     set_stock: (d) => { const i = items.find((x) => x.id === d.item_id); write(i, "set_stock", d.menge); },
     undo: (d) => {
       const t = d.log_id ? entryFor(d.log_id) : [...log].reverse().find((e) => e.art !== "undo" && !e.rueckgaengig);

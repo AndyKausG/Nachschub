@@ -65,6 +65,9 @@
     },
     "invalid_photo": {
       "message": "Invalid or too large photo."
+    },
+    "invalid_gebinde": {
+      "message": "Pieces per pack must be at least 1."
     }
   },
   "services": {
@@ -196,6 +199,10 @@
         "kategorie": {
           "name": "Category",
           "description": "Category from Open Food Facts."
+        },
+        "gebinde": {
+          "name": "Pieces per pack",
+          "description": "Single pieces in one pack (e.g. 3 cans)."
         }
       }
     },
@@ -258,6 +265,10 @@
         "kategorie": {
           "name": "Category",
           "description": "Category from Open Food Facts."
+        },
+        "gebinde": {
+          "name": "Pieces per pack",
+          "description": "Single pieces in one pack (e.g. 3 cans)."
         }
       }
     },

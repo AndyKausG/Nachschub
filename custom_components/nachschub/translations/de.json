@@ -65,6 +65,9 @@
     },
     "invalid_photo": {
       "message": "Ungültiges oder zu großes Foto."
+    },
+    "invalid_gebinde": {
+      "message": "Stück je Packung muss mindestens 1 sein."
     }
   },
   "services": {
@@ -196,6 +199,10 @@
         "kategorie": {
           "name": "Kategorie",
           "description": "Kategorie aus Open Food Facts."
+        },
+        "gebinde": {
+          "name": "Stück je Packung",
+          "description": "Einzelstücke in einer Verpackung (z. B. 3 Konserven)."
         }
       }
     },
@@ -258,6 +265,10 @@
         "kategorie": {
           "name": "Kategorie",
           "description": "Kategorie aus Open Food Facts."
+        },
+        "gebinde": {
+          "name": "Stück je Packung",
+          "description": "Einzelstücke in einer Verpackung (z. B. 3 Konserven)."
         }
       }
     },

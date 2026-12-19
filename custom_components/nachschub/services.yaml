@@ -96,6 +96,11 @@ add_item:
     packung:
       selector:
         text:
+    gebinde:
+      selector:
+        number:
+          min: 1
+          mode: box
     kategorie:
       selector:
         text:
@@ -151,6 +156,11 @@ update_item:
     packung:
       selector:
         text:
+    gebinde:
+      selector:
+        number:
+          min: 1
+          mode: box
     kategorie:
       selector:
         text:

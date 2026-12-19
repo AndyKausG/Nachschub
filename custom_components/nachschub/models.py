@@ -26,6 +26,7 @@ class Item:
     haltbarkeit_tage: int | None = None
     mhd: str | None = None
     packung: str | None = None
+    gebinde: int = 1
     kategorie: str | None = None
     foto_v: int = 0
     geprueft: str | None = None
@@ -50,6 +51,7 @@ class Item:
             haltbarkeit_tage=d.get("haltbarkeit_tage"),
             mhd=d.get("mhd"),
             packung=d.get("packung"),
+            gebinde=d.get("gebinde", 1),
             kategorie=d.get("kategorie"),
             foto_v=d.get("foto_v", 0),
             geprueft=d.get("geprueft"),

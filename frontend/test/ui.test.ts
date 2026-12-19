@@ -64,3 +64,38 @@ describe("photo cache and tint", () => {
     expect(tint("Salami")).toBe(tint("Salami"));
   });
 });
+
+describe("picker", () => {
+  async function mk(o: any = {}) {
+    const el: any = document.createElement("nachschub-picker");
+    Object.assign(el, { options: ["Kühl", "Vorrat"], value: "", ...o });
+    document.body.appendChild(el);
+    await el.updateComplete;
+    const seen: string[] = [];
+    el.addEventListener("change", (e: any) => seen.push(e.detail));
+    return { el, seen };
+  }
+  it("selects an option, deselects when allowNone", async () => {
+    const { el, seen } = await mk({ allowNone: true });
+    el.shadowRoot.querySelector('[data-opt="Kühl"]').click();
+    await el.updateComplete;
+    el.shadowRoot.querySelector('[data-opt="Kühl"]').click();
+    expect(seen).toEqual(["Kühl", ""]);
+  });
+  it("keeps the selection without allowNone", async () => {
+    const { el, seen } = await mk({ value: "Kühl" });
+    el.shadowRoot.querySelector('[data-opt="Kühl"]').click();
+    expect(seen).toEqual(["Kühl"]);
+  });
+  it("creates a new entry and shows it selected", async () => {
+    const { el, seen } = await mk();
+    const input = el.shadowRoot.querySelector("[data-new]") as HTMLInputElement;
+    input.value = " Tiefkühl ";
+    input.dispatchEvent(new Event("input"));
+    await el.updateComplete;
+    el.shadowRoot.querySelector("[data-add]").click();
+    await el.updateComplete;
+    expect(seen).toEqual(["Tiefkühl"]);
+    expect(el.shadowRoot.querySelector('[data-opt="Tiefkühl"]').classList.contains("on")).toBe(true);
+  });
+});

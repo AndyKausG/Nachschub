@@ -153,7 +153,7 @@ export class NachschubScanFlow extends LitElement {
           ? this._known()
           : this._step === "form"
             ? html`<nachschub-artikel-form .api=${this.api} .lang=${lang}
-                .prefill=${{ name: this._name(), ean: this._ean, packung: this._lookup?.product?.menge ?? null, kategorie: this._lookup?.product?.kategorie ?? null }}
+                .prefill=${{ name: this._name(), ean: this._ean, packung: this._lookup?.product?.menge ?? null, gebinde: this._lookup?.product?.gebinde ?? 1, kategorie: this._lookup?.product?.kategorie ?? null }}
                 .shops=${this.shops}
                 .hint=${this._hint()}
                 .groups=${[...new Set(this.items.map((i) => i.gruppe).filter(Boolean))]}

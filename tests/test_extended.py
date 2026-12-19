@@ -134,3 +134,31 @@ async def test_photos_persist(hass, data, hass_ws_client):  # noqa: F811
     await fresh.async_load()
     assert fresh.photos(["i1"]) == {"i1": JPEG}
     assert DOMAIN in hass.data
+
+
+async def test_gebinde_restock_in_whole_packs(hass, data):  # noqa: F811
+    res = await add(hass, name="Mais", soll=6, schwelle=1, gebinde=3)
+    item_id = res["id"]
+    await data.async_apply(item_id, "consume", 5, "t")  # 6 -> 1
+    await data.async_apply(item_id, "restock", None, "t")
+    # missing 5 -> 2 packs of 3 -> 7
+    assert data.get(item_id).bestand == 7
+
+
+async def test_gebinde_restock_min_one_pack(hass, data):  # noqa: F811
+    res = await add(hass, name="Mais 2", soll=3, schwelle=3, gebinde=3)
+    await data.async_apply(res["id"], "restock", None, "t")
+    assert data.get(res["id"]).bestand == 6
+
+
+async def test_gebinde_default_one_keeps_target(hass, data):  # noqa: F811
+    res = await add(hass, name="Milch 2", soll=4)
+    await data.async_apply(res["id"], "consume", 3, "t")
+    await data.async_apply(res["id"], "restock", None, "t")
+    assert data.get(res["id"]).bestand == 4
+
+
+async def test_gebinde_invalid(hass, data):  # noqa: F811
+    with pytest.raises(ServiceValidationError) as err:
+        await add(hass, name="X1", gebinde=0)
+    assert err.value.translation_key == "invalid_gebinde"

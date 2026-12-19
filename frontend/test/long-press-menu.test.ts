@@ -91,16 +91,33 @@ describe("nachschub-item-menu", () => {
   it("group and name/symbol", async () => {
     const c = await open();
     await choose(c.el, "group");
-    await type(c.el, ".editor input", "Frisch");
+    const pk: any = q(c.el, "[data-group]");
+    await pk.updateComplete;
+    pk.shadowRoot.querySelector("[data-new]").value = "Frisch";
+    pk.shadowRoot.querySelector("[data-new]").dispatchEvent(new Event("input"));
+    await pk.updateComplete;
+    pk.shadowRoot.querySelector("[data-add]").click();
+    await c.el.updateComplete;
     saveBtn(c.el).click();
     expect(c.api.updateItem).toHaveBeenLastCalledWith("i1", { gruppe: "Frisch" });
 
     const d = await open();
     await choose(d.el, "name_symbol");
     await type(d.el, "[data-field=name]", "Salami fein");
-    await type(d.el, "[data-field=symbol]", "🍖");
+    const sp: any = q(d.el, "[data-symbol]");
+    await sp.updateComplete;
+    sp.shadowRoot.querySelector('[data-opt="🥩"]').click();
+    await d.el.updateComplete;
     saveBtn(d.el).click();
-    expect(d.api.updateItem).toHaveBeenLastCalledWith("i1", { name: "Salami fein", symbol: "🍖" });
+    expect(d.api.updateItem).toHaveBeenLastCalledWith("i1", { name: "Salami fein", symbol: "🥩" });
+  });
+
+  it("pack size editor saves gebinde", async () => {
+    const { el, api } = await open();
+    await choose(el, "pack");
+    await step(q(el, ".editor nachschub-stepper"), "plus", 2);
+    saveBtn(el).click();
+    expect(api.updateItem).toHaveBeenLastCalledWith("i1", { gebinde: 3 });
   });
 
   it("stores: toggle existing, add a new one", async () => {

@@ -46,6 +46,7 @@ _ITEM_FIELDS = {
     vol.Optional("haltbarkeit_tage"): vol.Any(None, vol.Coerce(int)),
     vol.Optional("mhd"): vol.Any(None, str),
     vol.Optional("packung"): vol.Any(None, str),
+    vol.Optional("gebinde"): vol.Coerce(int),
     vol.Optional("kategorie"): vol.Any(None, str),
 }
 _ADD_SCHEMA = vol.Schema(

@@ -93,7 +93,7 @@ async def test_ws_hit_and_offline(hass, data, hass_ws_client, aioclient_mock):  
     assert res["success"]
     assert res["result"] == {
         "known_item_id": None,
-        "product": {"name": "Milch", "marke": "M", "menge": None, "kategorie": None},
+        "product": {"name": "Milch", "marke": "M", "menge": None, "kategorie": None, "gebinde": 1},
         "lookup_failed": False,
     }
     aioclient_mock.clear_requests()
@@ -136,3 +136,13 @@ async def test_add_item_rejects_bad_check_digit(hass, data):  # noqa: F811
     with pytest.raises(ServiceValidationError) as err:
         await add(hass, name="X", ean="4012345678900")
     assert err.value.translation_key == "invalid_ean"
+
+
+@pytest.mark.parametrize(
+    ("menge", "n"),
+    [("450 g (3 x 150 g)", 3), ("4×125 g", 4), ("500 g", 1), (None, 1), ("1 x 1 l", 1)],
+)
+def test_parse_gebinde(menge, n):
+    from custom_components.nachschub.barcode import parse_gebinde
+
+    assert parse_gebinde(menge) == n

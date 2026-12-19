@@ -3,11 +3,11 @@ import { t } from "../i18n";
 import { mhdBadge } from "../mhd";
 import { resizeImage } from "../photos";
 import { baseStyles } from "../styles";
-import { thumb, uiStyles } from "../ui";
+import { DEFAULT_SYMBOLS, thumb, uiStyles } from "../ui";
 import "../ui";
 import type { Item, Status } from "../types";
 
-type Editor = "target" | "threshold" | "group" | "name_symbol" | "stores" | "shelf_life";
+type Editor = "target" | "threshold" | "pack" | "group" | "name_symbol" | "stores" | "shelf_life";
 
 /** Long-press menu of an item (sheet): quick steppers, sub-editors, pause, archive. */
 export class NachschubItemMenu extends LitElement {
@@ -81,7 +81,7 @@ export class NachschubItemMenu extends LitElement {
     const i = this.item;
     this._mode = m;
     this._err = "";
-    this._n = m === "target" ? i.soll : m === "threshold" ? i.schwelle : i.haltbarkeit_tage ?? 7;
+    this._n = m === "target" ? i.soll : m === "threshold" ? i.schwelle : m === "pack" ? i.gebinde : i.haltbarkeit_tage ?? 7;
     this._text = m === "group" ? i.gruppe ?? "" : i.name;
     this._sym = i.symbol;
     this._sel = [...i.laeden];
@@ -108,7 +108,7 @@ export class NachschubItemMenu extends LitElement {
   }
 
   private _valid(): boolean {
-    if (this._mode === "target") return this._n >= 1;
+    if (this._mode === "target" || this._mode === "pack") return this._n >= 1;
     if (this._mode === "name_symbol") return this._text.trim() !== "";
     return true;
   }
@@ -119,6 +119,7 @@ export class NachschubItemMenu extends LitElement {
     const calls: Record<Editor, () => Promise<unknown>> = {
       target: () => this.api.updateItem(id, { soll: this._n }),
       threshold: () => this.api.updateItem(id, { schwelle: this._n }),
+      pack: () => this.api.updateItem(id, { gebinde: this._n }),
       group: () => this.api.updateItem(id, { gruppe: this._text.trim() }),
       name_symbol: () =>
         this.api.updateItem(id, { name: this._text.trim(), symbol: this._sym.trim() || this.item.symbol }),
@@ -174,18 +175,20 @@ export class NachschubItemMenu extends LitElement {
     const lang = this.lang;
     const m = this._mode as Editor;
     const body =
-      m === "target" || m === "threshold"
-        ? html`<nachschub-stepper big .value=${this._n} .min=${m === "target" ? 1 : 0}
-            @change=${(e: CustomEvent<number>) => (this._n = e.detail)}></nachschub-stepper>`
+      m === "target" || m === "threshold" || m === "pack"
+        ? html`<nachschub-stepper big .value=${this._n} .min=${m === "threshold" ? 0 : 1}
+            @change=${(e: CustomEvent<number>) => (this._n = e.detail)}></nachschub-stepper>
+            ${m === "pack" ? html`<div class="sub">${t("pack_hint", lang)}</div>` : nothing}`
         : m === "group"
-          ? html`<input class="field" list="groups" .value=${this._text}
-                @input=${(e: Event) => (this._text = (e.target as HTMLInputElement).value)} />
-              <datalist id="groups">${this.groups.map((g) => html`<option value=${g}></option>`)}</datalist>`
+          ? html`<nachschub-picker data-group .allowNone=${true} .options=${this.groups} .value=${this._text}
+                .placeholder=${t("new_group", lang)} .addLabel=${t("add", lang)}
+                @change=${(e: CustomEvent<string>) => (this._text = e.detail)}></nachschub-picker>`
           : m === "name_symbol"
             ? html`<div class="ns"><input class="field" data-field="name" .value=${this._text} placeholder=${t("name", lang)}
                   @input=${(e: Event) => (this._text = (e.target as HTMLInputElement).value)} />
-                <input class="field" data-field="symbol" .value=${this._sym} placeholder=${t("symbol", lang)}
-                  @input=${(e: Event) => (this._sym = (e.target as HTMLInputElement).value)} />
+                <nachschub-picker data-symbol .symbols=${true} .options=${DEFAULT_SYMBOLS} .value=${this._sym}
+                  .placeholder=${t("new_symbol", lang)} .addLabel=${t("add", lang)}
+                  @change=${(e: CustomEvent<string>) => (this._sym = e.detail || this.item.symbol)}></nachschub-picker>
                 <label class="btn photo-btn">${t("photo", lang)}
                   <input type="file" accept="image/*" capture="environment" hidden data-photo
                     @change=${(e: Event) => this._pickPhoto(e)} /></label>
@@ -264,6 +267,7 @@ export class NachschubItemMenu extends LitElement {
               </div>
               ${this._row("target", t("target", lang), String(i.soll))}
               ${this._row("threshold", t("threshold", lang), String(i.schwelle))}
+              ${this._row("pack", t("pack_size", lang), String(i.gebinde))}
               ${this._row("stores", t("stores", lang), i.laeden.join(", ") || t("stores_hint", lang))}
               ${this._row("shelf_life", t("shelf_life", lang), i.verderblich ? t("days_n", lang, { n: i.haltbarkeit_tage ?? "?" }) : "–")}
               ${this._row("group", t("group", lang), i.gruppe ?? "–")}

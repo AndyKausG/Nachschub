@@ -37,6 +37,9 @@ Stand: Entwicklung gegen `homeassistant 2026.2.3` (neueste auf PyPI in der Entwi
 | Packung/Kategorie, Formular im Mockup-Stil | Vitest `artikel-form.test.ts` |
 | Fotos | pytest `test_extended.py`, `test_websocket.py`; Vitest `ui.test.ts` |
 | Zählmodus, `check_stock` | pytest `test_extended.py`; Vitest `einkaufen-card.test.ts` |
+| Gruppe/Symbol auswählen oder anlegen (`nachschub-picker`) | Vitest `ui.test.ts`, `artikel-form.test.ts`, `long-press-menu.test.ts` |
+| Stück je Packung (`gebinde`), Einkauf in Packungen, Vorschlag aus OFF | pytest `test_extended.py`, `test_barcode.py`; Vitest `einkaufen-card.test.ts` |
+| Verlauf hinter Knopf (Sheet) | Vitest `vorrat-card.test.ts`; E2E |
 | Sperre, Nachbestell-Button, Verlauf, Countdown | Vitest `vorrat-card.test.ts`; E2E `frontend/e2e/run.cjs` |
 
 Nicht enthalten (nicht in den Mockups): tägliche MHD-Push, Siri-Einmalartikel, Laden-Reihenfolge, Vorschläge aus dem Log.

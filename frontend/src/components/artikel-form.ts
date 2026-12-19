@@ -3,7 +3,7 @@ import { t } from "../i18n";
 import { resizeImage } from "../photos";
 import { baseStyles } from "../styles";
 import type { Item } from "../types";
-import { thumb, uiStyles } from "../ui";
+import { DEFAULT_SYMBOLS, thumb, uiStyles } from "../ui";
 import "../ui";
 
 /** "Neuer Artikel": name, package chips, target/threshold, shops, group, photo. */
@@ -20,6 +20,7 @@ export class NachschubArtikelForm extends LitElement {
     _gruppe: { state: true },
     _soll: { state: true },
     _schwelle: { state: true },
+    _gebinde: { state: true },
     _sel: { state: true },
     _newShop: { state: true },
     _photo: { state: true },
@@ -30,13 +31,14 @@ export class NachschubArtikelForm extends LitElement {
   declare groups: string[];
   declare shops: string[];
   declare lang: string;
-  declare prefill?: { name?: string; ean?: string | null; packung?: string | null; kategorie?: string | null };
+  declare prefill?: { name?: string; ean?: string | null; packung?: string | null; gebinde?: number; kategorie?: string | null };
   declare hint?: string;
   declare _name: string;
   declare _symbol: string;
   declare _gruppe: string;
   declare _soll: number;
   declare _schwelle: number;
+  declare _gebinde: number;
   declare _sel: string[];
   declare _newShop: string;
   declare _photo?: string;
@@ -52,6 +54,7 @@ export class NachschubArtikelForm extends LitElement {
     this._gruppe = "";
     this._soll = 1;
     this._schwelle = 0;
+    this._gebinde = 1;
     this._sel = [];
     this._newShop = "";
     this._err = "";
@@ -60,6 +63,7 @@ export class NachschubArtikelForm extends LitElement {
 
   willUpdate(changed: Map<string, unknown>) {
     if (changed.has("prefill") && this.prefill?.name && !this._name) this._name = this.prefill.name;
+    if (changed.has("prefill") && this.prefill?.gebinde && this.prefill.gebinde > 1) this._gebinde = this.prefill.gebinde;
   }
 
   private _valid() {
@@ -101,6 +105,7 @@ export class NachschubArtikelForm extends LitElement {
         ...(this._gruppe.trim() ? { gruppe: this._gruppe.trim() } : {}),
         soll: this._soll,
         schwelle: this._schwelle,
+        ...(this._gebinde > 1 ? { gebinde: this._gebinde } : {}),
         ...(this._sel.length ? { laeden: this._sel } : {}),
         ...(p?.ean ? { ean: p.ean } : {}),
         ...(p?.packung ? { packung: p.packung } : {}),
@@ -156,14 +161,23 @@ export class NachschubArtikelForm extends LitElement {
           <button class="btn" data-add-shop @click=${() => this._addShop()}>${t("add", lang)}</button>
         </div>
       </div>
-      <div class="card two">
-        <label>${t("group", lang)}
-          <input class="field" data-field="gruppe" list="groups" .value=${this._gruppe}
-            @input=${(e: Event) => (this._gruppe = (e.target as HTMLInputElement).value)} /></label>
-        <label>${t("symbol", lang)}
-          <input class="field" data-field="symbol" .value=${this._symbol}
-            @input=${(e: Event) => (this._symbol = (e.target as HTMLInputElement).value)} /></label>
-        <datalist id="groups">${(this.groups ?? []).map((g) => html`<option value=${g}></option>`)}</datalist>
+      <div class="card">
+        <div class="lbl">${t("pack_size", lang)}</div>
+        <nachschub-stepper compact data-gebinde .value=${this._gebinde} .min=${1}
+          @change=${(e: CustomEvent<number>) => (this._gebinde = e.detail)}></nachschub-stepper>
+        <div class="hint">${t("pack_hint", lang)}</div>
+      </div>
+      <div class="card">
+        <div class="lbl">${t("group", lang)}</div>
+        <nachschub-picker data-group .allowNone=${true} .options=${this.groups ?? []} .value=${this._gruppe}
+          .placeholder=${t("new_group", lang)} .addLabel=${t("add", lang)}
+          @change=${(e: CustomEvent<string>) => (this._gruppe = e.detail)}></nachschub-picker>
+      </div>
+      <div class="card">
+        <div class="lbl">${t("symbol", lang)}</div>
+        <nachschub-picker data-symbol .symbols=${true} .options=${DEFAULT_SYMBOLS} .value=${this._symbol}
+          .placeholder=${t("new_symbol", lang)} .addLabel=${t("add", lang)}
+          @change=${(e: CustomEvent<string>) => (this._symbol = e.detail || "📦")}></nachschub-picker>
       </div>
       <div class="err">${this._err}</div>
       <label class="btn photo">${p?.ean ? t("photo", lang) : t("photo_no_barcode", lang)}
@@ -186,6 +200,7 @@ export class NachschubArtikelForm extends LitElement {
       }
       .form {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: 12px;
         min-width: 0;
       }
@@ -199,6 +214,7 @@ export class NachschubArtikelForm extends LitElement {
         border-radius: 16px;
         padding: 14px;
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: 10px;
         min-width: 0;
       }

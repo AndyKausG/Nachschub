@@ -154,7 +154,13 @@ class NachschubData:
                     raise _error("invalid_amount")
                 nachher = max(0, vorher - menge)
             elif art == "restock":
-                menge = item.soll if menge is None else menge
+                if menge is None:
+                    # Fill up to the target in whole packs (one pack = gebinde pieces).
+                    if item.gebinde > 1:
+                        packs = max(1, -(-max(0, item.soll - vorher) // item.gebinde))
+                        menge = vorher + packs * item.gebinde
+                    else:
+                        menge = item.soll
                 if menge < 0:
                     raise _error("invalid_amount")
                 nachher = menge
@@ -213,6 +219,8 @@ class NachschubData:
             raise _error("invalid_schwelle" if item.schwelle < 0 else "invalid_amount")
         if item.ean is not None and not is_valid_ean(item.ean):
             raise _error("invalid_ean")
+        if item.gebinde < 1:
+            raise _error("invalid_gebinde")
         if item.haltbarkeit_tage is not None and item.haltbarkeit_tage < 1:
             raise _error("invalid_haltbarkeit")
         if item.mhd is not None:
@@ -244,6 +252,7 @@ class NachschubData:
         haltbarkeit_tage: int | None = None,
         mhd: str | None = None,
         packung: str | None = None,
+        gebinde: int = 1,
         kategorie: str | None = None,
     ) -> Item:
         async with self._lock:
@@ -262,6 +271,7 @@ class NachschubData:
                 haltbarkeit_tage=haltbarkeit_tage,
                 mhd=mhd or None,
                 packung=(packung or "").strip() or None,
+                gebinde=gebinde,
                 kategorie=(kategorie or "").strip() or None,
             )
             self._validate(item)

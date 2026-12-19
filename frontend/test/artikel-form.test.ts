@@ -65,4 +65,21 @@ describe("nachschub-artikel-form", () => {
     expect(q(el, "[data-save]").hasAttribute("disabled")).toBe(true);
     expect((q(el, "[data-schwelle]") as any).value).toBe(0);
   });
+
+  it("group and symbol are chosen or created; pack size from the scan is saved", async () => {
+    const { el, api } = await mountForm({ name: "Mais", ean: "4012345678901", gebinde: 3 });
+    expect((q(el, "[data-gebinde]") as any).value).toBe(3);
+    const g: any = q(el, "[data-group]");
+    await g.updateComplete;
+    g.shadowRoot.querySelector('[data-opt="Kühl"]').click();
+    const s: any = q(el, "[data-symbol]");
+    await s.updateComplete;
+    s.shadowRoot.querySelector('[data-opt="🌽"]').click();
+    await el.updateComplete;
+    q(el, "[data-save]").click();
+    await vi.waitFor(() => expect(api.addItem).toHaveBeenCalled());
+    expect(api.addItem).toHaveBeenCalledWith(
+      expect.objectContaining({ name: "Mais", gruppe: "Kühl", symbol: "🌽", gebinde: 3 }),
+    );
+  });
 });

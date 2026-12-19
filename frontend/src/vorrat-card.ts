@@ -29,6 +29,7 @@ export class NachschubVorratCard extends NachschubBase {
     _bar: { state: true },
     _menuItem: { state: true },
     _scanning: { state: true },
+    _hist: { state: true },
     _locked: { state: true },
   };
 
@@ -39,6 +40,7 @@ export class NachschubVorratCard extends NachschubBase {
   declare protected _bar?: { text: string; run: () => Promise<unknown> };
   declare protected _menuItem?: Item;
   declare protected _scanning: boolean;
+  declare protected _hist: boolean;
   declare protected _locked: boolean;
   private _pending?: { itemId: string; lastId?: string };
   private _barTimer?: ReturnType<typeof setTimeout>;
@@ -50,6 +52,7 @@ export class NachschubVorratCard extends NachschubBase {
     this._counted = new Set();
     this._pulse = new Set();
     this._scanning = false;
+    this._hist = false;
     this._locked = false;
   }
 
@@ -199,22 +202,22 @@ export class NachschubVorratCard extends NachschubBase {
           ${path && missing
             ? html`<button class="reorder" data-reorder @click=${() => navigate(path)}>${t("reorder_open", lang, { n: missing })}</button>`
             : nothing}
-          <div class="hint">${t("hint_vorrat", lang)}</div>
-        </div>
-        <div class="history">
-          ${history.length
-            ? html`<h2>${t("recent", lang)}</h2><ul>
-                ${history.map(
-                  (e) => html`<li><span class="time">${this._time(e.zeit)}</span>
-                    <span class="what">${this._describe(e)}</span>
-                    <span class="who">${e.quelle}</span>
-                    ${e.rueckgaengig || e.art === "undo"
-                      ? html`<span class="nobtn"></span>`
-                      : html`<button @click=${() => this._undo(e.id)}>${t("undo", lang)}</button>`}</li>`,
-                )}</ul>`
-            : nothing}
+          <div class="hint">${t("hint_vorrat", lang)}
+            ${history.length ? html`<button class="histbtn" data-history @click=${() => (this._hist = true)}>${t("recent", lang)} ›</button>` : nothing}</div>
         </div>
       </div>
+      ${this._hist
+        ? html`<nachschub-sheet @close=${() => (this._hist = false)}><div class="history">
+            <h2>${t("recent", lang)}</h2><ul>
+              ${history.map(
+                (e) => html`<li><span class="time">${this._time(e.zeit)}</span>
+                  <span class="what">${this._describe(e)}</span>
+                  <span class="who">${e.quelle}</span>
+                  ${e.rueckgaengig || e.art === "undo"
+                    ? html`<span class="nobtn"></span>`
+                    : html`<button @click=${() => this._undo(e.id)}>${t("undo", lang)}</button>`}</li>`,
+              )}</ul></div></nachschub-sheet>`
+        : nothing}
       ${this._scanning
         ? html`<div class="scan-overlay"><nachschub-scan-flow .api=${this.api} .lang=${lang}
             .items=${snap?.items ?? []} .shops=${snap?.shops ?? []} .openable=${true}
@@ -420,8 +423,17 @@ export class NachschubVorratCard extends NachschubBase {
         color: #3f4a45;
       }
       .history {
-        flex: 1.4;
         min-width: 0;
+      }
+      .histbtn {
+        border: 0;
+        background: none;
+        font: inherit;
+        font-weight: 700;
+        color: var(--n-green, #2f5d3a);
+        cursor: pointer;
+        margin-left: 8px;
+        padding: 4px 6px;
       }
       .history ul {
         list-style: none;

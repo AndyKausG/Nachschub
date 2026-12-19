@@ -15,6 +15,7 @@ export interface Item {
   haltbarkeit_tage: number | null;
   mhd: string | null;
   packung: string | null;
+  gebinde: number;
   kategorie: string | null;
   foto_v: number;
   geprueft: string | null;
@@ -73,5 +74,6 @@ export interface ItemFields {
   haltbarkeit_tage?: number | null;
   mhd?: string | null;
   packung?: string | null;
+  gebinde?: number;
   kategorie?: string | null;
 }
