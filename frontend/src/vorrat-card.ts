@@ -296,7 +296,7 @@ export class NachschubVorratCard extends NachschubBase {
       </div>
       <div class="grid ${this._mode === "locked" ? "dim" : ""}">
         ${shown.map(
-          (i) => html`<nachschub-tile data-id=${i.id} .item=${i} .lang=${lang} .photo=${this.photoOf(i)}
+          (i) => html`<nachschub-tile data-id=${i.id} .item=${i} .lang=${lang} .photo=${this._mode === "locked" ? undefined : this.photoOf(i)}
             .inBasket=${(snap?.basket ?? []).includes(i.id)} .counted=${this._counted.has(i.id)} .pulse=${this._pulse.has(i.id)}
             @tile-tap=${() => this._tap(i)}
             @tile-long=${() => this._long(i)}></nachschub-tile>`,

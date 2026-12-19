@@ -2872,7 +2872,7 @@ const Q = class Q extends $ {
       </div>
       <div class="grid ${this._mode === "locked" ? "dim" : ""}">
         ${a.map(
-      (u) => l`<nachschub-tile data-id=${u.id} .item=${u} .lang=${t} .photo=${this.photoOf(u)}
+      (u) => l`<nachschub-tile data-id=${u.id} .item=${u} .lang=${t} .photo=${this._mode === "locked" ? void 0 : this.photoOf(u)}
             .inBasket=${((e == null ? void 0 : e.basket) ?? []).includes(u.id)} .counted=${this._counted.has(u.id)} .pulse=${this._pulse.has(u.id)}
             @tile-tap=${() => this._tap(u)}
             @tile-long=${() => this._long(u)}></nachschub-tile>`

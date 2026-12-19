@@ -140,6 +140,19 @@ describe("nachschub-vorrat-card", () => {
     b.dispatchEvent(new Event("pointerup", { bubbles: true }));
   };
 
+  it("locked: calm symbols; unlocked: the photo as help", async () => {
+    const { el, hass } = await mount("nachschub-vorrat-card", { sperre: true });
+    el.photoOf = () => "data:image/png;base64,AAAA";
+    await push(el, hass, snap([item()]));
+    expect((q(el, '[data-id="i1"]') as any).photo).toBeUndefined();
+    tap(lockBtn(el));
+    await el.updateComplete;
+    expect((q(el, '[data-id="i1"]') as any).photo).toBe("data:image/png;base64,AAAA");
+    tap(lockBtn(el));
+    await el.updateComplete;
+    expect((q(el, '[data-id="i1"]') as any).photo).toBeUndefined();
+  });
+
   it("starts locked; tap = capture mode (tap -1, no menu); tap again = locked", async () => {
     const { el, hass } = await mount("nachschub-vorrat-card", { sperre: true });
     await push(el, hass, snap([item()]));
