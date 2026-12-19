@@ -145,7 +145,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
   private _row(item: Item, kind: "missing" | "basket") {
     const lang = this.lang;
     return html`<div class="row ${kind}" data-row=${item.id}>
-      ${thumb(item, this.photoOf(item), 44)}
+      ${thumb(item, this.photoOf(item), 52)}
       <div class="txt">
         <div class="nm">${item.name}</div>
         <div class="sub">${kind === "basket"
@@ -229,9 +229,19 @@ export class NachschubEinkaufenCard extends NachschubBase {
     const hidden = missingAll.filter((i) => !this._visibleHere(i));
     const basket = snap ? snap.basket.map((id) => this._byId(id)).filter((i): i is Item => !!i) : [];
     const hiddenShops = [...new Set(hidden.flatMap((i) => i.laeden))];
+    const total = missing.length + basket.length;
+    const buckets = new Map<string, Item[]>();
+    for (const i of missing) buckets.set(i.gruppe ?? "", [...(buckets.get(i.gruppe ?? "") ?? []), i]);
+    const names = [...buckets.keys()].sort((a, b) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b)));
+    const headed = names.some((n) => n !== "");
     return html`<div class="lists">
-      <div class="section">${t("to_buy", lang)} (${missing.length})</div>
-      <div class="missing-list">${missing.map((i) => this._row(i, "missing"))}</div>
+      ${total > 0
+        ? html`<div class="prog" data-progress-card><b>${t("progress_n", lang, { a: basket.length, b: total })}</b>
+            <div class="ibar"><i data-w=${Math.round((basket.length / total) * 100)}></i></div></div>`
+        : nothing}
+      <div class="missing-list">${names.map((n) => html`<div class="grpblock">
+        ${headed ? html`<div class="grp"><span>${n || t("no_group", lang)}</span><span>${buckets.get(n)!.length}</span></div>` : nothing}
+        ${buckets.get(n)!.map((i) => this._row(i, "missing"))}</div>`)}</div>
       <div class="section">${t("in_basket", lang)} (${basket.length})</div>
       <div class="basket-list">${basket.map((i) => this._row(i, "basket"))}</div>
       <div class="hidden-slot">
@@ -493,10 +503,51 @@ export class NachschubEinkaufenCard extends NachschubBase {
         color: #3f4a45;
       }
       .qty {
-        font-size: 17px;
+        font-size: 14px;
         font-weight: 700;
         min-width: 28px;
         text-align: center;
+        background: #e8f0dc;
+        border-radius: 12px;
+        padding: 4px 10px;
+      }
+      .qty::before {
+        content: "+";
+      }
+      .prog {
+        background: #fff;
+        border: 1.5px solid var(--n-border);
+        border-radius: 14px;
+        padding: 12px 14px;
+        margin: 8px 0 4px;
+      }
+      .ibar {
+        height: 10px;
+        border-radius: 5px;
+        background: #dfe5e0;
+        margin-top: 8px;
+        overflow: hidden;
+      }
+      .ibar i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: var(--n-green);
+        border-radius: 5px;
+        transition: width 0.3s;
+      }
+      .grp {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        font-weight: 700;
+        color: #3f4a45;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        margin: 16px 0 6px;
+      }
+      .row.basket {
+        opacity: 0.7;
       }
       .check {
         width: 56px;
@@ -636,6 +687,8 @@ export class NachschubEinkaufenCard extends NachschubBase {
   protected updated() {
     const bar = this.renderRoot.querySelector<HTMLElement>(".pbar");
     if (bar) bar.style.width = `${bar.getAttribute("data-pbar") ?? 0}%`;
+    const fill = this.renderRoot.querySelector<HTMLElement>(".ibar i");
+    if (fill) fill.style.width = `${fill.getAttribute("data-w") ?? 0}%`;
   }
 }
 customElements.define("nachschub-einkaufen-card", NachschubEinkaufenCard);

@@ -57,6 +57,28 @@ describe("nachschub-einkaufen-card", () => {
     expect(hass.callService).toHaveBeenCalledWith("nachschub", "put_in_basket", { item_id: "a", menge: 10 });
   });
 
+  it("progress card counts basket against all open items", async () => {
+    const { el, hass } = await mount("nachschub-einkaufen-card");
+    const list = [
+      item({ id: "a", name: "Milch", bestand: 0, soll: 2, gruppe: "Kühl" }),
+      item({ id: "b", name: "Eier", bestand: 0, soll: 6, gruppe: "Kühl" }),
+      item({ id: "c", name: "Mais", bestand: 0, soll: 3, gruppe: "Vorrat" }),
+      item({ id: "d", name: "Salz", bestand: 0, soll: 1 }),
+    ];
+    await push(el, hass, snap(list, { basket: ["d"] }));
+    expect(q(el, "[data-progress-card] b").textContent).toBe("1 von 4 im Korb");
+    expect(qa(el, ".grp span:first-child").map((e) => e.textContent)).toEqual(["Kühl", "Vorrat"]);
+    expect(ids(qa(el, ".missing-list [data-row]"))).toEqual(["a", "b", "c"]);
+  });
+
+  it("no group headings when no item has a group; no progress card when empty", async () => {
+    const { el, hass } = await mount("nachschub-einkaufen-card");
+    await push(el, hass, snap([item({ id: "a", name: "Milch", bestand: 0, soll: 2 })]));
+    expect(qa(el, ".grp").length).toBe(0);
+    await push(el, hass, snap([item({ id: "a", name: "Milch", bestand: 2, soll: 2 })]));
+    expect(qa(el, "[data-progress-card]").length).toBe(0);
+  });
+
   it("multi-pack: the check buys exactly one pack", async () => {
     const { el, hass } = await mount("nachschub-einkaufen-card");
     await push(el, hass, snap([item({ id: "m", name: "Mais", bestand: 1, soll: 6, schwelle: 1, gebinde: 3 })]));
