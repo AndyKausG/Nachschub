@@ -53,7 +53,7 @@ describe("nachschub-item-menu", () => {
     const { el } = await open({ mhd: "2999-01-01" });
     expect(q(el, ".mtitle .sub").textContent).toContain("Bestand 2 von 4");
     expect(q(el, ".mtitle .sub").textContent).toContain("Lidl");
-    for (const a of ["consume_many", "target", "stores", "shelf_life", "more", "pause", "archive"]) {
+    for (const a of ["target", "stores", "shelf_life", "more", "pause", "archive"]) {
       expect(q(el, `[data-action="${a}"]`), a).toBeTruthy();
     }
     expect(q(el, '[data-action="threshold"]')).toBeNull();
@@ -84,16 +84,6 @@ describe("nachschub-item-menu", () => {
     await step(qa(el, "nachschub-stepper")[0], "minus", 1);
     q(el, "[data-cancel]").click();
     expect(api.setStock).toHaveBeenCalledWith("i1", 1);
-  });
-
-  it("consume several: default 2, adjustable", async () => {
-    const { el, api } = await open();
-    q(el, '[data-action="consume_many"]:not(.link)').click();
-    expect(api.consume).toHaveBeenCalledWith("i1", 2);
-    const b = await open();
-    await step(qa(b.el, "nachschub-stepper")[1], "plus");
-    q(b.el, '[data-action="consume_many"]:not(.link)').click();
-    expect(b.api.consume).toHaveBeenCalledWith("i1", 3);
   });
 
   it("target and threshold via steppers", async () => {

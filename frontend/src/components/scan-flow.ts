@@ -17,6 +17,7 @@ export class NachschubScanFlow extends LitElement {
     shops: { attribute: false },
     lang: {},
     openable: { type: Boolean },
+    mode: {},
     _step: { state: true },
     _ean: { state: true },
     _lookup: { state: true },
@@ -27,6 +28,7 @@ export class NachschubScanFlow extends LitElement {
   declare shops: string[];
   declare lang: string;
   declare openable: boolean;
+  declare mode: "add" | "buy";
   declare _step: Step;
   declare _ean: string;
   declare _lookup?: BarcodeLookup;
@@ -40,6 +42,7 @@ export class NachschubScanFlow extends LitElement {
     this._ean = "";
     this._err = "";
     this.openable = false;
+    this.mode = "add";
   }
 
   connectedCallback() {
@@ -78,7 +81,13 @@ export class NachschubScanFlow extends LitElement {
     this._err = "";
     try {
       this._lookup = await this.api.lookupBarcode(this._ean);
-      this._step = this._lookup?.known_item_id ? "known" : "form";
+      const known = this._lookup?.known_item_id;
+      if (known && this.mode === "buy") {
+        this.dispatchEvent(new CustomEvent("item-scanned", { detail: known, bubbles: true, composed: true }));
+        this._close();
+        return;
+      }
+      this._step = known ? "known" : "form";
     } catch (e) {
       this._err = e instanceof Error ? e.message : String(e);
       this._step = "manual";

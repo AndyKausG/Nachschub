@@ -126,4 +126,18 @@ describe("nachschub-scan-flow", () => {
     document.body.appendChild(el);
     await vi.waitFor(() => expect(closed).toHaveBeenCalled());
   });
+
+  it("buy mode: a known item is reported and the flow closes, no extra step", async () => {
+    vi.mocked(scanBarcode).mockResolvedValue({ status: "ok", code: "4012345678901" });
+    const api = mkApi({ known_item_id: "i1", product: null, lookup_failed: false });
+    const seen: string[] = [];
+    let closed = false;
+    const el: any = document.createElement("nachschub-scan-flow");
+    Object.assign(el, { api, items: [item()], lang: "de", mode: "buy" });
+    el.addEventListener("item-scanned", (e: any) => seen.push(e.detail));
+    el.addEventListener("close", () => (closed = true));
+    document.body.appendChild(el);
+    await vi.waitFor(() => expect(seen).toEqual(["i1"]));
+    expect(closed).toBe(true);
+  });
 });

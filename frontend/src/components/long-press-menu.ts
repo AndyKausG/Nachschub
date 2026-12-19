@@ -24,7 +24,6 @@ export class NachschubItemMenu extends LitElement {
     _mode: { state: true },
     _n: { state: true },
     _stock: { state: true },
-    _take: { state: true },
     _text: { state: true },
     _sym: { state: true },
     _sel: { state: true },
@@ -46,7 +45,6 @@ export class NachschubItemMenu extends LitElement {
   declare _mode: Editor | "";
   declare _n: number;
   declare _stock: number;
-  declare _take: number;
   declare _text: string;
   declare _sym: string;
   declare _sel: string[];
@@ -61,7 +59,6 @@ export class NachschubItemMenu extends LitElement {
     this._mode = "";
     this._n = 0;
     this._stock = 0;
-    this._take = 2;
     this._text = "";
     this._sym = "";
     this._sel = [];
@@ -306,15 +303,6 @@ export class NachschubItemMenu extends LitElement {
                 <div class="ctl">
                   <nachschub-stepper .value=${this._stock} .min=${0}
                     @change=${(e: CustomEvent<number>) => this._setStockSoon(e.detail)}></nachschub-stepper>
-                </div>
-              </div>
-              <div class="mrow">
-                <div><div class="ttl">${t("consume_many", lang)}</div><div class="sub">${t("consume_sub", lang)}</div></div>
-                <div class="ctl">
-                  <nachschub-stepper .value=${this._take} .min=${1}
-                    @change=${(e: CustomEvent<number>) => (this._take = e.detail)}></nachschub-stepper>
-                  <button class="btn primary small" data-action="consume_many"
-                    @click=${() => this._doClose(() => this.api.consume(i.id, this._take))}>${t("take", lang)}</button>
                 </div>
               </div>
               ${this._row("target", t("target", lang), String(i.soll))}

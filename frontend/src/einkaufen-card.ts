@@ -11,7 +11,7 @@ import type { Item } from "./types";
 import { thumb, uiStyles } from "./ui";
 import "./ui";
 
-type View = "list" | "all" | "add" | "scan" | "count";
+type View = "list" | "all" | "add" | "scan" | "scanbuy" | "count";
 
 const STORE_KEY = "nachschub-store";
 const loadStore = (): string => {
@@ -27,6 +27,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
     ...NachschubBase.properties,
     _view: { state: true },
     _menu: { state: true },
+    _toast: { state: true },
     _store: { state: true },
     _amount: { state: true },
     _mhd: { state: true },
@@ -34,6 +35,8 @@ export class NachschubEinkaufenCard extends NachschubBase {
   };
   declare protected _view: View;
   declare protected _menu: boolean;
+  declare protected _toast?: { text: string; itemId?: string };
+  private _toastTimer?: ReturnType<typeof setTimeout>;
   declare protected _store: string;
   declare protected _amount?: { item: Item; n: number };
   declare protected _mhd?: { item: Item; days: number | "date"; date: string };
@@ -64,6 +67,16 @@ export class NachschubEinkaufenCard extends NachschubBase {
     }
   }
 
+  /** " · 3" when items are missing for this shop ("" = all), else "". */
+  private _countLabel(shop: string): string {
+    const snap = this._snap;
+    if (!snap) return "";
+    const n = snap.missing
+      .map((id) => this._byId(id))
+      .filter((i): i is Item => !!i && (shop === "" || i.laeden.length === 0 || i.laeden.includes(shop))).length;
+    return n > 0 ? ` · ${n}` : "";
+  }
+
   private _visibleHere(i: Item): boolean {
     return !this._store || i.laeden.length === 0 || i.laeden.includes(this._store);
   }
@@ -80,6 +93,25 @@ export class NachschubEinkaufenCard extends NachschubBase {
   /** Pieces/packs to buy by default: one pack for multi-packs, else up to the target. */
   private _packs(item: Item): number {
     return item.gebinde > 1 ? 1 : Math.max(1, item.soll - item.bestand);
+  }
+
+  private _say(text: string, itemId?: string) {
+    this._toast = { text, itemId };
+    clearTimeout(this._toastTimer);
+    if (!itemId) this._toastTimer = setTimeout(() => (this._toast = undefined), 4000);
+  }
+
+  /** A barcode scanned while shopping: tick the item off. */
+  private async _scanned(id: string) {
+    const item = this._byId(id);
+    if (!item) return;
+    const lang = this.lang;
+    const name = item.name;
+    if (item.status !== "aktiv") return this._say(t("toast_inactive", lang, { name }));
+    if (this._snap?.basket.includes(id)) return this._say(t("toast_in_basket", lang, { name }));
+    if (!this._snap?.missing.includes(id)) return this._say(t("toast_not_missing", lang, { name }), id);
+    await this._bought(item);
+    this._say(t("toast_bought", lang, { name }));
   }
 
   private async _uncheck(item: Item) {
@@ -218,7 +250,11 @@ export class NachschubEinkaufenCard extends NachschubBase {
     return html`<div class="root">
       <div class="head">
         <h1>${t("shopping", lang)}</h1>
-        <button class="menu-btn" data-menu aria-label="Menü" @click=${() => (this._menu = !this._menu)}>⋯</button>
+        <div class="hbtns">
+          <button class="menu-btn" data-scan-buy aria-label=${t("scan_buy", lang)}
+            @click=${() => { this._menu = false; this._view = "scanbuy"; }}>▦</button>
+          <button class="menu-btn" data-menu aria-label="Menü" @click=${() => (this._menu = !this._menu)}>⋯</button>
+        </div>
       </div>
       <div class="menu-slot">
         ${this._menu
@@ -233,17 +269,28 @@ export class NachschubEinkaufenCard extends NachschubBase {
       <div class="stores">
         ${shops.length && this._view === "list"
           ? ["", ...shops].map((s) => html`<button class="chipx ${this._store === s ? "on" : ""}" data-store=${s}
-              @click=${() => this._setStore(s)}>${s === "" ? t("all", lang) : s}</button>`)
+              @click=${() => this._setStore(s)}>${(s === "" ? t("all", lang) : s) + this._countLabel(s)}</button>`)
           : nothing}
       </div>
       <div class="notices">
         ${!this._connected ? html`<div class="banner">${t("disconnected", lang)}</div>` : nothing}
         ${this._error ? html`<div class="error">${t("action_failed", lang)}: ${this._error}</div>` : nothing}
+        ${this._toast
+          ? html`<div class="toast" data-toast><span>${this._toast.text}</span>
+              ${this._toast.itemId
+                ? html`<button data-toast-buy @click=${() => { const id = this._toast!.itemId!; this._toast = undefined; const it = this._byId(id); if (it) void this._bought(it); }}>${t("buy_anyway", lang)}</button>`
+                : nothing}
+              <button data-toast-close aria-label=${t("close", lang)} @click=${() => (this._toast = undefined)}>✕</button></div>`
+          : nothing}
       </div>
       <div class="body">
         ${this._view === "add"
           ? html`<nachschub-artikel-form .api=${this.api} .lang=${lang} .groups=${groups(snap?.items ?? [])}
               .shops=${shops} @close=${() => (this._view = "list")}></nachschub-artikel-form>`
+          : this._view === "scanbuy"
+            ? html`<nachschub-scan-flow .api=${this.api} .lang=${lang} .items=${snap?.items ?? []} .shops=${shops} mode="buy"
+                @item-scanned=${(e: CustomEvent<string>) => void this._scanned(e.detail)}
+                @close=${() => (this._view = "list")}></nachschub-scan-flow>`
           : this._view === "scan"
             ? html`<nachschub-scan-flow .api=${this.api} .lang=${lang} .items=${snap?.items ?? []} .shops=${shops}
                 @close=${() => (this._view = "list")}></nachschub-scan-flow>`
@@ -335,6 +382,37 @@ export class NachschubEinkaufenCard extends NachschubBase {
       h1 {
         margin: 0;
         font-size: 28px;
+      }
+      .hbtns {
+        display: flex;
+        gap: 10px;
+      }
+      .toast {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #1a1f1c;
+        color: #fff;
+        border-radius: 12px;
+        padding: 10px 14px;
+        margin: 6px 0;
+        font-weight: 600;
+      }
+      .toast span {
+        flex: 1;
+      }
+      .toast button {
+        border: 0;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-weight: 700;
+        cursor: pointer;
+        background: #fff;
+        color: #1a1f1c;
+      }
+      .toast button[data-toast-close] {
+        background: transparent;
+        color: #fff;
       }
       .menu-btn {
         width: 48px;

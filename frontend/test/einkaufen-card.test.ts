@@ -172,6 +172,55 @@ describe("nachschub-einkaufen-card", () => {
     expect(q(el, ".hidden-note")).toBeNull();
   });
 
+  it("store chips show how many items are missing there, only if any", async () => {
+    const { el, hass } = await mount("nachschub-einkaufen-card");
+    await push(el, hass, snap([
+      item({ id: "a", name: "Käse", bestand: 0, laeden: ["Lidl"] }),
+      item({ id: "b", name: "Wurst", bestand: 0, laeden: ["Metzger"] }),
+      item({ id: "c", name: "Salz", bestand: 0, laeden: ["Lidl", "Metzger"] }),
+      item({ id: "d", name: "Milch", bestand: 4, soll: 4, laeden: ["dm"] }),
+    ]));
+    const label = (s: string) => q(el, `[data-store="${s}"]`).textContent!.trim();
+    expect(label("")).toBe("Alle · 3");
+    expect(label("Lidl")).toBe("Lidl · 2");
+    expect(label("Metzger")).toBe("Metzger · 2");
+    expect(label("dm")).toBe("dm");
+  });
+
+  describe("scan while shopping", () => {
+    async function scanned(its: any[], opts: any, id: string) {
+      const { el, hass } = await mount("nachschub-einkaufen-card");
+      await push(el, hass, snap(its, opts));
+      (q(el, "[data-scan-buy]") as HTMLElement).click();
+      await el.updateComplete;
+      const flow = q(el, "nachschub-scan-flow") as any;
+      expect(flow.mode).toBe("buy");
+      flow.dispatchEvent(new CustomEvent("item-scanned", { detail: id, bubbles: true, composed: true }));
+      await el.updateComplete;
+      return { el, hass };
+    }
+
+    it("missing item is ticked off", async () => {
+      const { el, hass } = await scanned([item({ id: "a", name: "Käse", bestand: 0 })], {}, "a");
+      expect(hass.callService).toHaveBeenCalledWith("nachschub", "restock", { item_id: "a" });
+      await vi.waitFor(() => expect(q(el, "[data-toast]").textContent).toContain("Käse gekauft"));
+    });
+
+    it("item already in the basket only reports", async () => {
+      const { el, hass } = await scanned([item({ id: "a", name: "Käse", bestand: 3, soll: 3 })], { basket: ["a"], basket_log: { a: "L" } }, "a");
+      expect(hass.callService).not.toHaveBeenCalled();
+      expect(q(el, "[data-toast]").textContent).toContain("liegt schon im Korb");
+    });
+
+    it("item not on the list offers to buy anyway", async () => {
+      const { el, hass } = await scanned([item({ id: "a", name: "Käse", bestand: 3, soll: 3 })], {}, "a");
+      expect(hass.callService).not.toHaveBeenCalled();
+      expect(q(el, "[data-toast]").textContent).toContain("steht nicht auf der Liste");
+      (q(el, "[data-toast-buy]") as HTMLElement).click();
+      expect(hass.callService).toHaveBeenCalledWith("nachschub", "restock", { item_id: "a" });
+    });
+  });
+
   it("basket entry shows the new stock", async () => {
     const { el, hass } = await mount("nachschub-einkaufen-card");
     await push(el, hass, snap([item({ id: "b", name: "Milch", bestand: 4, soll: 4 })], { basket: ["b"], basket_log: { b: "L" } }));
