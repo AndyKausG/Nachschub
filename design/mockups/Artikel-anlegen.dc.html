@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Neuer Artikel</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,input{font-family:inherit}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F3F5F2;font-family:Inter,system-ui,sans-serif;color:#1A1F1C;display:flex;flex-direction:column;overflow:hidden">
+  <div style="padding:20px 16px 8px"><h1 style="margin:0;font-size:28px;font-weight:700">Neuer Artikel</h1></div>
+  <div style="flex:1;min-height:0;padding:8px 16px;display:flex;flex-direction:column;gap:12px">
+    <div style="height:104px;border-radius:16px;background:#1A1F1C;position:relative;display:flex;align-items:center;justify-content:center">
+      <div style="width:220px;height:2px;background:#F04438"></div>
+      <div style="position:absolute;left:10px;bottom:8px;font-size:12px;color:#E3E8E4">Barcode in den Rahmen halten</div>
+    </div>
+    <div style="background:#fff;border:1.5px solid #E3E8E4;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;gap:12px;align-items:center">
+        <div style="width:56px;height:56px;border-radius:12px;background:#F6E3DC;display:flex;align-items:center;justify-content:center"><svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="14" width="32" height="40" rx="5" fill="#C2410C"></rect><ellipse cx="32" cy="14" rx="16" ry="4" fill="#C9CED2"></ellipse><rect x="16" y="28" width="32" height="14" fill="#fff" opacity=".88"></rect><circle cx="32" cy="35" r="4" fill="#C2410C"></circle></svg></div>
+        <div style="flex:1;min-width:0">
+          <label for="n" style="display:block;font-size:12px;color:#3F4A45;font-weight:600">Name</label>
+          <input id="n" value="Stückige Tomaten" style="box-sizing:border-box;width:100%;height:40px;border:1.5px solid #C9D1CC;border-radius:10px;padding:0 10px;font-size:15px;color:#1A1F1C">
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span style="font-size:12px;background:#E3E8E4;border-radius:10px;padding:4px 10px;color:#1A1F1C">400 g</span>
+        <span style="font-size:12px;background:#E3E8E4;border-radius:10px;padding:4px 10px;color:#1A1F1C">Konserven</span>
+        <span style="font-size:12px;color:#3F4A45">Daten von Open Food Facts</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <div style="flex:1;background:#fff;border:1.5px solid #E3E8E4;border-radius:16px;padding:10px 12px">
+        <div style="font-size:12px;color:#3F4A45;font-weight:600">Sollmenge</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px">
+          <button aria-label="weniger" style="width:40px;height:40px;border-radius:20px;border:1.5px solid #C9D1CC;background:#fff;font-size:20px;color:#1A1F1C">−</button>
+          <div style="font-size:22px;font-weight:700">6</div>
+          <button aria-label="mehr" style="width:40px;height:40px;border-radius:20px;border:0;background:#14532D;font-size:20px;color:#fff">+</button>
+        </div>
+      </div>
+      <div style="flex:1;background:#fff;border:1.5px solid #E3E8E4;border-radius:16px;padding:10px 12px">
+        <div style="font-size:12px;color:#3F4A45;font-weight:600">Schwellwert (Nachkauf bei)</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px">
+          <button aria-label="weniger" style="width:40px;height:40px;border-radius:20px;border:1.5px solid #C9D1CC;background:#fff;font-size:20px;color:#1A1F1C">−</button>
+          <div style="font-size:22px;font-weight:700">0</div>
+          <button aria-label="mehr" style="width:40px;height:40px;border-radius:20px;border:0;background:#14532D;font-size:20px;color:#fff">+</button>
+        </div>
+      </div>
+    </div>
+    <div style="background:#fff;border:1.5px solid #E3E8E4;border-radius:16px;padding:12px">
+      <div style="font-size:12px;color:#3F4A45;font-weight:600">Läden (leer = überall)</div>
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+        <button style="border:0;border-radius:18px;height:36px;padding:0 14px;background:#1A1F1C;color:#fff;font-size:13px;font-weight:600">Lidl</button>
+        <button style="border:1px solid #C9D1CC;border-radius:18px;height:36px;padding:0 14px;background:#fff;color:#1A1F1C;font-size:13px;font-weight:600">dm</button>
+        <button style="border:1px solid #C9D1CC;border-radius:18px;height:36px;padding:0 14px;background:#fff;color:#1A1F1C;font-size:13px;font-weight:600">Metzger</button>
+        <button style="border:1px solid #C9D1CC;border-radius:18px;height:36px;padding:0 14px;background:#fff;color:#1A1F1C;font-size:13px;font-weight:600">Hofladen</button>
+      </div>
+    </div>
+  </div>
+  <div style="background:#fff;border-top:1px solid #DDE3DF;padding:10px 16px 16px;display:flex;flex-direction:column;gap:8px">
+    <button style="height:44px;border-radius:14px;border:1.5px solid #C9D1CC;background:#fff;font-size:14px;font-weight:600;color:#1A1F1C">Ohne Barcode: Foto aufnehmen</button>
+    <button style="height:48px;border-radius:14px;border:0;background:#14532D;font-size:15px;font-weight:600;color:#fff">Speichern</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

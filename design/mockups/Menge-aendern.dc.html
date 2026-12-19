@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Menge für diesen Einkauf</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;box-sizing:border-box;background:#F3F5F2;font-family:Inter,system-ui,sans-serif;color:#1A1F1C;overflow:hidden">
+  <div style="padding:20px 16px;display:flex;flex-direction:column;gap:10px">
+    <h1 style="margin:0 0 8px;font-size:28px;font-weight:700">Einkaufen</h1>
+    <div style="height:64px;border-radius:16px;background:#fff;border:1.5px solid #E3E8E4"></div>
+    <div style="height:64px;border-radius:16px;background:#fff;border:1.5px solid #E3E8E4"></div>
+    <div style="height:64px;border-radius:16px;background:#fff;border:1.5px solid #E3E8E4"></div>
+  </div>
+  <div style="position:absolute;inset:0;background:#1A1F1C;opacity:0.55"></div>
+  <div style="position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;padding:20px 20px 28px;display:flex;flex-direction:column;gap:16px">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="width:56px;height:56px;border-radius:12px;background:#F6E3DC;display:flex;align-items:center;justify-content:center"><svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="14" width="32" height="40" rx="5" fill="#C2410C"></rect><ellipse cx="32" cy="14" rx="16" ry="4" fill="#C9CED2"></ellipse><rect x="16" y="28" width="32" height="14" fill="#fff" opacity=".88"></rect><circle cx="32" cy="35" r="4" fill="#C2410C"></circle></svg></div>
+      <div><div style="font-size:18px;font-weight:700">Dosentomaten</div><div style="font-size:13px;color:#3F4A45">Menge nur für diesen Einkauf</div></div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;background:#F3F5F2;border-radius:16px;padding:12px 16px">
+      <div style="font-size:15px;font-weight:600">Kaufen</div>
+      <div style="display:flex;align-items:center;gap:16px">
+        <button aria-label="weniger" style="width:44px;height:44px;border-radius:22px;border:1.5px solid #C9D1CC;background:#fff;font-size:22px;font-weight:600;color:#1A1F1C">−</button>
+        <div style="font-size:28px;font-weight:700;width:40px;text-align:center">12</div>
+        <button aria-label="mehr" style="width:44px;height:44px;border-radius:22px;border:0;background:#14532D;font-size:22px;font-weight:600;color:#fff">+</button>
+      </div>
+    </div>
+    <div style="font-size:13px;color:#3F4A45;line-height:19px">Sollmenge bleibt 6. Nach dem Abhaken steht der Bestand bei 12 und sinkt mit jeder Entnahme.</div>
+    <div style="display:flex;gap:10px">
+      <button style="flex:1;height:48px;border-radius:14px;border:1.5px solid #C9D1CC;background:#fff;font-size:15px;font-weight:600;color:#1A1F1C">Abbrechen</button>
+      <button style="flex:1;height:48px;border-radius:14px;border:0;background:#14532D;font-size:15px;font-weight:600;color:#fff">Übernehmen</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

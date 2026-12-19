@@ -1,0 +1,82 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "1 Vorrat (Handy-Variante)"
+    },
+    {
+      "file": "Einkaufen.dc.html",
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "2 Einkaufen (Handy, kein Umschalter)"
+    },
+    {
+      "file": "Menge-aendern.dc.html",
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "3 Lang-Tipp: Menge ändern"
+    },
+    {
+      "file": "Artikel-anlegen.dc.html",
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "4 Artikel anlegen (Barcode)"
+    },
+    {
+      "file": "MHD-fragen.dc.html",
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "5 Einkaufen: MHD abfragen"
+    },
+    {
+      "file": "Tablet.dc.html",
+      "x": 0,
+      "y": 960,
+      "w": 1280,
+      "h": 800,
+      "title": "6 Tablet Küche: Vorrat mit Rückgängig und Verlauf"
+    },
+    {
+      "file": "Lang-Tipp-Menue.dc.html",
+      "x": 1360,
+      "y": 960,
+      "w": 1280,
+      "h": 800,
+      "title": "7 Tablet: Lang-Tipp (Advanced)"
+    },
+    {
+      "file": "Zaehlmodus.dc.html",
+      "x": 2720,
+      "y": 960,
+      "w": 390,
+      "h": 844,
+      "title": "8 Handy: Zählmodus (Inventur)"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "t1",
+      "x": 0,
+      "y": -300,
+      "w": 240,
+      "maxW": 1800,
+      "text": "HA Einkaufsbestand: Mockups",
+      "kind": "title1"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}

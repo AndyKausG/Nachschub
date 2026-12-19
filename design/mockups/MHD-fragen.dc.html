@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Mindesthaltbarkeit abfragen</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;box-sizing:border-box;background:#F3F5F2;font-family:Inter,system-ui,sans-serif;color:#1A1F1C;overflow:hidden">
+  <div style="padding:20px 16px;display:flex;flex-direction:column;gap:10px">
+    <h1 style="margin:0 0 8px;font-size:28px;font-weight:700">Einkaufen</h1>
+    <div style="height:64px;border-radius:16px;background:#fff;border:1.5px solid #E3E8E4"></div>
+    <div style="height:64px;border-radius:16px;background:#fff;border:1.5px solid #E3E8E4"></div>
+    <div style="height:64px;border-radius:16px;background:#fff;border:1.5px solid #E3E8E4"></div>
+  </div>
+  <div style="position:absolute;inset:0;background:#1A1F1C;opacity:0.55"></div>
+  <div style="position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;padding:20px 20px 28px;display:flex;flex-direction:column;gap:16px">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="width:56px;height:56px;border-radius:12px;background:#F3E1E4;display:flex;align-items:center;justify-content:center"><svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="22" width="48" height="20" rx="10" fill="#9F2D3A"></rect><rect x="3" y="30" width="7" height="4" rx="2" fill="#8A6F5A"></rect><circle cx="22" cy="31" r="2.5" fill="#fff" opacity=".55"></circle><circle cx="34" cy="28" r="2.5" fill="#fff" opacity=".55"></circle><circle cx="44" cy="35" r="2.5" fill="#fff" opacity=".55"></circle></svg></div>
+      <div><div style="font-size:18px;font-weight:700">Salami</div><div style="font-size:13px;color:#3F4A45">Wie lange hält sie?</div></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button style="flex:1;height:44px;border-radius:12px;border:1.5px solid #C9D1CC;background:#fff;font-size:14px;font-weight:600;color:#1A1F1C">3 Tage</button>
+      <button style="flex:1;height:44px;border-radius:12px;border:0;background:#1A1F1C;font-size:14px;font-weight:600;color:#fff">5 Tage</button>
+      <button style="flex:1;height:44px;border-radius:12px;border:1.5px solid #C9D1CC;background:#fff;font-size:14px;font-weight:600;color:#1A1F1C">7 Tage</button>
+      <button style="flex:1;height:44px;border-radius:12px;border:1.5px solid #C9D1CC;background:#fff;font-size:14px;font-weight:600;color:#1A1F1C">Datum</button>
+    </div>
+    <div style="font-size:13px;color:#3F4A45;line-height:19px">Vorschlag aus der Standard-Haltbarkeit. Ein Tipp auf Übernehmen reicht.</div>
+    <div style="display:flex;gap:10px">
+      <button style="flex:1;height:48px;border-radius:14px;border:1.5px solid #C9D1CC;background:#fff;font-size:15px;font-weight:600;color:#1A1F1C">Überspringen</button>
+      <button style="flex:2;height:48px;border-radius:14px;border:0;background:#14532D;font-size:15px;font-weight:600;color:#fff">Übernehmen: Do 24.12.</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Vorrat: Einkaufen</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F3F5F2;font-family:Inter,system-ui,sans-serif;color:#1A1F1C;display:flex;flex-direction:column;overflow:hidden">
+  <div style="padding:20px 16px 8px;display:flex;flex-direction:column;gap:12px">
+    <h1 style="margin:0;font-size:28px;font-weight:700">Einkaufen</h1>
+    <div style="display:flex;gap:8px">
+      <button style="border:1px solid #C9D1CC;border-radius:18px;height:36px;padding:0 14px;background:#fff;color:#1A1F1C;font-size:13px;font-weight:600">Alle</button>
+      <button style="border:0;border-radius:18px;height:36px;padding:0 14px;background:#1A1F1C;color:#fff;font-size:13px;font-weight:600">Lidl</button>
+      <button style="border:1px solid #C9D1CC;border-radius:18px;height:36px;padding:0 14px;background:#fff;color:#1A1F1C;font-size:13px;font-weight:600">dm</button>
+      <button style="border:1px solid #C9D1CC;border-radius:18px;height:36px;padding:0 14px;background:#fff;color:#1A1F1C;font-size:13px;font-weight:600">Metzger</button>
+    </div>
+  </div>
+  <div style="flex:1;min-height:0;padding:8px 16px;display:flex;flex-direction:column;gap:8px">
+    <div style="font-size:13px;font-weight:700;color:#3F4A45;margin-top:4px">Fehlt (3)</div>
+    <div style="display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid #E3E8E4;border-radius:16px;padding:10px 12px">
+      <div style="width:44px;height:44px;border-radius:10px;background:#FAF0CF;display:flex;align-items:center;justify-content:center"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 38 L52 20 L57 42 Z" fill="#F2C12E"></path><path d="M8 38 L57 42 L57 50 L8 46 Z" fill="#C98F08"></path><circle cx="30" cy="35" r="3" fill="#C98F08"></circle><circle cx="44" cy="35" r="2.2" fill="#C98F08"></circle></svg></div>
+      <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:600">Käse</div><div style="font-size:12px;color:#3F4A45">da 0 · Soll 1</div></div>
+      <div style="font-size:15px;font-weight:700;width:28px;text-align:center">1</div>
+      <button aria-label="Käse gekauft, Bestand auf Soll" style="width:44px;height:44px;border-radius:22px;border:2px solid #1F8A4C;background:#fff"></button>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid #E3E8E4;border-radius:16px;padding:10px 12px">
+      <div style="width:44px;height:44px;border-radius:10px;background:#F6E3DC;display:flex;align-items:center;justify-content:center"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect x="27" y="6" width="10" height="10" rx="2" fill="#6B7280"></rect><path d="M27 16 H37 C37 23 46 25 46 36 V54 a4 4 0 0 1 -4 4 H22 a4 4 0 0 1 -4 -4 V36 C18 25 27 23 27 16 Z" fill="#C2410C"></path><rect x="20" y="38" width="24" height="12" fill="#fff" opacity=".88"></rect></svg></div>
+      <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:600">Passierte Tomaten</div><div style="font-size:12px;color:#3F4A45">da 0 · Soll 4</div></div>
+      <div style="font-size:15px;font-weight:700;width:28px;text-align:center">4</div>
+      <button aria-label="Passierte Tomaten gekauft, Bestand auf Soll" style="width:44px;height:44px;border-radius:22px;border:2px solid #1F8A4C;background:#fff"></button>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid #E3E8E4;border-radius:16px;padding:10px 12px">
+      <div style="width:44px;height:44px;border-radius:10px;background:#ECE8F6;display:flex;align-items:center;justify-content:center"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="10" width="28" height="9" rx="2" fill="#6B7280"></rect><rect x="16" y="19" width="32" height="36" rx="9" fill="#7C5CBF"></rect><rect x="20" y="30" width="24" height="14" rx="2" fill="#fff" opacity=".88"></rect></svg></div>
+      <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:600">Joghurt</div><div style="font-size:12px;color:#3F4A45">da 0 · Soll 4</div></div>
+      <div style="font-size:15px;font-weight:700;width:28px;text-align:center">4</div>
+      <button aria-label="Joghurt gekauft, Bestand auf Soll" style="width:44px;height:44px;border-radius:22px;border:2px solid #1F8A4C;background:#fff"></button>
+    </div>
+    <div style="font-size:13px;font-weight:700;color:#3F4A45;margin-top:12px">Im Korb (1)</div>
+    <div style="display:flex;align-items:center;gap:12px;background:#E8F3EC;border:1.5px solid #BFDCCB;border-radius:16px;padding:10px 12px">
+      <div style="width:44px;height:44px;border-radius:10px;background:#E3EDF6;display:flex;align-items:center;justify-content:center"><svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><path d="M17 24 L32 11 L47 24 V54 H17 Z" fill="#4B84B8"></path><rect x="17" y="32" width="30" height="14" fill="#fff" opacity=".9"></rect><circle cx="32" cy="39" r="3.5" fill="#4B84B8"></circle></svg></div>
+      <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:600;text-decoration:line-through">Milch</div><div style="font-size:12px;color:#2F5A42">Bestand jetzt 4 / 4</div></div>
+      <div style="width:44px;height:44px;border-radius:22px;background:#1F8A4C;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></div>
+    </div>
+    <div style="margin-top:12px;border:1.5px dashed #C9D1CC;border-radius:14px;padding:12px;font-size:13px;color:#3F4A45;display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <span>1 Artikel gibt es nur beim Metzger</span>
+      <button style="border:0;background:transparent;color:#14532D;font-size:13px;font-weight:700;text-decoration:underline">Alle zeigen</button>
+    </div>
+  </div>
+  <div style="background:#fff;border-top:1px solid #DDE3DF;padding:10px 16px 16px;display:flex;flex-direction:column;gap:8px">
+    <div style="font-size:12px;color:#3F4A45">Haken = gekauft (Bestand auf Soll) · Lang drücken = andere Menge</div>
+    <button style="border:0;border-radius:14px;height:48px;background:#14532D;color:#fff;font-size:15px;font-weight:600">Einkauf beenden</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
