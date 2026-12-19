@@ -13,7 +13,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from .const import DOMAIN
 
 API = "https://world.openfoodfacts.org/api/v2/product/{ean}.json"
-FIELDS = "product_name,brands,quantity,categories"
+FIELDS = "product_name,brands,quantity,categories,categories_tags"
 # Generic client name only; no contact details of the user.
 USER_AGENT = (
     "Nachschub - Home Assistant - Version 0.1.0 - "
@@ -33,15 +33,48 @@ class ProductInfo:
     menge: str | None = None
     kategorie: str | None = None
     gebinde: int = 1
+    gruppe: str | None = None
 
-    def to_dict(self) -> dict[str, str | None]:
+    def to_dict(self) -> dict[str, str | int | None]:
         return {
             "name": self.name,
             "marke": self.marke,
             "menge": self.menge,
             "kategorie": self.kategorie,
             "gebinde": self.gebinde,
+            "gruppe": self.gruppe,
         }
+
+
+# Standard groups; first matching rule wins (most specific first).
+# Keywords are matched as substrings against Open Food Facts category tags.
+GROUP_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("Tiefkühl", ("frozen",)),
+    ("Konservendosen", ("canned", "preserved-", "tinned")),
+    ("Butter", ("butters",)),
+    ("Milchprodukte", ("dairies", "milks", "creams", "cheeses", "yogurts", "quark")),
+    (
+        "Fleisch & Wurst",
+        ("meats", "sausages", "hams", "poultr", "fishes", "seafood"),
+    ),
+    ("Obst & Gemüse", ("fruits", "vegetables")),
+    ("Getränke", ("beverages", "waters", "juices", "sodas", "beers", "wines")),
+    (
+        "Genuss",
+        ("snacks", "chocolates", "biscuits", "confectioneries", "sweets", "chips"),
+    ),
+    ("Trockenware", ("pasta", "rices", "flours", "cereals", "legumes", "sugars", "noodles")),
+    ("Haushalt", ("cleaning", "detergent", "household", "hygiene", "paper")),
+)
+
+
+def suggest_group(tags: list[str] | None) -> str | None:
+    """Standard group for Open Food Facts category tags, else None."""
+    low = [str(t).lower() for t in tags or []]
+    for group, keys in GROUP_RULES:
+        if any(k in t for t in low for k in keys):
+            return group
+    return None
 
 
 _MULTI = re.compile(r"(\d{1,2})\s*[x×]\s*\d", re.IGNORECASE)
@@ -115,5 +148,7 @@ async def async_lookup(hass: HomeAssistant, ean: str) -> ProductInfo | None:
             kategorie=(product.get("categories") or "").split(",")[-1].strip() or None,
         )
         info.gebinde = parse_gebinde(info.menge)
+        tags = product.get("categories_tags")
+        info.gruppe = suggest_group(tags if isinstance(tags, list) else None)
     cache[ean] = info
     return info

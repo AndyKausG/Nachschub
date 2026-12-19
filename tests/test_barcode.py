@@ -8,6 +8,7 @@ from custom_components.nachschub.barcode import (
     ProductInfo,
     async_lookup,
     is_valid_ean,
+    suggest_group,
 )
 
 from .test_actions import call, data  # noqa: F401
@@ -99,6 +100,7 @@ async def test_ws_hit_and_offline(hass, data, hass_ws_client, aioclient_mock):  
             "menge": None,
             "kategorie": None,
             "gebinde": 1,
+            "gruppe": None,
         },
         "lookup_failed": False,
     }
@@ -152,3 +154,38 @@ def test_parse_gebinde(menge, n):
     from custom_components.nachschub.barcode import parse_gebinde
 
     assert parse_gebinde(menge) == n
+
+
+@pytest.mark.parametrize(
+    ("tags", "group"),
+    [
+        (
+            ["en:plant-based-foods", "en:canned-vegetables", "en:canned-sweet-corn"],
+            "Konservendosen",
+        ),
+        (["en:dairies", "en:butters"], "Butter"),
+        (["en:dairies", "en:creams"], "Milchprodukte"),
+        (["en:frozen-foods", "en:frozen-meats"], "Tiefkühl"),
+        (["en:pastas"], "Trockenware"),
+        (["en:unknown-thing"], None),
+        (None, None),
+        ([], None),
+    ],
+)
+def test_suggest_group(tags, group):
+    assert suggest_group(tags) == group
+
+
+async def test_lookup_sets_group_from_tags(hass, aioclient_mock):
+    aioclient_mock.get(
+        OFF,
+        json={
+            "status": 1,
+            "product": {
+                "product_name": "Mais",
+                "categories_tags": ["en:canned-sweet-corn"],
+            },
+        },
+    )
+    info = await async_lookup(hass, "4012345678901")
+    assert info.gruppe == "Konservendosen"

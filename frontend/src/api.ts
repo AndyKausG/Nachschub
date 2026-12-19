@@ -8,6 +8,7 @@ export interface BarcodeLookup {
     menge: string | null;
     gebinde?: number;
     kategorie: string | null;
+    gruppe?: string | null;
   } | null;
   lookup_failed: boolean;
   variable?: boolean;

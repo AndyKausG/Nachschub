@@ -27,6 +27,20 @@ const q = (el: any, sel: string) => el.shadowRoot.querySelector(sel) as HTMLElem
 afterEach(() => (document.body.innerHTML = ""));
 
 describe("nachschub-artikel-form", () => {
+  it("prefills the group from the suggestion, matching existing groups case-insensitively", async () => {
+    const { el, api } = await mountForm({ name: "Mais", gruppe: "KÜHL" });
+    q(el, "[data-save]").click();
+    await vi.waitFor(() => expect(api.addItem).toHaveBeenCalled());
+    expect(api.addItem.mock.calls[0][0].gruppe).toBe("Kühl");
+  });
+
+  it("uses the standard group when it does not exist yet", async () => {
+    const { el, api } = await mountForm({ name: "Mais", gruppe: "Konservendosen" });
+    q(el, "[data-save]").click();
+    await vi.waitFor(() => expect(api.addItem).toHaveBeenCalled());
+    expect(api.addItem.mock.calls[0][0].gruppe).toBe("Konservendosen");
+  });
+
   it("shows package and category chips from the scan and saves them with the ean", async () => {
     const { el, api } = await mountForm({ name: "Stückige Tomaten", ean: "4012345678901", packung: "400 g", kategorie: "Konserven" });
     const tags = [...el.shadowRoot.querySelectorAll(".tag")].map((t: any) => t.textContent);

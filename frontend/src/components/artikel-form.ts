@@ -36,7 +36,7 @@ export class NachschubArtikelForm extends LitElement {
   declare groups: string[];
   declare shops: string[];
   declare lang: string;
-  declare prefill?: { name?: string; ean?: string | null; packung?: string | null; gebinde?: number; kategorie?: string | null };
+  declare prefill?: { name?: string; ean?: string | null; packung?: string | null; gebinde?: number; kategorie?: string | null; gruppe?: string | null };
   declare hint?: string;
   declare _name: string;
   declare _symbol: string;
@@ -73,6 +73,10 @@ export class NachschubArtikelForm extends LitElement {
   willUpdate(changed: Map<string, unknown>) {
     if (changed.has("prefill") && this.prefill?.name && !this._name) this._name = this.prefill.name;
     if (changed.has("prefill") && this.prefill?.gebinde && this.prefill.gebinde > 1) this._gebinde = this.prefill.gebinde;
+    if (changed.has("prefill") && this.prefill?.gruppe && !this._gruppe) {
+      const sug = this.prefill.gruppe.toLowerCase();
+      this._gruppe = (this.groups ?? []).find((g) => g.toLowerCase() === sug) ?? this.prefill.gruppe;
+    }
     if (changed.has("prefill") && FRESH.test(this.prefill?.kategorie ?? "")) this._perish = true;
   }
 
