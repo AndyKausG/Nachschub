@@ -148,6 +148,34 @@ describe("nachschub-einkaufen-card", () => {
     });
   });
 
+  it("basket row: stepper changes the amount instantly (pieces)", async () => {
+    const { el, hass } = await mount("nachschub-einkaufen-card");
+    await push(el, hass, snap([item({ id: "a", name: "Rumpsteak", bestand: 0, soll: 1, korb: 1 })], { basket: ["a"] }));
+    const st: any = q(el, '[data-row="a"] [data-basket-step]');
+    expect(st.value).toBe(1);
+    st.dispatchEvent(new CustomEvent("change", { detail: 3 }));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(hass.callService).toHaveBeenCalledWith("nachschub", "put_in_basket", { item_id: "a", menge: 3 });
+  });
+
+  it("basket row of a multi-pack counts packs, saves pieces", async () => {
+    const { el, hass } = await mount("nachschub-einkaufen-card");
+    await push(el, hass, snap([item({ id: "m", name: "Mais", bestand: 0, soll: 6, gebinde: 3, korb: 3 })], { basket: ["m"] }));
+    const st: any = q(el, '[data-row="m"] [data-basket-step]');
+    expect(st.value).toBe(1);
+    st.dispatchEvent(new CustomEvent("change", { detail: 2 }));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(hass.callService).toHaveBeenCalledWith("nachschub", "put_in_basket", { item_id: "m", menge: 6 });
+  });
+
+  it("tapping the amount pill opens the amount sheet", async () => {
+    const { el, hass } = await mount("nachschub-einkaufen-card");
+    await push(el, hass, snap([item({ id: "a", name: "Käse", bestand: 0, soll: 2 })]));
+    q(el, '[data-row="a"] [data-qty]').click();
+    await el.updateComplete;
+    expect(q(el, ".amount nachschub-stepper")).toBeTruthy();
+  });
+
   it("multi-pack: the check buys exactly one pack", async () => {
     const { el, hass } = await mount("nachschub-einkaufen-card");
     await push(el, hass, snap([item({ id: "m", name: "Mais", bestand: 1, soll: 6, schwelle: 1, gebinde: 3 })]));

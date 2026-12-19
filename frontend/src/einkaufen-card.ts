@@ -202,6 +202,13 @@ export class NachschubEinkaufenCard extends NachschubBase {
     await this.run(() => this.api!.updateItem(m.item.id, { mhd: iso }));
   }
 
+  /** Instant amount change in the basket (packs for multi-packs). */
+  private _setBasket(item: Item, n: number) {
+    if (!this._connected || n < 1) return;
+    const g = Math.max(1, item.gebinde);
+    void this.run(() => this.api!.putInBasket(item.id, n * g));
+  }
+
   private _row(item: Item, kind: "missing" | "basket") {
     const lang = this.lang;
     return html`<div class="row ${kind}" data-row=${item.id}>
@@ -212,8 +219,15 @@ export class NachschubEinkaufenCard extends NachschubBase {
           ? t("basket_now", lang, { a: item.bestand, b: item.soll, k: item.korb ?? 0 })
           : t("have_target", lang, { b: item.bestand, s: item.soll })}${item.gebinde > 1
           ? " · " + t("pack_of", lang, { n: this._packs(item), g: item.gebinde }) : ""}</div>
+        ${kind === "basket"
+          ? html`<nachschub-stepper compact data-basket-step .min=${1}
+              .value=${Math.max(1, Math.round((item.korb ?? 1) / Math.max(1, item.gebinde)))}
+              @change=${(e: CustomEvent<number>) => this._setBasket(item, e.detail)}></nachschub-stepper>`
+          : nothing}
       </div>
-      ${kind === "missing" ? html`<div class="qty">${this._packs(item)}</div>` : nothing}
+      ${kind === "missing"
+        ? html`<div class="qty" data-qty @click=${() => (this._amount = { item, n: this._packs(item) })}>${this._packs(item)}</div>`
+        : nothing}
       <nachschub-press
         @press-tap=${() => (kind === "missing" ? this._bought(item) : this._uncheck(item))}
         @press-long=${() => kind === "missing" && (this._amount = { item, n: this._packs(item) })}>
@@ -673,9 +687,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
         text-transform: uppercase;
         margin: 16px 0 6px;
       }
-      .row.basket {
-        opacity: 0.7;
-      }
+
       .empty {
         text-align: center;
         padding-top: 24px;
