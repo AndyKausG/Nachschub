@@ -14,6 +14,7 @@ export const baseStyles = css`
   }
   button {
     font-family: inherit;
+    color: inherit;
     cursor: pointer;
   }
   .banner {

@@ -1040,6 +1040,7 @@ const H = b`
   }
   button {
     font-family: inherit;
+    color: inherit;
     cursor: pointer;
   }
   .banner {
@@ -2853,6 +2854,8 @@ G.properties = {
       .history button {
         border: 1.5px solid #c9d1cc;
         background: #fff;
+        color: #1a1f1c;
+        font-size: 15px;
         border-radius: 10px;
         padding: 8px 10px;
         font-weight: 700;
