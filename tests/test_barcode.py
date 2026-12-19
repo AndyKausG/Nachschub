@@ -15,6 +15,9 @@ from .test_actions import call, data  # noqa: F401
 from .test_catalog_actions import add  # noqa: F401
 
 OFF = "https://world.openfoodfacts.org/api/v2/product/4012345678901.json"
+OBF = "https://world.openbeautyfacts.org/api/v2/product/4012345678901.json"
+OPF = "https://world.openproductsfacts.org/api/v2/product/4012345678901.json"
+UNKNOWN = {"status": 0, "status_verbose": "product not found"}
 
 
 @pytest.mark.parametrize(
@@ -47,8 +50,10 @@ async def test_lookup_hit(hass, aioclient_mock):
 
 
 async def test_lookup_not_found_returns_none(hass, aioclient_mock):
-    aioclient_mock.get(OFF, json={"status": 0, "status_verbose": "product not found"})
+    for url in (OFF, OBF, OPF):
+        aioclient_mock.get(url, json=UNKNOWN)
     assert await async_lookup(hass, "4012345678901") is None
+    assert aioclient_mock.call_count == 3
 
 
 async def test_lookup_cached(hass, aioclient_mock):
@@ -101,6 +106,7 @@ async def test_ws_hit_and_offline(hass, data, hass_ws_client, aioclient_mock):  
             "kategorie": None,
             "gebinde": 1,
             "gruppe": None,
+            "quelle": "off",
         },
         "lookup_failed": False,
     }
@@ -127,7 +133,8 @@ async def test_ws_known_ean_no_http(hass, data, hass_ws_client, aioclient_mock):
 async def test_ws_archived_ean_is_not_known(hass, data, hass_ws_client, aioclient_mock):  # noqa: F811
     created = await add(hass, name="Milch", ean="4012345678901")
     await call(hass, "update_item", item_id=created["id"], status="archiviert")
-    aioclient_mock.get(OFF, json={"status": 0})
+    for url in (OFF, OBF, OPF):
+        aioclient_mock.get(url, json={"status": 0})
     client = await hass_ws_client(hass)
     res = await ws(client, "4012345678901")
     assert res["result"]["known_item_id"] is None
@@ -189,3 +196,38 @@ async def test_lookup_sets_group_from_tags(hass, aioclient_mock):
     )
     info = await async_lookup(hass, "4012345678901")
     assert info.gruppe == "Konservendosen"
+
+
+async def test_lookup_falls_back_to_beauty_facts(hass, aioclient_mock):
+    aioclient_mock.get(OFF, json=UNKNOWN)
+    aioclient_mock.get(
+        OBF,
+        json={
+            "status": 1,
+            "product": {
+                "product_name": "Zahncreme",
+                "brands": "Marke",
+                "quantity": "75 ml",
+            },
+        },
+    )
+    info = await async_lookup(hass, "4012345678901")
+    assert (info.name, info.quelle, info.gruppe) == ("Zahncreme", "obf", "Drogerie")
+    assert aioclient_mock.call_count == 2  # Products Facts not asked
+
+
+async def test_lookup_falls_back_to_products_facts(hass, aioclient_mock):
+    aioclient_mock.get(OFF, json=UNKNOWN)
+    aioclient_mock.get(OBF, json=UNKNOWN)
+    aioclient_mock.get(OPF, json={"status": 1, "product": {"product_name": "Batterie"}})
+    info = await async_lookup(hass, "4012345678901")
+    assert (info.name, info.quelle, info.gruppe) == ("Batterie", "opf", None)
+
+
+async def test_lookup_fallback_failure_raises_and_is_not_cached(hass, aioclient_mock):
+    aioclient_mock.get(OFF, json=UNKNOWN)
+    aioclient_mock.get(OBF, status=503)
+    with pytest.raises(LookupFailed):
+        await async_lookup(hass, "4012345678901")
+    with pytest.raises(LookupFailed):
+        await async_lookup(hass, "4012345678901")

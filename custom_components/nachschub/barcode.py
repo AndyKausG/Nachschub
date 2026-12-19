@@ -1,4 +1,4 @@
-"""Product lookup via Open Food Facts (backend only, results cached)."""
+"""Product lookup via Open Food/Beauty/Products Facts (backend only, cached)."""
 
 from __future__ import annotations
 
@@ -13,6 +13,13 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from .const import DOMAIN
 
 API = "https://world.openfoodfacts.org/api/v2/product/{ean}.json"
+# Sister databases, asked in this order when the previous one does not know the code.
+SOURCES: tuple[tuple[str, str], ...] = (
+    ("off", API),
+    ("obf", "https://world.openbeautyfacts.org/api/v2/product/{ean}.json"),
+    ("opf", "https://world.openproductsfacts.org/api/v2/product/{ean}.json"),
+)
+SOURCE_GROUP = {"obf": "Drogerie"}
 FIELDS = "product_name,brands,quantity,categories,categories_tags"
 # Generic client name only; no contact details of the user.
 USER_AGENT = (
@@ -34,6 +41,7 @@ class ProductInfo:
     kategorie: str | None = None
     gebinde: int = 1
     gruppe: str | None = None
+    quelle: str = "off"
 
     def to_dict(self) -> dict[str, str | int | None]:
         return {
@@ -43,6 +51,7 @@ class ProductInfo:
             "kategorie": self.kategorie,
             "gebinde": self.gebinde,
             "gruppe": self.gruppe,
+            "quelle": self.quelle,
         }
 
 
@@ -127,9 +136,21 @@ async def async_lookup(hass: HomeAssistant, ean: str) -> ProductInfo | None:
     if ean in cache:
         return cache[ean]
     session = async_get_clientsession(hass)
+    info: ProductInfo | None = None
+    for source, url in SOURCES:
+        product = await _fetch(session, url, ean)
+        if product is not None:
+            info = _product_info(product, source)
+            break
+    cache[ean] = info
+    return info
+
+
+async def _fetch(session: aiohttp.ClientSession, url: str, ean: str) -> dict | None:
+    """One database: the product dict, None if unknown; LookupFailed on errors."""
     try:
         async with session.get(
-            API.format(ean=ean),
+            url.format(ean=ean),
             params={"fields": FIELDS},
             headers={"User-Agent": USER_AGENT},
             timeout=aiohttp.ClientTimeout(total=5),
@@ -142,16 +163,22 @@ async def async_lookup(hass: HomeAssistant, ean: str) -> ProductInfo | None:
     if not isinstance(payload, dict):
         raise LookupFailed("unexpected response")
     product = payload.get("product") if payload.get("status") == 1 else None
-    info: ProductInfo | None = None
     if isinstance(product, dict) and (product.get("product_name") or "").strip():
-        info = ProductInfo(
-            name=product["product_name"].strip(),
-            marke=(product.get("brands") or "").split(",")[0].strip() or None,
-            menge=(product.get("quantity") or "").strip() or None,
-            kategorie=(product.get("categories") or "").split(",")[-1].strip() or None,
-        )
-        info.gebinde = parse_gebinde(info.menge)
-        tags = product.get("categories_tags")
-        info.gruppe = suggest_group(tags if isinstance(tags, list) else None)
-    cache[ean] = info
+        return product
+    return None
+
+
+def _product_info(product: dict, source: str) -> ProductInfo:
+    info = ProductInfo(
+        name=product["product_name"].strip(),
+        marke=(product.get("brands") or "").split(",")[0].strip() or None,
+        menge=(product.get("quantity") or "").strip() or None,
+        kategorie=(product.get("categories") or "").split(",")[-1].strip() or None,
+        quelle=source,
+    )
+    info.gebinde = parse_gebinde(info.menge)
+    tags = product.get("categories_tags")
+    info.gruppe = SOURCE_GROUP.get(source) or suggest_group(
+        tags if isinstance(tags, list) else None
+    )
     return info
