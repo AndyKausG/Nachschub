@@ -86,6 +86,27 @@ describe("nachschub-vorrat-card", () => {
     expect(q(el, ".undo-bar")).toBeNull();
   });
 
+  it("pausing via the menu shows a restore bar that reactivates the item", async () => {
+    const { el, hass } = await mount("nachschub-vorrat-card");
+    await push(el, hass, snap([item()]));
+    longPress(q(el, '[data-id="i1"]'));
+    await el.updateComplete;
+    const menu: any = q(el, "nachschub-item-menu");
+    menu.shadowRoot.querySelector('[data-action="pause"]').click();
+    await vi.advanceTimersByTimeAsync(0);
+    await el.updateComplete;
+    expect(hass.callWS).toHaveBeenCalledWith(
+      expect.objectContaining({ service: "update_item", service_data: { item_id: "i1", status: "pausiert" } }),
+    );
+    await push(el, hass, snap([item({ status: "pausiert" })]));
+    expect(qa(el, "nachschub-tile")).toHaveLength(0);
+    (q(el, ".undo-bar button") as HTMLElement).click();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(hass.callWS).toHaveBeenLastCalledWith(
+      expect.objectContaining({ service_data: { item_id: "i1", status: "aktiv" } }),
+    );
+  });
+
   it("history shows at most 5 entries; undone entries have no undo button", async () => {
     const { el, hass } = await mount("nachschub-vorrat-card");
     const mk = (n: number, r = false) => ({ id: `L${n}`, zeit: "2026-12-19T10:00:00+00:00",

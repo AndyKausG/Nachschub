@@ -1,12 +1,13 @@
 import { css, html } from "lit";
 import { NachschubBase } from "./base-card";
+import "./components/long-press-menu";
 import "./components/tile";
 import { tileStyles } from "./components/tile";
 import { groups, visible } from "./format";
 import { t } from "./i18n";
 import { Lockout } from "./lockout";
 import { baseStyles } from "./styles";
-import type { Item, Snapshot } from "./types";
+import type { Item, Snapshot, Status } from "./types";
 
 const MIN_TILE_PX = 104;
 
@@ -24,7 +25,7 @@ export class NachschubVorratCard extends NachschubBase {
   declare protected _group: string;
   declare protected _counted: Set<string>;
   declare protected _pulse: Set<string>;
-  declare protected _bar?: { logId: string; text: string };
+  declare protected _bar?: { text: string; run: () => Promise<unknown> };
   declare protected _menuItem?: Item;
   private _pending?: { itemId: string; lastId?: string };
   private _barTimer?: ReturnType<typeof setTimeout>;
@@ -46,13 +47,13 @@ export class NachschubVorratCard extends NachschubBase {
       const top = s.recent[0];
       if (top && top.item_id === p.itemId && top.id !== p.lastId && top.art === "consume") {
         this._pending = undefined;
-        this._showBar(top.id, `${top.item_name} −${top.vorher - top.nachher}`);
+        this._showBar(`${top.item_name} −${top.vorher - top.nachher}`, () => this.api!.undo(top.id));
       }
     }
   }
 
-  private _showBar(logId: string, text: string) {
-    this._bar = { logId, text };
+  private _showBar(text: string, run: () => Promise<unknown>) {
+    this._bar = { text, run };
     clearTimeout(this._barTimer);
     this._barTimer = setTimeout(() => (this._bar = undefined), 5000);
   }
@@ -79,6 +80,17 @@ export class NachschubVorratCard extends NachschubBase {
   private _undo(logId: string) {
     this._bar = undefined;
     return this.run(() => this.api!.undo(logId));
+  }
+
+  private _statusChanged(e: CustomEvent<{ itemId: string; name: string; previous: Status }>) {
+    const { itemId, name, previous } = e.detail;
+    this._showBar(`${name}`, () => this.api!.updateItem(itemId, { status: previous }));
+  }
+
+  private _barRun() {
+    const bar = this._bar;
+    this._bar = undefined;
+    if (bar) void this.run(bar.run);
   }
 
   private _time(zeit: string) {
@@ -134,7 +146,7 @@ export class NachschubVorratCard extends NachschubBase {
       </div>
       ${this._bar
         ? html`<div class="undo-bar"><span>${this._bar.text}</span>
-            <button @click=${() => this._undo(this._bar!.logId)}>${t("undo", lang)}</button></div>`
+            <button @click=${() => this._barRun()}>${t("undo", lang)}</button></div>`
         : ""}
       ${snap && snap.recent.length
         ? html`<div class="history"><h2>${t("recent", lang)}</h2><ul>
@@ -149,6 +161,7 @@ export class NachschubVorratCard extends NachschubBase {
       ${this._menuItem
         ? html`<nachschub-item-menu .item=${this._menuItem} .api=${this.api}
             .groups=${groups(items)} .lang=${lang}
+            @status-changed=${(e: CustomEvent) => this._statusChanged(e)}
             @close=${() => (this._menuItem = undefined)}></nachschub-item-menu>`
         : ""}
     </div>`;
