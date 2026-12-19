@@ -1,7 +1,7 @@
 // Minimal in-memory stand-in for Home Assistant + backend (demo and e2e only).
 const NAMES = ["Salami","Käse","Mais","Dosentomaten","Milch","Butter","Nudeln","Reis","Zucker","Mehl","Eier","Joghurt"];
 const GROUPS = ["Kühl","Kühl","Vorrat","Vorrat","Kühl","Kühl","Vorrat","Vorrat","Vorrat","Vorrat","Kühl","Kühl"];
-const SYM = ["🥓","🧀","🌽","🥫","🥛","🧈","🍝","🍚","🧂","🌾","🥚","🥣"];
+const SYM = ["🥓","🧀","🌽","nachschub:dose","🥛","🧈","🍝","🍚","🧂","🌾","🥚","🥣"];
 
 export function createFake(count = 12) {
   const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;

@@ -19,6 +19,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   // layout: 12 items, 6 columns, no scrolling
   const grid = await page.evaluate(() => { const g = document.querySelector("nachschub-vorrat-card").shadowRoot.querySelector(".grid"); const cols = getComputedStyle(g).gridTemplateColumns.split(" ").length; return { cols, sh: g.scrollHeight, ch: g.clientHeight }; });
   check("Layout: 6 Spalten, 12 Artikel ohne Scrollen", grid.cols === 6 && grid.sh <= grid.ch + 1, JSON.stringify(grid));
+  const svgOk = await page.evaluate(() => { const s = document.querySelector("nachschub-vorrat-card").shadowRoot.querySelector("nachschub-tile[data-id=i3] svg"); if (!s) return null; const r = s.getBoundingClientRect(); return { kids: s.children.length, w: Math.round(r.width) }; });
+  check("Symbol: nachschub:dose wird als SVG gerendert", !!svgOk && svgOk.kids > 2 && svgOk.w > 16, JSON.stringify(svgOk));
   await page.screenshot({ path: "/tmp/nachschub-vorrat-tablet.png" });
 
   // 1: tap = -1, second tap within 1.5 s does not count

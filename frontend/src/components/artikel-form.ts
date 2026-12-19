@@ -1,4 +1,5 @@
 import { css, html, LitElement, nothing } from "lit";
+import { DEFAULT_SYMBOL, GROUP_SYMBOLS, renderSymbol } from "../symbols";
 import { t } from "../i18n";
 import { resizeImage } from "../photos";
 import { baseStyles } from "../styles";
@@ -76,6 +77,8 @@ export class NachschubArtikelForm extends LitElement {
     if (changed.has("prefill") && this.prefill?.gruppe && !this._gruppe) {
       const sug = this.prefill.gruppe.toLowerCase();
       this._gruppe = (this.groups ?? []).find((g) => g.toLowerCase() === sug) ?? this.prefill.gruppe;
+      const gs = GROUP_SYMBOLS[this.prefill.gruppe];
+      if (gs && this._symbol === DEFAULT_SYMBOL) this._symbol = gs;
     }
     if (changed.has("prefill") && FRESH.test(this.prefill?.kategorie ?? "")) this._perish = true;
   }

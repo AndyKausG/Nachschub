@@ -2,6 +2,7 @@ import { css, html, LitElement, nothing } from "lit";
 import { styleMap } from "lit/directives/style-map.js";
 import { tint } from "./colors";
 import { t } from "./i18n";
+import { renderSymbol, SYMBOLS, SYMBOL_PREFIX } from "./symbols";
 import type { Item } from "./types";
 
 /** Round −/+ stepper. Fires `change` with `detail` = new value. */
@@ -146,7 +147,7 @@ export function thumb(item: Item, photo: string | undefined, size = 44) {
   const style = photo
     ? { width: `${size}px`, height: `${size}px`, backgroundImage: `url(${photo})` }
     : { width: `${size}px`, height: `${size}px`, background: tint(item.name), fontSize: `${Math.round(size * 0.6)}px` };
-  return html`<div class="thumb ${photo ? "photo" : ""}" style=${styleMap(style)}>${photo ? nothing : item.symbol}</div>`;
+  return html`<div class="thumb ${photo ? "photo" : ""}" style=${styleMap(style)}>${photo ? nothing : renderSymbol(item.symbol)}</div>`;
 }
 
 export const uiStyles = css`
@@ -232,6 +233,7 @@ export const uiStyles = css`
 `;
 
 export const DEFAULT_SYMBOLS = [
+  ...Object.keys(SYMBOLS).map((k) => SYMBOL_PREFIX + k),
   "📦", "🥫", "🍝", "🍚", "🥛", "🧀", "🥚", "🍞", "🍎", "🥕", "🍅", "🧅", "🧂", "🫒",
   "☕", "🍫", "🥜", "🌽", "🐟", "🥩", "🥤", "🍺", "🍷", "🧴", "🧻", "🧼",
 ];
@@ -288,7 +290,7 @@ export class NachschubPicker extends LitElement {
     return html`<div class="pick">
       <div class="chips-wrap">
         ${opts.map((o) => html`<button class="chipx ${this.symbols ? "sym" : ""} ${o === this.value ? "on" : ""}"
-          data-opt=${o} @click=${() => this._pick(o)}>${o}</button>`)}
+          data-opt=${o} @click=${() => this._pick(o)}>${this.symbols ? renderSymbol(o) : o}</button>`)}
       </div>
       <div class="row-actions">
         <input class="field" data-new .value=${this._text} placeholder=${this.placeholder}

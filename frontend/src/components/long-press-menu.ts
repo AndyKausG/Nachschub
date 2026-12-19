@@ -1,4 +1,5 @@
 import { css, html, LitElement, nothing } from "lit";
+import { renderSymbol } from "../symbols";
 import { t } from "../i18n";
 import { mhdBadge } from "../mhd";
 import { resizeImage } from "../photos";
@@ -281,7 +282,7 @@ export class NachschubItemMenu extends LitElement {
         @input=${(e: Event) => (this._text = (e.target as HTMLInputElement).value)} />
       <div class="cands">
         ${cands.map((x) => html`<button class="chipx ${x.id === this._mergeTo ? "on" : ""}" data-merge-target=${x.id}
-          @click=${() => (this._mergeTo = x.id)}>${x.symbol} ${x.name}</button>`)}
+          @click=${() => (this._mergeTo = x.id)}>${renderSymbol(x.symbol)} ${x.name}</button>`)}
       </div>
       ${target
         ? html`<div class="sub" data-merge-summary>${t("merge_sum", lang, {

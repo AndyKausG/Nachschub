@@ -1,4 +1,5 @@
 import { css, html, LitElement } from "lit";
+import { renderSymbol } from "../symbols";
 import type { BarcodeLookup } from "../api";
 import { isValidEan } from "../format";
 import { t } from "../i18n";
@@ -142,7 +143,7 @@ export class NachschubScanFlow extends LitElement {
     return html`<div class="manual"><div>${t("assign_title", lang, { ean: this._ean })}</div>
       <input data-assign-filter .value=${this._filter} placeholder=${t("merge_filter", lang)}
         @input=${(e: Event) => (this._filter = (e.target as HTMLInputElement).value)} />
-      <div class="cands">${cands.map((i) => html`<button data-assign-to=${i.id} @click=${() => this._assignTo(i.id)}>${i.symbol} ${i.name}</button>`)}</div>
+      <div class="cands">${cands.map((i) => html`<button data-assign-to=${i.id} @click=${() => this._assignTo(i.id)}>${renderSymbol(i.symbol)} ${i.name}</button>`)}</div>
       <div class="err">${this._err}</div>
       <div class="buttons"><button data-back @click=${() => (this._step = "form")}>${t("cancel", lang)}</button></div>
     </div>`;

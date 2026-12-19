@@ -1,4 +1,5 @@
 import { css, html, LitElement, nothing } from "lit";
+import { renderSymbol } from "../symbols";
 import { styleMap } from "lit/directives/style-map.js";
 import { tint } from "../colors";
 import { fillRatio, isLow } from "../format";
@@ -54,7 +55,7 @@ export class NachschubTile extends LitElement {
       <div class="tile ${low ? "empty" : "ok"} ${this.pulse ? "pulse" : ""} ${this.counted ? "counted-on" : ""}"
         role="button" aria-label="${i.name}, ${i.bestand} / ${i.soll}">
         <div class="img ${this.photo ? "photo" : ""}" style=${styleMap(imgStyle)}>
-          ${this.photo ? nothing : html`<span class="symbol">${i.symbol}</span>`}
+          ${this.photo ? nothing : html`<span class="symbol">${renderSymbol(i.symbol)}</span>`}
           ${this.inBasket
             ? html`<span class="pill basket">${t("in_basket_pill", this.lang)}</span>`
             : this.counted
