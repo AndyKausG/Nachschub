@@ -30,7 +30,7 @@ describe("symbols", () => {
   });
 
   it("all symbols exist, are valid svg and offered by the picker", () => {
-    expect(Object.keys(SYMBOLS).length).toBe(26);
+    expect(Object.keys(SYMBOLS).length).toBe(35);
     for (const k of Object.keys(SYMBOLS)) {
       const h = draw(SYMBOL_PREFIX + k);
       expect(h.querySelector("svg")).not.toBeNull();
