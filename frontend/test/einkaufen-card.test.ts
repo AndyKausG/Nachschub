@@ -229,6 +229,13 @@ describe("nachschub-einkaufen-card", () => {
     expect(q(el, '.basket-list [data-row="b"] .sub').textContent).toContain("Zuhause 1 / 4 · +3 im Korb");
   });
 
+  it("an item with a shelf life also asks for the date, even without the perishable flag", async () => {
+    const { el, hass } = await mount("nachschub-einkaufen-card");
+    await push(el, hass, snap([item({ id: "a", name: "Mais", bestand: 0, verderblich: false, haltbarkeit_tage: 365 })]));
+    tap(q(el, '[data-row="a"] nachschub-press'));
+    await vi.waitFor(() => expect(q(el, ".amount [data-skip]")).toBeTruthy());
+  });
+
   it("perishable item: after the check a best-before sheet suggests a date; accept stores it", async () => {
     const { el, hass } = await mount("nachschub-einkaufen-card");
     const salami = item({ id: "s", name: "Salami", bestand: 0, verderblich: true, haltbarkeit_tage: 5 });

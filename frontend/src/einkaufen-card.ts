@@ -85,7 +85,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
   private async _bought(item: Item, menge?: number) {
     if (!this._connected) return;
     const ok = await this.run(() => this.api!.putInBasket(item.id, menge));
-    if (ok && item.verderblich) {
+    if (ok && (item.verderblich || item.haltbarkeit_tage !== null)) {
       const days = item.haltbarkeit_tage ?? 5;
       this._mhd = { item, days, date: isoDate(addDays(new Date(), days)) };
     }

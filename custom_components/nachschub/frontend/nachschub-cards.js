@@ -287,7 +287,7 @@ C.elementStyles = [], C.shadowRootOptions = { mode: "open" }, C[O("elementProper
 const B = globalThis, St = (a) => a, q = B.trustedTypes, Et = q ? q.createPolicy("lit-html", { createHTML: (a) => a }) : void 0, Ft = "$lit$", $ = `lit$${Math.random().toFixed(9).slice(2)}$`, jt = "?" + $, ce = `<${jt}>`, E = document, D = () => E.createComment(""), U = (a) => a === null || typeof a != "object" && typeof a != "function", bt = Array.isArray, le = (a) => bt(a) || typeof (a == null ? void 0 : a[Symbol.iterator]) == "function", et = `[ 	
 \f\r]`, P = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, At = /-->/g, Ct = />/g, x = RegExp(`>|${et}(?:([^\\s"'>=/]+)(${et}*=${et}*(?:[^ 	
 \f\r"'\`<>=]|("|')|))|$)`, "g"), zt = /'/g, Tt = /"/g, qt = /^(?:script|style|textarea|title)$/i, he = (a) => (t, ...e) => ({ _$litType$: a, strings: t, values: e }), c = he(1), A = Symbol.for("lit-noChange"), d = Symbol.for("lit-nothing"), Mt = /* @__PURE__ */ new WeakMap(), w = E.createTreeWalker(E, 129);
-function Vt(a, t) {
+function Wt(a, t) {
   if (!bt(a) || !a.hasOwnProperty("raw")) throw Error("invalid template strings array");
   return Et !== void 0 ? Et.createHTML(t) : t;
 }
@@ -301,7 +301,7 @@ const de = (a, t) => {
     const f = r === x && a[p + 1].startsWith("/>") ? " " : "";
     n += r === P ? l + ce : u >= 0 ? (s.push(h), l.slice(0, u) + Ft + l.slice(u) + $ + f) : l + $ + (u === -2 ? p : f);
   }
-  return [Vt(a, n + (a[e] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), s];
+  return [Wt(a, n + (a[e] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), s];
 };
 class N {
   constructor({ strings: t, _$litType$: e }, s) {
@@ -408,7 +408,7 @@ class H {
   }
   $(t) {
     var n;
-    const { values: e, _$litType$: s } = t, i = typeof s == "number" ? this._$AC(t) : (s.el === void 0 && (s.el = N.createElement(Vt(s.h, s.h[0]), this.options)), s);
+    const { values: e, _$litType$: s } = t, i = typeof s == "number" ? this._$AC(t) : (s.el === void 0 && (s.el = N.createElement(Wt(s.h, s.h[0]), this.options)), s);
     if (((n = this._$AH) == null ? void 0 : n._$AD) === i) this._$AH.p(e);
     else {
       const r = new pe(i, this), p = r.u(this.options);
@@ -688,7 +688,7 @@ class fe {
     }
   }
 }
-async function Wt(a, t = 256, e = 0.8) {
+async function Vt(a, t = 256, e = 0.8) {
   const s = await createImageBitmap(a), i = Math.min(1, t / Math.max(s.width, s.height)), n = document.createElement("canvas");
   return n.width = Math.round(s.width * i), n.height = Math.round(s.height * i), n.getContext("2d").drawImage(s, 0, 0, n.width, n.height), n.toDataURL("image/jpeg", e);
 }
@@ -772,7 +772,7 @@ const ve = {
   stores: "Läden",
   stores_hint: "leer = überall",
   shelf_life: "Haltbarkeit (MHD)",
-  perishable: "Verderblich",
+  perishable: "MHD beim Einkauf abfragen",
   days_n: "{n} Tage",
   pause_sub: "Verschwindet aus Vorrat und Einkauf, nichts wird gelöscht",
   archive_sub: "Bestand und Verlauf bleiben im Archiv erhalten",
@@ -902,7 +902,7 @@ const ve = {
   stores: "Shops",
   stores_hint: "empty = everywhere",
   shelf_life: "Shelf life (best before)",
-  perishable: "Perishable",
+  perishable: "Ask for best-before when buying",
   days_n: "{n} days",
   pause_sub: "Disappears from stock and shopping, nothing is deleted",
   archive_sub: "Stock and history stay in the archive",
@@ -1175,7 +1175,7 @@ function Yt(a) {
   for (const e of a) t = t * 31 + e.charCodeAt(0) >>> 0;
   return Dt[t % Dt.length];
 }
-const V = class V extends g {
+const W = class W extends g {
   constructor() {
     super(), this.value = 0, this.min = 0, this.max = 999, this.big = !1, this.compact = !1;
   }
@@ -1191,13 +1191,13 @@ const V = class V extends g {
     </div>`;
   }
 };
-V.properties = {
+W.properties = {
   value: { type: Number },
   min: { type: Number },
   max: { type: Number },
   big: { type: Boolean },
   compact: { type: Boolean }
-}, V.styles = b`
+}, W.styles = b`
     .st {
       display: flex;
       align-items: center;
@@ -1250,7 +1250,7 @@ V.properties = {
       min-width: 56px;
     }
   `;
-let ot = V;
+let ot = W;
 customElements.define("nachschub-stepper", ot);
 const vt = class vt extends g {
   close() {
@@ -1403,7 +1403,7 @@ const F = b`
   "🧴",
   "🧻",
   "🧼"
-], W = class W extends g {
+], V = class V extends g {
   constructor() {
     super(), this.options = [], this.value = "", this.placeholder = "", this.addLabel = "+", this.allowNone = !1, this.symbols = !1, this._text = "";
   }
@@ -1433,7 +1433,7 @@ const F = b`
     </div>`;
   }
 };
-W.properties = {
+V.properties = {
   options: { attribute: !1 },
   value: {},
   placeholder: {},
@@ -1441,7 +1441,7 @@ W.properties = {
   allowNone: { type: Boolean },
   symbols: { type: Boolean },
   _text: { state: !0 }
-}, W.styles = [
+}, V.styles = [
   F,
   b`
       :host {
@@ -1469,7 +1469,7 @@ W.properties = {
       }
     `
 ];
-let ct = W;
+let ct = V;
 customElements.define("nachschub-picker", ct);
 const K = class K extends g {
   constructor() {
@@ -1538,7 +1538,7 @@ const K = class K extends g {
   async _pickPhoto(t) {
     var s;
     const e = (s = t.target.files) == null ? void 0 : s[0];
-    e && await this._guard(async () => this.api.setPhoto(this.item.id, await Wt(e)));
+    e && await this._guard(async () => this.api.setPhoto(this.item.id, await Vt(e)));
   }
   _toggleShop(t) {
     this._sel = this._sel.includes(t) ? this._sel.filter((e) => e !== t) : [...this._sel, t];
@@ -1923,7 +1923,7 @@ const Z = class Z extends g {
     const e = (s = t.target.files) == null ? void 0 : s[0];
     if (e)
       try {
-        this._photo = await Wt(e);
+        this._photo = await Vt(e);
       } catch (i) {
         this._err = i instanceof Error ? i.message : String(i);
       }
@@ -3007,7 +3007,7 @@ const Jt = "nachschub-store", He = () => {
   }
   async _bought(t, e) {
     if (!this._connected) return;
-    if (await this.run(() => this.api.putInBasket(t.id, e)) && t.verderblich) {
+    if (await this.run(() => this.api.putInBasket(t.id, e)) && (t.verderblich || t.haltbarkeit_tage !== null)) {
       const i = t.haltbarkeit_tage ?? 5;
       this._mhd = { item: t, days: i, date: Ot(Bt(/* @__PURE__ */ new Date(), i)) };
     }
