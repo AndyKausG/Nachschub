@@ -7,7 +7,7 @@ import { DEFAULT_SYMBOLS, thumb, uiStyles } from "../ui";
 import "../ui";
 
 /** Categories (Open Food Facts) whose items usually carry a short shelf life. */
-const FRESH = /fleisch|wurst|schinken|milch|joghurt|quark|käse|kaese|frisch|fisch|geflügel|salat|obst|gemüse|brot|meat|dairy|cheese|fresh|fish/i;
+const FRESH = /fleisch|wurst|schinken|milch|sahne|rahm|cream|butter|joghurt|quark|käse|kaese|frisch|fisch|geflügel|salat|obst|gemüse|brot|meat|dairy|cheese|fresh|fish/i;
 
 /** "Neuer Artikel": name, package chips, target/threshold, shops, group, photo. */
 export class NachschubArtikelForm extends LitElement {
