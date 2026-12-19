@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import re
 import uuid
+from datetime import date
 from typing import Literal
 
 from homeassistant.core import HomeAssistant
@@ -13,12 +15,28 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .barcode import is_valid_ean
-from .const import DOMAIN, SIGNAL_UPDATED, STORAGE_CATALOG, STORAGE_LOG
+from .const import (
+    DOMAIN,
+    MAX_PHOTO_CHARS,
+    SIGNAL_UPDATED,
+    STORAGE_CATALOG,
+    STORAGE_LOG,
+    STORAGE_PHOTOS,
+)
 from .models import Item, LogEntry
 
 
 def _error(key: str) -> ServiceValidationError:
     return ServiceValidationError(translation_domain=DOMAIN, translation_key=key)
+
+
+def _clean_shops(shops: list[str] | None) -> list[str]:
+    seen: list[str] = []
+    for shop in shops or []:
+        name = shop.strip()
+        if name and name not in seen:
+            seen.append(name)
+    return seen
 
 
 class NachschubData:
@@ -28,6 +46,8 @@ class NachschubData:
         self.hass = hass
         self._catalog_store: Store = Store(hass, 1, STORAGE_CATALOG)
         self._log_store: Store = Store(hass, 1, STORAGE_LOG)
+        self._photo_store: Store = Store(hass, 1, STORAGE_PHOTOS)
+        self._photos: dict[str, str] = {}
         self._items: dict[str, Item] = {}
         self._log: list[LogEntry] = []
         self.shopping_finished_at: str | None = None
@@ -39,6 +59,9 @@ class NachschubData:
         self.shopping_finished_at = catalog.get("shopping_finished_at")
         log = await self._log_store.async_load() or {}
         self._log = [LogEntry.from_dict(d) for d in log.get("entries", [])]
+        self._photos = dict(
+            (await self._photo_store.async_load() or {}).get("photos", {})
+        )
 
     async def _async_save(self) -> None:
         await self._catalog_store.async_save(
@@ -66,8 +89,9 @@ class NachschubData:
         ]
 
     def recent(self, n: int = 5) -> list[LogEntry]:
-        """Newest first."""
-        return list(reversed(self._log[-n:]))
+        """Newest first; stock checks are not shown."""
+        shown = [e for e in self._log if e.art != "check"]
+        return list(reversed(shown[-n:]))
 
     def basket(self) -> list[Item]:
         """Active items bought (not undone) since the last finish_shopping."""
@@ -116,7 +140,7 @@ class NachschubData:
     async def async_apply(
         self,
         item_id: str,
-        art: Literal["consume", "restock", "set_stock"],
+        art: Literal["consume", "restock", "set_stock", "check"],
         menge: int | None,
         quelle: str,
     ) -> LogEntry:
@@ -134,10 +158,14 @@ class NachschubData:
                 if menge < 0:
                     raise _error("invalid_amount")
                 nachher = menge
+            elif art == "check":
+                nachher = vorher
             else:
                 if menge is None or menge < 0:
                     raise _error("invalid_amount")
                 nachher = menge
+            if art in ("check", "set_stock"):
+                item.geprueft = dt_util.utcnow().isoformat()
             item.bestand = nachher
             entry = self._write_log(item_id, art, vorher, nachher, quelle)
             await self._commit()
@@ -151,7 +179,7 @@ class NachschubData:
                     (
                         e
                         for e in reversed(self._log)
-                        if e.art != "undo" and not e.rueckgaengig
+                        if e.art not in ("undo", "check") and not e.rueckgaengig
                     ),
                     None,
                 )
@@ -159,7 +187,7 @@ class NachschubData:
                     raise _error("nothing_to_undo")
             else:
                 target = next((e for e in self._log if e.id == log_id), None)
-                if target is None or target.art == "undo":
+                if target is None or target.art in ("undo", "check"):
                     raise _error("log_not_found")
                 if target.rueckgaengig:
                     raise _error("already_undone")
@@ -185,6 +213,13 @@ class NachschubData:
             raise _error("invalid_schwelle" if item.schwelle < 0 else "invalid_amount")
         if item.ean is not None and not is_valid_ean(item.ean):
             raise _error("invalid_ean")
+        if item.haltbarkeit_tage is not None and item.haltbarkeit_tage < 1:
+            raise _error("invalid_haltbarkeit")
+        if item.mhd is not None:
+            try:
+                date.fromisoformat(item.mhd)
+            except ValueError as err:
+                raise _error("invalid_mhd") from err
         if item.status == "archiviert":
             return
         for other in self._items.values():
@@ -204,6 +239,12 @@ class NachschubData:
         bestand: int | None = None,
         schwelle: int = 0,
         ean: str | None = None,
+        laeden: list[str] | None = None,
+        verderblich: bool = False,
+        haltbarkeit_tage: int | None = None,
+        mhd: str | None = None,
+        packung: str | None = None,
+        kategorie: str | None = None,
     ) -> Item:
         async with self._lock:
             item = Item(
@@ -216,6 +257,12 @@ class NachschubData:
                 schwelle=schwelle,
                 status="aktiv",
                 ean=ean or None,
+                laeden=_clean_shops(laeden),
+                verderblich=verderblich,
+                haltbarkeit_tage=haltbarkeit_tage,
+                mhd=mhd or None,
+                packung=(packung or "").strip() or None,
+                kategorie=(kategorie or "").strip() or None,
             )
             self._validate(item)
             self._items[item.id] = item
@@ -235,6 +282,12 @@ class NachschubData:
                     value = value or None
                 elif key == "name":
                     value = value.strip()
+                elif key == "laeden":
+                    value = _clean_shops(value)
+                elif key in ("packung", "kategorie"):
+                    value = (value or "").strip() or None
+                elif key == "mhd":
+                    value = value or None
                 setattr(changed, key, value)
             self._validate(changed)
             self._items[item_id] = changed
@@ -273,6 +326,10 @@ class NachschubData:
                 for e in self.recent(5)
             ],
             "shopping_finished_at": self.shopping_finished_at,
+            "shops": sorted(
+                {s for i in self._items.values() for s in i.laeden},
+                key=str.casefold,
+            ),
         }
 
     def known_item_for_ean(self, ean: str) -> Item | None:
@@ -285,3 +342,26 @@ class NachschubData:
             ),
             None,
         )
+
+    # --- photos ----------------------------------------------------------
+
+    def photos(self, ids: list[str]) -> dict[str, str]:
+        return {i: self._photos[i] for i in ids if i in self._photos}
+
+    async def async_set_photo(self, item_id: str, data: str) -> None:
+        """Store (or with empty data remove) the photo of an item."""
+        async with self._lock:
+            item = self._items.get(item_id)
+            if item is None:
+                raise _error("item_not_found")
+            if data:
+                if len(data) > MAX_PHOTO_CHARS or not re.match(
+                    r"^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$", data
+                ):
+                    raise _error("invalid_photo")
+                self._photos[item_id] = data
+            else:
+                self._photos.pop(item_id, None)
+            item.foto_v += 1
+            await self._photo_store.async_save({"photos": self._photos})
+            await self._commit()

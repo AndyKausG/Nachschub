@@ -5,6 +5,7 @@ from __future__ import annotations
 import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
 from .barcode import LookupFailed, async_lookup, is_valid_ean
@@ -77,7 +78,48 @@ async def ws_lookup_barcode(
     )
 
 
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "nachschub/set_photo",
+        vol.Required("item_id"): str,
+        vol.Required("data"): str,
+    }
+)
+@websocket_api.async_response
+async def ws_set_photo(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict
+) -> None:
+    """Store a small photo (data URL) for an item; empty data removes it."""
+    data = hass.data.get(DOMAIN)
+    if data is None:
+        connection.send_error(msg["id"], "not_loaded", "Nachschub is not loaded")
+        return
+    try:
+        await data.async_set_photo(msg["item_id"], msg["data"])
+    except ServiceValidationError as err:
+        connection.send_error(msg["id"], err.translation_key or "error", str(err))
+        return
+    connection.send_result(msg["id"])
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): "nachschub/get_photos", vol.Required("ids"): [str]}
+)
+@callback
+def ws_get_photos(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict
+) -> None:
+    """Return the photos (data URLs) for the given item ids."""
+    data = hass.data.get(DOMAIN)
+    if data is None:
+        connection.send_error(msg["id"], "not_loaded", "Nachschub is not loaded")
+        return
+    connection.send_result(msg["id"], data.photos(msg["ids"]))
+
+
 @callback
 def async_setup_websocket(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_subscribe)
     websocket_api.async_register_command(hass, ws_lookup_barcode)
+    websocket_api.async_register_command(hass, ws_set_photo)
+    websocket_api.async_register_command(hass, ws_get_photos)

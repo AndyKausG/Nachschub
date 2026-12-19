@@ -12,7 +12,7 @@ from homeassistant.core import (
 
 from .const import DOMAIN
 
-ACTIONS = ("consume", "restock", "set_stock")
+ACTIONS = ("consume", "restock", "set_stock", "check_stock")
 ALL_ACTIONS = (
     *ACTIONS,
     "undo",
@@ -41,6 +41,12 @@ _ITEM_FIELDS = {
     vol.Optional("soll"): vol.Coerce(int),
     vol.Optional("schwelle"): vol.Coerce(int),
     vol.Optional("ean"): vol.Any(None, str),
+    vol.Optional("laeden"): [str],
+    vol.Optional("verderblich"): bool,
+    vol.Optional("haltbarkeit_tage"): vol.Any(None, vol.Coerce(int)),
+    vol.Optional("mhd"): vol.Any(None, str),
+    vol.Optional("packung"): vol.Any(None, str),
+    vol.Optional("kategorie"): vol.Any(None, str),
 }
 _ADD_SCHEMA = vol.Schema(
     {
@@ -76,7 +82,10 @@ def async_setup_services(hass: HomeAssistant) -> None:
     def _make(art: str):
         async def handler(call: ServiceCall) -> None:
             await hass.data[DOMAIN].async_apply(
-                call.data["item_id"], art, call.data.get("menge"), await _source(call)
+                call.data["item_id"],
+                "check" if art == "check_stock" else art,
+                call.data.get("menge"),
+                await _source(call),
             )
 
         return handler

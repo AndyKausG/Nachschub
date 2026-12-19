@@ -40,7 +40,7 @@ async def test_lookup_hit(hass, aioclient_mock):
         },
     )
     info = await async_lookup(hass, "4012345678901")
-    assert info == ProductInfo(name="Milch", marke="Marke", menge="1 l")
+    assert info == ProductInfo(name="Milch", marke="Marke", menge="1 l", kategorie=None)
     ua = aioclient_mock.mock_calls[0][3]["User-Agent"]
     assert "Nachschub" in ua and "@" not in ua
 
@@ -93,7 +93,7 @@ async def test_ws_hit_and_offline(hass, data, hass_ws_client, aioclient_mock):  
     assert res["success"]
     assert res["result"] == {
         "known_item_id": None,
-        "product": {"name": "Milch", "marke": "M", "menge": None},
+        "product": {"name": "Milch", "marke": "M", "menge": None, "kategorie": None},
         "lookup_failed": False,
     }
     aioclient_mock.clear_requests()

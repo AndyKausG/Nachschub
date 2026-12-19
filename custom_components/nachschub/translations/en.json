@@ -56,6 +56,15 @@
     },
     "lookup_failed": {
       "message": "Product lookup failed."
+    },
+    "invalid_haltbarkeit": {
+      "message": "Shelf life must be at least 1 day."
+    },
+    "invalid_mhd": {
+      "message": "Invalid best-before date (format YYYY-MM-DD)."
+    },
+    "invalid_photo": {
+      "message": "Invalid or too large photo."
     }
   },
   "services": {
@@ -163,6 +172,30 @@
         "ean": {
           "name": "EAN",
           "description": "Barcode, optional."
+        },
+        "laeden": {
+          "name": "Shops",
+          "description": "List of shops (empty = everywhere)."
+        },
+        "verderblich": {
+          "name": "Perishable",
+          "description": "Item has a best-before date."
+        },
+        "haltbarkeit_tage": {
+          "name": "Shelf life (days)",
+          "description": "Default shelf life in days."
+        },
+        "mhd": {
+          "name": "Best before",
+          "description": "Date YYYY-MM-DD, empty = clear."
+        },
+        "packung": {
+          "name": "Package",
+          "description": "e.g. 400 g."
+        },
+        "kategorie": {
+          "name": "Category",
+          "description": "Category from Open Food Facts."
         }
       }
     },
@@ -201,6 +234,30 @@
         "ean": {
           "name": "EAN",
           "description": "Barcode, optional."
+        },
+        "laeden": {
+          "name": "Shops",
+          "description": "List of shops (empty = everywhere)."
+        },
+        "verderblich": {
+          "name": "Perishable",
+          "description": "Item has a best-before date."
+        },
+        "haltbarkeit_tage": {
+          "name": "Shelf life (days)",
+          "description": "Default shelf life in days."
+        },
+        "mhd": {
+          "name": "Best before",
+          "description": "Date YYYY-MM-DD, empty = clear."
+        },
+        "packung": {
+          "name": "Package",
+          "description": "e.g. 400 g."
+        },
+        "kategorie": {
+          "name": "Category",
+          "description": "Category from Open Food Facts."
         }
       }
     },
@@ -208,6 +265,20 @@
       "name": "Finish shopping",
       "description": "Clear the basket.",
       "fields": {}
+    },
+    "check_stock": {
+      "name": "Stock is correct",
+      "description": "Count: stock stays, marked as checked.",
+      "fields": {
+        "item_id": {
+          "name": "Item",
+          "description": "Item ID."
+        },
+        "quelle": {
+          "name": "Source",
+          "description": "Device or user (default: triggering user)."
+        }
+      }
     }
   }
 }

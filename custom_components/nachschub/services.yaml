@@ -79,6 +79,26 @@ add_item:
     ean:
       selector:
         text:
+    laeden:
+      selector:
+        object:
+    verderblich:
+      selector:
+        boolean:
+    haltbarkeit_tage:
+      selector:
+        number:
+          min: 1
+          mode: box
+    mhd:
+      selector:
+        text:
+    packung:
+      selector:
+        text:
+    kategorie:
+      selector:
+        text:
 update_item:
   fields:
     item_id:
@@ -114,5 +134,34 @@ update_item:
     ean:
       selector:
         text:
+    laeden:
+      selector:
+        object:
+    verderblich:
+      selector:
+        boolean:
+    haltbarkeit_tage:
+      selector:
+        number:
+          min: 1
+          mode: box
+    mhd:
+      selector:
+        text:
+    packung:
+      selector:
+        text:
+    kategorie:
+      selector:
+        text:
 finish_shopping:
 get_stock:
+check_stock:
+  fields:
+    item_id:
+      required: true
+      selector:
+        text:
+    quelle:
+      selector:
+        text:

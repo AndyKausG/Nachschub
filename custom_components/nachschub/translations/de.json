@@ -56,6 +56,15 @@
     },
     "lookup_failed": {
       "message": "Produktabfrage fehlgeschlagen."
+    },
+    "invalid_haltbarkeit": {
+      "message": "Die Haltbarkeit muss mindestens 1 Tag sein."
+    },
+    "invalid_mhd": {
+      "message": "Ungültiges MHD (Format JJJJ-MM-TT)."
+    },
+    "invalid_photo": {
+      "message": "Ungültiges oder zu großes Foto."
     }
   },
   "services": {
@@ -163,6 +172,30 @@
         "ean": {
           "name": "EAN",
           "description": "Barcode, optional."
+        },
+        "laeden": {
+          "name": "Läden",
+          "description": "Liste von Läden (leer = überall)."
+        },
+        "verderblich": {
+          "name": "Verderblich",
+          "description": "Artikel hat ein MHD."
+        },
+        "haltbarkeit_tage": {
+          "name": "Haltbarkeit (Tage)",
+          "description": "Standard-Haltbarkeit in Tagen."
+        },
+        "mhd": {
+          "name": "MHD",
+          "description": "Datum JJJJ-MM-TT, leer = löschen."
+        },
+        "packung": {
+          "name": "Packung",
+          "description": "z. B. 400 g."
+        },
+        "kategorie": {
+          "name": "Kategorie",
+          "description": "Kategorie aus Open Food Facts."
         }
       }
     },
@@ -201,6 +234,30 @@
         "ean": {
           "name": "EAN",
           "description": "Barcode, optional."
+        },
+        "laeden": {
+          "name": "Läden",
+          "description": "Liste von Läden (leer = überall)."
+        },
+        "verderblich": {
+          "name": "Verderblich",
+          "description": "Artikel hat ein MHD."
+        },
+        "haltbarkeit_tage": {
+          "name": "Haltbarkeit (Tage)",
+          "description": "Standard-Haltbarkeit in Tagen."
+        },
+        "mhd": {
+          "name": "MHD",
+          "description": "Datum JJJJ-MM-TT, leer = löschen."
+        },
+        "packung": {
+          "name": "Packung",
+          "description": "z. B. 400 g."
+        },
+        "kategorie": {
+          "name": "Kategorie",
+          "description": "Kategorie aus Open Food Facts."
         }
       }
     },
@@ -208,6 +265,20 @@
       "name": "Einkauf beenden",
       "description": "„Im Korb“ leeren.",
       "fields": {}
+    },
+    "check_stock": {
+      "name": "Bestand stimmt",
+      "description": "Zählung: Bestand bleibt, wird als geprüft markiert.",
+      "fields": {
+        "item_id": {
+          "name": "Artikel",
+          "description": "ID des Artikels."
+        },
+        "quelle": {
+          "name": "Quelle",
+          "description": "Gerät oder Benutzer (Standard: auslösender Benutzer)."
+        }
+      }
     }
   }
 }

@@ -12,7 +12,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from .const import DOMAIN
 
 API = "https://world.openfoodfacts.org/api/v2/product/{ean}.json"
-FIELDS = "product_name,brands,quantity"
+FIELDS = "product_name,brands,quantity,categories"
 # Generic client name only; no contact details of the user.
 USER_AGENT = (
     "Nachschub - Home Assistant - Version 0.1.0 - "
@@ -30,9 +30,15 @@ class ProductInfo:
     name: str
     marke: str | None = None
     menge: str | None = None
+    kategorie: str | None = None
 
     def to_dict(self) -> dict[str, str | None]:
-        return {"name": self.name, "marke": self.marke, "menge": self.menge}
+        return {
+            "name": self.name,
+            "marke": self.marke,
+            "menge": self.menge,
+            "kategorie": self.kategorie,
+        }
 
 
 def is_valid_ean(ean: str) -> bool:
@@ -76,6 +82,7 @@ async def async_lookup(hass: HomeAssistant, ean: str) -> ProductInfo | None:
             name=product["product_name"].strip(),
             marke=(product.get("brands") or "").split(",")[0].strip() or None,
             menge=(product.get("quantity") or "").strip() or None,
+            kategorie=(product.get("categories") or "").split(",")[-1].strip() or None,
         )
     cache[ean] = info
     return info

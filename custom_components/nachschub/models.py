@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from typing import Any, Literal
 
 Status = Literal["aktiv", "pausiert", "archiviert"]
@@ -21,6 +21,14 @@ class Item:
     schwelle: int
     status: Status
     ean: str | None = None
+    laeden: list[str] = field(default_factory=list)
+    verderblich: bool = False
+    haltbarkeit_tage: int | None = None
+    mhd: str | None = None
+    packung: str | None = None
+    kategorie: str | None = None
+    foto_v: int = 0
+    geprueft: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -37,6 +45,14 @@ class Item:
             schwelle=d.get("schwelle", 0),
             status=d.get("status", "aktiv"),
             ean=d.get("ean"),
+            laeden=list(d.get("laeden", [])),
+            verderblich=d.get("verderblich", False),
+            haltbarkeit_tage=d.get("haltbarkeit_tage"),
+            mhd=d.get("mhd"),
+            packung=d.get("packung"),
+            kategorie=d.get("kategorie"),
+            foto_v=d.get("foto_v", 0),
+            geprueft=d.get("geprueft"),
         )
 
 
