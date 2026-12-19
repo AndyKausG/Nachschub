@@ -75,6 +75,7 @@ class LogEntry:
     nachher: int
     quelle: str
     rueckgaengig: bool = False
+    daten: dict[str, Any] | None = None  # merge: items before the merge
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -90,4 +91,5 @@ class LogEntry:
             nachher=d["nachher"],
             quelle=d["quelle"],
             rueckgaengig=d.get("rueckgaengig", False),
+            daten=d.get("daten"),
         )

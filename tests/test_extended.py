@@ -183,15 +183,32 @@ async def test_merge_items(hass, data):  # noqa: F811
     assert data.recent(1)[0].art == "merge"
 
 
-async def test_merge_everywhere_wins_and_not_undoable(hass, data):  # noqa: F811
-    a = await add(hass, name="M1", laeden=["Lidl"])
-    b = await add(hass, name="M2")
+async def test_merge_undo_restores_both_items(hass, data):  # noqa: F811
+    a = await add(hass, name="U1", soll=4, laeden=["Lidl"], ean="4006381333931")
+    b = await add(hass, name="U2", soll=4, ean="4012345678901")
+    await data.async_apply(b["id"], "consume", 1, "t")  # 3
     await data.async_merge_items(b["id"], a["id"], "x")
-    assert data.get(a["id"]).laeden == []
+    assert data.get(a["id"]).bestand == 7
     entry = data.recent(1)[0]
+    assert entry.art == "merge"
+    assert "daten" not in data.snapshot()["recent"][0]
+    await data.async_undo(entry.id, "x")
+    ta, tb = data.get(a["id"]), data.get(b["id"])
+    assert (ta.bestand, ta.laeden, ta.weitere_eans) == (4, ["Lidl"], [])
+    assert (tb.bestand, tb.status, tb.ean) == (3, "aktiv", "4012345678901")
+    assert data.known_item_for_ean("4012345678901").id == b["id"]
     with pytest.raises(ServiceValidationError) as err:
         await data.async_undo(entry.id, "x")
-    assert err.value.translation_key == "log_not_found"
+    assert err.value.translation_key == "already_undone"
+
+
+async def test_default_undo_reverts_merge(hass, data):  # noqa: F811
+    a = await add(hass, name="D1")
+    b = await add(hass, name="D2")
+    await data.async_merge_items(b["id"], a["id"], "x")
+    await data.async_undo(None, "x")
+    assert data.get(b["id"]).status == "aktiv"
+    assert data.get(a["id"]).bestand == 1
 
 
 async def test_merge_rejects_same_and_archived(hass, data):  # noqa: F811

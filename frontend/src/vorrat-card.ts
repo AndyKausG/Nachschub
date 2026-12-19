@@ -215,7 +215,7 @@ export class NachschubVorratCard extends NachschubBase {
                 (e) => html`<li><span class="time">${this._time(e.zeit)}</span>
                   <span class="what">${this._describe(e)}</span>
                   <span class="who">${e.quelle}</span>
-                  ${e.rueckgaengig || e.art === "undo" || e.art === "merge"
+                  ${e.rueckgaengig || e.art === "undo"
                     ? html`<span class="nobtn"></span>`
                     : html`<button @click=${() => this._undo(e.id)}>${t("undo", lang)}</button>`}</li>`,
               )}</ul></div></nachschub-sheet>`

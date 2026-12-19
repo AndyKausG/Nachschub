@@ -2565,7 +2565,7 @@ const G = class G extends T {
       (h) => l`<li><span class="time">${this._time(h.zeit)}</span>
                   <span class="what">${this._describe(h)}</span>
                   <span class="who">${h.quelle}</span>
-                  ${h.rueckgaengig || h.art === "undo" || h.art === "merge" ? l`<span class="nobtn"></span>` : l`<button @click=${() => this._undo(h.id)}>${o("undo", t)}</button>`}</li>`
+                  ${h.rueckgaengig || h.art === "undo" ? l`<span class="nobtn"></span>` : l`<button @click=${() => this._undo(h.id)}>${o("undo", t)}</button>`}</li>`
     )}</ul></div></nachschub-sheet>` : d}
       ${this._scanning ? l`<div class="scan-overlay"><nachschub-scan-flow .api=${this.api} .lang=${t}
             .items=${(e == null ? void 0 : e.items) ?? []} .shops=${(e == null ? void 0 : e.shops) ?? []} .openable=${!0}

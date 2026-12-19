@@ -40,7 +40,7 @@ Stand: Entwicklung gegen `homeassistant 2026.2.3` (neueste auf PyPI in der Entwi
 | Gruppe/Symbol auswählen oder anlegen (`nachschub-picker`) | Vitest `ui.test.ts`, `artikel-form.test.ts`, `long-press-menu.test.ts` |
 | Stück je Packung (`gebinde`), Einkauf in Packungen, Vorschlag aus OFF | pytest `test_extended.py`, `test_barcode.py`; Vitest `einkaufen-card.test.ts` |
 | Verlauf hinter Knopf (Sheet) | Vitest `vorrat-card.test.ts`; E2E |
-| Artikel zusammenführen, mehrere EANs (`merge_items`) | pytest `test_extended.py`; Vitest `long-press-menu.test.ts` |
+| Artikel zusammenführen, mehrere EANs (`merge_items`) | pytest `test_extended.py` (inkl. Undo); Vitest `long-press-menu.test.ts`, `vorrat-card.test.ts` |
 | Sperre, Nachbestell-Button, Verlauf, Countdown | Vitest `vorrat-card.test.ts`; E2E `frontend/e2e/run.cjs` |
 
 Nicht enthalten (nicht in den Mockups): tägliche MHD-Push, Siri-Einmalartikel, Laden-Reihenfolge, Vorschläge aus dem Log.

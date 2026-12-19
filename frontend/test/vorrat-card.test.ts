@@ -188,6 +188,18 @@ describe("nachschub-vorrat-card", () => {
     expect(hass.callService).toHaveBeenCalledWith("nachschub", "undo", { log_id: "L1" });
   });
 
+  it("a merge entry in the history can be undone", async () => {
+    const { el, hass } = await mount("nachschub-vorrat-card");
+    await push(el, hass, snap([item()], { recent: [
+      { id: "M1", zeit: "2026-12-19T10:00:00+00:00", item_id: "i1", art: "merge", vorher: 2, nachher: 5, quelle: "Andy", rueckgaengig: false, item_name: "Tomaten" },
+    ] }));
+    q(el, "[data-history]").click();
+    await el.updateComplete;
+    expect(q(el, ".history li").textContent).toContain("zusammengeführt");
+    q(el, ".history li button").click();
+    expect(hass.callService).toHaveBeenCalledWith("nachschub", "undo", { log_id: "M1" });
+  });
+
   it("disconnect blocks taps and shows a banner; reconnect resubscribes", async () => {
     const { el, hass } = await mount("nachschub-vorrat-card");
     await push(el, hass, snap([item()]));

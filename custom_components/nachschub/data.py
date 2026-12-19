@@ -185,8 +185,7 @@ class NachschubData:
                     (
                         e
                         for e in reversed(self._log)
-                        if e.art not in ("undo", "check", "merge")
-                        and not e.rueckgaengig
+                        if e.art not in ("undo", "check") and not e.rueckgaengig
                     ),
                     None,
                 )
@@ -194,13 +193,15 @@ class NachschubData:
                     raise _error("nothing_to_undo")
             else:
                 target = next((e for e in self._log if e.id == log_id), None)
-                if target is None or target.art in ("undo", "check", "merge"):
+                if target is None or target.art in ("undo", "check"):
                     raise _error("log_not_found")
                 if target.rueckgaengig:
                     raise _error("already_undone")
             item = self._items.get(target.item_id)
             if item is None:
                 raise _error("item_not_found")
+            if target.art == "merge" and target.daten:
+                return await self._undo_merge(target, item, quelle)
             vorher = item.bestand
             item.bestand = max(0, vorher - (target.nachher - target.vorher))
             target.rueckgaengig = True
@@ -305,6 +306,28 @@ class NachschubData:
             await self._commit()
             return changed
 
+    async def _undo_merge(self, entry: LogEntry, target: Item, quelle: str) -> LogEntry:
+        """Split a merge again (caller holds the lock)."""
+        before_t = Item.from_dict(entry.daten["target"])
+        before_s = Item.from_dict(entry.daten["source"])
+        source = self._items.get(before_s.id)
+        if source is None:
+            raise _error("item_not_found")
+        vorher = target.bestand
+        target.bestand = max(0, vorher - before_s.bestand)
+        for key in ("ean", "weitere_eans", "laeden", "mhd", "verderblich"):
+            setattr(target, key, getattr(before_t, key))
+        target.haltbarkeit_tage = before_t.haltbarkeit_tage
+        restored = Item.from_dict(before_s.to_dict())
+        restored.foto_v = source.foto_v
+        restored.geprueft = source.geprueft
+        self._validate(restored)
+        self._items[restored.id] = restored
+        entry.rueckgaengig = True
+        undo = self._write_log(target.id, "undo", vorher, target.bestand, quelle)
+        await self._commit()
+        return undo
+
     async def async_merge_items(
         self, source_id: str, target_id: str, quelle: str
     ) -> Item:
@@ -319,6 +342,7 @@ class NachschubData:
             if source.status == "archiviert" or target.status == "archiviert":
                 raise _error("item_not_active")
             vorher = target.bestand
+            snapshot = {"source": source.to_dict(), "target": target.to_dict()}
             target.bestand += source.bestand
             # empty shop list means "everywhere" and wins over a specific list
             if not source.laeden or not target.laeden:
@@ -340,7 +364,8 @@ class NachschubData:
             source.ean = None
             source.weitere_eans = []
             source.bestand = 0
-            self._write_log(target.id, "merge", vorher, target.bestand, quelle)
+            entry = self._write_log(target.id, "merge", vorher, target.bestand, quelle)
+            entry.daten = snapshot
             await self._commit()
             return target
 
@@ -372,7 +397,10 @@ class NachschubData:
             "basket": [i.id for i in basket],
             "basket_log": basket_log,
             "recent": [
-                {**e.to_dict(), "item_name": names.get(e.item_id, "")}
+                {
+                    **{k: v for k, v in e.to_dict().items() if k != "daten"},
+                    "item_name": names.get(e.item_id, ""),
+                }
                 for e in self.recent(5)
             ],
             "shopping_finished_at": self.shopping_finished_at,
