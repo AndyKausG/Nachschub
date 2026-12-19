@@ -245,3 +245,32 @@ class NachschubData:
         async with self._lock:
             self.shopping_finished_at = dt_util.utcnow().isoformat()
             await self._commit()
+
+    def snapshot(self) -> dict:
+        """Full state for the cards."""
+        names = {i.id: i.name for i in self._items.values()}
+        basket = self.basket()
+        basket_ids = {i.id for i in basket}
+        basket_log: dict[str, str] = {}
+        for e in self._log:
+            if (
+                e.art == "restock"
+                and not e.rueckgaengig
+                and e.item_id in basket_ids
+                and (
+                    self.shopping_finished_at is None
+                    or e.zeit > self.shopping_finished_at
+                )
+            ):
+                basket_log[e.item_id] = e.id
+        return {
+            "items": [i.to_dict() for i in self.items],
+            "missing": [i.id for i in self.missing()],
+            "basket": [i.id for i in basket],
+            "basket_log": basket_log,
+            "recent": [
+                {**e.to_dict(), "item_name": names.get(e.item_id, "")}
+                for e in self.recent(5)
+            ],
+            "shopping_finished_at": self.shopping_finished_at,
+        }

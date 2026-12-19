@@ -8,6 +8,7 @@ from homeassistant.core import HomeAssistant
 from .const import DOMAIN
 from .data import NachschubData
 from .services import async_setup_services, async_unload_services
+from .websocket import async_setup_websocket
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -16,6 +17,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await data.async_load()
     hass.data[DOMAIN] = data
     async_setup_services(hass)
+    async_setup_websocket(hass)
     return True
 
 
