@@ -63,7 +63,10 @@ GROUP_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
         "Genuss",
         ("snacks", "chocolates", "biscuits", "confectioneries", "sweets", "chips"),
     ),
-    ("Trockenware", ("pasta", "rices", "flours", "cereals", "legumes", "sugars", "noodles")),
+    (
+        "Trockenware",
+        ("pasta", "rices", "flours", "cereals", "legumes", "sugars", "noodles"),
+    ),
     ("Haushalt", ("cleaning", "detergent", "household", "hygiene", "paper")),
 )
 
