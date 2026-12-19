@@ -1,0 +1,92 @@
+// Browser acceptance run against the built cards and a fake backend.
+// Usage: (repo root) python3 -I -m http.server 8765 &  node frontend/e2e/run.cjs
+const { chromium } = require("playwright");
+const BASE = process.env.BASE || "http://localhost:8765/frontend/demo/index.html";
+const results = [];
+const check = (name, ok, extra = "") => { results.push([ok, name, extra]); console.log(`${ok ? "PASS" : "FAIL"} ${name} ${extra}`); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+(async () => {
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, hasTouch: false });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => console.log("PAGEERROR", e.message));
+  await page.goto(BASE + "?card=vorrat&n=12");
+  await page.waitForSelector("nachschub-tile");
+  const tile = (id) => page.locator(`nachschub-vorrat-card >> css=nachschub-tile[data-id="${id}"]`);
+  const text = async (id) => (await tile(id).innerText()).replace(/\s+/g, " ");
+
+  // layout: 12 items, 6 columns, no scrolling
+  const grid = await page.evaluate(() => { const g = document.querySelector("nachschub-vorrat-card").shadowRoot.querySelector(".grid"); const cols = getComputedStyle(g).gridTemplateColumns.split(" ").length; return { cols, sh: g.scrollHeight, ch: g.clientHeight }; });
+  check("Layout: 6 Spalten, 12 Artikel ohne Scrollen", grid.cols === 6 && grid.sh <= grid.ch + 1, JSON.stringify(grid));
+  await page.screenshot({ path: "/tmp/nachschub-vorrat-tablet.png" });
+
+  // 1: tap = -1, second tap within 1.5 s does not count
+  const before = await text("i0");
+  await page.mouse.move(0, 0);
+  const box = await tile("i0").boundingBox();
+  const click = () => page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await click(); await sleep(150); await click();
+  await sleep(100);
+  const after = await text("i0");
+  check("1: Tipp = -1, Doppeltipp zählt einmal", before.includes("3 / 3") && after.includes("2 / 3") && after.includes("gezählt"), `${before} -> ${after}`);
+
+  // 2: undo bar restores
+  await page.locator("nachschub-vorrat-card >> css=.undo-bar button").click();
+  await sleep(150);
+  check("2: Rückgängig (Leiste) stellt Wert wieder her", (await text("i0")).includes("3 / 3"));
+  await sleep(1600); await click(); await sleep(150);
+  await page.locator("nachschub-vorrat-card >> css=.history li button").first().click();
+  await sleep(150);
+  check("2: Rückgängig (Verlauf) stellt Wert wieder her", (await text("i0")).includes("3 / 3"));
+
+  // 4: long press -> set stock 0 and pause; in no list
+  const b2 = await tile("i2").boundingBox();
+  await page.mouse.move(b2.x + b2.width / 2, b2.y + b2.height / 2);
+  await page.mouse.down(); await sleep(700); await page.mouse.up();
+  await page.locator("nachschub-vorrat-card >> css=nachschub-item-menu >> css=[data-action=set_stock]").click();
+  await page.locator("nachschub-vorrat-card >> css=nachschub-item-menu >> css=input").fill("0");
+  await page.locator("nachschub-vorrat-card >> css=nachschub-item-menu >> css=[data-save]").click();
+  await sleep(150);
+  check("4: Lang-Tipp ändert Bestand", (await text("i2")).includes("0 / 3"));
+  await page.mouse.move(b2.x + b2.width / 2, b2.y + b2.height / 2);
+  await page.mouse.down(); await sleep(700); await page.mouse.up();
+  await page.locator("nachschub-vorrat-card >> css=nachschub-item-menu >> css=[data-action=pause]").click();
+  await sleep(200);
+  const both = await ctx.newPage();
+  await both.goto(BASE + "?card=both&n=12");
+  await both.evaluate(() => window.fake.hass.callService("nachschub", "set_stock", { item_id: "i3", menge: 0 }));
+  await both.evaluate(() => window.fake.hass.callWS({ type: "call_service", service: "update_item", service_data: { item_id: "i3", status: "pausiert" } }));
+  await sleep(200);
+  const lists = await both.evaluate(() => {
+    const root = (id) => document.querySelector(id).shadowRoot;
+    return {
+      vorrat: [...root("nachschub-vorrat-card").querySelectorAll("nachschub-tile")].map((t) => t.getAttribute("data-id")),
+      missing: [...root("nachschub-einkaufen-card").querySelectorAll(".missing-list [data-row]")].map((r) => r.dataset.row),
+      basket: [...root("nachschub-einkaufen-card").querySelectorAll(".basket-list [data-row]")].map((r) => r.dataset.row),
+    };
+  });
+  check("4: pausiert erscheint in keiner Liste", !lists.vorrat.includes("i3") && !lists.missing.includes("i3") && !lists.basket.includes("i3"), JSON.stringify(lists));
+  const menuGone = await page.locator("nachschub-vorrat-card >> css=nachschub-tile[data-id=i2]").count();
+  check("4: Lang-Tipp pausiert den Artikel", menuGone === 0);
+
+  // 3: Einkaufen: check = restock to Soll, moves to Im Korb
+  await both.locator("nachschub-einkaufen-card >> css=.missing-list [data-row=i1] nachschub-press button").click();
+  await sleep(150);
+  const moved = await both.evaluate(() => [...document.querySelector("nachschub-einkaufen-card").shadowRoot.querySelectorAll(".basket-list [data-row]")].map((r) => r.dataset.row));
+  check("3: Haken setzt Bestand = Soll und verschiebt nach Im Korb", moved.includes("i1"));
+  await both.screenshot({ path: "/tmp/nachschub-both.png", fullPage: true });
+
+  // more items than fit: tiles shrink to the minimum, then scroll
+  const many = await ctx.newPage();
+  await many.goto(BASE + "?card=vorrat&n=12");
+  await many.evaluate(async () => { for (let k = 0; k < 48; k++) await window.fake.hass.callWS({ type: "call_service", service: "add_item", service_data: { name: "Extra " + k, soll: 2 } }); });
+  await sleep(200);
+  const big = await many.evaluate(() => { const g = document.querySelector("nachschub-vorrat-card").shadowRoot.querySelector(".grid"); const t = g.querySelector("nachschub-tile"); return { sh: g.scrollHeight, ch: g.clientHeight, th: t.getBoundingClientRect().height }; });
+  check("Layout: >12 Artikel -> Kacheln mind. 104px, dann Scrollen", big.th >= 103 && big.sh > big.ch, JSON.stringify(big));
+
+  await browser.close();
+  const failed = results.filter((r) => !r[0]);
+  console.log(`\n${results.length - failed.length}/${results.length} bestanden`);
+  process.exit(failed.length ? 1 : 0);
+})();

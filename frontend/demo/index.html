@@ -1,0 +1,22 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Nachschub demo</title>
+<style>body{margin:0;background:#f3f5f2;font-family:Inter,system-ui,sans-serif} #vorrat{height:780px} </style></head>
+<body>
+<div id="app"></div>
+<script type="module">
+  import "../../custom_components/nachschub/frontend/nachschub-cards.js";
+  import { createFake } from "./fake-hass.js";
+  const q = new URLSearchParams(location.search);
+  const fake = createFake(Number(q.get("n") ?? 12));
+  window.fake = fake;
+  const which = q.get("card") ?? "both";
+  const app = document.getElementById("app");
+  for (const tag of ["vorrat", "einkaufen"]) {
+    if (which !== "both" && which !== tag) continue;
+    const el = document.createElement(`nachschub-${tag}-card`);
+    el.id = tag;
+    el.setConfig({});
+    el.hass = fake.hass;
+    app.appendChild(el);
+  }
+</script></body></html>

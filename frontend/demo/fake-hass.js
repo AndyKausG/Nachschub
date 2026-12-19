@@ -1,0 +1,64 @@
+// Minimal in-memory stand-in for Home Assistant + backend (demo and e2e only).
+const NAMES = ["Salami","Käse","Mais","Dosentomaten","Milch","Butter","Nudeln","Reis","Zucker","Mehl","Eier","Joghurt"];
+const GROUPS = ["Kühl","Kühl","Vorrat","Vorrat","Kühl","Kühl","Vorrat","Vorrat","Vorrat","Vorrat","Kühl","Kühl"];
+const SYM = ["🥓","🧀","🌽","🥫","🥛","🧈","🍝","🍚","🧂","🌾","🥚","🥣"];
+
+export function createFake(count = 12) {
+  const items = NAMES.slice(0, count).map((name, i) => ({
+    id: "i" + i, name, symbol: SYM[i], gruppe: GROUPS[i], soll: 3, bestand: i === 1 ? 0 : 3,
+    schwelle: 0, status: "aktiv", ean: null,
+  }));
+  const log = [];
+  let finished = null;
+  const subs = new Set();
+  let n = 0;
+  const sorted = () => [...items].sort((a, b) => (a.gruppe || "").localeCompare(b.gruppe || "") || a.name.localeCompare(b.name));
+  const entryFor = (id) => log.find((e) => e.id === id);
+  const basket = () => {
+    const ids = new Set(log.filter((e) => e.art === "restock" && !e.rueckgaengig && (!finished || e.zeit > finished)).map((e) => e.item_id));
+    return sorted().filter((i) => ids.has(i.id) && i.status === "aktiv" && i.bestand > i.schwelle);
+  };
+  const snapshot = () => JSON.parse(JSON.stringify(rawSnapshot())); // like a websocket message: fresh objects
+  const rawSnapshot = () => {
+    const b = basket();
+    const names = Object.fromEntries(items.map((i) => [i.id, i.name]));
+    const basket_log = {};
+    for (const e of log) if (e.art === "restock" && !e.rueckgaengig && b.some((i) => i.id === e.item_id) && (!finished || e.zeit > finished)) basket_log[e.item_id] = e.id;
+    return {
+      items: sorted(),
+      missing: sorted().filter((i) => i.status === "aktiv" && i.bestand <= i.schwelle).map((i) => i.id),
+      basket: b.map((i) => i.id), basket_log,
+      recent: [...log].reverse().slice(0, 5).map((e) => ({ ...e, item_name: names[e.item_id] })),
+      shopping_finished_at: finished,
+    };
+  };
+  const push = () => subs.forEach((cb) => cb(snapshot()));
+  const write = (item, art, nachher, quelle = "demo") => {
+    const e = { id: "L" + ++n, zeit: new Date(Date.now() + n).toISOString(), item_id: item.id, art, vorher: item.bestand, nachher, quelle, rueckgaengig: false };
+    item.bestand = nachher; log.push(e); return e;
+  };
+  const services = {
+    consume: (d) => { const i = items.find((x) => x.id === d.item_id); write(i, "consume", Math.max(0, i.bestand - (d.menge ?? 1))); },
+    restock: (d) => { const i = items.find((x) => x.id === d.item_id); write(i, "restock", d.menge ?? i.soll); },
+    set_stock: (d) => { const i = items.find((x) => x.id === d.item_id); write(i, "set_stock", d.menge); },
+    undo: (d) => {
+      const t = d.log_id ? entryFor(d.log_id) : [...log].reverse().find((e) => e.art !== "undo" && !e.rueckgaengig);
+      const i = items.find((x) => x.id === t.item_id);
+      t.rueckgaengig = true; write(i, "undo", Math.max(0, i.bestand - (t.nachher - t.vorher)));
+    },
+    finish_shopping: () => { finished = new Date(Date.now() + 1e6).toISOString(); },
+    update_item: (d) => { const i = items.find((x) => x.id === d.item_id); const { item_id, ...rest } = d; Object.assign(i, rest); return { item: i }; },
+    add_item: (d) => { const i = { id: "n" + ++n, symbol: "📦", gruppe: null, soll: 1, schwelle: 0, status: "aktiv", ean: null, bestand: d.soll ?? 1, ...d }; items.push(i); return { item: i }; },
+  };
+  const hass = {
+    connected: true, language: "de",
+    calls: [],
+    async callService(domain, service, data = {}) { hass.calls.push([service, data]); services[service](data); push(); },
+    async callWS(msg) {
+      if (msg.type === "call_service") { hass.calls.push([msg.service, msg.service_data]); const r = services[msg.service](msg.service_data); push(); return { response: r }; }
+      throw new Error("unsupported " + msg.type);
+    },
+    connection: { async subscribeMessage(cb) { subs.add(cb); cb(snapshot()); return () => subs.delete(cb); } },
+  };
+  return { hass, items, snapshot };
+}

@@ -1,6 +1,5 @@
 """Tests for barcode lookup (Task 12)."""
 
-
 import pytest
 from homeassistant.exceptions import ServiceValidationError
 

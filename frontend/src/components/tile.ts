@@ -84,16 +84,16 @@ export const tileStyles = css`
     background: #fff7f6;
   }
   .tile .symbol {
-    font-size: clamp(24px, 4cqw, 44px);
+    font-size: clamp(28px, 5cqw, 56px);
     line-height: 1;
   }
   .tile .name {
     font-weight: 700;
-    font-size: 15px;
+    font-size: 17px;
     text-align: center;
   }
   .tile .count {
-    font-size: 14px;
+    font-size: 16px;
     color: #4b5650;
   }
   .tile.empty .count {
