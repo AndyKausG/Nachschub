@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+
 import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
@@ -14,6 +16,7 @@ from .barcode import (
     is_valid_ean,
     is_variable_code,
     normalize_ean,
+    suggest_group_for_name,
 )
 from .const import DOMAIN, SIGNAL_UPDATED
 
@@ -143,9 +146,56 @@ def ws_get_photos(
     connection.send_result(msg["id"], data.photos(msg["ids"]))
 
 
+@websocket_api.websocket_command({vol.Required("type"): "nachschub/suggest_groups"})
+@websocket_api.async_response
+async def ws_suggest_groups(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict
+) -> None:
+    """A standard group for every item that is not archived; nothing is changed.
+
+    Items with a barcode ask Open Food Facts (cached); the others, and those it
+    does not know, go by their name.
+    """
+    data = hass.data.get(DOMAIN)
+    if data is None:
+        connection.send_error(msg["id"], "not_loaded", "Nachschub is not loaded")
+        return
+    limit = asyncio.Semaphore(4)
+
+    async def one(item) -> dict:
+        gruppe, quelle = None, None
+        ean = next(
+            (e for e in item.all_eans() if is_valid_ean(e) and not is_variable_code(e)),
+            None,
+        )
+        if ean:
+            try:
+                async with limit:
+                    info = await async_lookup(hass, ean)
+            except LookupFailed:
+                info = None
+            if info is not None and info.gruppe:
+                gruppe, quelle = info.gruppe, "ean"
+        if gruppe is None:
+            gruppe = suggest_group_for_name(item.name)
+            quelle = "name" if gruppe else None
+        return {
+            "id": item.id,
+            "name": item.name,
+            "gruppe": item.gruppe,
+            "vorschlag": gruppe,
+            "quelle": quelle,
+        }
+
+    items = [i for i in data.items if i.status != "archiviert"]
+    result = await asyncio.gather(*(one(i) for i in items))
+    connection.send_result(msg["id"], {"items": result})
+
+
 @callback
 def async_setup_websocket(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_subscribe)
     websocket_api.async_register_command(hass, ws_lookup_barcode)
     websocket_api.async_register_command(hass, ws_set_photo)
     websocket_api.async_register_command(hass, ws_get_photos)
+    websocket_api.async_register_command(hass, ws_suggest_groups)

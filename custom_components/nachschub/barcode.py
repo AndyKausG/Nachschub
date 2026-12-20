@@ -64,31 +64,180 @@ class ProductInfo:
 GROUP_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Tiefkühl", ("frozen",)),
     ("Konservendosen", ("canned", "preserved-", "tinned")),
-    ("Butter", ("butters",)),
+    ("Butter", ("butters", "margarines")),
     ("Milchprodukte", ("dairies", "milks", "creams", "cheeses", "yogurts", "quark")),
     (
         "Fleisch & Wurst",
         ("meats", "sausages", "hams", "poultr", "fishes", "seafood"),
     ),
-    ("Obst & Gemüse", ("fruits", "vegetables")),
-    ("Getränke", ("beverages", "waters", "juices", "sodas", "beers", "wines")),
+    (
+        "Saucen & Gewürze",
+        ("sauces", "condiments", "mayonnaises", "ketchup", "mustards", "spices"),
+    ),
     (
         "Genuss",
-        ("snacks", "chocolates", "biscuits", "confectioneries", "sweets", "chips"),
+        (
+            "snacks",
+            "chocolates",
+            "biscuits",
+            "confectioneries",
+            "sweets",
+            "chips",
+            "sweet-spreads",
+        ),
     ),
+    ("Brot & Backwaren", ("breads", "doughs", "pastries", "flatbreads")),
+    ("Obst & Gemüse", ("fruits", "vegetables", "salads")),
+    ("Getränke", ("beverages", "waters", "juices", "sodas", "beers", "wines")),
     (
         "Trockenware",
         ("pasta", "rices", "flours", "cereals", "legumes", "sugars", "noodles"),
     ),
     ("Haushalt", ("cleaning", "detergent", "household", "hygiene", "paper")),
 )
+# umbrella tags on nearly every product; they would match "beverages", "cereals" ...
+GENERIC_TAGS = frozenset(
+    {
+        "plant-based-foods-and-beverages",
+        "plant-based-foods",
+        "cereals-and-potatoes",
+        "cereals-and-their-products",
+        "fruits-and-vegetables-based-foods",
+        "beverages-and-beverages-preparations",
+    }
+)
+
+# The same groups from the product name, for items without a barcode (German
+# names; first matching rule wins). Substrings of the lower-cased name.
+NAME_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("Tiefkühl", ("tiefkühl", "tk-", "eiscreme", "pizza tk")),
+    (
+        "Saucen & Gewürze",
+        (
+            "ketchup",
+            "mayo",
+            "senf",
+            "sauce",
+            "soße",
+            "pesto",
+            "bolognese",
+            "essig",
+            "gewürz",
+            "pfeffer",
+            "brühe",
+            "dressing",
+        ),
+    ),
+    ("Butter", ("butter", "margarine", "schmalz")),
+    (
+        "Fleisch & Wurst",
+        (
+            "wurst",
+            "würst",
+            "salami",
+            "schinken",
+            "bacon",
+            "speck",
+            "steak",
+            "fleisch",
+            "hähnchen",
+            "pute",
+            "fisch",
+            "lachs",
+            "leberkäs",
+        ),
+    ),
+    (
+        "Milchprodukte",
+        (
+            "milch",
+            "sahne",
+            "joghurt",
+            "quark",
+            "käse",
+            "mozzarella",
+            "schmand",
+            "crème",
+            "creme fraiche",
+            "skyr",
+        ),
+    ),
+    (
+        "Genuss",
+        (
+            "schoko",
+            "nutella",
+            "chips",
+            "keks",
+            "lebkuchen",
+            "gummi",
+            "bonbon",
+            "smarties",
+            "riegel",
+            "praline",
+        ),
+    ),
+    (
+        "Brot & Backwaren",
+        ("brot", "brötchen", "toast", "pita", "teig", "wrap", "tortilla", "baguette"),
+    ),
+    (
+        "Konservendosen",
+        ("dose", "konserve", "geschält", "passiert", "gehackt", "mais", "bohnen"),
+    ),
+    (
+        "Getränke",
+        (
+            "wasser",
+            "saft",
+            "smoothie",
+            "cola",
+            "limo",
+            "bier",
+            "rotwein",
+            "weißwein",
+            "sekt",
+            "kaffee",
+            "espresso",
+        ),
+    ),
+    (
+        "Trockenware",
+        ("nudel", "spaghetti", "pasta", "reis", "mehl", "zucker", "müsli", "linsen"),
+    ),
+    (
+        "Obst & Gemüse",
+        (
+            "salat",
+            "apfel",
+            "tomate",
+            "gurke",
+            "zwiebel",
+            "kartoffel",
+            "banane",
+            "obst",
+            "gemüse",
+        ),
+    ),
+    ("Haushalt", ("spülmittel", "reiniger", "waschmittel", "küchenrolle", "papier")),
+)
 
 
 def suggest_group(tags: list[str] | None) -> str | None:
     """Standard group for Open Food Facts category tags, else None."""
     low = [str(t).lower() for t in tags or []]
+    low = [t for t in low if t.split(":", 1)[-1] not in GENERIC_TAGS]
     for group, keys in GROUP_RULES:
         if any(k in t for t in low for k in keys):
+            return group
+    return None
+
+
+def suggest_group_for_name(name: str | None) -> str | None:
+    """Standard group from a (German) product name, else None."""
+    low = (name or "").lower()
+    for group, keys in NAME_RULES:
+        if any(k in low for k in keys):
             return group
     return None
 
