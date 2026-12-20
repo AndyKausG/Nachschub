@@ -17,6 +17,7 @@ export function createFake(count = 12) {
   const photos = {};
   const log = [];
   let finished = null;
+  const wishes = [];
   const subs = new Set();
   let n = 0;
   const sorted = () => [...items].sort((a, b) => (a.gruppe || "").localeCompare(b.gruppe || "") || a.name.localeCompare(b.name));
@@ -33,6 +34,7 @@ export function createFake(count = 12) {
       basket_andere: sorted().filter((i) => i.status === "aktiv" && !i.korb && i.korb_andere?.length).map((i) => i.id),
       recent: [...log].reverse().slice(0, 5).map((e) => ({ ...e, item_name: names[e.item_id] })),
       shopping_finished_at: finished, warn_tage: 3,
+      wishes: wishes.map((w) => ({ ...w })),
       shops: [...new Set(items.flatMap((i) => i.laeden))].sort(),
     };
   };
@@ -65,6 +67,8 @@ export function createFake(count = 12) {
       for (const i of items) { if (i.korb) i.gekauft = new Date().toISOString(); if (i.korb && i.status === "aktiv") write(i, "restock", i.bestand + i.korb); i.korb = null; }
       finished = new Date().toISOString();
     },
+    add_wish: (d) => { const w = { id: "w" + ++n, text: d.text, menge: d.menge ?? 1, person: "", von: d.person ?? "", erstellt: new Date().toISOString() }; wishes.push(w); return { wish: w }; },
+    remove_wish: (d) => { const k = wishes.findIndex((w) => w.id === d.wish_id); if (k >= 0) wishes.splice(k, 1); },
     merge_items: (d) => {
       const s = items.find((x) => x.id === d.source_id);
       const t = items.find((x) => x.id === d.target_id);

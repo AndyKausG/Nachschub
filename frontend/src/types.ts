@@ -48,12 +48,24 @@ export interface LogEntry {
   item_name: string;
 }
 
+/** Something to buy that is not an item yet ("3 × Schokolade"). */
+export interface Wish {
+  id: string;
+  text: string;
+  menge: number;
+  person: string;
+  /** display name of the person ("" = nobody in particular) */
+  von: string;
+  erstellt: string;
+}
+
 export interface Snapshot {
   items: Item[];
   missing: string[];
   basket: string[];
   /** active items only in other people's baskets */
   basket_andere?: string[];
+  wishes?: Wish[];
   recent: LogEntry[];
   shopping_finished_at: string | null;
   shops: string[];

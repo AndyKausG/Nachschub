@@ -6,11 +6,12 @@ import "./components/press";
 import "./components/scan-diag";
 import "./components/scan-flow";
 import type { Gs1 } from "./scan";
-import { groups, unitSuffix } from "./format";
+import { groups, parseWish, unitSuffix } from "./format";
 import { t } from "./i18n";
 import { addDays, daysUntil, isoDate, mhdBadge, shortDate } from "./mhd";
 import { renderSymbol } from "./symbols";
 import { baseStyles } from "./styles";
+import type { Wish } from "./types";
 import type { Item } from "./types";
 import { thumb, uiStyles } from "./ui";
 import "./ui";
@@ -40,6 +41,8 @@ export class NachschubEinkaufenCard extends NachschubBase {
     _allQ: { state: true },
     _fromSearch: { state: true },
     _prefill: { state: true },
+    _wish: { state: true },
+    _wishQ: { state: true },
   };
   declare protected _view: View;
   declare protected _menu: boolean;
@@ -53,6 +56,9 @@ export class NachschubEinkaufenCard extends NachschubBase {
   declare protected _allQ: string;
   declare protected _fromSearch: boolean;
   declare protected _prefill?: { name: string };
+  /** the wish being ticked off (sheet open, or scanning for it) */
+  declare protected _wish?: Wish;
+  declare protected _wishQ: string;
 
   constructor() {
     super();
@@ -63,6 +69,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
     this._q = "";
     this._allQ = "";
     this._fromSearch = false;
+    this._wishQ = "";
   }
 
   static getStubConfig() {
@@ -143,6 +150,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
   private async _scanned(id: string) {
     const item = this._byId(id);
     if (!item) return;
+    if (this._wish) return this._fulfil(item);
     const lang = this.lang;
     const name = item.name;
     if (item.status !== "aktiv") return this._say(t("toast_inactive", lang, { name }));
@@ -158,10 +166,89 @@ export class NachschubEinkaufenCard extends NachschubBase {
 
   /** A new item created while shopping: straight into the basket. */
   private async _created(item: Item) {
+    if (this._wish) return this._fulfil(item);
     const info = this._scanInfo;
     this._scanInfo = undefined;
     await this._bought(item, undefined, info?.mhd);
     this._say(t("toast_bought", this.lang, { name: item.name }), undefined, this._undoBuy(item.id));
+  }
+
+  /** A wish is bought as this item: into the basket with the wished amount. */
+  private async _fulfil(item: Item) {
+    const w = this._wish!;
+    this._wish = undefined;
+    const info = this._scanInfo;
+    this._scanInfo = undefined;
+    if (item.status !== "aktiv") return this._say(t("toast_inactive", this.lang, { name: item.name }));
+    await this._bought(item, w.menge, info?.mhd);
+    if (await this.run(() => this.api!.removeWish(w.id))) {
+      this._say(t("wish_bought", this.lang, { w: w.text, name: item.name }), undefined, async () => {
+        await this.run(() => this.api!.takeFromBasket(item.id));
+        await this.run(() => this.api!.addWish(w.text, w.menge));
+      });
+    }
+  }
+
+  /** A wish noted from the search field; "3x Schokolade" gives the amount. */
+  private async _addWish(input: string) {
+    const { text, menge } = parseWish(input);
+    if (!text || !this._connected) return;
+    let id = "";
+    if (await this.run(async () => (id = await this.api!.addWish(text, menge)))) {
+      this._q = "";
+      this._say(t("wish_added", this.lang, { n: menge, w: text }), undefined, () => this.run(() => this.api!.removeWish(id)));
+    }
+  }
+
+  /** Ticked off without an item (bought something unrelated, or not wanted any more). */
+  private async _wishDone(w: Wish) {
+    this._wish = undefined;
+    if (await this.run(() => this.api!.removeWish(w.id))) {
+      this._say(t("wish_done", this.lang, { w: w.text }), undefined, () => this.run(() => this.api!.addWish(w.text, w.menge)));
+    }
+  }
+
+  private _openWish(w: Wish) {
+    this._wish = w;
+    this._wishQ = w.text;
+  }
+
+  private _wishRow(w: Wish) {
+    const lang = this.lang;
+    return html`<div class="row wish" data-wish=${w.id}>
+      <div class="wsym" aria-hidden="true">💭</div>
+      <div class="txt"><div class="nm">${w.text}</div>
+        <div class="sub">${w.von ? t("wish_by", lang, { who: w.von }) : t("wish", lang)}</div></div>
+      <div class="qty">${w.menge}</div>
+      <button class="check" data-wish-open aria-label=${w.text} @click=${() => this._openWish(w)}></button>
+    </div>`;
+  }
+
+  private _wishSheet() {
+    const lang = this.lang;
+    const w = this._wish!;
+    const q = this._wishQ.trim().toLowerCase();
+    const hits = q
+      ? (this._snap?.items ?? []).filter((i) => i.status === "aktiv" && i.name.toLowerCase().includes(q)).slice(0, 8)
+      : [];
+    return html`<nachschub-sheet @close=${() => (this._wish = undefined)}>
+      <div class="amount wishsheet">
+        <div class="sheet-head"><div class="wsym big" aria-hidden="true">💭</div>
+          <div><div class="nm big">${w.menge} × ${w.text}</div><div class="sub">${t("wish_how", lang)}</div></div></div>
+        <button class="btn primary" data-wish-scan @click=${() => { this._view = "scanbuy"; }}>▦ ${t("wish_scan", lang)}</button>
+        <input class="field" data-wish-q .value=${this._wishQ} placeholder=${t("search_items", lang)}
+          @input=${(e: Event) => (this._wishQ = (e.target as HTMLInputElement).value)} />
+        <div class="hits">${hits.map((i) => html`<button class="row hit" data-wish-pick=${i.id} @click=${() => this._fulfil(i)}>
+            ${thumb(i, this.photoOf(i), 40)}<div class="txt"><div class="nm">${i.name}</div>
+            <div class="sub">${t("have_target", lang, { b: i.bestand, s: `${i.soll}${unitSuffix(i)}` })}</div></div><span class="addbtn">+</span></button>`)}</div>
+        <button class="btn create" data-wish-new @click=${() => { this._view = "add"; this._prefill = { name: w.text }; this._fromSearch = true; }}>
+          ${t("create_named", lang, { q: w.text })}</button>
+        <div class="row-actions">
+          <button class="btn" data-wish-done @click=${() => this._wishDone(w)}>${t("wish_done_btn", lang)}</button>
+          <button class="btn" data-wish-cancel @click=${() => (this._wish = undefined)}>${t("cancel", lang)}</button>
+        </div>
+      </div>
+    </nachschub-sheet>`;
   }
 
   /** Search hit or quick pick: into the basket, with undo. */
@@ -198,6 +285,8 @@ export class NachschubEinkaufenCard extends NachschubBase {
         </div>`)}
         <button class="btn create" data-create @click=${() => { this._prefill = { name: this._q.trim() }; this._fromSearch = true; this._view = "add"; }}>
           ${t("create_named", lang, { q: this._q.trim() })}</button>
+        <button class="btn create wishbtn" data-wish-add @click=${() => this._addWish(this._q)}>
+          💭 ${t("wish_add", lang, { q: parseWish(this._q).text })}</button>
       </div>`;
     } else {
       const recent = active
@@ -402,9 +491,10 @@ export class NachschubEinkaufenCard extends NachschubBase {
     const basket = snap ? snap.basket.map((id) => this._byId(id)).filter((i): i is Item => !!i) : [];
     const others = snap ? (snap.basket_andere ?? []).map((id) => this._byId(id)).filter((i): i is Item => !!i) : [];
     const hiddenShops = [...new Set(hidden.flatMap((i) => i.laeden))];
-    const total = missing.length + basket.length;
+    const wishes = snap?.wishes ?? [];
+    const total = missing.length + basket.length + wishes.length;
     if (this._q.trim() !== "") return this._searchPanel();
-    if (total === 0 && hidden.length === 0 && others.length === 0) return html`<div class="lists">${this._searchPanel()}${this._empty()}</div>`;
+    if (total === 0 && hidden.length === 0 && others.length === 0 && wishes.length === 0) return html`<div class="lists">${this._searchPanel()}${this._empty()}</div>`;
     const buckets = new Map<string, Item[]>();
     for (const i of missing) buckets.set(i.gruppe ?? "", [...(buckets.get(i.gruppe ?? "") ?? []), i]);
     const names = [...buckets.keys()].sort((a, b) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b)));
@@ -414,6 +504,10 @@ export class NachschubEinkaufenCard extends NachschubBase {
       ${total > 0
         ? html`<div class="prog" data-progress-card><b>${t("progress_n", lang, { a: basket.length, b: total })}</b>
             <div class="ibar"><i data-w=${Math.round((basket.length / total) * 100)}></i></div></div>`
+        : nothing}
+      ${wishes.length
+        ? html`<div class="grp wishes-head"><span>${t("wishes", lang)}</span><span>${wishes.length}</span></div>
+            <div class="wish-list">${wishes.map((w) => this._wishRow(w))}</div>`
         : nothing}
       <div class="missing-list">${names.map((n) => html`<div class="grpblock">
         ${headed ? html`<div class="grp"><span>${n || t("no_group", lang)}</span><span>${buckets.get(n)!.length}</span></div>` : nothing}
@@ -489,15 +583,16 @@ export class NachschubEinkaufenCard extends NachschubBase {
       <div class="body">
         ${this._view === "add"
           ? html`<nachschub-artikel-form .api=${this.api} .lang=${lang} .groups=${groups(snap?.items ?? [])}
-              .shops=${shops} .prefill=${this._prefill}
-              @saved=${(e: CustomEvent<Item>) => { if (this._fromSearch) void this._quickBuy(e.detail); }}
-              @close=${() => { this._view = "list"; this._fromSearch = false; this._prefill = undefined; }}></nachschub-artikel-form>`
+              .shops=${shops} .prefill=${this._prefill} ?bought=${!!this._wish}
+              @saved=${(e: CustomEvent<Item>) => { if (this._wish) void this._fulfil(e.detail); else if (this._fromSearch) void this._quickBuy(e.detail); }}
+              @close=${() => { this._view = "list"; this._fromSearch = false; this._prefill = undefined; this._wish = undefined; }}></nachschub-artikel-form>`
           : this._view === "scanbuy"
             ? html`<nachschub-scan-flow .api=${this.api} .lang=${lang} .items=${snap?.items ?? []} .shops=${shops} mode="buy"
                 @scan-info=${(e: CustomEvent<Gs1>) => (this._scanInfo = e.detail)}
                 @item-created=${(e: CustomEvent<Item>) => void this._created(e.detail)}
                 @item-scanned=${(e: CustomEvent<string>) => void this._scanned(e.detail)}
-                @close=${() => (this._view = "list")}></nachschub-scan-flow>`
+                .wishName=${this._wish?.text ?? ""}
+                @close=${() => { this._view = "list"; this._wish = undefined; }}></nachschub-scan-flow>`
           : this._view === "scan"
             ? html`<nachschub-scan-flow .api=${this.api} .lang=${lang} .items=${snap?.items ?? []} .shops=${shops}
                 @close=${() => (this._view = "list")}></nachschub-scan-flow>`
@@ -522,6 +617,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
       <div class="sheets">
         ${this._amount ? this._amountSheet() : nothing}
         ${this._mhd ? this._mhdSheet() : nothing}
+        ${this._wish && this._view === "list" ? this._wishSheet() : nothing}
       </div>
     </div>`;
   }
@@ -691,6 +787,32 @@ export class NachschubEinkaufenCard extends NachschubBase {
       }
       .row.basket .nm {
         text-decoration: line-through;
+      }
+      .row.wish {
+        border-style: dashed;
+        border-color: color-mix(in srgb, var(--n-yellow) 55%, var(--n-surface));
+      }
+      .wsym {
+        width: 52px;
+        height: 52px;
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        border-radius: 12px;
+        background: var(--n-yellow-bg);
+      }
+      .wishsheet .hits {
+        display: grid;
+        gap: 6px;
+      }
+      .wishsheet .row.hit {
+        width: 100%;
+        text-align: left;
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
       }
       .row.other {
         background: var(--n-bg);

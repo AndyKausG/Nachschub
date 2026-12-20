@@ -5,7 +5,7 @@ import "./components/press";
 import "./components/scan-flow";
 import "./components/tile";
 import { tileStyles } from "./components/tile";
-import { groups, restocks, visible } from "./format";
+import { groups, restocks, visible, parseWish } from "./format";
 import { t } from "./i18n";
 import { Lockout } from "./lockout";
 import { daysUntil } from "./mhd";
@@ -41,6 +41,7 @@ export class NachschubVorratCard extends NachschubBase {
     _bar: { state: true },
     _menuItem: { state: true },
     _scanning: { state: true },
+    _wished: { state: true },
     _hist: { state: true },
     _adding: { state: true },
     _query: { state: true },
@@ -57,6 +58,7 @@ export class NachschubVorratCard extends NachschubBase {
   declare protected _bar?: { text: string; run: () => Promise<unknown> };
   declare protected _menuItem?: Item;
   declare protected _scanning: boolean;
+  declare protected _wished?: { n: number; w: string };
   declare protected _hist: boolean;
   declare protected _adding: boolean;
   declare protected _query: string;
@@ -232,6 +234,18 @@ export class NachschubVorratCard extends NachschubBase {
     grid.style.setProperty("--cols", String(effectiveCols(this._config.spalten, this._width)));
   }
 
+  /** Not in stock and no item yet: note it for the shopping list. */
+  private async _addWish() {
+    const { text, menge } = parseWish(this._query);
+    if (!text || !this.api) return;
+    if (await this.run(() => this.api!.addWish(text, menge))) {
+      this._query = "";
+      this._searching = false;
+      this._wished = { n: menge, w: text };
+      setTimeout(() => (this._wished = undefined), 4000);
+    }
+  }
+
   /** Focus synchronously inside the tap: Android WebViews only bind the keyboard then. */
   private _openSearch() {
     const input = this.renderRoot.querySelector<HTMLInputElement>("[data-search-input]");
@@ -314,7 +328,11 @@ export class NachschubVorratCard extends NachschubBase {
             @tile-tap=${() => this._tap(i)}
             @tile-long=${() => this._long(i)}></nachschub-tile>`,
         )}
-        ${snap && q && shown.length === 0 ? html`<div class="nohits" data-no-hits>${t("no_hits", lang)}</div>` : nothing}
+        ${snap && q && shown.length === 0
+          ? html`<div class="nohits" data-no-hits>${t("no_hits", lang)}
+              <button class="btn wishbtn" data-wish-add @click=${() => this._addWish()}>💭 ${t("wish_add", lang, { q: parseWish(this._query).text })}</button></div>`
+          : nothing}
+        ${this._wished ? html`<div class="nohits wished" data-wished>${t("wish_added", lang, this._wished)}</div>` : nothing}
         ${plusTile ? html`<button class="addtile" data-add-tile aria-label=${t("add_item", lang)}
           @click=${() => (this._adding = true)}>+</button>` : nothing}
       </div>
@@ -457,6 +475,13 @@ export class NachschubVorratCard extends NachschubBase {
         background: none;
         font-size: 18px;
         cursor: pointer;
+      }
+      .nohits .wishbtn {
+        display: block;
+        margin-top: 12px;
+      }
+      .nohits.wished {
+        color: var(--n-accent-text);
       }
       .nohits {
         grid-column: 1 / -1;

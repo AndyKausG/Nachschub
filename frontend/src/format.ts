@@ -31,3 +31,13 @@ export const unitSuffix = (i: { einheit?: string | null }): string => (i.einheit
 
 /** Units offered for loose goods (free text is allowed too). */
 export const UNITS = ["Bund", "Netz", "Laib", "Portion", "Glas", "Beutel", "Dose", "Flasche", "Packung", "Kopf", "Schale"];
+
+/** "3x Schokolade", "3 × Schokolade", "Schokolade x3", "3 Schokolade" -> amount and text. */
+export function parseWish(input: string): { text: string; menge: number } {
+  const s = input.trim().replace(/\s+/g, " ");
+  let m = /^(\d{1,3})(?:\s*[x×*]\s*|\s+)(\S.*)$/i.exec(s);
+  if (m && !/^\d/.test(m[2])) return { menge: Math.max(1, Number(m[1])), text: m[2].trim() };
+  m = /^(.*\S)\s*[x×*]\s*(\d{1,3})$/i.exec(s);
+  if (m) return { menge: Math.max(1, Number(m[2])), text: m[1].trim() };
+  return { menge: 1, text: s };
+}

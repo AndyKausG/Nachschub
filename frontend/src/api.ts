@@ -89,6 +89,16 @@ export class NachschubApi {
     return this.call("take_from_basket", { item_id: id, ...this.whose() });
   }
 
+  /** A wish for the shopping list; returns its id. */
+  async addWish(text: string, menge = 1): Promise<string> {
+    const res = await this.callResponse<{ wish: { id: string } }>("add_wish", { text, menge, ...this.whose() });
+    return res.wish.id;
+  }
+
+  removeWish(id: string) {
+    return this.call("remove_wish", { wish_id: id });
+  }
+
   /** Stock to `menge` (absolute); `mhd` dates the added pieces (own batch). */
   restock(id: string, menge?: number, mhd?: string) {
     return this.call("restock", {

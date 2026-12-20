@@ -20,6 +20,7 @@ export class NachschubScanFlow extends LitElement {
     lang: {},
     openable: { type: Boolean },
     mode: {},
+    wishName: {},
     _step: { state: true },
     _ean: { state: true },
     _lookup: { state: true },
@@ -32,6 +33,8 @@ export class NachschubScanFlow extends LitElement {
   declare lang: string;
   declare openable: boolean;
   declare mode: "add" | "buy";
+  /** name of the wish being bought: the form starts with it when no database knows the code */
+  declare wishName: string;
   declare _step: Step;
   declare _ean: string;
   private _gs1?: Gs1;
@@ -128,7 +131,7 @@ export class NachschubScanFlow extends LitElement {
 
   private _name(): string {
     const p = this._lookup?.product;
-    if (!p) return "";
+    if (!p) return this.wishName ?? "";
     return p.marke && !p.name.toLowerCase().includes(p.marke.toLowerCase())
       ? `${p.marke} ${p.name}`
       : p.name;
