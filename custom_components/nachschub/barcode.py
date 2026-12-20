@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import time
 from dataclasses import dataclass
 
 import aiohttp
@@ -27,6 +28,9 @@ USER_AGENT = (
     "https://github.com/AndyKausG/Nachschub - scan"
 )
 _KEY_CACHE = f"{DOMAIN}_barcode_cache"
+# "unknown" is cached only for a while: the databases grow
+UNKNOWN_TTL = 6 * 3600
+CACHE_MAX = 500
 
 
 class LookupFailed(Exception):
@@ -132,9 +136,14 @@ async def async_lookup(hass: HomeAssistant, ean: str) -> ProductInfo | None:
         raise ServiceValidationError(
             translation_domain=DOMAIN, translation_key="invalid_ean"
         )
-    cache: dict[str, ProductInfo | None] = hass.data.setdefault(_KEY_CACHE, {})
-    if ean in cache:
-        return cache[ean]
+    cache: dict[str, tuple[float, ProductInfo | None]] = hass.data.setdefault(
+        _KEY_CACHE, {}
+    )
+    hit = cache.get(ean)
+    if hit is not None and (
+        hit[1] is not None or time.monotonic() - hit[0] < UNKNOWN_TTL
+    ):
+        return hit[1]
     session = async_get_clientsession(hass)
     info: ProductInfo | None = None
     for source, url in SOURCES:
@@ -142,7 +151,9 @@ async def async_lookup(hass: HomeAssistant, ean: str) -> ProductInfo | None:
         if product is not None:
             info = _product_info(product, source)
             break
-    cache[ean] = info
+    if len(cache) >= CACHE_MAX:
+        cache.pop(next(iter(cache)))
+    cache[ean] = (time.monotonic(), info)
     return info
 
 
@@ -155,6 +166,9 @@ async def _fetch(session: aiohttp.ClientSession, url: str, ean: str) -> dict | N
             headers={"User-Agent": USER_AGENT},
             timeout=aiohttp.ClientTimeout(total=5),
         ) as resp:
+            if resp.status == 404:
+                # API v2 answers an unknown code with 404 (body status 0)
+                return None
             if resp.status != 200:
                 raise LookupFailed(f"HTTP {resp.status}")
             payload = await resp.json(content_type=None)

@@ -231,3 +231,29 @@ async def test_lookup_fallback_failure_raises_and_is_not_cached(hass, aioclient_
         await async_lookup(hass, "4012345678901")
     with pytest.raises(LookupFailed):
         await async_lookup(hass, "4012345678901")
+
+
+async def test_lookup_404_means_unknown_and_asks_the_next(hass, aioclient_mock):
+    """OFF API v2 answers an unknown code with HTTP 404, not with an error."""
+    aioclient_mock.get(OFF, status=404, json=UNKNOWN)
+    aioclient_mock.get(OBF, status=404, json=UNKNOWN)
+    aioclient_mock.get(OPF, json={"status": 1, "product": {"product_name": "Kabel"}})
+    info = await async_lookup(hass, "4012345678901")
+    assert (info.name, info.quelle) == ("Kabel", "opf")
+
+
+async def test_unknown_is_cached_only_for_a_while(hass, aioclient_mock, monkeypatch):
+    from custom_components.nachschub import barcode
+
+    for url in (OFF, OBF, OPF):
+        aioclient_mock.get(url, status=404, json=UNKNOWN)
+    assert await async_lookup(hass, "4012345678901") is None
+    assert aioclient_mock.call_count == 3
+    assert await async_lookup(hass, "4012345678901") is None
+    assert aioclient_mock.call_count == 3  # cached
+    now = barcode.time.monotonic()
+    monkeypatch.setattr(
+        barcode.time, "monotonic", lambda: now + barcode.UNKNOWN_TTL + 1
+    )
+    assert await async_lookup(hass, "4012345678901") is None
+    assert aioclient_mock.call_count == 6  # asked again
