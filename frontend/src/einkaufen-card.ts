@@ -42,7 +42,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
   };
   declare protected _view: View;
   declare protected _menu: boolean;
-  declare protected _toast?: { text: string; itemId?: string; undoId?: string };
+  declare protected _toast?: { text: string; itemId?: string; undo?: () => Promise<unknown> };
   private _toastTimer?: ReturnType<typeof setTimeout>;
   declare protected _store: string;
   declare protected _amount?: { item: Item; n: number };
@@ -116,10 +116,15 @@ export class NachschubEinkaufenCard extends NachschubBase {
     return item.gebinde > 1 ? 1 : Math.max(1, item.soll - item.bestand);
   }
 
-  private _say(text: string, itemId?: string, undoId?: string) {
-    this._toast = { text, itemId, undoId };
+  private _say(text: string, itemId?: string, undo?: () => Promise<unknown>, ms = 4000) {
+    this._toast = { text, itemId, undo };
     clearTimeout(this._toastTimer);
-    if (!itemId) this._toastTimer = setTimeout(() => (this._toast = undefined), 4000);
+    if (!itemId) this._toastTimer = setTimeout(() => (this._toast = undefined), ms);
+  }
+
+  /** Undo for "into the basket": take it out again. */
+  private _undoBuy(id: string) {
+    return () => this.run(() => this.api!.takeFromBasket(id));
   }
 
   /** A barcode scanned while shopping: tick the item off. */
@@ -144,7 +149,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
     const info = this._scanInfo;
     this._scanInfo = undefined;
     await this._bought(item, undefined, info?.mhd);
-    this._say(t("toast_bought", this.lang, { name: item.name }), undefined, item.id);
+    this._say(t("toast_bought", this.lang, { name: item.name }), undefined, this._undoBuy(item.id));
   }
 
   /** Search hit or quick pick: into the basket, with undo. */
@@ -152,7 +157,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
     if (!this._connected) return;
     const lang = this.lang;
     await this._bought(item);
-    this._say(t("added_to_basket", lang, { name: item.name, a: item.bestand, b: item.soll }), undefined, item.id);
+    this._say(t("added_to_basket", lang, { name: item.name, a: item.bestand, b: item.soll }), undefined, this._undoBuy(item.id));
     this._q = "";
   }
 
@@ -198,9 +203,26 @@ export class NachschubEinkaufenCard extends NachschubBase {
     </div>`;
   }
 
+  /** Out of the basket again; the toast can put it back with amount and date. */
   private async _uncheck(item: Item) {
     if (!this._connected) return;
-    await this.run(() => this.api!.takeFromBasket(item.id));
+    const menge = item.korb ?? undefined;
+    const mhd = item.korb_mhd ?? undefined;
+    if (await this.run(() => this.api!.takeFromBasket(item.id))) {
+      this._say(t("toast_out_of_basket", this.lang, { name: item.name }), undefined,
+        () => this.run(() => this.api!.putInBasket(item.id, menge, mhd)));
+    }
+  }
+
+  /** Book the basket; one undo takes the whole purchase back. */
+  private async _finish() {
+    if (!this._connected) return;
+    let logId: string | null = null;
+    const ok = await this.run(async () => (logId = await this.api!.finishShopping()));
+    if (ok && logId) {
+      const id = logId;
+      this._say(t("toast_finished", this.lang), undefined, () => this.run(() => this.api!.undo(id)), 10000);
+    }
   }
 
   private async _saveAmount() {
@@ -426,8 +448,8 @@ export class NachschubEinkaufenCard extends NachschubBase {
               ${this._toast.itemId
                 ? html`<button data-toast-buy @click=${() => { const id = this._toast!.itemId!; this._toast = undefined; const it = this._byId(id); if (it) void this._bought(it); }}>${t("buy_anyway", lang)}</button>`
                 : nothing}
-              ${this._toast.undoId
-                ? html`<button data-toast-undo @click=${() => { const id = this._toast!.undoId!; this._toast = undefined; const it = this._byId(id); if (it) void this._uncheck(it); }}>${t("undo", lang)}</button>`
+              ${this._toast.undo
+                ? html`<button data-toast-undo @click=${() => { const u = this._toast!.undo!; this._toast = undefined; void u(); }}>${t("undo", lang)}</button>`
                 : nothing}
               <button data-toast-close aria-label=${t("close", lang)} @click=${() => (this._toast = undefined)}>✕</button></div>`
           : nothing}
@@ -459,7 +481,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
         ${this._view === "list"
           ? html`<div class="foot"><div class="hint">${t("shopping_hint", lang)}</div>
               <button class="btn primary finish" data-finish ?disabled=${!this._connected || basketCount === 0}
-                @click=${() => this.run(() => this.api!.finishShopping())}>${t("finish_shopping", lang)}</button></div>`
+                @click=${() => this._finish()}>${t("finish_shopping", lang)}</button></div>`
           : nothing}
       </div>
       <div class="sheets">

@@ -148,7 +148,11 @@ export class NachschubApi {
     return this.hass.callWS<BarcodeLookup>({ type: "nachschub/lookup_barcode", ean });
   }
 
-  finishShopping() {
-    return this.call("finish_shopping", {});
+  /** Books the basket; returns the id of the purchase entry (for undo), null if empty. */
+  async finishShopping(): Promise<string | null> {
+    const res = await this.callResponse<{ log_id: string | null }>("finish_shopping", {
+      ...this.quelle(),
+    });
+    return res?.log_id ?? null;
   }
 }

@@ -212,7 +212,9 @@ export class NachschubVorratCard extends NachschubBase {
       case "set_stock":
         return t("hist_set_stock", lang, { name, n: e.nachher });
       case "undo":
-        return t("hist_undo", lang, { name });
+        return e.item_id ? t("hist_undo", lang, { name }) : t("hist_undo_finish", lang);
+      case "finish":
+        return t("hist_finish", lang, { n: e.nachher });
       case "merge":
         return t("hist_merge", lang, { name, n: e.nachher });
       default:

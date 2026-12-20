@@ -117,10 +117,10 @@ class NachschubData:
         ]
 
     def recent(self, n: int = 5) -> list[LogEntry]:
-        """Newest first; stock checks are not shown."""
+        """Newest first; stock checks and the parts of a purchase are not shown."""
         out: list[LogEntry] = []
         for e in reversed(self._log):
-            if e.art != "check":
+            if e.art != "check" and not (e.daten and "teil_von" in e.daten):
                 out.append(e)
                 if len(out) == n:
                     break
@@ -280,6 +280,8 @@ class NachschubData:
                     raise _error("log_not_found")
                 if target.rueckgaengig:
                     raise _error("already_undone")
+            if target.art == "finish":
+                return await self._undo_finish(target, quelle)
             item = self._items.get(target.item_id)
             if item is None:
                 raise _error("item_not_found")
@@ -576,15 +578,29 @@ class NachschubData:
             await self._commit()
             return item
 
-    async def async_finish_shopping(self, quelle: str = "system") -> None:
-        """Bring the basket home: add its pieces to the stock."""
+    async def async_finish_shopping(self, quelle: str = "system") -> LogEntry | None:
+        """Bring the basket home: add its pieces to the stock.
+
+        Every item gets its own restock entry; one "finish" entry groups them
+        and holds the basket, so the whole purchase can be undone at once.
+        """
         async with self._lock:
             now = dt_util.utcnow().isoformat()
+            parts: list[LogEntry] = []
+            korb: list[dict] = []
             for item in self._items.values():
                 if not item.korb or item.status != "aktiv":
                     item.korb = None
                     item.korb_mhd = None
                     continue
+                korb.append(
+                    {
+                        "id": item.id,
+                        "korb": item.korb,
+                        "korb_mhd": item.korb_mhd,
+                        "gekauft": item.gekauft,
+                    }
+                )
                 item.gekauft = now
                 vorher = item.bestand
                 daten = self._move_stock(
@@ -594,10 +610,43 @@ class NachschubData:
                     item.id, "restock", vorher, item.bestand, quelle
                 )
                 entry.daten = daten
+                parts.append(entry)
                 item.korb = None
                 item.korb_mhd = None
-            self.shopping_finished_at = dt_util.utcnow().isoformat()
+            self.shopping_finished_at = now
+            finish = None
+            if parts:
+                finish = self._write_log("", "finish", 0, len(parts), quelle)
+                finish.daten = {"buchungen": [e.id for e in parts], "korb": korb}
+                for e in parts:
+                    e.daten = {**(e.daten or {}), "teil_von": finish.id}
             await self._commit()
+            return finish
+
+    async def _undo_finish(self, finish: LogEntry, quelle: str) -> LogEntry:
+        """Take a whole purchase back: stock down, items back in the basket."""
+        ids = set(finish.daten["buchungen"])
+        for part in self._log:
+            if part.id not in ids or part.rueckgaengig:
+                continue
+            item = self._items.get(part.item_id)
+            if item is None:
+                continue
+            nachher = max(0, item.bestand - (part.nachher - part.vorher))
+            self._move_stock(item, nachher, hint=part.daten)
+            part.rueckgaengig = True
+        for b in finish.daten["korb"]:
+            item = self._items.get(b["id"])
+            if item is None or item.status != "aktiv":
+                continue
+            item.korb = (item.korb or 0) + b["korb"]
+            item.korb_mhd = item.korb_mhd or b["korb_mhd"]
+            item.gekauft = b["gekauft"]
+        finish.rueckgaengig = True
+        entry = self._write_log("", "undo", finish.nachher, 0, quelle)
+        entry.daten = {"finish": finish.id}
+        await self._commit()
+        return entry
 
     def snapshot(self) -> dict:
         """Full state for the cards."""

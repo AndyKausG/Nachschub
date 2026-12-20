@@ -246,10 +246,35 @@ describe("nachschub-einkaufen-card", () => {
   it("finish shopping calls the action; basket then empty by snapshot", async () => {
     const { el, hass } = await mount("nachschub-einkaufen-card");
     await push(el, hass, snap(items, { basket: ["b"] }));
+    hass.callWS.mockResolvedValueOnce({ response: { log_id: "f1" } });
     (q(el, "[data-finish]") as HTMLElement).click();
-    expect(hass.callService).toHaveBeenCalledWith("nachschub", "finish_shopping", {});
+    expect(hass.callWS).toHaveBeenCalledWith(
+      expect.objectContaining({ service: "finish_shopping", return_response: true }),
+    );
     await push(el, hass, snap(items, { basket: [], shopping_finished_at: "x" }));
     expect(qa(el, ".basket-list [data-row]")).toHaveLength(0);
+    // one undo takes the whole purchase back
+    await vi.advanceTimersByTimeAsync(0);
+    await el.updateComplete;
+    (q(el, "[data-toast-undo]") as HTMLElement).click();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(hass.callService).toHaveBeenCalledWith("nachschub", "undo", { log_id: "f1" });
+  });
+
+  it("taking an item out of the basket can be undone with amount and date", async () => {
+    const { el, hass } = await mount("nachschub-einkaufen-card");
+    const inBasket = items.map((i) => (i.id === "b" ? { ...i, korb: 4, korb_mhd: "2027-01-02" } : i));
+    await push(el, hass, snap(inBasket, { basket: ["b"] }));
+    const press = q(el, '.basket-list [data-row="b"] nachschub-press') as HTMLElement;
+    press.dispatchEvent(new CustomEvent("press-tap"));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(hass.callService).toHaveBeenCalledWith("nachschub", "take_from_basket", { item_id: "b" });
+    await el.updateComplete;
+    (q(el, "[data-toast-undo]") as HTMLElement).click();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(hass.callService).toHaveBeenLastCalledWith("nachschub", "put_in_basket", {
+      item_id: "b", menge: 4, mhd: "2027-01-02",
+    });
   });
 
   it("all items shows paused and archived and can reactivate them", async () => {

@@ -121,8 +121,8 @@ async def test_basket_changes_stock_only_at_finish(hass, data):  # noqa: F811
     assert data.missing() == []
     assert data.shopping_finished_at is not None
     entry = data.recent(1)[0]
-    assert (entry.art, entry.quelle) == ("restock", "Andy")
-    await call(hass, "undo")  # undo of the bought entry
+    assert (entry.art, entry.quelle) == ("finish", "Andy")
+    await call(hass, "undo")  # undo of the whole purchase
     assert data.get("i1").bestand == 0
 
 

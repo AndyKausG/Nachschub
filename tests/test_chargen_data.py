@@ -212,3 +212,35 @@ async def test_pausing_takes_the_item_out_of_the_basket(hass, data):  # noqa: F8
     assert data.get(a).korb is None
     await call(hass, "finish_shopping")
     assert data.get(a).gekauft is None
+
+
+async def test_finish_can_be_undone_as_a_whole(hass, data):  # noqa: F811
+    a = await steak(hass, bestand=0)
+    b = (await add(hass, name="Mais D", soll=5, bestand=1))["id"]
+    await call(hass, "put_in_basket", item_id=a, menge=2, mhd="2027-01-03")
+    await call(hass, "put_in_basket", item_id=b, menge=3)
+    res = await hass.services.async_call(
+        "nachschub", "finish_shopping", {}, blocking=True, return_response=True
+    )
+    assert data.get(a).bestand == 2 and data.get(b).bestand == 4
+    # the history shows one purchase, not one line per item
+    assert data.recent()[0].art == "finish"
+    assert [e.art for e in data.recent()].count("restock") == 0
+    await call(hass, "undo")  # the latest action: the whole purchase
+    ia, ib = data.get(a), data.get(b)
+    assert (ia.bestand, ia.korb, ia.korb_mhd, ia.chargen) == (0, 2, "2027-01-03", [])
+    assert (ib.bestand, ib.korb) == (1, 3)
+    assert ia.gekauft is None
+    finish = next(e for e in data._log if e.id == res["log_id"])
+    assert finish.rueckgaengig
+    await call(hass, "finish_shopping")
+    assert data.get(a).chargen == [{"mhd": "2027-01-03", "menge": 2}]
+
+
+async def test_finish_with_empty_basket_writes_nothing(hass, data):  # noqa: F811
+    n = len(data._log)
+    res = await hass.services.async_call(
+        "nachschub", "finish_shopping", {}, blocking=True, return_response=True
+    )
+    assert res == {"log_id": None}
+    assert len(data._log) == n

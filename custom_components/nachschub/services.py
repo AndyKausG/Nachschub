@@ -180,8 +180,9 @@ def async_setup_services(hass: HomeAssistant) -> None:
     async def take_from_basket(call: ServiceCall) -> None:
         await hass.data[DOMAIN].async_take_from_basket(call.data["item_id"])
 
-    async def finish_shopping(call: ServiceCall) -> None:
-        await hass.data[DOMAIN].async_finish_shopping(await _source(call))
+    async def finish_shopping(call: ServiceCall) -> ServiceResponse:
+        entry = await hass.data[DOMAIN].async_finish_shopping(await _source(call))
+        return {"log_id": entry.id if entry else None}
 
     async def get_stock(call: ServiceCall) -> ServiceResponse:
         data = hass.data[DOMAIN]
@@ -229,7 +230,11 @@ def async_setup_services(hass: HomeAssistant) -> None:
         DOMAIN, "take_from_basket", take_from_basket, schema=_ITEM_ONLY_SCHEMA
     )
     hass.services.async_register(
-        DOMAIN, "finish_shopping", finish_shopping, schema=_FINISH_SCHEMA
+        DOMAIN,
+        "finish_shopping",
+        finish_shopping,
+        schema=_FINISH_SCHEMA,
+        supports_response=optional,
     )
     hass.services.async_register(
         DOMAIN,
