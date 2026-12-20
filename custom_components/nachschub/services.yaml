@@ -165,6 +165,10 @@ update_item:
       selector:
         text:
 finish_shopping:
+  fields:
+    quelle:
+      selector:
+        text:
 get_stock:
 check_stock:
   fields:

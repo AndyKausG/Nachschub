@@ -174,3 +174,23 @@ async def test_get_stock_response(hass, data):  # noqa: F811
 
 async def test_no_delete_action(hass, data):  # noqa: F811
     assert not hass.services.has_service(DOMAIN, "delete_item")
+
+
+async def test_actions_say_not_loaded_without_entry(hass, data):  # noqa: F811
+    from homeassistant.exceptions import ServiceValidationError
+
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    assert hass.services.has_service(DOMAIN, "consume")
+    with pytest.raises(ServiceValidationError) as err:
+        await hass.services.async_call(
+            DOMAIN, "consume", {"item_id": "i1"}, blocking=True
+        )
+    assert err.value.translation_key == "not_loaded"
+
+
+async def test_overlong_name_is_rejected(hass, data):  # noqa: F811
+    import voluptuous as vol
+
+    with pytest.raises(vol.Invalid):
+        await add(hass, name="x" * 81)

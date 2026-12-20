@@ -74,6 +74,9 @@
     },
     "merge_same": {
       "message": "Quelle und Ziel müssen verschiedene Artikel sein."
+    },
+    "not_loaded": {
+      "message": "Nachschub ist nicht geladen."
     }
   },
   "services": {
@@ -133,7 +136,7 @@
     },
     "undo": {
       "name": "Rückgängig",
-      "description": "Eine Aktion zurücknehmen.",
+      "description": "Eine Aktion zurücknehmen. Ohne Aktion-ID die zuletzt protokollierte Aktion, egal von welchem Gerät; ein ganzer Einkauf wird mit einem Rückgängig zurückgenommen.",
       "fields": {
         "log_id": {
           "name": "Aktion",
@@ -280,8 +283,13 @@
     },
     "finish_shopping": {
       "name": "Einkauf beenden",
-      "description": "„Im Korb“ leeren.",
-      "fields": {}
+      "description": "Korb in den Bestand buchen und leeren (jeder Artikel wird eine Charge). Antwort: log_id des Einkaufs für „Rückgängig“.",
+      "fields": {
+        "quelle": {
+          "name": "Quelle",
+          "description": "Gerät oder Benutzer (Standard: auslösender Benutzer)."
+        }
+      }
     },
     "check_stock": {
       "name": "Bestand stimmt",

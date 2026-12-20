@@ -74,6 +74,9 @@
     },
     "merge_same": {
       "message": "Source and target must be different items."
+    },
+    "not_loaded": {
+      "message": "Nachschub is not loaded."
     }
   },
   "services": {
@@ -133,7 +136,7 @@
     },
     "undo": {
       "name": "Undo",
-      "description": "Revert one action.",
+      "description": "Revert one action. Without an action ID the latest logged action, from any device; a whole shopping trip is reverted with one undo.",
       "fields": {
         "log_id": {
           "name": "Action",
@@ -280,8 +283,13 @@
     },
     "finish_shopping": {
       "name": "Finish shopping",
-      "description": "Clear the basket.",
-      "fields": {}
+      "description": "Book the basket into the stock and clear it (each item becomes a batch). Response: log_id of the purchase for undo.",
+      "fields": {
+        "quelle": {
+          "name": "Source",
+          "description": "Device or user (default: triggering user)."
+        }
+      }
     },
     "check_stock": {
       "name": "Stock is correct",
