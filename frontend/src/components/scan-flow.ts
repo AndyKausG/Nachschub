@@ -3,13 +3,14 @@ import { renderSymbol } from "../symbols";
 import type { BarcodeLookup } from "../api";
 import { isValidEan } from "../format";
 import { findByLabel, parseLabel } from "../label";
+import { listItems, matchCandidates, type MatchCandidate } from "../match";
 import { t } from "../i18n";
 import { scanBarcode, type Gs1 } from "../scan";
 import { baseStyles } from "../styles";
 import type { Item } from "../types";
 import "./artikel-form";
 
-type Step = "scanning" | "manual" | "lookup" | "known" | "form" | "assign";
+type Step = "scanning" | "manual" | "lookup" | "known" | "form" | "assign" | "match";
 
 /** Scan (or type) an EAN, then add the item or point to the existing one. */
 export class NachschubScanFlow extends LitElement {
@@ -42,6 +43,8 @@ export class NachschubScanFlow extends LitElement {
   declare _lookup?: BarcodeLookup;
   declare _err: string;
   declare _filter: string;
+  /** where "back" in the assign list leads: the match question or the form */
+  private _from: "form" | "match" = "form";
 
   constructor() {
     super();
@@ -128,11 +131,49 @@ export class NachschubScanFlow extends LitElement {
         this._close();
         return;
       }
-      this._step = known ? "known" : "form";
+      this._step = known ? "known" : this._matchStep() ? "match" : "form";
     } catch (e) {
       this._err = e instanceof Error ? e.message : String(e);
       this._step = "manual";
     }
+  }
+
+  /** Buying or listing an unknown code: first ask whether it is an existing item (other shop, other brand). */
+  private _matchStep(): boolean {
+    if (!this._direct() || this.wishName) return false;
+    return this._matches().length > 0 || (this.mode === "buy" && listItems(this.items).length > 0);
+  }
+
+  private _matches(): MatchCandidate[] {
+    return matchCandidates(this._lookup?.product, this.items);
+  }
+
+  private _match() {
+    const lang = this.lang;
+    const hits = this._matches();
+    const hitIds = new Set(hits.map((h) => h.item.id));
+    // nothing fits by name: the shopping list is short, offer it to tap
+    const rest = hits.length ? [] : this.mode === "buy" ? listItems(this.items).filter((i) => !hitIds.has(i.id)) : [];
+    const p = this._lookup?.product;
+    return html`<div class="manual match" data-match>
+      <h2>${t("match_title", lang)}</h2>
+      <div class="scanned">${p ? this._name() : t("match_unknown_code", lang, { ean: this._ean })}</div>
+      ${hits.length
+        ? html`<div class="hits">${hits.map(
+            (h) => html`<button class="hit ${h.onList ? "on" : ""}" data-match-to=${h.item.id} @click=${() => this._assignTo(h.item.id)}>
+              <span class="sym">${renderSymbol(h.item.symbol)}</span>
+              <span class="hn">${h.item.name}</span>
+              ${h.onList ? html`<span class="tag">${t("match_on_list", lang)}</span>` : ""}</button>`,
+          )}</div>`
+        : html`<div class="sub">${t("match_list_hint", lang)}</div>
+            <div class="cands">${rest.map((i) => html`<button data-match-to=${i.id} @click=${() => this._assignTo(i.id)}>${renderSymbol(i.symbol)} ${i.name}</button>`)}</div>`}
+      <div class="sub">${t("match_note", lang)}</div>
+      <div class="err">${this._err}</div>
+      <div class="buttons">
+        <button data-match-other @click=${() => { this._filter = ""; this._from = "match"; this._step = "assign"; }}>${t("match_other", lang)}</button>
+        <button data-match-new @click=${() => (this._step = "form")}>${t("match_new", lang)}</button>
+      </div>
+    </div>`;
   }
 
   private _name(): string {
@@ -189,7 +230,7 @@ export class NachschubScanFlow extends LitElement {
         @input=${(e: Event) => (this._filter = (e.target as HTMLInputElement).value)} />
       <div class="cands">${cands.map((i) => html`<button data-assign-to=${i.id} @click=${() => this._assignTo(i.id)}>${renderSymbol(i.symbol)} ${i.name}</button>`)}</div>
       <div class="err">${this._err}</div>
-      <div class="buttons"><button data-back @click=${() => (this._step = "form")}>${t("cancel", lang)}</button></div>
+      <div class="buttons"><button data-back @click=${() => (this._step = this._from)}>${t("cancel", lang)}</button></div>
     </div>`;
   }
 
@@ -236,8 +277,10 @@ export class NachschubScanFlow extends LitElement {
           ? this._known()
           : this._step === "assign"
             ? this._assign()
+          : this._step === "match"
+            ? this._match()
           : this._step === "form"
-            ? html`<div class="formwrap"><button class="link" data-assign @click=${() => { this._filter = ""; this._step = "assign"; }}>${t("assign_ean", lang)}</button>
+            ? html`<div class="formwrap"><button class="link" data-assign @click=${() => { this._filter = ""; this._from = "form"; this._step = "assign"; }}>${t("assign_ean", lang)}</button>
               <nachschub-artikel-form .api=${this.api} .lang=${lang}
                 .prefill=${{ name: this._name(), ean: this._ean, packung: this._lookup?.product?.menge ?? null, gebinde: this._lookup?.product?.gebinde ?? 1, kategorie: this._lookup?.product?.kategorie ?? null, gruppe: this._lookup?.product?.gruppe ?? null }}
                 .shops=${this.shops}
@@ -292,6 +335,63 @@ export class NachschubScanFlow extends LitElement {
       }
       .wait {
         padding: 16px;
+      }
+      .match h2 {
+        margin: 0;
+        font-size: 20px;
+      }
+      .scanned {
+        font-weight: 600;
+        color: var(--n-muted);
+      }
+      .hits {
+        display: grid;
+        gap: 8px;
+      }
+      .hit {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 56px;
+        padding: 8px 14px;
+        border: 1.5px solid var(--n-line);
+        border-radius: 14px;
+        background: var(--n-surface);
+        color: var(--n-text);
+        font: inherit;
+        font-size: 18px;
+        font-weight: 700;
+        text-align: left;
+        cursor: pointer;
+      }
+      .hit.on {
+        border-color: color-mix(in srgb, var(--n-green) 45%, var(--n-surface));
+        background: var(--n-green-bg);
+      }
+      .hit .sym {
+        font-size: 28px;
+        line-height: 1;
+        flex: none;
+      }
+      .hit .hn {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .hit .tag {
+        flex: none;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--n-green);
+        color: #fff;
+      }
+      .sub {
+        font-size: 13px;
+        color: var(--n-muted);
       }
       input {
         font-size: 20px;

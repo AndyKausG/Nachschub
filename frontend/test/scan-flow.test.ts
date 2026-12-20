@@ -162,6 +162,60 @@ describe("nachschub-scan-flow", () => {
     expect(seen).toEqual(["i1"]);
   });
 
+  it("buy mode, unknown barcode: asks 'is this your item?' with the matching list item; one tap assigns and reports", async () => {
+    vi.mocked(scanBarcode).mockResolvedValue({ status: "ok", code: "4012345678901" });
+    const api: any = {
+      ...mkApi({ known_item_id: null, product: { name: "Nürnberger Rostbratwürstchen", marke: "Schlütter", kategorie: "Bratwürste", gruppe: "Fleisch & Wurst" }, lookup_failed: false }),
+      addEan: vi.fn().mockResolvedValue({}),
+    };
+    const seen: string[] = [];
+    const el: any = document.createElement("nachschub-scan-flow");
+    Object.assign(el, {
+      api, lang: "de", mode: "buy",
+      items: [item({ id: "n", name: "Nürnberger", bestand: 0, gruppe: "Fleisch & Wurst" }), item({ id: "m", name: "Milch", bestand: 0 })],
+    });
+    el.addEventListener("item-scanned", (e: any) => seen.push(e.detail));
+    document.body.appendChild(el);
+    await vi.waitFor(() => expect(q(el, "[data-match]")).toBeTruthy());
+    const hits = [...el.shadowRoot.querySelectorAll("[data-match-to]")] as HTMLElement[];
+    expect(hits.map((h) => h.getAttribute("data-match-to"))).toEqual(["n"]);
+    expect(hits[0].textContent).toContain("auf der Liste");
+    hits[0].click();
+    await vi.waitFor(() => expect(api.addEan).toHaveBeenCalledWith("n", "4012345678901"));
+    expect(seen).toEqual(["n"]);
+  });
+
+  it("match step: no data -> list items to tap; 'Neu anlegen' opens the form; 'Anderer Artikel' and back return to the question", async () => {
+    vi.mocked(scanBarcode).mockResolvedValue({ status: "ok", code: "4012345678901" });
+    const api: any = { ...mkApi({ known_item_id: null, product: null, lookup_failed: false }), addEan: vi.fn().mockResolvedValue({}) };
+    const el: any = document.createElement("nachschub-scan-flow");
+    Object.assign(el, { api, lang: "de", mode: "buy", items: [item({ id: "z", name: "Zucker", bestand: 0 }), item({ id: "v", name: "Voll" })] });
+    document.body.appendChild(el);
+    await vi.waitFor(() => expect(q(el, "[data-match]")).toBeTruthy());
+    expect([...el.shadowRoot.querySelectorAll("[data-match-to]")].map((b: any) => b.getAttribute("data-match-to"))).toEqual(["z"]);
+    q(el, "[data-match-other]").click();
+    await el.updateComplete;
+    expect(q(el, "[data-assign-filter]")).toBeTruthy();
+    q(el, "[data-back]").click();
+    await el.updateComplete;
+    expect(q(el, "[data-match]")).toBeTruthy();
+    q(el, "[data-match-new]").click();
+    await el.updateComplete;
+    expect(form(el)).toBeTruthy();
+  });
+
+  it("add mode and wishes skip the question", async () => {
+    vi.mocked(scanBarcode).mockResolvedValue({ status: "ok", code: "4012345678901" });
+    const product = { known_item_id: null, product: { name: "Nürnberger" }, lookup_failed: false };
+    const items = [item({ id: "n", name: "Nürnberger", bestand: 0 })];
+    const a = await start(mkApi(product), items);
+    expect(q(a, "[data-match]")).toBeNull();
+    expect(form(a)).toBeTruthy();
+    document.body.innerHTML = "";
+    const b = await start(mkApi(product), items, { mode: "buy", wishName: "Wurst" });
+    expect(q(b, "[data-match]")).toBeNull();
+  });
+
   it("buy mode: a newly created item starts at stock 0 and is reported as created", async () => {
     vi.mocked(scanBarcode).mockResolvedValue({ status: "ok", code: "4012345678901" });
     const api = mkApi({ known_item_id: null, product: { name: "Hafermilch", marke: null, menge: null }, lookup_failed: false });
