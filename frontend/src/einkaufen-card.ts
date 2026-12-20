@@ -417,7 +417,9 @@ export class NachschubEinkaufenCard extends NachschubBase {
       <div class="missing-list">${names.map((n) => html`<div class="grpblock">
         ${headed ? html`<div class="grp"><span>${n || t("no_group", lang)}</span><span>${buckets.get(n)!.length}</span></div>` : nothing}
         ${buckets.get(n)!.map((i) => this._row(i, "missing"))}</div>`)}</div>
-      <div class="section">${t(others.length ? "in_basket_mine" : "in_basket", lang)} (${basket.length})</div>
+      ${basket.length || !others.length
+        ? html`<div class="section">${t(others.length ? "in_basket_mine" : "in_basket", lang)} (${basket.length})</div>`
+        : nothing}
       <div class="basket-list">${basket.map((i) => this._row(i, "basket"))}</div>
       ${others.length
         ? html`<div class="section">${t("in_basket_others", lang)} (${others.length})</div>
@@ -688,7 +690,9 @@ export class NachschubEinkaufenCard extends NachschubBase {
       .row.other {
         background: var(--n-bg);
         border-style: dashed;
-        opacity: 0.85;
+      }
+      .row.other .nm {
+        color: var(--n-muted);
       }
       .txt {
         flex: 1;
@@ -743,7 +747,8 @@ export class NachschubEinkaufenCard extends NachschubBase {
       }
       .pill.who {
         background: var(--n-yellow-bg);
-        color: var(--n-yellow-text);
+        color: var(--n-text);
+        border: 1px solid color-mix(in srgb, var(--n-yellow) 55%, transparent);
         max-width: 45%;
         overflow: hidden;
         text-overflow: ellipsis;

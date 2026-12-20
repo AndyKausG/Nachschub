@@ -537,7 +537,16 @@ describe("nachschub-einkaufen-card", () => {
     expect(q(el, '.missing-list [data-row="b"]')).toBeTruthy();
     expect(q(el, '[data-other="a"] .pill.who').textContent).toContain("Angelika: 2");
     expect(q(el, "[data-progress-card] b").textContent).toContain("0");
-    expect(el.shadowRoot!.textContent).toContain("Mein Korb");
+    // own basket still empty: no "Mein Korb (0)"
+    expect(el.shadowRoot!.textContent).not.toContain("Mein Korb");
+    await push(el, hass, snap(
+      [
+        item({ id: "a", name: "Käse", bestand: 0, korb_andere: [{ name: "Angelika", menge: 2 }] }),
+        item({ id: "b", name: "Milch", bestand: 0, korb: 1 }),
+      ],
+      { missing: ["a", "b"], basket: ["b"], basket_andere: ["a"] },
+    ));
+    expect(el.shadowRoot!.textContent).toContain("Mein Korb (1)");
   });
 
   it("a person from the card config travels with basket actions and the subscription", async () => {
