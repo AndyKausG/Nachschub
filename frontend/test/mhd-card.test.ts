@@ -27,10 +27,13 @@ describe("nachschub-mhd-card", () => {
     const rows = qa(el, "[data-row]");
     expect(rows.map((r) => r.getAttribute("data-row"))).toEqual(["c", "b", "a"]);
     expect(rows[0].classList.contains("red")).toBe(true);
-    expect(rows[0].textContent).toContain("seit 2 Tagen abgelaufen");
+    expect(rows[0].querySelector(".when")!.textContent).toBe("abgelaufen");
+    expect(rows[0].querySelector(".sub")!.textContent).toContain("vor 2 Tagen");
     expect(rows[1].classList.contains("yellow")).toBe(true);
     expect(rows[1].textContent).toContain("morgen");
     expect(rows[2].classList.contains("ok")).toBe(true);
+    expect(q(el, "[data-count-due]").textContent).toBe("1 fällig");
+    expect(q(el, "[data-count-soon]").textContent).toBe("1 bald");
   });
 
   it("config tage limits the list", async () => {
@@ -99,7 +102,7 @@ describe("nachschub-mhd-card", () => {
     await el.updateComplete;
     const rows = [...el.shadowRoot.querySelectorAll("[data-row]")] as HTMLElement[];
     expect(rows.length).toBe(2);
-    expect(rows[0].textContent).toContain("2 ×");
+    expect(rows[0].textContent).toContain("2 Stk.");
     rows[1].click();
     await el.updateComplete;
     (el.shadowRoot.querySelector("[data-remove]") as HTMLElement).click();

@@ -15,7 +15,8 @@ body.dark{background:#111111;color-scheme:dark;--card-background-color:#1c1c1c;-
   if (q.get("andere") === "1") fake.otherBasket("i1", "Angelika", 2); // ?andere=1: Käse in another basket
   const which = q.get("card") ?? "both";
   const app = document.getElementById("app");
-  for (const tag of ["vorrat", "einkaufen"]) {
+  for (const tag of ["vorrat", "einkaufen", "mhd"]) {
+    if (tag === "mhd" && which !== "mhd") continue; // ?card=mhd
     if (which !== "both" && which !== tag) continue;
     const el = document.createElement(`nachschub-${tag}-card`);
     el.id = tag;
