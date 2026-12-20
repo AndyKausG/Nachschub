@@ -133,7 +133,7 @@ export class NachschubBestandCard extends NachschubBase {
         margin: 10px 0;
       }
       .chipx {
-        height: 36px;
+        height: 44px;
         font-size: 14px;
       }
       .gh {

@@ -380,9 +380,9 @@ export class NachschubItemMenu extends LitElement {
         display: block;
       }
       .x {
-        width: 40px;
-        height: 40px;
-        border-radius: 20px;
+        width: 44px;
+        height: 44px;
+        border-radius: 22px;
         border: 0;
         background: #eef0ee;
         font-size: 16px;

@@ -79,8 +79,8 @@ export class NachschubStepper extends LitElement {
       gap: 6px;
     }
     .compact button {
-      width: 38px;
-      height: 38px;
+      width: 44px;
+      height: 44px;
       font-size: 20px;
     }
     .compact .val {
@@ -186,7 +186,7 @@ export const uiStyles = css`
   .chipx {
     border: 1.5px solid #c9d1cc;
     border-radius: 20px;
-    height: 40px;
+    height: 44px;
     padding: 0 16px;
     background: #fff;
     color: #1a1f1c;

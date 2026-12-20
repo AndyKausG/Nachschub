@@ -34,8 +34,8 @@ export const baseStyles = css`
   }
   .chip {
     border: 1px solid #c9d1cc;
-    border-radius: 20px;
-    height: 40px;
+    height: 44px;
+    border-radius: 22px;
     padding: 0 18px;
     background: #fff;
     color: #1a1f1c;

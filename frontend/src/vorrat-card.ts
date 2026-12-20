@@ -406,9 +406,9 @@ export class NachschubVorratCard extends NachschubBase {
       }
       .searchbtn {
         margin-left: auto;
-        width: 40px;
-        height: 40px;
-        border-radius: 20px;
+        width: 44px;
+        height: 44px;
+        border-radius: 22px;
         border: 1.5px solid #c9d1cc;
         background: #fff;
         font-size: 18px;
@@ -457,7 +457,7 @@ export class NachschubVorratCard extends NachschubBase {
       .missing {
         margin-left: 0;
         border-radius: 20px;
-        height: 40px;
+        height: 44px;
         padding: 0 16px;
         display: flex;
         align-items: center;
