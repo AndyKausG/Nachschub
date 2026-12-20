@@ -148,3 +148,17 @@ async def test_unload_writes_the_pending_log(hass, data):
     fresh = NachschubData(hass)
     await fresh.async_load()
     assert fresh.recent()[0].art == "consume"
+
+
+async def test_restock_without_menge_never_lowers_the_stock(hass, data):
+    await call(hass, "set_stock", item_id="i1", menge=7)
+    await call(hass, "restock", item_id="i1")
+    assert data.get("i1").bestand == 7
+
+
+async def test_consume_at_zero_changes_and_logs_nothing(hass, data):
+    await call(hass, "set_stock", item_id="i1", menge=0)
+    n = len(data._log)
+    await call(hass, "consume", item_id="i1")
+    assert data.get("i1").bestand == 0
+    assert len(data._log) == n

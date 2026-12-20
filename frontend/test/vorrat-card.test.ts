@@ -71,6 +71,14 @@ describe("nachschub-vorrat-card", () => {
     expect(q(el, "nachschub-item-menu")).toBeTruthy();
   });
 
+  it("tap on an empty tile sends nothing (no '−0' in the history)", async () => {
+    const { el, hass } = await mount("nachschub-vorrat-card");
+    await push(el, hass, snap([item({ bestand: 0 })]));
+    tap(q(el, '[data-id="i1"]'));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(hass.callService).not.toHaveBeenCalled();
+  });
+
   it("undo bar appears after consume with the log id and disappears after 5 s", async () => {
     const { el, hass } = await mount("nachschub-vorrat-card");
     await push(el, hass, snap([item()]));

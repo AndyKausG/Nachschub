@@ -169,8 +169,9 @@ export class NachschubVorratCard extends NachschubBase {
       return;
     }
     if (!this._lock.tryAcquire(item.id)) return;
-    this._flag("_counted", item.id, 1500);
     this._flag("_pulse", item.id, 400);
+    if (item.bestand <= 0) return; // empty: nothing to take, nothing to undo
+    this._flag("_counted", item.id, 1500);
     this._pending = { itemId: item.id, lastId: this._snap?.recent[0]?.id };
     const ok = await this.run(() => this.api!.consume(item.id));
     if (!ok) this._pending = undefined;

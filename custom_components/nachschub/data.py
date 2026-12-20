@@ -238,11 +238,26 @@ class NachschubData:
                 if menge < 1:
                     raise _error("invalid_amount")
                 nachher = max(0, vorher - menge)
+                if vorher == 0:
+                    # nothing to take: no stock change, no history line "−0"
+                    return LogEntry(
+                        uuid.uuid4().hex,
+                        dt_util.utcnow().isoformat(),
+                        item_id,
+                        art,
+                        0,
+                        0,
+                        quelle,
+                    )
             elif art == "restock":
                 if menge is None:
                     # Multi-packs are bought as one pack (gebinde pieces) at a time;
                     # single items are filled up to the target.
-                    menge = vorher + item.gebinde if item.gebinde > 1 else item.soll
+                    menge = (
+                        vorher + item.gebinde
+                        if item.gebinde > 1
+                        else max(vorher, item.soll)
+                    )
                 if menge < 0:
                     raise _error("invalid_amount")
                 nachher = menge
