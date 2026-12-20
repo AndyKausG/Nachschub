@@ -60,6 +60,21 @@ describe("scanBarcode", () => {
     expect(parseGs1("https://x.example/?01=4306528140072&15=261231&10=A1")).toMatchObject({ mhd: "2026-12-31", charge: "A1" });
   });
 
+  it("parseGs1: batch before best-before with FNC1 separator, symbology identifier", () => {
+    const gs = "\x1d";
+    expect(parseGs1(`010430652814007210L123${gs}17270115`)).toEqual({
+      gtin: "4306528140072", charge: "L123", mhd: "2027-01-15",
+    });
+    expect(parseGs1(`]C1010430652814007217270115`)?.mhd).toBe("2027-01-15");
+    expect(parseGs1(`${gs}01043065281400723922600${gs}17270115`)).toMatchObject({ preis: 6, mhd: "2027-01-15" });
+  });
+
+  it("parseGs1: best-before in a Digital Link path", () => {
+    expect(parseGs1("https://id.gs1.org/01/04306528140072/10/AB/17/270301")).toMatchObject({
+      gtin: "4306528140072", charge: "AB", mhd: "2027-03-01",
+    });
+  });
+
   it("extractGtin: link forms, element strings, GTIN-14, rejects garbage", () => {
     expect(extractGtin("https://kauf.land/t1?01=4306528140072&10=0057642242#f")).toBe("4306528140072");
     expect(extractGtin("https://id.gs1.org/01/04306528140072/10/ABC")).toBe("4306528140072");

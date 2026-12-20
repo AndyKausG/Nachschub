@@ -41,11 +41,26 @@ function gs1Date(v: string): string | undefined {
 
 const dec = (digits: string, n: number) => Number(digits) / 10 ** n;
 
-/** Element string without separators: fixed-length AIs, then price (AI 392n) as the tail. */
+const GS = "\x1d";
+
+/** Variable-length field: up to the next group separator (FNC1) or the end. */
+function variable(s: string, from: number): [string, number] {
+  const end = s.indexOf(GS, from);
+  return end < 0 ? [s.slice(from), s.length] : [s.slice(from, end), end + 1];
+}
+
+/**
+ * Element string: fixed-length AIs, variable-length ones (10, 392n) end at a
+ * group separator (FNC1) or at the end of the string.
+ */
 function parseElements(s: string): Partial<Gs1> & { gtin?: string } {
   const out: Partial<Gs1> & { gtin?: string } = {};
   let p = 0;
   while (p < s.length) {
+    if (s[p] === GS) {
+      p += 1;
+      continue;
+    }
     const ai2 = s.slice(p, p + 2);
     const ai4 = s.slice(p, p + 4);
     if (ai2 === "01" || ai2 === "02") {
@@ -59,15 +74,27 @@ function parseElements(s: string): Partial<Gs1> & { gtin?: string } {
       out.kg = dec(s.slice(p + 4, p + 10), Number(ai4[3]));
       p += 10;
     } else if (/^392\d$/.test(ai4)) {
-      out.preis = dec(s.slice(p + 4), Number(ai4[3]));
-      break;
+      const [v, next] = variable(s, p + 4);
+      if (/^\d+$/.test(v)) out.preis = dec(v, Number(ai4[3]));
+      p = next;
     } else if (ai2 === "10") {
-      out.charge = s.slice(p + 2);
-      break;
+      const [v, next] = variable(s, p + 2);
+      out.charge = v;
+      p = next;
     } else {
       break;
     }
   }
+  return out;
+}
+
+/** Digital Link path: /01/<gtin>/10/<batch>/17/<date>... as key/value pairs. */
+function pathPairs(path: string): Map<string, string> {
+  const parts = path.split("/").filter(Boolean);
+  const out = new Map<string, string>();
+  const at = parts.indexOf("01");
+  if (at < 0) return out;
+  for (let i = at; i + 1 < parts.length; i += 2) out.set(parts[i], decodeURIComponent(parts[i + 1]));
   return out;
 }
 
@@ -80,15 +107,20 @@ export function parseGs1(raw: string): Gs1 | null {
   try {
     const u = new URL(s);
     const q = u.searchParams;
-    const path = u.pathname.match(/\/01\/(\d{8,14})(?:\/|$)/)?.[1];
+    const path = pathPairs(u.pathname);
+    const get = (ai: string) => q.get(ai) ?? path.get(ai) ?? null;
     found = {
-      gtin: q.get("01") ?? path ?? undefined,
-      mhd: gs1Date(q.get("15") ?? q.get("17") ?? ""),
-      charge: q.get("10") ?? undefined,
+      gtin: get("01") ?? undefined,
+      mhd: gs1Date(get("15") ?? get("17") ?? ""),
+      charge: get("10") ?? undefined,
     };
   } catch {
-    const plain = s.replace(/\((\d{2,4})\)/g, "$1");
-    if (/^01\d{14}/.test(plain)) found = parseElements(plain);
+    // symbology identifier (]C1, ]Q3, ]d2, ]e0) and a leading FNC1 are not data
+    const plain = s
+      .replace(/^\][A-Za-z]\d/, "")
+      .replace(/^\x1d+/, "")
+      .replace(/\((\d{2,4})\)/g, "$1");
+    if (/^0[12]\d{14}/.test(plain)) found = parseElements(plain);
   }
   const gtin = found.gtin;
   if (!gtin || !/^\d{8,14}$/.test(gtin)) return null;
