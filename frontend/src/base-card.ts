@@ -13,6 +13,8 @@ export interface CardConfig {
   tage?: number;
   leer_anzeigen?: boolean;
   auch_leere?: boolean;
+  /** stock card starts with the favourites filter and returns to it when it locks */
+  favoriten?: boolean;
   sperre?: boolean;
   sperre_sekunden?: number;
   bearbeiten_sekunden?: number;

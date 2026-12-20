@@ -58,6 +58,7 @@ export class NachschubTile extends LitElement {
         role="button" aria-label="${stockOnly ? `${i.name}, ${i.bestand}` : `${i.name}, ${i.bestand} / ${i.soll}`}${low ? `, ${t("empty", this.lang)}` : ""}">
         <div class="img ${this.photo ? "photo" : ""}" style=${styleMap(imgStyle)}>
           ${this.photo ? nothing : html`<span class="symbol">${renderSymbol(i.symbol)}</span>`}
+          ${i.favorit ? html`<span class="favstar" data-favstar aria-hidden="true">★</span>` : nothing}
           ${this.inBasket
             ? html`<span class="pill basket">${t("in_basket_pill", this.lang)}</span>`
             : this.counted
@@ -141,6 +142,15 @@ export const tileStyles = css`
     display: flex;
     align-items: center;
     justify-content: center;
+  }
+  .tile .favstar {
+    position: absolute;
+    top: 5px;
+    left: 7px;
+    font-size: 18px;
+    line-height: 1;
+    color: #f2b400;
+    text-shadow: 0 0 3px rgba(0, 0, 0, 0.45);
   }
   .tile .pill {
     position: absolute;

@@ -94,6 +94,20 @@ describe("nachschub-item-menu", () => {
     await vi.waitFor(() => expect(api.updateItem).toHaveBeenCalledWith("i1", { nachkauf: true }));
   });
 
+  it("star in the header toggles the favourite without closing", async () => {
+    const { el, api } = await open();
+    const star = q(el, "[data-fav]");
+    expect(star.textContent).toBe("☆");
+    star.click();
+    await vi.waitFor(() => expect(api.updateItem).toHaveBeenCalledWith("i1", { favorit: true }));
+    expect(q(el, "[data-cancel]")).toBeTruthy();
+    el.item = { ...el.item, favorit: true };
+    await el.updateComplete;
+    expect(q(el, "[data-fav]").textContent).toBe("★");
+    q(el, "[data-fav]").click();
+    await vi.waitFor(() => expect(api.updateItem).toHaveBeenCalledWith("i1", { favorit: false }));
+  });
+
   it("set stock applies itself shortly after the last tap, once", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     try {

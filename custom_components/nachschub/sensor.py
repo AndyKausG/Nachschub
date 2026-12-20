@@ -91,6 +91,7 @@ class ItemSensor(_Base):
             "schwelle": item.schwelle,
             "fehlt": item.nachkauf and item.bestand <= item.schwelle,
             "nachkauf": item.nachkauf,
+            "favorit": item.favorit,
         }
 
 

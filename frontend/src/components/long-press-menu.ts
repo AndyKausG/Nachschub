@@ -383,6 +383,9 @@ export class NachschubItemMenu extends LitElement {
         <div class="mhead">
           ${thumb(i, this.photo, 60)}
           <div class="mtitle"><div class="nm">${i.name}</div><div class="sub">${this._sub()}</div></div>
+          <button class="fav ${i.favorit ? "on" : ""}" data-fav aria-pressed=${i.favorit ? "true" : "false"}
+            aria-label=${t(i.favorit ? "fav_remove" : "fav_add", lang)} title=${t(i.favorit ? "fav_remove" : "fav_add", lang)}
+            @click=${() => this._guard(() => this.api.updateItem(i.id, { favorit: !i.favorit }))}>${i.favorit ? "★" : "☆"}</button>
           <button class="x" data-cancel aria-label=${t("close", lang)} @click=${() => this._close()}>✕</button>
         </div>
         ${this._mode
@@ -480,6 +483,22 @@ export class NachschubItemMenu extends LitElement {
       }
       .sub.block {
         display: block;
+      }
+      .fav {
+        width: 44px;
+        height: 44px;
+        border-radius: 22px;
+        border: 0;
+        background: var(--n-bg);
+        color: var(--n-muted);
+        font-size: 22px;
+        line-height: 1;
+        cursor: pointer;
+        flex: none;
+      }
+      .fav.on {
+        background: var(--n-yellow-bg);
+        color: #e0a100;
       }
       .x {
         width: 44px;

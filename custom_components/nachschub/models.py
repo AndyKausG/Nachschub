@@ -40,6 +40,7 @@ class Item:
     # and best-before dates, but never missing, never on the shopping list
     nachkauf: bool = True
     einheit: str | None = None  # shown with the count: "2 Bund"; None = pieces
+    favorit: bool = False  # frequently used: own filter chip in the stock card
     # ids of items merged into this one: their printed labels still find it
     alte_ids: list[str] = field(default_factory=list)
 
@@ -93,6 +94,7 @@ class Item:
             koerbe=koerbe,
             nachkauf=d.get("nachkauf", True),
             einheit=d.get("einheit"),
+            favorit=bool(d.get("favorit", False)),
             alte_ids=list(d.get("alte_ids") or []),
         )
 

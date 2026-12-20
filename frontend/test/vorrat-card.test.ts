@@ -280,6 +280,61 @@ describe("nachschub-vorrat-card", () => {
     }
   });
 
+  it("favourites: star on the tile, own chip; group and favourite chips exclude each other", async () => {
+    const { el, hass } = await mount("nachschub-vorrat-card", { sperre: false });
+    await push(el, hass, snap([
+      item({ id: "a", name: "A", gruppe: "Kühl", favorit: true } as any),
+      item({ id: "b", name: "B", gruppe: "Kühl" }),
+      item({ id: "c", name: "C", gruppe: "Vorrat", favorit: true } as any),
+    ]));
+    const ids = () => qa(el, "nachschub-tile").map((t) => t.getAttribute("data-id"));
+    expect(q(el, '[data-id="a"] [data-favstar]')).toBeTruthy();
+    expect(q(el, '[data-id="b"] [data-favstar]')).toBeNull();
+    q(el, "[data-fav-filter]").click();
+    await el.updateComplete;
+    expect(ids()).toEqual(["a", "c"]);
+    expect(q(el, "[data-fav-filter]").classList.contains("active")).toBe(true);
+    q(el, '[data-group="Kühl"]').click();
+    await el.updateComplete;
+    expect(ids()).toEqual(["a", "b"]); // group replaces the favourites filter
+    expect(q(el, "[data-fav-filter]").classList.contains("active")).toBe(false);
+    q(el, "[data-fav-filter]").click();
+    await el.updateComplete;
+    q(el, "[data-fav-filter]").click(); // toggles off again: all items
+    await el.updateComplete;
+    expect(ids()).toEqual(["a", "b", "c"]);
+    expect(q(el, '[data-group=""]').classList.contains("active")).toBe(true);
+  });
+
+  it("no favourites: no chip; config favoriten starts there and returns to it on lock", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance", "Date"] });
+    try {
+      const a = await mount("nachschub-vorrat-card", { sperre: false, favoriten: true });
+      await push(a.el, a.hass, snap([item({ id: "a", name: "A" }), item({ id: "b", name: "B" })]));
+      expect(q(a.el, "[data-fav-filter]")).toBeNull();
+      expect(qa(a.el, "nachschub-tile")).toHaveLength(2); // empty filter is ignored
+      document.body.innerHTML = "";
+      const { el, hass } = await mount("nachschub-vorrat-card", { sperre: true, sperre_sekunden: 10, favoriten: true });
+      await push(el, hass, snap([
+        item({ id: "a", name: "A", gruppe: "Kühl", favorit: true } as any),
+        item({ id: "b", name: "B", gruppe: "Vorrat" }),
+      ]));
+      const ids = () => qa(el, "nachschub-tile").map((t) => t.getAttribute("data-id"));
+      expect(ids()).toEqual(["a"]);
+      tap(lockBtn(el));
+      await el.updateComplete;
+      q(el, '[data-group="Vorrat"]').click();
+      await el.updateComplete;
+      expect(ids()).toEqual(["b"]);
+      vi.advanceTimersByTime(11000);
+      await el.updateComplete;
+      expect(q(el, ".banner.locked")).toBeTruthy();
+      expect(ids()).toEqual(["a"]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("sperre: false removes the lock", async () => {
     const { el, hass } = await mount("nachschub-vorrat-card", { sperre: false });
     await push(el, hass, snap([item()]));

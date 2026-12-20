@@ -30,6 +30,7 @@ export interface Item {
   korb_mhd?: string | null;
   /** false: stock only (best-before, batches), never missing, never on the list */
   nachkauf?: boolean;
+  favorit?: boolean;
   /** how it is counted ("Bund", "Netz" ...); null = pieces */
   einheit?: string | null;
   /** ids of items merged into this one (their labels still lead here) */
@@ -108,5 +109,6 @@ export interface ItemFields {
   korb_mhd?: string | null;
   chargen?: Array<{ mhd: string | null; menge: number }>;
   nachkauf?: boolean;
+  favorit?: boolean;
   einheit?: string | null;
 }

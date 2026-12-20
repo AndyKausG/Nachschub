@@ -113,6 +113,9 @@ add_item:
     einheit:
       selector:
         text:
+    favorit:
+      selector:
+        boolean:
 update_item:
   fields:
     item_id:
@@ -179,6 +182,9 @@ update_item:
     einheit:
       selector:
         text:
+    favorit:
+      selector:
+        boolean:
 finish_shopping:
   fields:
     quelle:

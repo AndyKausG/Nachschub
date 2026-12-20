@@ -230,6 +230,10 @@
         "einheit": {
           "name": "Einheit",
           "description": "Wie gezählt wird, z. B. Bund, Netz, Laib, Portion (leer = Stück)."
+        },
+        "favorit": {
+          "name": "Favorit",
+          "description": "Häufig verwendet: eigener Filter „Favoriten“ in der Vorrat-Karte."
         }
       }
     },
@@ -304,6 +308,10 @@
         "einheit": {
           "name": "Einheit",
           "description": "Wie gezählt wird, z. B. Bund, Netz, Laib, Portion (leer = Stück)."
+        },
+        "favorit": {
+          "name": "Favorit",
+          "description": "Häufig verwendet: eigener Filter „Favoriten“ in der Vorrat-Karte."
         }
       }
     },

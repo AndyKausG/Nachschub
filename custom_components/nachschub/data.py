@@ -433,6 +433,7 @@ class NachschubData:
         kategorie: str | None = None,
         nachkauf: bool = True,
         einheit: str | None = None,
+        favorit: bool = False,
     ) -> Item:
         async with self._lock:
             item = Item(
@@ -453,6 +454,7 @@ class NachschubData:
                 kategorie=(kategorie or "").strip() or None,
                 nachkauf=nachkauf,
                 einheit=(einheit or "").strip() or None,
+                favorit=favorit,
             )
             if mhd:
                 try:
@@ -544,6 +546,7 @@ class NachschubData:
             "verderblich",
             "chargen",
             "alte_ids",
+            "favorit",
         ):
             setattr(changed, key, getattr(before_t, key))
         changed.haltbarkeit_tage = before_t.haltbarkeit_tage
@@ -632,6 +635,7 @@ class NachschubData:
                     "mhd": min(dates) if dates else None,
                 }
             source.koerbe = {}
+            target.favorit = target.favorit or source.favorit
             target.alte_ids = list(
                 dict.fromkeys([*target.alte_ids, source.id, *source.alte_ids])
             )

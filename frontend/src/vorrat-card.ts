@@ -46,6 +46,7 @@ export class NachschubVorratCard extends NachschubBase {
     _adding: { state: true },
     _query: { state: true },
     _mhdOnly: { state: true },
+    _favOnly: { state: true },
     _searching: { state: true },
     _mode: { state: true },
     _width: { state: true },
@@ -63,6 +64,7 @@ export class NachschubVorratCard extends NachschubBase {
   declare protected _adding: boolean;
   declare protected _query: string;
   declare protected _mhdOnly: boolean;
+  declare protected _favOnly: boolean;
   declare protected _searching: boolean;
   declare protected _mode: Mode;
   declare protected _width: number;
@@ -81,6 +83,7 @@ export class NachschubVorratCard extends NachschubBase {
     this._adding = false;
     this._query = "";
     this._mhdOnly = false;
+    this._favOnly = false;
     this._searching = false;
     this._mode = "locked";
     this._width = 0;
@@ -130,6 +133,7 @@ export class NachschubVorratCard extends NachschubBase {
       // never lock under an open dialog: re-arm instead
       if (this._menuItem || this._scanning || this._adding || this._hist) return this._armLock();
       this._mode = "locked";
+      if (this._config.favoriten) this._startFilter();
     }, Math.max(5, sec) * 1000);
   }
 
@@ -150,6 +154,14 @@ export class NachschubVorratCard extends NachschubBase {
   setConfig(config: CardConfig) {
     super.setConfig(config);
     if (config?.sperre === false) this._mode = "free";
+    if (config?.favoriten) this._startFilter();
+  }
+
+  /** Back to the configured start view (favourites) — on load and when the card locks. */
+  private _startFilter() {
+    this._favOnly = true;
+    this._group = "";
+    this._mhdOnly = false;
   }
 
   connectedCallback() {
@@ -247,6 +259,17 @@ export class NachschubVorratCard extends NachschubBase {
   }
 
   /** Focus synchronously inside the tap: Android WebViews only bind the keyboard then. */
+  /** Group chips and the favourites chip exclude each other ("Alle" clears both). */
+  private _pick(g: string) {
+    this._group = g;
+    this._favOnly = false;
+  }
+
+  private _pickFav() {
+    this._favOnly = !(this._favOnly && this._snap?.items.some((i) => i.favorit));
+    this._group = "";
+  }
+
   private _openSearch() {
     const input = this.renderRoot.querySelector<HTMLInputElement>("[data-search-input]");
     this._searching = true;
@@ -259,9 +282,12 @@ export class NachschubVorratCard extends NachschubBase {
     const items = snap ? visible(snap.items) : [];
     const q = this._query.trim().toLowerCase();
     // used-up stock-only items (e.g. eaten frozen portions) only show when editing or searching
+    const favs = items.filter((i) => i.favorit).length;
     const listed = items.filter((i) => restocks(i) || i.bestand > 0 || !!q || this._mode === "edit" || this._mode === "free");
     const shown = listed
       .filter((i) => !this._group || i.gruppe === this._group)
+      // no favourites (yet): the filter would show nothing, so it is ignored
+      .filter((i) => !this._favOnly || !favs || !!i.favorit)
       .filter((i) => !this._mhdOnly || !!i.mhd)
       .filter((i) => !q || i.name.toLowerCase().includes(q) || (i.gruppe ?? "").toLowerCase().includes(q));
     // ... and then at the end
@@ -284,12 +310,18 @@ export class NachschubVorratCard extends NachschubBase {
         ${LOGO}
         <nachschub-press @press-long=${() => (this._scanning = true)}><h1>Vorrat</h1></nachschub-press>
         <div class="chips">
-          ${groups(items).length
-            ? ["", ...groups(items)].map(
-                (g) => html`<button class="chip ${this._group === g ? "active" : ""}"
-                  @click=${() => (this._group = g)}>${g === "" ? t("all_groups", lang) : g}</button>`,
-              )
+          ${groups(items).length || favs
+            ? html`<button class="chip ${!this._group && !(this._favOnly && favs) ? "active" : ""}" data-group=""
+                @click=${() => this._pick("")}>${t("all_groups", lang)}</button>`
             : nothing}
+          ${favs
+            ? html`<button class="chip favchip ${this._favOnly && favs ? "active" : ""}" data-fav-filter
+                @click=${() => this._pickFav()}>★ ${t("favourites", lang)}</button>`
+            : nothing}
+          ${groups(items).map(
+            (g) => html`<button class="chip ${this._group === g ? "active" : ""}" data-group=${g}
+              @click=${() => this._pick(g)}>${g}</button>`,
+          )}
           ${withMhd.length
             ? html`<button class="chip mhdchip ${this._mhdOnly ? "active" : ""} ${expiring ? "warn" : ""}" data-mhd-filter
                 @click=${() => (this._mhdOnly = !this._mhdOnly)}>${t("mhd_chip", lang)}${expiring ? ` · ${expiring}` : ""}</button>`
