@@ -2,6 +2,7 @@ import { css, html, LitElement } from "lit";
 import { renderSymbol } from "../symbols";
 import type { BarcodeLookup } from "../api";
 import { isValidEan } from "../format";
+import { findByLabel, parseLabel } from "../label";
 import { t } from "../i18n";
 import { scanBarcode, type Gs1 } from "../scan";
 import { baseStyles } from "../styles";
@@ -72,9 +73,33 @@ export class NachschubScanFlow extends LitElement {
       this._step = "manual";
       return;
     }
+    const labelId = parseLabel(res.raw ?? res.code);
+    if (labelId) return this._label(labelId);
     this._ean = res.code;
     this._gs1 = res.gs1;
     await this._doLookup();
+  }
+
+  /** Own Nachschub label (QR "NSB:<id>"): the item is known without any lookup. */
+  private _label(id: string) {
+    const item = findByLabel(this.items ?? [], id);
+    if (!item) {
+      this._err = t("label_unknown", this.lang);
+      this._step = "manual";
+      return;
+    }
+    if (this.mode === "buy" && item.status === "aktiv") {
+      this.dispatchEvent(new CustomEvent("item-scanned", { detail: item.id, bubbles: true, composed: true }));
+      this._close();
+      return;
+    }
+    if (this.openable && item.status !== "archiviert") {
+      this.dispatchEvent(new CustomEvent("open-item", { detail: item.id, bubbles: true, composed: true }));
+      this._close();
+      return;
+    }
+    this._lookup = { known_item_id: item.id, product: null, lookup_failed: false };
+    this._step = "known";
   }
 
   private async _doLookup() {

@@ -266,4 +266,30 @@ describe("nachschub-item-menu", () => {
     const { el } = await open();
     expect(el.shadowRoot.querySelector("[data-batches]")).toBeNull();
   });
+  it("print label: options, preview, print through a frame with the item's QR", async () => {
+    const { el } = await open({ nachkauf: false, einheit: "Portion" });
+    await choose(el, "label");
+    expect(q(el, "[data-label-preview]").innerHTML).toContain("Portion");
+    expect((q(el, "[data-label-date-on]") as HTMLInputElement).checked).toBe(true); // stock-only: dated
+    q(el, '[data-label-fmt="a4"]').click();
+    await el.updateComplete;
+    await step(q(el, "[data-label-n]"), "plus", 2);
+    expect(saveBtn(el).textContent).toContain("Drucken");
+    saveBtn(el).click();
+    await new Promise((r) => setTimeout(r, 0));
+    const frame = document.body.querySelector("iframe") as HTMLIFrameElement;
+    expect(frame.srcdoc).toContain("size:A4");
+    expect(frame.srcdoc.match(/class="lbl"/g)).toHaveLength(3);
+  });
+
+  it("unit: pick from the list, empty means pieces", async () => {
+    const { el, api } = await open();
+    await choose(el, "unit");
+    const picker: any = q(el, "[data-unit]");
+    picker.dispatchEvent(new CustomEvent("change", { detail: "Bund" }));
+    await el.updateComplete;
+    saveBtn(el).click();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(api.updateItem).toHaveBeenCalledWith("i1", { einheit: "Bund" });
+  });
 });

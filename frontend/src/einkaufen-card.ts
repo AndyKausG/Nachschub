@@ -6,7 +6,7 @@ import "./components/press";
 import "./components/scan-diag";
 import "./components/scan-flow";
 import type { Gs1 } from "./scan";
-import { groups } from "./format";
+import { groups, unitSuffix } from "./format";
 import { t } from "./i18n";
 import { addDays, daysUntil, isoDate, mhdBadge, shortDate } from "./mhd";
 import { renderSymbol } from "./symbols";
@@ -280,8 +280,8 @@ export class NachschubEinkaufenCard extends NachschubBase {
       <div class="txt">
         <div class="nm">${item.name}</div>
         <div class="sub">${kind === "basket"
-          ? t("basket_now", lang, { a: item.bestand, b: item.soll, k: item.korb ?? 0 })
-          : t("have_target", lang, { b: item.bestand, s: item.soll })}${item.gebinde > 1
+          ? t("basket_now", lang, { a: item.bestand, b: `${item.soll}${unitSuffix(item)}`, k: item.korb ?? 0 })
+          : t("have_target", lang, { b: item.bestand, s: `${item.soll}${unitSuffix(item)}` })}${item.gebinde > 1
           ? " · " + t("pack_of", lang, { n: this._packs(item), g: item.gebinde }) : ""}</div>
         ${kind === "basket"
           ? html`<nachschub-stepper compact data-basket-step .min=${0}

@@ -25,3 +25,9 @@ export function isValidEan(ean: string): boolean {
   const total = d.reverse().reduce((a, v, i) => a + v * (i % 2 === 0 ? 3 : 1), 0);
   return (10 - (total % 10)) % 10 === check;
 }
+
+/** " Bund" after a count when the item has a unit, "" for pieces. */
+export const unitSuffix = (i: { einheit?: string | null }): string => (i.einheit ? ` ${i.einheit}` : "");
+
+/** Units offered for loose goods (free text is allowed too). */
+export const UNITS = ["Bund", "Netz", "Laib", "Portion", "Glas", "Beutel", "Dose", "Flasche", "Packung", "Kopf", "Schale"];

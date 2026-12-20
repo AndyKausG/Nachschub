@@ -1,6 +1,7 @@
 import { css, html, LitElement, nothing } from "lit";
 import { DEFAULT_SYMBOL, GROUP_SYMBOLS, renderSymbol } from "../symbols";
 import { t } from "../i18n";
+import { UNITS } from "../format";
 import { resizeImage } from "../photos";
 import { baseStyles } from "../styles";
 import type { Item } from "../types";
@@ -34,6 +35,7 @@ export class NachschubArtikelForm extends LitElement {
     _kind: { state: true },
     _stock: { state: true },
     _mhd: { state: true },
+    _unit: { state: true },
     _err: { state: true },
     _busy: { state: true },
   };
@@ -60,6 +62,7 @@ export class NachschubArtikelForm extends LitElement {
   declare _kind: "restock" | "stock";
   declare _stock: number;
   declare _mhd: string;
+  declare _unit: string;
   declare _err: string;
   declare _busy: boolean;
 
@@ -82,6 +85,7 @@ export class NachschubArtikelForm extends LitElement {
     this._kind = "restock";
     this._stock = 1;
     this._mhd = "";
+    this._unit = "";
   }
 
   willUpdate(changed: Map<string, unknown>) {
@@ -135,6 +139,7 @@ export class NachschubArtikelForm extends LitElement {
         symbol: this._symbol.trim() || "📦",
         ...(this._gruppe.trim() ? { gruppe: this._gruppe.trim() } : {}),
         nachkauf: false,
+        ...(this._unit.trim() ? { einheit: this._unit.trim() } : {}),
         soll: 1,
         bestand: this._stock,
         ...(this._mhd ? { mhd: this._mhd } : {}),
@@ -147,6 +152,7 @@ export class NachschubArtikelForm extends LitElement {
         symbol: this._symbol.trim() || "📦",
         ...(this._gruppe.trim() ? { gruppe: this._gruppe.trim() } : {}),
         soll: this._soll,
+        ...(this._unit.trim() ? { einheit: this._unit.trim() } : {}),
         ...(this.bought ? { bestand: 0 } : {}),
         schwelle: this._schwelle,
         ...(this._gebinde > 1 ? { gebinde: this._gebinde } : {}),
@@ -256,6 +262,15 @@ export class NachschubArtikelForm extends LitElement {
           .placeholder=${t("new_group", lang)} .addLabel=${t("add", lang)}
           @change=${(e: CustomEvent<string>) => (this._gruppe = e.detail)}></nachschub-picker>
       </div>
+      ${p?.ean
+        ? nothing
+        : html`<div class="card">
+            <div class="lbl">${t("unit", lang)}</div>
+            <nachschub-picker data-unit .allowNone=${true} .options=${UNITS} .value=${this._unit}
+              .placeholder=${t("unit", lang)} .addLabel=${t("add", lang)}
+              @change=${(e: CustomEvent<string>) => (this._unit = e.detail)}></nachschub-picker>
+            <div class="hint">${t("unit_hint", lang)}</div>
+          </div>`}
       <div class="card">
         <div class="lbl">${t("symbol", lang)}</div>
         <nachschub-picker data-symbol .symbols=${true} .options=${DEFAULT_SYMBOLS} .value=${this._symbol}

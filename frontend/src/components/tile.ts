@@ -2,7 +2,7 @@ import { css, html, LitElement, nothing } from "lit";
 import { renderSymbol } from "../symbols";
 import { styleMap } from "lit/directives/style-map.js";
 import { tint } from "../colors";
-import { fillRatio, isLow, restocks } from "../format";
+import { fillRatio, isLow, restocks, unitSuffix } from "../format";
 import { t } from "../i18n";
 import { attachLongPress } from "../longpress";
 import { mhdBadge } from "../mhd";
@@ -72,7 +72,7 @@ export class NachschubTile extends LitElement {
         </div>
         <div class="name">${i.name}</div>
         <div class="meta">
-          <span class="count">${stockOnly ? `${i.bestand} ${t("pieces_short", this.lang)}` : `${i.bestand} / ${i.soll}`}</span>
+          <span class="count">${stockOnly ? `${i.bestand} ${i.einheit || t("pieces_short", this.lang)}` : `${i.bestand} / ${i.soll}${unitSuffix(i)}`}</span>
           ${badge ? html`<span class="mhd ${badge.level}">${badge.text}</span>` : nothing}
         </div>
         ${stockOnly

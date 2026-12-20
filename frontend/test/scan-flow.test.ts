@@ -197,4 +197,28 @@ describe("nachschub-scan-flow", () => {
     await f.updateComplete;
     expect(f.hint).toContain("Gewichtsware");
   });
+  it("own label: shopping puts the item straight in the basket, no lookup", async () => {
+    vi.mocked(scanBarcode).mockResolvedValue({ status: "ok", code: "NSB:i1" });
+    const api = mkApi(null);
+    const seen = vi.fn();
+    const el: any = document.createElement("nachschub-scan-flow");
+    el.addEventListener("item-scanned", (e: CustomEvent) => seen(e.detail));
+    el.api = api; el.items = [item()]; el.lang = "de"; el.mode = "buy";
+    document.body.appendChild(el);
+    await vi.waitFor(() => expect(seen).toHaveBeenCalledWith("i1"));
+    expect(api.lookupBarcode).not.toHaveBeenCalled();
+  });
+
+  it("own label in the stock card opens the item; unknown label says so", async () => {
+    vi.mocked(scanBarcode).mockResolvedValue({ status: "ok", code: "NSB:i1" });
+    const opened = vi.fn();
+    const el: any = document.createElement("nachschub-scan-flow");
+    el.addEventListener("open-item", (e: CustomEvent) => opened(e.detail));
+    el.api = mkApi(null); el.items = [item()]; el.lang = "de"; el.openable = true;
+    document.body.appendChild(el);
+    await vi.waitFor(() => expect(opened).toHaveBeenCalledWith("i1"));
+    vi.mocked(scanBarcode).mockResolvedValue({ status: "ok", code: "NSB:weg" });
+    const el2 = await start(mkApi(null));
+    expect(el2.shadowRoot.textContent).toContain("Etikett gehört zu keinem Artikel");
+  });
 });
