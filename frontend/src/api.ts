@@ -153,6 +153,13 @@ export class NachschubApi {
     });
   }
 
+  /** A standard group for every item (Open Food Facts / name); changes nothing. */
+  async suggestGroups(): Promise<Array<{ id: string; name: string; gruppe: string | null; vorschlag: string | null; quelle: "ean" | "name" | null }>> {
+    if (!this.connected) throw new NotConnectedError();
+    const res = await this.hass.callWS<{ items: any[] }>({ type: "nachschub/suggest_groups" });
+    return res.items;
+  }
+
   lookupBarcode(ean: string): Promise<BarcodeLookup> {
     if (!this.connected) throw new NotConnectedError();
     return this.hass.callWS<BarcodeLookup>({ type: "nachschub/lookup_barcode", ean });

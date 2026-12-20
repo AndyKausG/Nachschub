@@ -84,6 +84,10 @@ export function createFake(count = 12) {
       if (msg.type === "call_service") { hass.calls.push([msg.service, msg.service_data]); const r = services[msg.service](msg.service_data); push(); return { response: r }; }
       if (msg.type === "nachschub/set_photo") { const i = items.find((x) => x.id === msg.item_id); if (msg.data) photos[i.id] = msg.data; else delete photos[i.id]; i.foto_v += 1; push(); return null; }
       if (msg.type === "nachschub/get_photos") return Object.fromEntries(msg.ids.filter((id) => photos[id]).map((id) => [id, photos[id]]));
+      if (msg.type === "nachschub/suggest_groups") {
+        const guess = { Salami: "Fleisch & Wurst", Käse: "Milchprodukte", Milch: "Milchprodukte", Butter: "Butter", Mais: "Konservendosen", Dosentomaten: "Konservendosen", Nudeln: "Trockenware", Reis: "Trockenware", Zucker: "Trockenware", Mehl: "Trockenware", Joghurt: "Milchprodukte" };
+        return { items: items.filter((i) => i.status !== "archiviert").map((i) => ({ id: i.id, name: i.name, gruppe: i.gruppe, vorschlag: guess[i.name] ?? null, quelle: guess[i.name] ? (i.ean ? "ean" : "name") : null })) };
+      }
       throw new Error("unsupported " + msg.type);
     },
     connection: { async subscribeMessage(cb) { subs.add(cb); cb(snapshot()); return () => subs.delete(cb); } },

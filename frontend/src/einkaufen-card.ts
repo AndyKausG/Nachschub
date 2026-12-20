@@ -1,6 +1,7 @@
 import { css, html, nothing } from "lit";
 import { NachschubBase } from "./base-card";
 import "./components/artikel-form";
+import "./components/group-sort";
 import "./components/press";
 import "./components/scan-diag";
 import "./components/scan-flow";
@@ -14,7 +15,7 @@ import type { Item } from "./types";
 import { thumb, uiStyles } from "./ui";
 import "./ui";
 
-type View = "list" | "all" | "add" | "scan" | "scanbuy" | "count" | "diag";
+type View = "list" | "all" | "add" | "scan" | "scanbuy" | "count" | "diag" | "groups";
 
 const STORE_KEY = "nachschub-store";
 const loadStore = (): string => {
@@ -460,6 +461,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
               <button data-menu-action="scan_item" @click=${() => { this._menu = false; this._view = "scan"; }}>${t("scan_item", lang)}</button>
               <button data-menu-action="count_mode" @click=${() => { this._menu = false; this._checked = new Set(); this._view = "count"; }}>${t("count_mode", lang)}</button>
               <button data-menu-action="all_items" @click=${() => { this._menu = false; this._view = "all"; }}>${t("all_items", lang)}</button>
+              <button data-menu-action="group_sort" @click=${() => { this._menu = false; this._view = "groups"; }}>${t("group_sort", lang)}</button>
               <button data-menu-action="diag" class="muted" @click=${() => { this._menu = false; this._view = "diag"; }}>${t("diag", lang)}</button>
             </div>`
           : nothing}
@@ -499,6 +501,9 @@ export class NachschubEinkaufenCard extends NachschubBase {
           : this._view === "scan"
             ? html`<nachschub-scan-flow .api=${this.api} .lang=${lang} .items=${snap?.items ?? []} .shops=${shops}
                 @close=${() => (this._view = "list")}></nachschub-scan-flow>`
+            : this._view === "groups"
+              ? html`<nachschub-group-sort .api=${this.api} .lang=${lang}
+                  @close=${(e: CustomEvent<{ n: number }>) => { this._view = "list"; if (e.detail?.n) this._say(t("group_done", lang, { n: e.detail.n })); }}></nachschub-group-sort>`
             : this._view === "diag"
               ? html`<nachschub-scan-diag .api=${this.api} .lang=${lang} @close=${() => (this._view = "list")}></nachschub-scan-diag>`
             : this._view === "all"
