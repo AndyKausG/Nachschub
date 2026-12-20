@@ -16,8 +16,8 @@ body.dark{background:#111111;color-scheme:dark;--card-background-color:#1c1c1c;-
   if (q.get("fav") === "1") for (const id of ["i4", "i6", "i10", "i11"]) fake.hass.callWS({ type: "call_service", service: "update_item", service_data: { item_id: id, favorit: true } }); // ?fav=1
   const which = q.get("card") ?? "both";
   const app = document.getElementById("app");
-  for (const tag of ["vorrat", "einkaufen", "mhd"]) {
-    if (tag === "mhd" && which !== "mhd") continue; // ?card=mhd
+  for (const tag of ["vorrat", "einkaufen", "mhd", "bestand"]) {
+    if ((tag === "mhd" || tag === "bestand") && which !== tag) continue; // ?card=mhd, ?card=bestand
     if (which !== "both" && which !== tag) continue;
     const el = document.createElement(`nachschub-${tag}-card`);
     el.id = tag;

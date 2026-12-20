@@ -1,0 +1,325 @@
+# Nachschub – Anleitung
+
+Diese Anleitung erklärt Nachschub so, wie es im Alltag benutzt wird: erst einrichten, dann Vorrat in der Küche, Einkaufen im Laden und die Extras. Installation und Kartenoptionen stehen kurz im [README](../README.md).
+
+**Inhalt**
+
+1. [Erste Schritte](#1-erste-schritte)
+2. [Das Prinzip in einer Minute](#2-das-prinzip-in-einer-minute)
+3. [Vorrat (Küche, Wandtablet)](#3-vorrat-küche-wandtablet)
+4. [Artikel anlegen](#4-artikel-anlegen)
+5. [Einkaufen (Handy)](#5-einkaufen-handy)
+6. [Barcodes im Laden](#6-barcodes-im-laden)
+7. [Wünsche](#7-wünsche)
+8. [Haltbarkeit (MHD)](#8-haltbarkeit-mhd)
+9. [Favoriten](#9-favoriten)
+10. [Ordnung halten: Gruppen, Zusammenführen, Zählen](#10-ordnung-halten-gruppen-zusammenführen-zählen)
+11. [Etiketten und Einheiten für Unverpacktes](#11-etiketten-und-einheiten-für-unverpacktes)
+12. [Mehrere Personen](#12-mehrere-personen)
+13. [Bestand-Karte („Was ist da?“)](#13-bestand-karte-was-ist-da)
+14. [Benachrichtigungen und Automationen](#14-benachrichtigungen-und-automationen)
+15. [Referenz: Barcodes, Symbole, Chargen](#15-referenz-barcodes-symbole-chargen)
+16. [Fragen und Probleme](#16-fragen-und-probleme)
+
+---
+
+## 1. Erste Schritte
+
+1. Integration installieren (siehe [README](../README.md#installation)) und unter *Geräte & Dienste* hinzufügen.
+2. **Zwei Dashboard-Seiten anlegen**, am besten in der Ansicht *Panel* (eine Karte, volle Breite):
+   - **Küche / Tablet:** `custom:nachschub-vorrat-card`
+   - **Einkaufen / Handy:** `custom:nachschub-einkaufen-card`
+3. Optional: `custom:nachschub-mhd-card` auf die Startseite (unsichtbar, solange nichts abläuft) und `custom:nachschub-bestand-card` zum Kochen.
+4. **Erste Artikel anlegen:** Auf dem Handy in der Einkaufen-Karte über *⋯ → Artikel scannen* die Sachen aus dem Schrank scannen, oder am Tablet über die gestrichelte **+**-Kachel (im Bearbeiten-Modus, siehe unten) von Hand.
+5. **Ordnung schaffen:** *⋯ → Gruppen ordnen* schlägt für alle Artikel Warengruppen vor (Abschnitt [10](#10-ordnung-halten-gruppen-zusammenführen-zählen)).
+
+> **Tipp:** Lieber mit 20 Dingen anfangen, die wirklich regelmäßig ausgehen (Milch, Butter, Kaffee, Toilettenpapier), als den ganzen Keller zu erfassen.
+
+## 2. Das Prinzip in einer Minute
+
+| Wo | Was du tust | Was passiert |
+|---|---|---|
+| Küche | Kachel antippen | Bestand −1 |
+| automatisch | Bestand ≤ Schwellwert | Artikel steht auf der Einkaufsliste |
+| Laden | Haken oder Barcode scannen | Artikel liegt **im Korb** – der Bestand zuhause ändert sich noch nicht |
+| zuhause | „Einkauf beenden“ | Alles aus dem Korb wird in den Bestand gebucht |
+
+Jeder Artikel hat eine **Sollmenge** (so viel soll da sein) und einen **Schwellwert** (ab hier fehlt er, meist 0). Der Bestand ist bewusst nur ungefähr; wer mal vergisst zu tippen, korrigiert es beim nächsten Einkauf oder im [Zählmodus](#zählmodus).
+
+Fast alles lässt sich **rückgängig** machen: Nach jeder Aktion erscheint kurz eine Leiste mit „Rückgängig“, und im Verlauf („Zuletzt“) bleibt die Aktion umkehrbar. Gelöscht wird nichts, Artikel werden nur pausiert oder archiviert.
+
+## 3. Vorrat (Küche, Wandtablet)
+
+![Vorrat-Karte](img/vorrat-tablet.png)
+
+### Die Kachel
+
+- **Symbol oder Foto**, darunter Name und **Bestand / Soll** (bei Einheiten z. B. „2 / 3 Bund“).
+- **Grüner Haken-Punkt:** Bestand ok. **„leer“** (rot): fehlt, steht auf der Liste. **„im Korb“**: jemand hat ihn gerade im Laden in den Korb gelegt.
+- **MHD-Pille:** „abgelaufen“, „heute“ (rot), „morgen“, „in 2 Tagen“ (gelb), sonst grün.
+- **Kleiner Stern** oben links: [Favorit](#9-favoriten).
+- **Balken** unten: wie voll der Vorrat ist.
+
+### Die Sperre: Gesperrt · Erfassen · Bearbeiten
+
+Damit am Wandtablet niemand versehentlich etwas abzieht, startet die Karte **gesperrt** (🔒). Das Schloss oben rechts schaltet um:
+
+| Zustand | So kommst du hin | Tippen auf eine Kachel | Sperrt wieder nach |
+|---|---|---|---|
+| 🔒 **Gesperrt** | Start | nichts (nur Ansehen, Filter, Suche) | – |
+| 🔓 **Erfassen** | Schloss antippen | **−1** | 30 s ohne Berührung |
+| ✏️ **Bearbeiten** | Schloss **1,5 s halten** | öffnet das Menü, zieht nie ab; +-Kachel sichtbar | 60 s ohne Berührung |
+
+Gesperrt zeigt die Karte ruhige Symbole, entsperrt die Fotos (falls vorhanden). Unter offenen Dialogen sperrt sie nie. Die Zeiten lassen sich einstellen (`sperre_sekunden`, `bearbeiten_sekunden`), `sperre: false` schaltet die Sperre ganz ab (dann: Tippen = −1, Lang-Tipp = Menü).
+
+Nach einem Tipp ist dieselbe Kachel 1,5 s lang gesperrt („gezählt“), damit ein Doppeltipp nicht zweimal abzieht.
+
+### Filter und Suche
+
+Oben: **Alle**, **★ Favoriten**, die **Gruppen** (z. B. Kühl, Vorrat) und **MHD · N** (Anzahl bald ablaufender Artikel; filtert auf Artikel mit MHD, sortiert nach Ablauf). 🔍 sucht nach Name oder Gruppe. Findet die Suche nichts, kannst du den Begriff direkt als [Wunsch](#7-wünsche) merken. **„N fehlen“** zeigt, wie viel auf der Liste steht; mit `einkaufen_pfad` wird daraus ein Knopf zur Einkaufen-Seite.
+
+Gefilterte Kacheln behalten ihre Größe – es bleibt Platz frei, statt dass zwei Kacheln den ganzen Bildschirm füllen.
+
+### Das Artikelmenü (Lang-Tipp)
+
+<img src="img/artikel-menue.png" alt="Artikelmenü" width="480" align="right">
+
+Lang-Tipp (0,6 s) auf eine Kachel öffnet das Menü:
+
+- **☆/★** oben: Favorit an/aus
+- **Bestand setzen** – korrigiert nur die Zahl, wirkt kurz nach dem letzten Tipp
+- **Zugang buchen** – +n Stück mit eigenem MHD (z. B. Geschenktes, Eingefrorenes)
+- **Sollmenge**, **Läden**, **Haltbarkeit** (MHD beim Einkauf abfragen, Standard-Tage)
+- **Etikett drucken** ([Abschnitt 11](#11-etiketten-und-einheiten-für-unverpacktes))
+- **Weitere Einstellungen:** Schwellwert, Stück je Packung, Gruppe, Einheit, Name/Symbol/Foto, „Nur Bestand“ umschalten, Zusammenführen
+- **Pausieren** (verschwindet aus Vorrat und Einkauf) und **Archivieren**
+
+Die Chargen mit ihrem MHD stehen im Menü als Liste („2 × Mi 23.12. · 1 × So 27.12.“).
+
+<br clear="right">
+
+### Verlauf
+
+„Zuletzt ›“ unten öffnet die letzten Aktionen mit Gerät („von Küchentablet“) und Rückgängig-Knopf. **Lang-Tipp auf die Überschrift „Vorrat“** startet den Barcode-Scan (Artikel anlegen oder per QR-Etikett öffnen).
+
+## 4. Artikel anlegen
+
+Drei Wege:
+
+1. **Per Barcode** (Einkaufen *⋯ → Artikel scannen* oder Lang-Tipp auf „Vorrat“): Name, Marke, Packungsgröße, Gruppe und Symbol kommen aus Open Food Facts und lassen sich vor dem Speichern ändern. Schon bekannte Barcodes öffnen den vorhandenen Artikel.
+2. **Von Hand:** +-Kachel im Vorrat (Bearbeiten-Modus) oder *⋯ → Artikel anlegen*.
+3. **Beim Einkaufen:** In der Suche „… neu anlegen“, oder ein unbekannter Barcode beim Einkaufsscan – der Artikel startet dann mit Bestand 0 und liegt sofort im Korb.
+
+**Felder, die man kennen sollte:**
+
+| Feld | Bedeutung |
+|---|---|
+| Sollmenge | So viel soll da sein; „Einkaufen“ schlägt die Differenz vor |
+| Schwellwert | Ab diesem Bestand fehlt der Artikel (Standard 0) |
+| Stück je Packung | Mehrfachpackungen, z. B. 3 Dosen mit einem Barcode: der Bestand zählt Dosen, ein Haken im Laden legt eine Packung (+3) in den Korb. Aus Open Food Facts („3 x 150 g“) vorgeschlagen |
+| Läden | Für den Laden-Filter beim Einkaufen |
+| MHD beim Einkauf abfragen | Bei Frischware: nach dem Kauf wird das MHD abgefragt (bei Fleisch-, Milch- und Frisch-Kategorien vorgewählt) |
+| Einheit | Bund, Netz, Laib, Portion … (leer = Stück) |
+
+### Nur Bestand (ohne Nachkauf)
+
+Für Eingefrorenes, Selbstgemachtes, Geschenktes: beim Anlegen „Nur Bestand“ wählen. Der Artikel wird mit Bestand, MHD und Chargen geführt (Tippen = 1 entnommen, das Älteste zuerst), steht aber **nie** auf der Einkaufsliste. Neue Portionen kommen über **Zugang buchen** dazu. Aufgebrauchte Nur-Bestand-Artikel verschwinden aus dem Vorrat und tauchen im Bearbeiten-Modus oder in der Suche wieder auf.
+
+### Gewichtsware (Theke)
+
+Codes, die mit 2 beginnen, enthalten Preis oder Gewicht und ändern sich je Packung. Nachschub merkt sich nur die ersten 7 Ziffern und erkennt so jede Packung desselben Artikels wieder. Eine Produktdatenbank kennt solche Codes nicht – Name und Gruppe trägst du einmal selbst ein. Ohne scanbaren Code: von Hand anlegen.
+
+## 5. Einkaufen (Handy)
+
+<img src="img/einkaufen-korb.png" alt="Einkaufen" width="300" align="right">
+
+**Die Liste** zeigt oben den Fortschritt („1 von 5 im Korb“), dann die **Wünsche**, dann alle fehlenden Artikel nach Gruppe, mit der Kaufmenge als Pille (+3).
+
+- **Laden-Filter** oben (Lidl, Metzger, dm …) mit Anzahl; die Auswahl bleibt gespeichert, ausgeblendete Artikel werden erwähnt.
+- **Haken** = in den Korb. Nochmal tippen (oder − bei Menge 1) = wieder raus.
+- **Menge ändern:** im Korb mit −/+, oder Tipp auf die Mengenpille, oder Lang-Tipp auf den Haken.
+- **MHD-Abfrage:** Bei verderblichen Artikeln fragt Nachschub nach dem Haken nach Tagen oder Datum (überspringbar; sonst gilt die Standard-Haltbarkeit).
+- **Suche:** über alle Artikel. + legt auch Dinge in den Korb, die gar nicht fehlen (z. B. Rumpsteak). Unter dem leeren Suchfeld stehen „Zuletzt gekauft“ als Chips.
+- **Einkauf beenden** bucht den Korb in den Bestand und leert ihn. 10 Sekunden lang (und später im Verlauf) lässt sich der ganze Einkauf rückgängig machen.
+
+Ist alles da, zeigt die Karte „Alles da“ mit Hinweis auf bald ablaufende Artikel und dem Datum des letzten Einkaufs.
+
+**Menü ⋯:** Artikel anlegen · Artikel scannen · Auf die Liste scannen · Zählmodus · Gruppen ordnen · Alle Artikel · Scan-Diagnose.
+
+<br clear="right">
+
+## 6. Barcodes im Laden
+
+### Abhaken per Scan
+
+Der Knopf **▦** oben in der Einkaufen-Karte öffnet den Scanner (Companion App). Ein bekannter Barcode hakt den Artikel direkt ab. Liegt er schon im Korb oder steht nicht auf der Liste, kommt ein Hinweis mit „Trotzdem kaufen“. Steht auf einem GS1-Etikett (z. B. Frischetheke) ein MHD, wird es direkt übernommen.
+
+### Anderer Laden, anderer Barcode – „Ist das dein Artikel?“
+
+<img src="img/ist-das-dein-artikel.png" alt="Ist das dein Artikel?" width="300" align="right">
+
+Auf der Liste stehen Nürnberger, im anderen Laden gibt es eine andere Marke mit anderem Barcode. Nachschub vergleicht dann Produktname, Kategorie und Gruppe aus Open Food Facts mit deinen Artikeln und fragt:
+
+- Bis zu **drei Vorschläge**; Artikel, die auf der Liste stehen, sind grün markiert und stehen oben.
+- **Ein Tipp** ordnet den Barcode dem Artikel zu und legt ihn in den Korb. Ab dann wird auch dieser Barcode direkt erkannt (ein Artikel kann beliebig viele Barcodes haben).
+- Kennt keine Datenbank den Code, stehen die Artikel deiner Liste zur Auswahl.
+- **Anderer Artikel…** durchsucht alle Artikel, **Neu anlegen** öffnet das Formular.
+
+Zugeordnet wird nie ungefragt – sonst landen Wiener bei den Nürnbergern.
+
+<br clear="right">
+
+### Auf die Liste scannen
+
+*⋯ → Auf die Liste scannen:* Die Zahnpasta ist leer → Tube scannen → der Bestand geht auf den Schwellwert, der Artikel steht auf der Liste (mit Rückgängig). Unbekannte Barcodes laufen wie oben über „Ist das dein Artikel?“ oder das Formular.
+
+## 7. Wünsche
+
+Für Dinge, die (noch) kein Artikel sind: „Ich brauche Schokolade.“
+
+1. In der Suche (Einkaufen oder Vorrat) „Schokolade“ tippen → kein Treffer → **„Schokolade“ als Wunsch merken**.
+2. Mengen gehen gleich mit: `3x Schokolade`, `3 × Schokolade`, `Schokolade x3`.
+3. Wünsche stehen oben auf dem Einkaufszettel, mit Menge und wer es sich wünscht, und zählen zum Fortschritt.
+4. Im Laden den Haken antippen: **Artikel scannen** (unbekannter Barcode → Formular mit „Schokolade“ als Name), **vorhandenen Artikel wählen** oder **neu anlegen**. Der Artikel kommt mit der Wunschmenge in den Korb, der Wunsch verschwindet.
+5. „Ohne Artikel abhaken“ entfernt nur den Wunsch.
+
+Per Sprachassistent oder Automation: Action `nachschub.add_wish` mit `text` und `menge`.
+
+## 8. Haltbarkeit (MHD)
+
+<img src="img/mhd-karte.png" alt="Haltbarkeit" width="380" align="right">
+
+- **Chargen:** Jeder Einkauf bringt sein eigenes MHD mit (vom Etikett, aus der Abfrage nach dem Haken oder die Standard-Haltbarkeit). Bei „Einkauf beenden“ entsteht daraus eine Charge.
+- **Das Älteste zuerst:** Tippen in der Küche nimmt die Charge mit dem frühesten MHD; Rückgängig stellt genau diese wieder her.
+- **Die Karte „Haltbarkeit“** listet je Charge, was innerhalb von `tage` (Standard 7) abläuft: oben „N fällig“ (rot: abgelaufen/heute) und „N bald“ (gelb: innerhalb der Warnschwelle). Tippen öffnet Datum ändern oder entfernen.
+- **Vorrat:** Der Chip „MHD · N“ filtert auf Artikel mit Datum, die Kachel zeigt das früheste MHD.
+- **Warnschwelle** (Standard 3 Tage): *Geräte & Dienste → Nachschub → Konfigurieren*.
+
+Bestand von Hand erhöht → Charge ohne Datum; von Hand gesenkt → das Älteste zuerst. Artikel ohne MHD-Abfrage haben keine Chargen, außer ein Einkauf bringt ein Datum mit.
+
+<br clear="right">
+
+## 9. Favoriten
+
+![Favoriten-Filter](img/vorrat-favoriten.png)
+
+Für das, was ständig gebraucht wird: Lang-Tipp → **☆** oben im Menü. Favoriten tragen einen kleinen Stern auf der Kachel, der Chip **★ Favoriten** zeigt nur sie.
+
+- Favoriten und Gruppen schließen sich aus; **Alle** hebt beide auf; den MHD-Filter kann man dazunehmen.
+- **Wandtablet:** `favoriten: true` lässt die Karte im Favoriten-Filter starten und nach dem automatischen Sperren dorthin zurückkehren.
+- Ohne markierte Favoriten gibt es keinen Chip, und die Option wird ignoriert.
+
+## 10. Ordnung halten: Gruppen, Zusammenführen, Zählen
+
+### Gruppen ordnen
+
+<img src="img/gruppen-ordnen.png" alt="Gruppen ordnen" width="300" align="right">
+
+*Einkaufen → ⋯ → Gruppen ordnen* schlägt für alle Artikel eine Warengruppe vor – per Barcode aus Open Food Facts, sonst nach dem Namen. Standardgruppen: Brot & Backwaren, Butter, Fleisch & Wurst, Genuss, Getränke, Haushalt, Konservendosen, Milchprodukte, Obst & Gemüse, Saucen & Gewürze, Tiefkühl, Trockenware.
+
+- Haken prüfen, Gruppe bei Bedarf ändern (eigene Gruppen sind erlaubt).
+- **Namen antippen (✎)** benennt den Artikel direkt um – praktisch bei fremdsprachigen Namen aus der Datenbank. Enter übernimmt, Esc verwirft.
+- **„N übernehmen“** speichert alles auf einmal. Artikel, die schon passen, werden nur gezählt.
+
+<br clear="right">
+
+### Zusammenführen
+
+Zwei Artikel sind eigentlich dasselbe (passierte Tomaten von Lidl und Aldi)? Lang-Tipp → *Weitere Einstellungen → Zusammenführen*: Bestand, Chargen, Läden, Barcodes, Körbe und Favorit gehen auf den Zielartikel über, der andere wird archiviert. Gedruckte Etiketten des alten Artikels finden den neuen. Über den Verlauf jederzeit rückgängig.
+
+### Zählmodus
+
+*Einkaufen → ⋯ → Zählmodus:* Bestand je Artikel mit −/+ korrigieren oder per Haken als „stimmt“ bestätigen; „Alles stimmt“ bestätigt den Rest. Bestätigte Artikel tragen danach den grünen Haken-Punkt.
+
+## 11. Etiketten und Einheiten für Unverpacktes
+
+Für Unverpacktes, Eingemachtes, Gefrierbeutel: Lang-Tipp → **Etikett drucken**.
+
+| Klein (50 × 25 mm, Etikettendrucker) | A4-Bogen (2 × 6) |
+|---|---|
+| <img src="img/etikett-klein.png" alt="Kleines Etikett" width="300"> | <img src="img/etiketten-a4.png" alt="A4-Bogen" width="260"> |
+
+- Format, Anzahl und optional ein Datum („abgefüllt“, bei Nur-Bestand- und Tiefkühl-Artikeln vorgewählt), dann Vorschau und Drucken über den Druckdialog (auch „Als PDF“).
+- Der QR-Code enthält nur `NSB:<Artikel-ID>` – keine Daten, nichts geht nach außen.
+- **Scannen:** Einkaufen ▦ legt den Artikel in den Korb, Lang-Tipp auf „Vorrat“ öffnet ihn, „Artikel anlegen“ zeigt ihn als bekannt.
+
+**Einheit:** Pro Artikel optional (Bund, Netz, Laib, Portion, Glas, Beutel … oder frei). Angezeigt auf Kachel, Einkaufsliste und in den Menüs; der Bestand bleibt eine ganze Zahl.
+
+## 12. Mehrere Personen
+
+- **Jeder HA-Benutzer hat seinen eigenen Korb.** „Einkauf beenden“ bucht nur den eigenen Korb.
+- Was andere gerade im Korb haben, steht unter **„Im Korb bei anderen“** (mit Name und Menge) und fehlt nicht mehr auf der eigenen Liste – so wird nichts doppelt gekauft. Die Vorrat-Kachel zeigt „im Korb“.
+- **Gemeinsamer Login** (z. B. ein Tablet-Benutzer): `person:` in der Karten-Konfiguration setzen.
+- Automationen ohne Benutzer legen in den **gemeinsamen Korb**; den sieht jeder, gebucht wird er von dem, der zuerst beendet.
+- Im Verlauf steht, wer was getan hat (`geraet:` in der Karte setzt einen eigenen Namen, z. B. „Küchentablet“).
+
+## 13. Bestand-Karte („Was ist da?“)
+
+<img src="img/bestand-karte.png" alt="Was ist da?" width="320" align="right">
+
+Reine Ansicht zum Kochen: alle Artikel mit Bestand nach Gruppen, mit Suche, Gruppen-Chips, „auch leere“ und „MHD zuerst“. Nichts darin ändert den Bestand – gut für ein zweites Tablet oder die Startseite.
+
+<br clear="right">
+
+## 14. Benachrichtigungen und Automationen
+
+Nachschub verschickt selbst nichts, liefert aber alles für Automationen:
+
+- **Sensoren:** einer je Artikel (Zustand = Bestand; Attribute `soll`, `schwelle`, `fehlt`, `nachkauf`, `favorit`), „Fehlende Artikel“ (Anzahl) und „Ablaufende Artikel“ (Anzahl; Attribut `artikel` mit Name, Datum, `in_tagen`).
+- **Actions:** siehe [README](../README.md#automationen), z. B. `get_expiring` für eine tägliche MHD-Warnung, `add_wish` für Sprachassistenten, `consume` für einen Knopf am Kühlschrank.
+
+Beispiel „MHD-Warnung um 8 Uhr“: siehe [README](../README.md#automationen).
+
+## 15. Referenz: Barcodes, Symbole, Chargen
+
+<details>
+<summary><b>Barcode-Quellen und Datenschutz</b></summary>
+
+Gescannt wird über den nativen Scanner der Home-Assistant-Companion-App. Ohne App klappt die Kamera nur, wenn der Browser `BarcodeDetector` kann und die Seite über HTTPS läuft, sonst gibt man die EAN von Hand ein.
+
+Produktdaten kommen von [Open Food Facts](https://world.openfoodfacts.org); findet es nichts, fragt der HA-Server nacheinander Open Beauty Facts (Drogerie) und Open Products Facts. Dabei geht **nur der Barcode** an diese Dienste, abgefragt vom HA-Server, kostenlos. Ergebnisse werden zwischengespeichert.
+</details>
+
+<details>
+<summary><b>GS1-Etiketten (Frischetheke)</b></summary>
+
+QR-Codes mit GS1-Link (z. B. `https://kauf.land/t1?01=<EAN>&10=<Charge>` oder `/01/<GTIN>` im Pfad) und PDF417 bzw. Elementstrings (`01<EAN>17<MHD JJMMTT>3103<Gewicht>392n<Preis>`, auch mit Klammern, GTIN-14) tragen eine echte EAN. Nachschub verwendet sie und ignoriert die Charge. Ein enthaltenes MHD setzt der Einkaufsscan direkt; Gewicht und Preis zeigt die Scan-Diagnose.
+</details>
+
+<details>
+<summary><b>Scan-Diagnose</b></summary>
+
+*Einkaufen → ⋯ → Scan-Diagnose* zeigt die Rohantwort des Scanners (Format, Wert), Länge, Prüfziffer, Präfix, bei Gewichtsware den Artikelteil und die Antwort der Datenbankabfrage – mit Kopieren-Knopf für Fehlerberichte.
+</details>
+
+<details>
+<summary><b>Eigene Symbole</b></summary>
+
+Neben Emoji gibt es 35 flache, mehrfarbige SVG-Symbole ([Übersicht](symbole-vorschau.png)), z. B. `dose`, `glas`, `tetrapack`, `flasche`, `tuete`, `brot`, `kaese`, `wurst`, `steak`, `fisch`, `apfel`, `karotte`, `schokolade`, `kaffee` und Haushalt (`spuelmittel`, `klopapier`, `zahnpasta`, `waschmittel` …). Sie sind im Karten-JS eingebettet und brauchen kein Netz. Beim Scan wird das Symbol je Standardgruppe vorbelegt, solange noch das Standardsymbol 📦 gesetzt ist.
+</details>
+
+<details>
+<summary><b>Chargen per Action</b></summary>
+
+`put_in_basket` nimmt `mhd` (ein erneuter Aufruf mit `mhd` ändert das Datum im Korb), `restock` nimmt `mhd` für die neue Charge, `update_item` nimmt `chargen` als Liste `{mhd, menge}`.
+</details>
+
+## 16. Fragen und Probleme
+
+**Die Karte sieht nach einem Update noch alt aus.**
+Companion App: *Einstellungen → Companion App → Fehlerbehebung → Frontend-Cache zurücksetzen*. Im Browser: neu laden.
+
+**Am Tablet zieht niemand ab, obwohl getippt wird.**
+Die Karte ist gesperrt (🔒). Schloss antippen = Erfassen. Oder `sperre: false`.
+
+**Ein Artikel taucht nicht mehr auf.**
+Pausiert, archiviert oder ein aufgebrauchter Nur-Bestand-Artikel. Im Bearbeiten-Modus oder per Suche findest du ihn; „Alle Artikel“ in der Einkaufen-Karte zeigt auch pausierte.
+
+**Der Barcode wird nicht gefunden.**
+Nicht jedes Produkt steht in Open Food Facts, und Codes von der Theke (Anfang 2) stehen nie darin. Einmal von Hand anlegen oder einem vorhandenen Artikel zuordnen – danach erkennt Nachschub ihn.
+
+**Etwas wurde falsch gebucht.**
+Verlauf „Zuletzt“ öffnen und die Aktion rückgängig machen – das geht auch für einen ganzen Einkauf und fürs Zusammenführen.
+
+**Wo liegen meine Daten?**
+Lokal in Home Assistant (`.storage/nachschub.*`) und damit in jeder HA-Sicherung.

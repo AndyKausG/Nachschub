@@ -2538,7 +2538,7 @@ const nt = W`
     /* text on the tinted backgrounds: readable on light and dark themes */
     --n-accent-text: color-mix(in srgb, var(--n-green) 65%, var(--n-text));
     --n-red-text: color-mix(in srgb, var(--n-red) 75%, var(--n-text));
-    --n-yellow-text: color-mix(in srgb, #8a5a00 70%, var(--n-text));
+    --n-yellow-text: color-mix(in srgb, #b07800 45%, var(--n-text)); /* readable on light and dark */
     --n-lime-bg: color-mix(in srgb, #8bc34a 24%, var(--n-surface));
     /* strong inverse surfaces (selected chip, undo bar, toast) */
     --n-inverse: var(--n-text);
