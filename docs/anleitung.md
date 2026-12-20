@@ -30,8 +30,8 @@ Diese Anleitung erklärt Nachschub so, wie es im Alltag benutzt wird: erst einri
    - **Küche / Tablet:** `custom:nachschub-vorrat-card`
    - **Einkaufen / Handy:** `custom:nachschub-einkaufen-card`
 3. Optional: `custom:nachschub-mhd-card` auf die Startseite (unsichtbar, solange nichts abläuft) und `custom:nachschub-bestand-card` zum Kochen.
-4. **Erste Artikel anlegen:** Auf dem Handy in der Einkaufen-Karte über *⋯ → Artikel scannen* die Sachen aus dem Schrank scannen, oder am Tablet über die gestrichelte **+**-Kachel (im Bearbeiten-Modus, siehe unten) von Hand.
-5. **Ordnung schaffen:** *⋯ → Gruppen ordnen* schlägt für alle Artikel Warengruppen vor (Abschnitt [10](#10-ordnung-halten-gruppen-zusammenführen-zählen)).
+4. **Erste Artikel anlegen:** Auf dem Handy in der Einkaufen-Karte über *⋯ → Neuer Artikel per Barcode* die Sachen aus dem Schrank scannen, oder am Tablet über die gestrichelte **+**-Kachel (im Bearbeiten-Modus, siehe unten) von Hand.
+5. **Ordnung schaffen:** *⋯ → Gruppen aufräumen* schlägt für alle Artikel Warengruppen vor (Abschnitt [10](#10-ordnung-halten-gruppen-zusammenführen-zählen)).
 
 > **Tipp:** Lieber mit 20 Dingen anfangen, die wirklich regelmäßig ausgehen (Milch, Butter, Kaffee, Toilettenpapier), als den ganzen Keller zu erfassen.
 
@@ -44,7 +44,7 @@ Diese Anleitung erklärt Nachschub so, wie es im Alltag benutzt wird: erst einri
 | Laden | Haken oder Barcode scannen | Artikel liegt **im Korb** – der Bestand zuhause ändert sich noch nicht |
 | zuhause | „Einkauf beenden“ | Alles aus dem Korb wird in den Bestand gebucht |
 
-Jeder Artikel hat eine **Sollmenge** (so viel soll da sein) und einen **Schwellwert** (ab hier fehlt er, meist 0). Der Bestand ist bewusst nur ungefähr; wer mal vergisst zu tippen, korrigiert es beim nächsten Einkauf oder im [Zählmodus](#zählmodus).
+Jeder Artikel hat eine **Sollmenge** (so viel soll da sein) und einen **Schwellwert** (ab hier fehlt er, meist 0). Der Bestand ist bewusst nur ungefähr; wer mal vergisst zu tippen, korrigiert es beim nächsten Einkauf oder per [Bestand zählen](#bestand-zählen).
 
 Fast alles lässt sich **rückgängig** machen: Nach jeder Aktion erscheint kurz eine Leiste mit „Rückgängig“, und im Verlauf („Zuletzt“) bleibt die Aktion umkehrbar. Gelöscht wird nichts, Artikel werden nur pausiert oder archiviert.
 
@@ -100,7 +100,7 @@ Die Chargen mit ihrem MHD stehen im Menü als Liste („2 × Mi 23.12. · 1 × S
 
 ### Verlauf
 
-„Zuletzt ›“ unten öffnet die letzten Aktionen mit Gerät („von Küchentablet“) und Rückgängig-Knopf. **Lang-Tipp auf die Überschrift „Vorrat“** startet den Barcode-Scan (Artikel anlegen oder per QR-Etikett öffnen).
+„Zuletzt ›“ unten öffnet die letzten Aktionen mit Gerät („von Küchentablet“) und Rückgängig-Knopf. Der **Scan-Knopf** (oder Lang-Tipp auf die Überschrift „Vorrat“) startet den Barcode-Scan: bekannte Artikel öffnen ihr Menü, unbekannte führen zum Anlegen.
 
 ### Aussehen anpassen
 
@@ -131,8 +131,8 @@ Die Vorrat-Karte hat fünf Kachel-Looks und drei Filter-Layouts. Am einfachsten 
 
 Drei Wege:
 
-1. **Per Barcode** (Einkaufen *⋯ → Artikel scannen* oder Lang-Tipp auf „Vorrat“): Name, Marke, Packungsgröße, Gruppe und Symbol kommen aus Open Food Facts und lassen sich vor dem Speichern ändern. Schon bekannte Barcodes öffnen den vorhandenen Artikel.
-2. **Von Hand:** +-Kachel im Vorrat (Bearbeiten-Modus) oder *⋯ → Artikel anlegen*.
+1. **Per Barcode** (Einkaufen *⋯ → Neuer Artikel per Barcode* oder Scan-Knopf im Vorrat): Name, Marke, Packungsgröße, Gruppe und Symbol kommen aus Open Food Facts und lassen sich vor dem Speichern ändern. Schon bekannte Barcodes öffnen den vorhandenen Artikel.
+2. **Von Hand:** +-Kachel im Vorrat (Bearbeiten-Modus) oder *⋯ → Neuer Artikel von Hand*.
 3. **Beim Einkaufen:** In der Suche „… neu anlegen“, oder ein unbekannter Barcode beim Einkaufsscan – der Artikel startet dann mit Bestand 0 und liegt sofort im Korb.
 
 **Felder, die man kennen sollte:**
@@ -169,7 +169,17 @@ Codes, die mit 2 beginnen, enthalten Preis oder Gewicht und ändern sich je Pack
 
 Ist alles da, zeigt die Karte „Alles da“ mit Hinweis auf bald ablaufende Artikel und dem Datum des letzten Einkaufs.
 
-**Menü ⋯:** Artikel anlegen · Artikel scannen · Auf die Liste scannen · Zählmodus · Gruppen ordnen · Alle Artikel · Scan-Diagnose.
+**Menü ⋯**, nach Zweck gegliedert:
+
+| Abschnitt | Eintrag | Wofür |
+|---|---|---|
+| Einkaufszettel | Auf den Zettel scannen | Aufgebrauchte Packung scannen → steht auf der Liste |
+| Artikel | Neuer Artikel per Barcode | Packung scannen, Daten aus der Produktdatenbank |
+| | Neuer Artikel von Hand | Unverpacktes, Produkte ohne Barcode |
+| | Alle Artikel verwalten | Auch pausierte; antippen zum Bearbeiten |
+| Pflege | Bestand zählen (Inventur) | Ist-Bestand bestätigen oder korrigieren |
+| | Gruppen aufräumen | Gruppenvorschläge, Umbenennen |
+| | Scan-Diagnose | Wenn ein Barcode nicht erkannt wird |
 
 <br clear="right">
 
@@ -177,7 +187,7 @@ Ist alles da, zeigt die Karte „Alles da“ mit Hinweis auf bald ablaufende Art
 
 ### Abhaken per Scan
 
-Der Knopf **▦** oben in der Einkaufen-Karte öffnet den Scanner (Companion App). Ein bekannter Barcode hakt den Artikel direkt ab. Liegt er schon im Korb oder steht nicht auf der Liste, kommt ein Hinweis mit „Trotzdem kaufen“. Steht auf einem GS1-Etikett (z. B. Frischetheke) ein MHD, wird es direkt übernommen.
+Der Knopf **Scannen** oben in der Einkaufen-Karte öffnet den Scanner (Companion App). Ein bekannter Barcode hakt den Artikel direkt ab. Liegt er schon im Korb oder steht nicht auf der Liste, kommt ein Hinweis mit „Trotzdem kaufen“. Steht auf einem GS1-Etikett (z. B. Frischetheke) ein MHD, wird es direkt übernommen.
 
 ### Anderer Laden, anderer Barcode – „Ist das dein Artikel?“
 
@@ -194,9 +204,9 @@ Zugeordnet wird nie ungefragt – sonst landen Wiener bei den Nürnbergern.
 
 <br clear="right">
 
-### Auf die Liste scannen
+### Auf den Zettel scannen
 
-*⋯ → Auf die Liste scannen:* Die Zahnpasta ist leer → Tube scannen → der Bestand geht auf den Schwellwert, der Artikel steht auf der Liste (mit Rückgängig). Unbekannte Barcodes laufen wie oben über „Ist das dein Artikel?“ oder das Formular.
+*⋯ → Auf den Zettel scannen:* Die Zahnpasta ist leer → Tube scannen → der Bestand geht auf den Schwellwert, der Artikel steht auf der Liste (mit Rückgängig). Unbekannte Barcodes laufen wie oben über „Ist das dein Artikel?“ oder das Formular.
 
 ## 7. Wünsche
 
@@ -236,11 +246,11 @@ Für das, was ständig gebraucht wird: Lang-Tipp → **☆** oben im Menü. Favo
 
 ## 10. Ordnung halten: Gruppen, Zusammenführen, Zählen
 
-### Gruppen ordnen
+### Gruppen aufräumen
 
-<img src="img/gruppen-ordnen.png" alt="Gruppen ordnen" width="300" align="right">
+<img src="img/gruppen-ordnen.png" alt="Gruppen aufräumen" width="300" align="right">
 
-*Einkaufen → ⋯ → Gruppen ordnen* schlägt für alle Artikel eine Warengruppe vor – per Barcode aus Open Food Facts, sonst nach dem Namen. Standardgruppen: Brot & Backwaren, Butter, Fleisch & Wurst, Genuss, Getränke, Haushalt, Konservendosen, Milchprodukte, Obst & Gemüse, Saucen & Gewürze, Tiefkühl, Trockenware.
+*Einkaufen → ⋯ → Gruppen aufräumen* schlägt für alle Artikel eine Warengruppe vor – per Barcode aus Open Food Facts, sonst nach dem Namen. Standardgruppen: Brot & Backwaren, Butter, Fleisch & Wurst, Genuss, Getränke, Haushalt, Konservendosen, Milchprodukte, Obst & Gemüse, Saucen & Gewürze, Tiefkühl, Trockenware.
 
 - Haken prüfen, Gruppe bei Bedarf ändern (eigene Gruppen sind erlaubt).
 - **Namen antippen (✎)** benennt den Artikel direkt um – praktisch bei fremdsprachigen Namen aus der Datenbank. Enter übernimmt, Esc verwirft.
@@ -252,9 +262,9 @@ Für das, was ständig gebraucht wird: Lang-Tipp → **☆** oben im Menü. Favo
 
 Zwei Artikel sind eigentlich dasselbe (passierte Tomaten von Lidl und Aldi)? Lang-Tipp → *Weitere Einstellungen → Zusammenführen*: Bestand, Chargen, Läden, Barcodes, Körbe und Favorit gehen auf den Zielartikel über, der andere wird archiviert. Gedruckte Etiketten des alten Artikels finden den neuen. Über den Verlauf jederzeit rückgängig.
 
-### Zählmodus
+### Bestand zählen
 
-*Einkaufen → ⋯ → Zählmodus:* Bestand je Artikel mit −/+ korrigieren oder per Haken als „stimmt“ bestätigen; „Alles stimmt“ bestätigt den Rest. Bestätigte Artikel tragen danach den grünen Haken-Punkt.
+*Einkaufen → ⋯ → Bestand zählen (Inventur):* Bestand je Artikel mit −/+ korrigieren oder per Haken als „stimmt“ bestätigen; „Alles stimmt“ bestätigt den Rest. Bestätigte Artikel tragen danach den grünen Haken-Punkt.
 
 ## 11. Etiketten und Einheiten für Unverpacktes
 
@@ -266,7 +276,7 @@ Für Unverpacktes, Eingemachtes, Gefrierbeutel: Lang-Tipp → **Etikett drucken*
 
 - Format, Anzahl und optional ein Datum („abgefüllt“, bei Nur-Bestand- und Tiefkühl-Artikeln vorgewählt), dann Vorschau und Drucken über den Druckdialog (auch „Als PDF“).
 - Der QR-Code enthält nur `NSB:<Artikel-ID>` – keine Daten, nichts geht nach außen.
-- **Scannen:** Einkaufen ▦ legt den Artikel in den Korb, Lang-Tipp auf „Vorrat“ öffnet ihn, „Artikel anlegen“ zeigt ihn als bekannt.
+- **Scannen:** Einkaufen *Scannen* legt den Artikel in den Korb, der Scan-Knopf im Vorrat öffnet ihn, „Neuer Artikel per Barcode“ zeigt ihn als bekannt.
 
 **Einheit:** Pro Artikel optional (Bund, Netz, Laib, Portion, Glas, Beutel … oder frei). Angezeigt auf Kachel, Einkaufsliste und in den Menüs; der Bestand bleibt eine ganze Zahl.
 
@@ -340,7 +350,7 @@ Companion App: *Einstellungen → Companion App → Fehlerbehebung → Frontend-
 Die Karte ist gesperrt (🔒). Schloss antippen = Erfassen. Oder `sperre: false`.
 
 **Ein Artikel taucht nicht mehr auf.**
-Pausiert, archiviert oder ein aufgebrauchter Nur-Bestand-Artikel. Im Bearbeiten-Modus oder per Suche findest du ihn; „Alle Artikel“ in der Einkaufen-Karte zeigt auch pausierte.
+Pausiert, archiviert oder ein aufgebrauchter Nur-Bestand-Artikel. Im Bearbeiten-Modus oder per Suche findest du ihn; „Alle Artikel verwalten“ in der Einkaufen-Karte zeigt auch pausierte.
 
 **Der Barcode wird nicht gefunden.**
 Nicht jedes Produkt steht in Open Food Facts, und Codes von der Theke (Anfang 2) stehen nie darin. Einmal von Hand anlegen oder einem vorhandenen Artikel zuordnen – danach erkennt Nachschub ihn.

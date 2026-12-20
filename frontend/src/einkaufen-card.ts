@@ -27,6 +27,8 @@ const loadStore = (): string => {
   }
 };
 
+const BARCODE = html`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"></path><path d="M7 8v8M10 8v8M13 8v8M17 8v8" stroke-width="1.6"></path></svg>`;
+
 export class NachschubEinkaufenCard extends NachschubBase {
   static properties = {
     ...NachschubBase.properties,
@@ -560,25 +562,34 @@ export class NachschubEinkaufenCard extends NachschubBase {
     const snap = this._snap;
     const shops = snap?.shops ?? [];
     const basketCount = snap?.basket.length ?? 0;
+    // menu entries say what they are for, with one line of explanation
+    const entry = (key: string, icon: string, go: () => void, cls = "") =>
+      html`<button class="mentry ${cls}" data-menu-action=${key} @click=${() => { this._menu = false; go(); }}>
+        <span class="mic" aria-hidden="true">${icon}</span>
+        <span class="mtxt"><span class="mt">${t(`menu_${key}`, lang)}</span><span class="ms">${t(`menu_${key}_sub`, lang)}</span></span>
+      </button>`;
     return html`<div class="root">
       <div class="head">
         <h1>${t("shopping", lang)}</h1>
         <div class="hbtns">
-          <button class="menu-btn" data-scan-buy aria-label=${t("scan_buy", lang)}
-            @click=${() => { this._menu = false; this._view = "scanbuy"; }}>▦</button>
+          <button class="menu-btn scanbuy" data-scan-buy aria-label=${t("scan_buy", lang)} title=${t("scan_buy", lang)}
+            @click=${() => { this._menu = false; this._view = "scanbuy"; }}>${BARCODE}<span>${t("scan_buy_short", lang)}</span></button>
           <button class="menu-btn" data-menu aria-label="Menü" @click=${() => (this._menu = !this._menu)}>⋯</button>
         </div>
       </div>
       <div class="menu-slot">
         ${this._menu
           ? html`<div class="menu">
-              <button data-menu-action="add_item" @click=${() => { this._menu = false; this._view = "add"; }}>${t("add_item", lang)}</button>
-              <button data-menu-action="scan_list" @click=${() => { this._menu = false; this._view = "scanlist"; }}>${t("scan_list", lang)}</button>
-              <button data-menu-action="scan_item" @click=${() => { this._menu = false; this._view = "scan"; }}>${t("scan_item", lang)}</button>
-              <button data-menu-action="count_mode" @click=${() => { this._menu = false; this._checked = new Set(); this._view = "count"; }}>${t("count_mode", lang)}</button>
-              <button data-menu-action="all_items" @click=${() => { this._menu = false; this._view = "all"; }}>${t("all_items", lang)}</button>
-              <button data-menu-action="group_sort" @click=${() => { this._menu = false; this._view = "groups"; }}>${t("group_sort", lang)}</button>
-              <button data-menu-action="diag" class="muted" @click=${() => { this._menu = false; this._view = "diag"; }}>${t("diag", lang)}</button>
+              <div class="msec">${t("menu_sec_list", lang)}</div>
+              ${entry("scan_list", "📷", () => (this._view = "scanlist"))}
+              <div class="msec">${t("menu_sec_items", lang)}</div>
+              ${entry("scan_item", "🏷️", () => (this._view = "scan"))}
+              ${entry("add_item", "✍️", () => (this._view = "add"))}
+              ${entry("all_items", "📋", () => (this._view = "all"))}
+              <div class="msec">${t("menu_sec_care", lang)}</div>
+              ${entry("count_mode", "🔢", () => { this._checked = new Set(); this._view = "count"; })}
+              ${entry("group_sort", "🗂️", () => (this._view = "groups"))}
+              ${entry("diag", "🩺", () => (this._view = "diag"), "muted")}
             </div>`
           : nothing}
       </div>
@@ -776,9 +787,56 @@ export class NachschubEinkaufenCard extends NachschubBase {
         text-align: left;
         cursor: pointer;
       }
-      .menu button.muted {
-        color: var(--n-muted);
+      .menu .mentry {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 12px;
+      }
+      .menu .mic {
+        flex: none;
+        width: 28px;
+        text-align: center;
+        font-size: 20px;
+      }
+      .menu .mtxt {
+        display: grid;
+        gap: 2px;
+        min-width: 0;
+      }
+      .menu .mt {
+        font-weight: 700;
+        font-size: 16px;
+        color: var(--n-text);
+      }
+      .menu .ms {
         font-size: 13px;
+        color: var(--n-muted);
+        line-height: 1.3;
+      }
+      .menu .mentry.muted .mt {
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .menu .msec {
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--n-muted);
+        margin: 8px 4px 0;
+      }
+      .menu .msec:first-child {
+        margin-top: 2px;
+      }
+      .menu-btn.scanbuy {
+        width: auto;
+        padding: 0 16px 0 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 15px;
+        color: var(--n-text);
       }
       .stores {
         display: flex;

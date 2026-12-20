@@ -7,6 +7,10 @@ Wer aktualisiert, liest vor allem **Daten** und **Geändert**.
 
 ## [Unveröffentlicht]
 
+### Geändert
+- Einkaufen-Menü nach Zweck gegliedert (Einkaufszettel, Artikel, Pflege), jeder Eintrag mit Erklärzeile; neue Namen: „Auf den Zettel scannen“, „Neuer Artikel per Barcode“, „Neuer Artikel von Hand“, „Alle Artikel verwalten“, „Bestand zählen (Inventur)“, „Gruppen aufräumen“.
+- Einkaufen: Scan-Knopf oben mit Barcode-Symbol und Text „Scannen“ statt ▦.
+
 ## [0.5.0] – 2026-12-20
 
 ### Neu
