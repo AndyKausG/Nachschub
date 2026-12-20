@@ -423,10 +423,33 @@ export class NachschubVorratCard extends NachschubBase {
         margin: 0 0 4px;
         color: var(--n-muted);
       }
+      /* one row on every width: many groups scroll sideways instead of pushing
+         search, status and lock into extra rows (wall tablets) */
       .chips {
         display: flex;
         gap: 8px;
-        flex-wrap: wrap;
+        flex: 1 1 0;
+        min-width: 0;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding: 2px 0;
+        -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+        mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+      }
+      .chips::-webkit-scrollbar {
+        display: none;
+      }
+      .chips .chip {
+        flex: none;
+        white-space: nowrap;
+      }
+      .head {
+        flex-wrap: nowrap;
+      }
+      .missing {
+        white-space: nowrap;
+        flex: none;
       }
       .chip.mhdchip.warn:not(.active) {
         color: var(--n-red-text);
@@ -590,6 +613,7 @@ export class NachschubVorratCard extends NachschubBase {
       @container (max-width: 700px) {
         .head {
           gap: 10px;
+          flex-wrap: wrap;
         }
         .chips {
           order: 10;
