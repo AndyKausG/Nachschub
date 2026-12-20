@@ -2,7 +2,7 @@ import { css, html, LitElement, nothing } from "lit";
 import { renderSymbol } from "../symbols";
 import { styleMap } from "lit/directives/style-map.js";
 import { tint } from "../colors";
-import { fillRatio, isLow } from "../format";
+import { fillRatio, isLow, restocks } from "../format";
 import { t } from "../i18n";
 import { attachLongPress } from "../longpress";
 import { mhdBadge } from "../mhd";
@@ -47,13 +47,15 @@ export class NachschubTile extends LitElement {
   render() {
     const i = this.item;
     const low = isLow(i);
+    const stockOnly = !restocks(i);
+    const gone = stockOnly && i.bestand <= 0;
     const badge = mhdBadge(i.mhd, this.lang);
     const imgStyle = this.photo
       ? { backgroundImage: `url(${this.photo})` }
       : { background: tint(i.name) };
     return html`
-      <div class="tile ${low ? "empty" : "ok"} ${this.pulse ? "pulse" : ""} ${this.counted ? "counted-on" : ""}"
-        role="button" aria-label="${i.name}, ${i.bestand} / ${i.soll}">
+      <div class="tile ${low ? "empty" : gone ? "gone" : "ok"} ${stockOnly ? "stock-only" : ""} ${this.pulse ? "pulse" : ""} ${this.counted ? "counted-on" : ""}"
+        role="button" aria-label="${stockOnly ? `${i.name}, ${i.bestand}` : `${i.name}, ${i.bestand} / ${i.soll}`}${low ? `, ${t("empty", this.lang)}` : ""}">
         <div class="img ${this.photo ? "photo" : ""}" style=${styleMap(imgStyle)}>
           ${this.photo ? nothing : html`<span class="symbol">${renderSymbol(i.symbol)}</span>`}
           ${this.inBasket
@@ -62,14 +64,20 @@ export class NachschubTile extends LitElement {
             ? html`<span class="pill counted">${t("counted", this.lang)}</span>`
             : low
               ? html`<span class="pill empty-pill">${t("empty", this.lang)}</span>`
-              : html`<span class="okdot">✓</span>`}
+              : gone
+                ? html`<span class="pill gone-pill">${t("empty", this.lang)}</span>`
+                : stockOnly
+                  ? nothing
+                  : html`<span class="okdot" aria-hidden="true">✓</span>`}
         </div>
         <div class="name">${i.name}</div>
         <div class="meta">
-          <span class="count">${i.bestand} / ${i.soll}</span>
+          <span class="count">${stockOnly ? `${i.bestand} ${t("pieces_short", this.lang)}` : `${i.bestand} / ${i.soll}`}</span>
           ${badge ? html`<span class="mhd ${badge.level}">${badge.text}</span>` : nothing}
         </div>
-        <div class="bar"><div style=${styleMap({ width: `${fillRatio(i) * 100}%` })}></div></div>
+        ${stockOnly
+          ? html`<div class="bar none"></div>`
+          : html`<div class="bar"><div style=${styleMap({ width: `${fillRatio(i) * 100}%` })}></div></div>`}
       </div>
     `;
   }
@@ -152,6 +160,15 @@ export const tileStyles = css`
   }
   .tile .pill.empty-pill {
     background: var(--n-red);
+  }
+  .tile .pill.gone-pill {
+    background: var(--n-muted);
+  }
+  .tile.gone {
+    opacity: 0.6;
+  }
+  .tile .bar.none {
+    background: transparent;
   }
   .tile .name {
     font-weight: 700;

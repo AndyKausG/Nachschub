@@ -25,6 +25,8 @@ export interface Item {
   /** stock split by best-before date; `mhd` is the earliest */
   chargen?: Array<{ mhd: string | null; menge: number }>;
   korb_mhd?: string | null;
+  /** false: stock only (best-before, batches), never missing, never on the list */
+  nachkauf?: boolean;
 }
 
 export interface LogEntry {
@@ -84,4 +86,5 @@ export interface ItemFields {
   kategorie?: string | null;
   korb_mhd?: string | null;
   chargen?: Array<{ mhd: string | null; menge: number }>;
+  nachkauf?: boolean;
 }

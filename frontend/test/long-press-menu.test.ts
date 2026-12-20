@@ -10,6 +10,7 @@ async function open(o: any = {}) {
     updateItem: vi.fn().mockResolvedValue({}),
     mergeItem: vi.fn().mockResolvedValue({}),
     setPhoto: vi.fn().mockResolvedValue(undefined),
+    restock: vi.fn().mockResolvedValue(undefined),
   };
   el.item = item({ bestand: 2, soll: 4, schwelle: 1, gruppe: "Kühl", laeden: ["Lidl"], ...o });
   el.api = api;
@@ -62,6 +63,35 @@ describe("nachschub-item-menu", () => {
     for (const a of ["threshold", "pack", "group", "name_symbol", "merge"]) {
       expect(q(el, `[data-action="${a}"]`), a).toBeTruthy();
     }
+  });
+
+  it("add stock books +n with a best-before date (own batch)", async () => {
+    const { el, api } = await open({ haltbarkeit_tage: 2, verderblich: true });
+    q(el, '[data-action="add_stock"]').click();
+    await el.updateComplete;
+    const st: any = q(el, "[data-add-n]");
+    await step(st, "plus", 2);
+    const d = q(el, "[data-add-mhd]") as HTMLInputElement;
+    expect(d.value).toMatch(/^\d{4}-\d{2}-\d{2}$/); // prefilled from the shelf life
+    d.value = "2027-02-03";
+    d.dispatchEvent(new Event("input"));
+    await el.updateComplete;
+    expect(q(el, "[data-save]").textContent).toContain("+3");
+    q(el, "[data-save]").click();
+    await vi.waitFor(() => expect(api.restock).toHaveBeenCalledWith("i1", 5, "2027-02-03"));
+  });
+
+  it("stock-only item: no target, shops, threshold or pack; kind can be switched", async () => {
+    const { el, api } = await open({ nachkauf: false });
+    expect(q(el, ".mtitle .sub").textContent).toContain("nur Bestand");
+    expect(q(el, '[data-action="target"]')).toBeNull();
+    expect(q(el, '[data-action="stores"]')).toBeNull();
+    q(el, '[data-action="more"]').click();
+    await el.updateComplete;
+    expect(q(el, '[data-action="threshold"]')).toBeNull();
+    expect(q(el, '[data-action="pack"]')).toBeNull();
+    q(el, '[data-action="kind"]').click();
+    await vi.waitFor(() => expect(api.updateItem).toHaveBeenCalledWith("i1", { nachkauf: true }));
   });
 
   it("set stock applies itself shortly after the last tap, once", async () => {

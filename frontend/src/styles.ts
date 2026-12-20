@@ -11,6 +11,9 @@ export const baseStyles = css`
     --n-red-bg: #fee4e2;
     --n-border: #e3e8e4;
     --n-bg: #f3f5f2;
+    --n-surface: #fff;
+    --n-muted: #3f4a45;
+    --n-green-bg: #e8f3ec;
   }
   button {
     font-family: inherit;

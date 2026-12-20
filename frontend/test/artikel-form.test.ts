@@ -104,6 +104,31 @@ describe("nachschub-artikel-form", () => {
     );
   });
 
+  it("stock only: no target/shops/pack, saves nachkauf false with stock and best-before", async () => {
+    const { el, api } = await mountForm({ name: "Gulasch" });
+    q(el, '[data-kind="stock"]').click();
+    await el.updateComplete;
+    expect(q(el, "[data-soll]")).toBeNull();
+    expect(q(el, "[data-gebinde]")).toBeNull();
+    expect(q(el, "[data-new-shop]")).toBeNull();
+    const st: any = q(el, "[data-stock]");
+    await st.updateComplete;
+    st.shadowRoot.querySelector("[data-plus]").click();
+    await el.updateComplete;
+    await st.updateComplete;
+    st.shadowRoot.querySelector("[data-plus]").click();
+    const d = q(el, "[data-mhd]") as HTMLInputElement;
+    d.value = "2027-05-01";
+    d.dispatchEvent(new Event("input"));
+    await el.updateComplete;
+    q(el, "[data-save]").click();
+    await vi.waitFor(() => expect(api.addItem).toHaveBeenCalled());
+    expect(api.addItem.mock.calls[0][0]).toMatchObject({
+      name: "Gulasch", nachkauf: false, soll: 1, bestand: 3, mhd: "2027-05-01",
+    });
+    expect(api.addItem.mock.calls[0][0].laeden).toBeUndefined();
+  });
+
   it("MHD switch saves verderblich + days; fresh categories pre-enable it", async () => {
     const a = await mountForm();
     expect(q(a.el, "[data-perish]").classList.contains("on")).toBe(false);

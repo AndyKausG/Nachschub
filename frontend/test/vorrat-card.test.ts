@@ -71,6 +71,17 @@ describe("nachschub-vorrat-card", () => {
     expect(q(el, "nachschub-item-menu")).toBeTruthy();
   });
 
+  it("stock-only items: never red or missing, count without target", async () => {
+    const { el, hass } = await mount("nachschub-vorrat-card");
+    await push(el, hass, snap([item({ id: "g", name: "Gulasch", nachkauf: false, bestand: 0 }),
+      item({ id: "h", name: "Pesto", nachkauf: false, bestand: 2 })]));
+    const g = q(el, '[data-id="g"] .tile');
+    expect(g.classList.contains("empty")).toBe(false);
+    expect(g.classList.contains("gone")).toBe(true);
+    expect(q(el, '[data-id="h"] .count').textContent).toBe("2 Stk.");
+    expect(q(el, ".missing").hasAttribute("data-some")).toBe(false);
+  });
+
   it("tap on an empty tile sends nothing (no '−0' in the history)", async () => {
     const { el, hass } = await mount("nachschub-vorrat-card");
     await push(el, hass, snap([item({ bestand: 0 })]));

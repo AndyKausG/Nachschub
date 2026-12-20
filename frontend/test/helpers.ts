@@ -28,7 +28,9 @@ export const item = (o: Partial<Item> = {}): Item => ({
 
 export const snap = (items: Item[], o: Partial<Snapshot> = {}): Snapshot => ({
   items,
-  missing: items.filter((i) => i.status === "aktiv" && i.bestand <= i.schwelle).map((i) => i.id),
+  missing: items
+    .filter((i) => i.status === "aktiv" && i.nachkauf !== false && i.bestand <= i.schwelle)
+    .map((i) => i.id),
   basket: [],
   recent: [],
   shopping_finished_at: null,

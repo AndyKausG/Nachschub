@@ -1,6 +1,9 @@
 import type { Item } from "./types";
 
-export const isLow = (i: Item): boolean => i.bestand <= i.schwelle;
+/** Stock-only items (nachkauf false) are never "missing". */
+export const restocks = (i: Item): boolean => i.nachkauf !== false;
+
+export const isLow = (i: Item): boolean => restocks(i) && i.bestand <= i.schwelle;
 
 export const fillRatio = (i: Item): number =>
   Math.max(0, Math.min(1, i.bestand / Math.max(1, i.soll)));

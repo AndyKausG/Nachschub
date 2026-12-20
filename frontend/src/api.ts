@@ -81,10 +81,12 @@ export class NachschubApi {
     return this.call("take_from_basket", { item_id: id });
   }
 
-  restock(id: string, menge?: number) {
+  /** Stock to `menge` (absolute); `mhd` dates the added pieces (own batch). */
+  restock(id: string, menge?: number, mhd?: string) {
     return this.call("restock", {
       item_id: id,
       ...(menge !== undefined ? { menge } : {}),
+      ...(mhd ? { mhd } : {}),
       ...this.quelle(),
     });
   }

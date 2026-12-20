@@ -31,6 +31,9 @@ export class NachschubArtikelForm extends LitElement {
     _sel: { state: true },
     _newShop: { state: true },
     _photo: { state: true },
+    _kind: { state: true },
+    _stock: { state: true },
+    _mhd: { state: true },
     _err: { state: true },
     _busy: { state: true },
   };
@@ -53,6 +56,10 @@ export class NachschubArtikelForm extends LitElement {
   declare _sel: string[];
   declare _newShop: string;
   declare _photo?: string;
+  /** "restock": regular item; "stock": stock only (never on the shopping list) */
+  declare _kind: "restock" | "stock";
+  declare _stock: number;
+  declare _mhd: string;
   declare _err: string;
   declare _busy: boolean;
 
@@ -72,6 +79,9 @@ export class NachschubArtikelForm extends LitElement {
     this._newShop = "";
     this._err = "";
     this._busy = false;
+    this._kind = "restock";
+    this._stock = 1;
+    this._mhd = "";
   }
 
   willUpdate(changed: Map<string, unknown>) {
@@ -119,7 +129,20 @@ export class NachschubArtikelForm extends LitElement {
     this._busy = true;
     try {
       const p = this.prefill;
-      const item: Item = await this.api.addItem({
+      const stockOnly = this._kind === "stock";
+      const item: Item = await this.api.addItem(stockOnly ? {
+        name: this._name.trim(),
+        symbol: this._symbol.trim() || "📦",
+        ...(this._gruppe.trim() ? { gruppe: this._gruppe.trim() } : {}),
+        nachkauf: false,
+        soll: 1,
+        bestand: this._stock,
+        ...(this._mhd ? { mhd: this._mhd } : {}),
+        ...(this._perish ? { verderblich: true, haltbarkeit_tage: this._days } : {}),
+        ...(p?.ean ? { ean: p.ean } : {}),
+        ...(p?.packung ? { packung: p.packung } : {}),
+        ...(p?.kategorie ? { kategorie: p.kategorie } : {}),
+      } : {
         name: this._name.trim(),
         symbol: this._symbol.trim() || "📦",
         ...(this._gruppe.trim() ? { gruppe: this._gruppe.trim() } : {}),
@@ -143,27 +166,10 @@ export class NachschubArtikelForm extends LitElement {
     }
   }
 
-  render() {
+  private _restockFields() {
     const lang = this.lang;
-    const p = this.prefill;
-    const fake = { name: this._name || "?", symbol: this._symbol } as Item;
     const allShops = [...new Set([...(this.shops ?? []), ...this._sel])];
-    return html`<div class="form">
-      <h2>${t("new_item", lang)}</h2>
-      <div class="card">
-        <div class="namerow">
-          ${thumb(fake, this._photo, 56)}
-          <label class="grow">${t("name", lang)}
-            <input class="field" data-field="name" .value=${this._name}
-              @input=${(e: Event) => (this._name = (e.target as HTMLInputElement).value)} /></label>
-        </div>
-        <div class="tags">
-          ${p?.packung ? html`<span class="tag">${p.packung}</span>` : nothing}
-          ${p?.kategorie ? html`<span class="tag">${p.kategorie}</span>` : nothing}
-          ${this.hint ? html`<span class="hint">${this.hint}</span>` : nothing}
-        </div>
-      </div>
-      <div class="two">
+    return html`<div class="fields"><div class="two">
         <div class="card"><div class="lbl">${t("target", lang)}</div>
           <nachschub-stepper compact data-soll .value=${this._soll} .min=${1}
             @change=${(e: CustomEvent<number>) => (this._soll = e.detail)}></nachschub-stepper></div>
@@ -184,18 +190,66 @@ export class NachschubArtikelForm extends LitElement {
         </div>
       </div>
       <div class="card">
-        <button class="chipx ${this._perish ? "on" : ""}" data-perish
-          @click=${() => (this._perish = !this._perish)}>${t("perishable", lang)}</button>
-        <div class="mrow2" ?hidden=${!this._perish}><span>${t("shelf_default", lang)}</span>
-          <nachschub-stepper compact data-days .value=${this._days} .min=${1}
-            @change=${(e: CustomEvent<number>) => (this._days = e.detail)}></nachschub-stepper></div>
-      </div>
-      <div class="card">
         <div class="lbl">${t("pack_size", lang)}</div>
         <nachschub-stepper compact data-gebinde .value=${this._gebinde} .min=${1}
           @change=${(e: CustomEvent<number>) => (this._gebinde = e.detail)}></nachschub-stepper>
         <div class="hint">${t("pack_hint", lang)}</div>
       </div>
+      ${this._perishCard()}</div>`;
+  }
+
+  private _perishCard() {
+    const lang = this.lang;
+    return html`<div class="card">
+        <button class="chipx ${this._perish ? "on" : ""}" data-perish
+          @click=${() => (this._perish = !this._perish)}>${t("perishable", lang)}</button>
+        <div class="mrow2" ?hidden=${!this._perish}><span>${t("shelf_default", lang)}</span>
+          <nachschub-stepper compact data-days .value=${this._days} .min=${1}
+            @change=${(e: CustomEvent<number>) => (this._days = e.detail)}></nachschub-stepper></div>
+      </div>`;
+  }
+
+  /** Stock only: how many are there now, and until when are they good. */
+  private _stockFields() {
+    const lang = this.lang;
+    return html`<div class="fields"><div class="two">
+        <div class="card"><div class="lbl">${t("stock_now", lang)}</div>
+          <nachschub-stepper compact data-stock .value=${this._stock} .min=${0}
+            @change=${(e: CustomEvent<number>) => (this._stock = e.detail)}></nachschub-stepper></div>
+        <div class="card"><label class="lbl">${t("mhd_optional", lang)}
+          <input class="field" type="date" data-mhd .value=${this._mhd}
+            @input=${(e: Event) => (this._mhd = (e.target as HTMLInputElement).value)} /></label></div>
+      </div>
+      ${this._perishCard()}</div>`;
+  }
+
+  render() {
+    const lang = this.lang;
+    const p = this.prefill;
+    const fake = { name: this._name || "?", symbol: this._symbol } as Item;
+    return html`<div class="form">
+      <h2>${t("new_item", lang)}</h2>
+      <div class="card">
+        <div class="namerow">
+          ${thumb(fake, this._photo, 56)}
+          <label class="grow">${t("name", lang)}
+            <input class="field" data-field="name" .value=${this._name}
+              @input=${(e: Event) => (this._name = (e.target as HTMLInputElement).value)} /></label>
+        </div>
+        <div class="tags">
+          ${p?.packung ? html`<span class="tag">${p.packung}</span>` : nothing}
+          ${p?.kategorie ? html`<span class="tag">${p.kategorie}</span>` : nothing}
+          ${this.hint ? html`<span class="hint">${this.hint}</span>` : nothing}
+        </div>
+      </div>
+      <div class="kinds" role="radiogroup" aria-label=${t("kind", lang)}>
+        ${(["restock", "stock"] as const).map((k) => html`<button class="kindbtn ${this._kind === k ? "on" : ""}"
+          role="radio" aria-checked=${this._kind === k ? "true" : "false"} data-kind=${k}
+          @click=${() => (this._kind = k)}>
+          <span class="kt">${t(k === "restock" ? "kind_restock" : "kind_stock", lang)}</span>
+          <span class="ks">${t(k === "restock" ? "kind_restock_sub" : "kind_stock_sub", lang)}</span></button>`)}
+      </div>
+      ${this._kind === "stock" ? this._stockFields() : this._restockFields()}
       <div class="card">
         <div class="lbl">${t("group", lang)}</div>
         <nachschub-picker data-group .allowNone=${true} .options=${this.groups ?? []} .value=${this._gruppe}
@@ -274,6 +328,37 @@ export class NachschubArtikelForm extends LitElement {
       }
       .two .lbl {
         min-height: 2.4em;
+      }
+      .fields {
+        display: contents;
+      }
+      .kinds {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 12px;
+      }
+      .kindbtn {
+        display: grid;
+        gap: 4px;
+        text-align: left;
+        padding: 12px 14px;
+        min-height: 44px;
+        border-radius: 16px;
+        border: 2px solid var(--n-border);
+        background: var(--n-surface);
+        font-family: inherit;
+      }
+      .kindbtn.on {
+        border-color: var(--n-green);
+        background: var(--n-green-bg);
+      }
+      .kt {
+        font-weight: 700;
+        font-size: 16px;
+      }
+      .ks {
+        font-size: 12.5px;
+        color: var(--n-muted);
       }
       .mrow2[hidden] {
         display: none;

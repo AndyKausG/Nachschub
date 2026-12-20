@@ -1,14 +1,15 @@
 import { css, html, LitElement, nothing } from "lit";
 import { renderSymbol } from "../symbols";
 import { t } from "../i18n";
-import { mhdBadge, parseIso, shortDate } from "../mhd";
+import { addDays, isoDate, mhdBadge, parseIso, shortDate } from "../mhd";
+import { restocks } from "../format";
 import { resizeImage } from "../photos";
 import { baseStyles } from "../styles";
 import { DEFAULT_SYMBOLS, thumb, uiStyles } from "../ui";
 import "../ui";
 import type { Item, Status } from "../types";
 
-type Editor = "target" | "threshold" | "pack" | "group" | "name_symbol" | "stores" | "shelf_life" | "merge";
+type Editor = "target" | "threshold" | "pack" | "group" | "name_symbol" | "stores" | "shelf_life" | "merge" | "add_stock";
 
 /** Long-press menu of an item (sheet): quick steppers, sub-editors, pause, archive. */
 export class NachschubItemMenu extends LitElement {
@@ -33,6 +34,7 @@ export class NachschubItemMenu extends LitElement {
     _newShop: { state: true },
     _busy: { state: true },
     _err: { state: true },
+    _date: { state: true },
   };
   declare item: Item;
   declare api: any;
@@ -55,6 +57,7 @@ export class NachschubItemMenu extends LitElement {
   declare _newShop: string;
   declare _busy: boolean;
   declare _err: string;
+  declare _date: string;
   private _init = false;
 
   constructor() {
@@ -69,6 +72,7 @@ export class NachschubItemMenu extends LitElement {
     this._newShop = "";
     this._busy = false;
     this._err = "";
+    this._date = "";
     this.groups = [];
     this.shops = [];
     this.items = [];
@@ -119,7 +123,11 @@ export class NachschubItemMenu extends LitElement {
     const i = this.item;
     this._mode = m;
     this._err = "";
-    this._n = m === "target" ? i.soll : m === "threshold" ? i.schwelle : m === "pack" ? i.gebinde : i.haltbarkeit_tage ?? 7;
+    this._n =
+      m === "target" ? i.soll : m === "threshold" ? i.schwelle : m === "pack" ? i.gebinde
+        : m === "add_stock" ? 1 : i.haltbarkeit_tage ?? 7;
+    // added pieces: dated by the usual shelf life, editable
+    this._date = m === "add_stock" && i.haltbarkeit_tage ? isoDate(addDays(new Date(), i.haltbarkeit_tage)) : "";
     this._text = m === "group" ? i.gruppe ?? "" : m === "merge" ? "" : i.name;
     this._mergeTo = "";
     this._sym = i.symbol;
@@ -147,7 +155,7 @@ export class NachschubItemMenu extends LitElement {
   }
 
   private _valid(): boolean {
-    if (this._mode === "target" || this._mode === "pack") return this._n >= 1;
+    if (this._mode === "target" || this._mode === "pack" || this._mode === "add_stock") return this._n >= 1;
     if (this._mode === "name_symbol") return this._text.trim() !== "";
     if (this._mode === "merge") return this._mergeTo !== "";
     return true;
@@ -165,6 +173,7 @@ export class NachschubItemMenu extends LitElement {
       name_symbol: () =>
         this.api.updateItem(id, { name: this._text.trim(), symbol: this._sym.trim() || this.item.symbol }),
       stores: () => this.api.updateItem(id, { laeden: this._sel }),
+      add_stock: () => this.api.restock(id, this.item.bestand + this._n, this._date || undefined),
       shelf_life: () =>
         this.api.updateItem(id, { verderblich: this._perish, haltbarkeit_tage: this._perish ? this._n : null }),
     };
@@ -205,7 +214,9 @@ export class NachschubItemMenu extends LitElement {
   private _sub(): string {
     const i = this.item;
     const lang = this.lang;
-    const parts = [t("stock_of", lang, { a: i.bestand, b: i.soll })];
+    const parts = [
+      restocks(i) ? t("stock_of", lang, { a: i.bestand, b: i.soll }) : `${t("stock_now", lang)} ${i.bestand} · ${t("stock_only", lang)}`,
+    ];
     const b = mhdBadge(i.mhd, lang);
     if (i.mhd) parts.push(t("mhd_short", lang, { x: b ? b.text : i.mhd }));
     if (i.laeden.length) parts.push(i.laeden.join(", "));
@@ -238,6 +249,13 @@ export class NachschubItemMenu extends LitElement {
                   : nothing}</div>`
             : m === "merge"
               ? this._mergeBody()
+            : m === "add_stock"
+              ? html`<div class="addstock"><nachschub-stepper big data-add-n .value=${this._n} .min=${1}
+                    @change=${(e: CustomEvent<number>) => (this._n = e.detail)}></nachschub-stepper>
+                  <label class="dl">${t("mhd_optional", lang)}
+                    <input class="field" type="date" data-add-mhd .value=${this._date}
+                      @input=${(e: Event) => (this._date = (e.target as HTMLInputElement).value)} /></label>
+                  <div class="sub">${t("add_stock_sub", lang)}</div></div>`
             : m === "stores"
               ? html`<div class="chips-wrap">
                     ${[...new Set([...this.shops, ...this._sel])].map(
@@ -259,13 +277,13 @@ export class NachschubItemMenu extends LitElement {
                           @change=${(e: CustomEvent<number>) => (this._n = e.detail)}></nachschub-stepper></div>`
                     : nothing}</div>`;
     return html`<div class="editor">
-      <div class="etitle">${t(m === "stores" ? "stores" : m === "shelf_life" ? "shelf_life" : m, lang)}</div>
+      <div class="etitle">${t(m, lang)}</div>
       ${body}
       <div class="err">${this._err}</div>
       <div class="row-actions">
         <button class="btn" data-cancel @click=${() => (this._mode = "")}>${t("cancel", lang)}</button>
         <button class="btn primary" data-save ?disabled=${!this._valid() || this._busy}
-          @click=${() => this._save()}>${t("save", lang)}</button>
+          @click=${() => this._save()}>${m === "add_stock" ? t("add_stock_btn", lang, { n: this._n }) : t("save", lang)}</button>
       </div>
     </div>`;
   }
@@ -328,17 +346,25 @@ export class NachschubItemMenu extends LitElement {
                 </div>
               </div>
               ${this._batches(i)}
-              ${this._row("target", t("target", lang), String(i.soll))}
-              ${this._row("stores", t("stores", lang), i.laeden.join(", ") || t("stores_hint", lang))}
+              <button class="mrow link" data-action="add_stock" @click=${() => this._open("add_stock")}>
+                <span><span class="ttl">${t("add_stock", lang)}</span><span class="sub block">${t("add_stock_sub", lang)}</span></span>
+                <span class="val">+ ›</span></button>
+              ${restocks(i) ? this._row("target", t("target", lang), String(i.soll)) : nothing}
+              ${restocks(i) ? this._row("stores", t("stores", lang), i.laeden.join(", ") || t("stores_hint", lang)) : nothing}
               ${this._row("shelf_life", t("shelf_life", lang), i.verderblich ? t("days_n", lang, { n: i.haltbarkeit_tage ?? "?" }) : "–")}
               <button class="mrow link" data-action="more" @click=${() => (this._more = !this._more)}>
                 <span class="ttl">${t("more_settings", lang)}</span><span class="val">${this._more ? "⌃" : "›"}</span></button>
               ${this._more
                 ? html`<div class="more">
-                    ${this._row("threshold", t("threshold", lang), String(i.schwelle))}
-                    ${this._row("pack", t("pack_size", lang), String(i.gebinde))}
+                    ${restocks(i) ? this._row("threshold", t("threshold", lang), String(i.schwelle)) : nothing}
+                    ${restocks(i) ? this._row("pack", t("pack_size", lang), String(i.gebinde)) : nothing}
                     ${this._row("group", t("group", lang), i.gruppe ?? "–")}
                     ${this._row("name_symbol", t("name_symbol", lang), i.name)}
+                    <button class="mrow link" data-action="kind"
+                      @click=${() => this._doClose(() => this.api.updateItem(i.id, { nachkauf: !restocks(i) }))}>
+                      <span><span class="ttl">${t(restocks(i) ? "kind_toggle_stock" : "kind_toggle_restock", lang)}</span>
+                        <span class="sub block">${t(restocks(i) ? "kind_stock_sub" : "kind_restock_sub", lang)}</span></span>
+                      <span class="val">›</span></button>
                     ${this._row("merge", t("merge", lang), "")}
                   </div>`
                 : nothing}
@@ -399,6 +425,19 @@ export class NachschubItemMenu extends LitElement {
       }
       .more {
         background: #f8f9f7;
+      }
+      .addstock {
+        display: grid;
+        gap: 12px;
+        justify-items: start;
+      }
+      .dl {
+        display: grid;
+        gap: 4px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--n-muted);
+        width: 100%;
       }
       .mergebody {
         display: grid;
