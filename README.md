@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Custom-41BDF5.svg" alt="HACS Custom"></a>
   <img src="https://img.shields.io/badge/Home%20Assistant-2026.3%2B-03A9F4.svg" alt="Home Assistant 2026.3+">
-  <img src="https://img.shields.io/badge/Version-0.4.0-1f8a4c.svg" alt="Version 0.4.0">
+  <img src="https://img.shields.io/badge/Version-0.5.0-1f8a4c.svg" alt="Version 0.5.0">
   <img src="https://img.shields.io/badge/Lizenz-MIT-lightgrey.svg" alt="MIT">
 </p>
 
@@ -71,7 +71,7 @@ Die Karten lädt die Integration selbst, eine Dashboard-Ressource ist nicht nöt
 2. HACS → Nachschub → *Aktualisieren*, Home Assistant neu starten.
 3. Companion App: *Einstellungen → Companion App → Fehlerbehebung → Frontend-Cache zurücksetzen*, falls noch die alte Karte erscheint.
 
-Das Datenformat ist versioniert (derzeit Version 3) und wird beim ersten Start nach einem Update automatisch migriert. Ein **Downgrade** lädt neuere Daten absichtlich nicht (Fehler im Log statt stillem Datenverlust) – dann die Sicherung von vor dem Update zurückspielen. Der Verlauf behält 90 Tage, mindestens die letzten 200 Einträge.
+Was sich je Version ändert, steht im [CHANGELOG](CHANGELOG.md) – vor allem die Abschnitte **Daten** und **Geändert**. Das Datenformat ist versioniert (derzeit Version 3) und wird beim ersten Start nach einem Update automatisch migriert. Ein **Downgrade** lädt neuere Daten absichtlich nicht (Fehler im Log statt stillem Datenverlust) – dann die Sicherung von vor dem Update zurückspielen. Der Verlauf behält 90 Tage, mindestens die letzten 200 Einträge.
 </details>
 
 ## Karten
@@ -226,6 +226,8 @@ cd frontend && npm install && npm test && npm run build
 ```
 
 Der Build schreibt `custom_components/nachschub/frontend/nachschub-cards.js`; die Datei ist eingecheckt, damit HACS ohne Build installiert. Browser-Abnahme gegen eine Fake-Instanz: `python3 -I -m http.server 8765` im Repo-Root, dann `node frontend/e2e/run.cjs` (Playwright). Die Demo läuft unter `http://localhost:8765/frontend/demo/index.html` (Parameter z. B. `?card=einkaufen&dark=1`).
+
+Änderungen je Version: [CHANGELOG.md](CHANGELOG.md). Arbeitsweise, Prüfschritte und Release-Ablauf für Entwicklungssitzungen: [CLAUDE.md](CLAUDE.md).
 
 Weitere Unterlagen: Entwurf `docs/design/`, Pläne `docs/superpowers/plans/`, Belege `docs/belege.md`, Abnahme `docs/abnahme.md`, Ideen `docs/ideen.md`.
 
