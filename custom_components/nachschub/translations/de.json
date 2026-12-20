@@ -77,6 +77,12 @@
     },
     "not_loaded": {
       "message": "Nachschub ist nicht geladen."
+    },
+    "too_many_wishes": {
+      "message": "Zu viele Wünsche (höchstens 200)."
+    },
+    "wish_not_found": {
+      "message": "Wunsch nicht gefunden."
     }
   },
   "services": {
@@ -400,6 +406,34 @@
         "tage": {
           "name": "Tage",
           "description": "Zeitraum in Tagen (Standard: Warnschwelle aus den Einstellungen)."
+        }
+      }
+    },
+    "add_wish": {
+      "name": "Wunsch notieren",
+      "description": "Etwas für den Einkaufszettel, das noch kein Artikel ist (z. B. „3 × Schokolade“). Beim Einkaufen abhaken und dabei einen Artikel scannen oder wählen.",
+      "fields": {
+        "text": {
+          "name": "Was",
+          "description": "Freitext, z. B. Schokolade."
+        },
+        "menge": {
+          "name": "Menge",
+          "description": "Stück (Standard 1)."
+        },
+        "person": {
+          "name": "Person",
+          "description": "Wer es sich wünscht (Standard: auslösender Benutzer)."
+        }
+      }
+    },
+    "remove_wish": {
+      "name": "Wunsch erledigen",
+      "description": "Entfernt einen Wunsch vom Einkaufszettel.",
+      "fields": {
+        "wish_id": {
+          "name": "Wunsch",
+          "description": "ID des Wunsches."
         }
       }
     }

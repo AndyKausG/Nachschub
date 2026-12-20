@@ -250,3 +250,24 @@ get_expiring:
         number:
           min: 0
           mode: box
+add_wish:
+  fields:
+    text:
+      required: true
+      selector:
+        text:
+    menge:
+      selector:
+        number:
+          min: 1
+          max: 999
+          mode: box
+    person:
+      selector:
+        text:
+remove_wish:
+  fields:
+    wish_id:
+      required: true
+      selector:
+        text:

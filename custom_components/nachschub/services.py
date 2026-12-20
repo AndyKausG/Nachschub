@@ -79,6 +79,16 @@ _TAKE_SCHEMA = vol.Schema(
 _FINISH_SCHEMA = vol.Schema(
     {vol.Optional("quelle"): str, vol.Optional("person"): _SHORT}
 )
+_WISH_SCHEMA = vol.Schema(
+    {
+        vol.Required("text"): _NAME,
+        vol.Optional("menge", default=1): vol.All(
+            vol.Coerce(int), vol.Range(min=1, max=999)
+        ),
+        vol.Optional("person"): _SHORT,
+    }
+)
+_WISH_ID_SCHEMA = vol.Schema({vol.Required("wish_id"): _ID})
 _EXPIRING_SCHEMA = vol.Schema(
     {vol.Optional("tage"): vol.All(vol.Coerce(int), vol.Range(min=0))}
 )
@@ -200,6 +210,15 @@ def async_setup_services(hass: HomeAssistant) -> None:
         )
         return {"log_id": entry.id if entry else None}
 
+    async def add_wish(call: ServiceCall) -> ServiceResponse:
+        wish = await _data(hass).async_add_wish(
+            call.data["text"], call.data["menge"], _person(call)
+        )
+        return {"wish": wish}
+
+    async def remove_wish(call: ServiceCall) -> None:
+        await _data(hass).async_remove_wish(call.data["wish_id"])
+
     async def get_stock(call: ServiceCall) -> ServiceResponse:
         data = _data(hass)
         return {
@@ -251,6 +270,12 @@ def async_setup_services(hass: HomeAssistant) -> None:
         finish_shopping,
         schema=_FINISH_SCHEMA,
         supports_response=optional,
+    )
+    hass.services.async_register(
+        DOMAIN, "add_wish", add_wish, schema=_WISH_SCHEMA, supports_response=optional
+    )
+    hass.services.async_register(
+        DOMAIN, "remove_wish", remove_wish, schema=_WISH_ID_SCHEMA
     )
     hass.services.async_register(
         DOMAIN,

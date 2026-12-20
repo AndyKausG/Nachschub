@@ -36,6 +36,7 @@ def _error(key: str) -> ServiceValidationError:
 
 
 CATALOG_VERSION = 3
+MAX_WISHES = 200
 SHARED = ""  # basket of nobody in particular (automations, data before 0.3)
 
 
@@ -101,6 +102,9 @@ class NachschubData:
         self._items: dict[str, Item] = {}
         self._log: list[LogEntry] = []
         self.shopping_finished_at: str | None = None
+        # shopping wishes for things not yet in the catalog ("3× Schokolade"):
+        # [{id, text, menge, person, erstellt}]
+        self._wishes: list[dict] = []
         self.warn_days: int = DEFAULT_WARN_DAYS
         self._lock = asyncio.Lock()
 
@@ -108,6 +112,7 @@ class NachschubData:
         catalog = await self._catalog_store.async_load() or {}
         self._items = {d["id"]: Item.from_dict(d) for d in catalog.get("items", [])}
         self.shopping_finished_at = catalog.get("shopping_finished_at")
+        self._wishes = [dict(w) for w in catalog.get("wuensche", [])]
         log = await self._log_store.async_load() or {}
         self._log = [LogEntry.from_dict(d) for d in log.get("entries", [])]
         self._trim_log()
@@ -137,6 +142,7 @@ class NachschubData:
             {
                 "items": [i.to_dict() for i in self._items.values()],
                 "shopping_finished_at": self.shopping_finished_at,
+                "wuensche": self._wishes,
             }
         )
         self._log_store.async_delay_save(self._log_data, LOG_SAVE_DELAY)
@@ -760,6 +766,43 @@ class NachschubData:
         await self._commit()
         return entry
 
+    @property
+    def wishes(self) -> list[dict]:
+        return list(self._wishes)
+
+    async def async_add_wish(
+        self, text: str, menge: int = 1, person: str = SHARED
+    ) -> dict:
+        """Note something to buy that is not an item yet."""
+        text = text.strip()
+        if not text:
+            raise _error("invalid_name")
+        if menge < 1:
+            raise _error("invalid_amount")
+        async with self._lock:
+            if len(self._wishes) >= MAX_WISHES:
+                raise _error("too_many_wishes")
+            wish = {
+                "id": uuid.uuid4().hex,
+                "text": text,
+                "menge": menge,
+                "person": person,
+                "erstellt": dt_util.utcnow().isoformat(),
+            }
+            self._wishes.append(wish)
+            await self._commit()
+            return wish
+
+    async def async_remove_wish(self, wish_id: str) -> dict:
+        """Done (bought, or no longer wanted)."""
+        async with self._lock:
+            for n, w in enumerate(self._wishes):
+                if w["id"] == wish_id:
+                    del self._wishes[n]
+                    await self._commit()
+                    return w
+            raise _error("wish_not_found")
+
     def snapshot(
         self, person: str = SHARED, names: dict[str, str] | None = None
     ) -> dict:
@@ -801,6 +844,10 @@ class NachschubData:
                 for e in self.recent(5)
             ],
             "shopping_finished_at": self.shopping_finished_at,
+            "wishes": [
+                {**w, "von": names.get(w["person"], w["person"]) if w["person"] else ""}
+                for w in self._wishes
+            ],
             "warn_tage": self.warn_days,
             "shops": sorted(
                 {s for i in self._items.values() for s in i.laeden},

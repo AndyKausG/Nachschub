@@ -77,6 +77,12 @@
     },
     "not_loaded": {
       "message": "Nachschub is not loaded."
+    },
+    "too_many_wishes": {
+      "message": "Too many wishes (at most 200)."
+    },
+    "wish_not_found": {
+      "message": "Wish not found."
     }
   },
   "services": {
@@ -400,6 +406,34 @@
         "tage": {
           "name": "Days",
           "description": "Time window in days (default: threshold from the options)."
+        }
+      }
+    },
+    "add_wish": {
+      "name": "Add wish",
+      "description": "Something for the shopping list that is not an item yet (e.g. \"3 × chocolate\"). Tick it off while shopping by scanning or choosing an item.",
+      "fields": {
+        "text": {
+          "name": "What",
+          "description": "Free text, e.g. chocolate."
+        },
+        "menge": {
+          "name": "Amount",
+          "description": "Pieces (default 1)."
+        },
+        "person": {
+          "name": "Person",
+          "description": "Who wants it (default: the calling user)."
+        }
+      }
+    },
+    "remove_wish": {
+      "name": "Remove wish",
+      "description": "Removes a wish from the shopping list.",
+      "fields": {
+        "wish_id": {
+          "name": "Wish",
+          "description": "ID of the wish."
         }
       }
     }
