@@ -285,15 +285,16 @@ export class NachschubVorratCard extends NachschubBase {
     const favs = items.filter((i) => i.favorit).length;
     const listed = items.filter((i) => restocks(i) || i.bestand > 0 || !!q || this._mode === "edit" || this._mode === "free");
     const shown = listed
-      .filter((i) => !this._group || i.gruppe === this._group)
+      // a search looks through everything: group, favourites and MHD filters pause while typing
+      .filter((i) => !!q || !this._group || i.gruppe === this._group)
       // no favourites (yet): the filter would show nothing, so it is ignored
-      .filter((i) => !this._favOnly || !favs || !!i.favorit)
-      .filter((i) => !this._mhdOnly || !!i.mhd)
+      .filter((i) => !!q || !this._favOnly || !favs || !!i.favorit)
+      .filter((i) => !!q || !this._mhdOnly || !!i.mhd)
       .filter((i) => !q || i.name.toLowerCase().includes(q) || (i.gruppe ?? "").toLowerCase().includes(q));
     // ... and then at the end
     shown.sort((a, b) => Number(!restocks(a) && a.bestand <= 0) - Number(!restocks(b) && b.bestand <= 0));
     const cols = effectiveCols(this._config.spalten, this._width);
-    if (this._mhdOnly) shown.sort((a, b) => (a.mhd ?? "").localeCompare(b.mhd ?? ""));
+    if (this._mhdOnly && !q) shown.sort((a, b) => (a.mhd ?? "").localeCompare(b.mhd ?? ""));
     const withMhd = items.filter((i) => i.mhd);
     const warn = snap?.warn_tage ?? 3;
     const expiring = withMhd.filter((i) => daysUntil(i.mhd!) <= warn).length;
@@ -309,7 +310,7 @@ export class NachschubVorratCard extends NachschubBase {
       <div class="head ${this._searching ? "searching" : ""}">
         ${LOGO}
         <nachschub-press @press-long=${() => (this._scanning = true)}><h1>Vorrat</h1></nachschub-press>
-        <div class="chips">
+        <div class="chips ${q ? "paused" : ""}" title=${q ? t("search_all_hint", lang) : ""}>
           ${groups(items).length || favs
             ? html`<button class="chip ${!this._group && !(this._favOnly && favs) ? "active" : ""}" data-group=""
                 @click=${() => this._pick("")}>${t("all_groups", lang)}</button>`
@@ -468,6 +469,10 @@ export class NachschubVorratCard extends NachschubBase {
         padding: 2px 0;
         -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
         mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+      }
+      /* while searching the filters do not apply: shown faded */
+      .chips.paused {
+        opacity: 0.45;
       }
       .chips::-webkit-scrollbar {
         display: none;

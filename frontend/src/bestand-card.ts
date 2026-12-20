@@ -34,7 +34,7 @@ export class NachschubBestandCard extends NachschubBase {
     return (this._snap?.items ?? [])
       .filter((i) => i.status === "aktiv")
       .filter((i) => withEmpty || i.bestand > 0)
-      .filter((i) => !this._group || (i.gruppe ?? "") === this._group)
+      .filter((i) => !!q || !this._group || (i.gruppe ?? "") === this._group) // search: all groups
       .filter((i) => !q || i.name.toLowerCase().includes(q));
   }
 

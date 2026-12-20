@@ -446,6 +446,33 @@ describe("nachschub-vorrat-card", () => {
     expect(qa(el, "nachschub-tile").map((t) => t.getAttribute("data-id"))).toEqual(["b", "a"]);
   });
 
+  it("search looks through all items even with favourites or a group selected; filters come back after", async () => {
+    const { el, hass } = await mount("nachschub-vorrat-card", { sperre: false });
+    await push(el, hass, snap([
+      item({ id: "a", name: "Kaffee", gruppe: "Vorrat", favorit: true } as any),
+      item({ id: "b", name: "Kakao", gruppe: "Vorrat" }),
+      item({ id: "c", name: "Käse", gruppe: "Kühl" }),
+    ]));
+    const ids = () => qa(el, "nachschub-tile").map((t) => t.getAttribute("data-id"));
+    q(el, "[data-fav-filter]").click();
+    await el.updateComplete;
+    expect(ids()).toEqual(["a"]);
+    const input = q(el, "[data-search-input]") as HTMLInputElement;
+    input.value = "ka";
+    input.dispatchEvent(new Event("input"));
+    await el.updateComplete;
+    expect(ids()).toEqual(["a", "b"]); // Kakao is no favourite but found
+    expect(q(el, ".chips").classList.contains("paused")).toBe(true);
+    q(el, '[data-group="Kühl"]').click();
+    await el.updateComplete;
+    expect(ids()).toEqual(["a", "b"]); // group ignored while searching too
+    input.value = "";
+    input.dispatchEvent(new Event("input"));
+    await el.updateComplete;
+    expect(ids()).toEqual(["c"]); // the group applies again
+    expect(q(el, ".chips").classList.contains("paused")).toBe(false);
+  });
+
   it("typed keys in the search input do not reach window hotkeys", async () => {
     const { el, hass } = await mount("nachschub-vorrat-card");
     await push(el, hass, snap([item()]));

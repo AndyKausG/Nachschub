@@ -76,7 +76,7 @@ Nach einem Tipp ist dieselbe Kachel 1,5 s lang gesperrt („gezählt“), damit 
 
 ### Filter und Suche
 
-Oben: **Alle**, **★ Favoriten**, die **Gruppen** (z. B. Kühl, Vorrat) und **MHD · N** (Anzahl bald ablaufender Artikel; filtert auf Artikel mit MHD, sortiert nach Ablauf). 🔍 sucht nach Name oder Gruppe. Findet die Suche nichts, kannst du den Begriff direkt als [Wunsch](#7-wünsche) merken. **„N fehlen“** zeigt, wie viel auf der Liste steht; mit `einkaufen_pfad` wird daraus ein Knopf zur Einkaufen-Seite.
+Oben: **Alle**, **★ Favoriten**, die **Gruppen** (z. B. Kühl, Vorrat) und **MHD · N** (Anzahl bald ablaufender Artikel; filtert auf Artikel mit MHD, sortiert nach Ablauf). 🔍 sucht nach Name oder Gruppe – immer über **alle** Artikel, auch wenn gerade Favoriten, eine Gruppe oder MHD gewählt ist (die Chips sind solange ausgegraut; nach dem Leeren gilt der Filter wieder). Findet die Suche nichts, kannst du den Begriff direkt als [Wunsch](#7-wünsche) merken. **„N fehlen“** zeigt, wie viel auf der Liste steht; mit `einkaufen_pfad` wird daraus ein Knopf zur Einkaufen-Seite.
 
 Gefilterte Kacheln behalten ihre Größe – es bleibt Platz frei, statt dass zwei Kacheln den ganzen Bildschirm füllen.
 

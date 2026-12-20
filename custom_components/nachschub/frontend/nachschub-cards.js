@@ -1079,6 +1079,7 @@ const os = {
   stock_empty: "Nichts im Bestand",
   mhd_chip: "MHD",
   favourites: "Favoriten",
+  search_all_hint: "Die Suche geht über alle Artikel, Filter ruhen solange",
   fav_add: "Als Favorit markieren",
   fav_remove: "Kein Favorit mehr",
   mhd_title: "Haltbarkeit",
@@ -1318,6 +1319,7 @@ const os = {
   stock_empty: "Nothing in stock",
   mhd_chip: "Best before",
   favourites: "Favourites",
+  search_all_hint: "Search covers all items; filters pause meanwhile",
   fav_add: "Mark as favourite",
   fav_remove: "Remove from favourites",
   mhd_title: "Shelf life",
@@ -4751,10 +4753,10 @@ const Gt = class Gt extends tt {
     this._searching = !0, t == null || t.focus();
   }
   render() {
-    const t = this.lang, e = this._snap, i = e ? hs(e.items) : [], s = this._query.trim().toLowerCase(), r = i.filter((B) => B.favorit).length, o = i.filter((B) => G(B) || B.bestand > 0 || !!s || this._mode === "edit" || this._mode === "free"), d = o.filter((B) => !this._group || B.gruppe === this._group).filter((B) => !this._favOnly || !r || !!B.favorit).filter((B) => !this._mhdOnly || !!B.mhd).filter((B) => !s || B.name.toLowerCase().includes(s) || (B.gruppe ?? "").toLowerCase().includes(s));
+    const t = this.lang, e = this._snap, i = e ? hs(e.items) : [], s = this._query.trim().toLowerCase(), r = i.filter((B) => B.favorit).length, o = i.filter((B) => G(B) || B.bestand > 0 || !!s || this._mode === "edit" || this._mode === "free"), d = o.filter((B) => !!s || !this._group || B.gruppe === this._group).filter((B) => !!s || !this._favOnly || !r || !!B.favorit).filter((B) => !!s || !this._mhdOnly || !!B.mhd).filter((B) => !s || B.name.toLowerCase().includes(s) || (B.gruppe ?? "").toLowerCase().includes(s));
     d.sort((B, ot) => +(!G(B) && B.bestand <= 0) - +(!G(ot) && ot.bestand <= 0));
     const h = ai(this._config.spalten, this._width);
-    this._mhdOnly && d.sort((B, ot) => (B.mhd ?? "").localeCompare(ot.mhd ?? ""));
+    this._mhdOnly && !s && d.sort((B, ot) => (B.mhd ?? "").localeCompare(ot.mhd ?? ""));
     const M = i.filter((B) => B.mhd), S = (e == null ? void 0 : e.warn_tage) ?? 3, A = M.filter((B) => ht(B.mhd) <= S).length, D = !!e && (this._mode === "edit" || this._mode === "free"), F = (B) => Math.ceil((B + (D ? 1 : 0)) / h);
     this._rows = Math.max(Is, F(d.length), F(o.length));
     const q = e ? e.missing.length : 0, rt = ((e == null ? void 0 : e.recent) ?? []).slice(0, 5), J = this._config.einkaufen_pfad ?? this._config.navigation_path;
@@ -4762,7 +4764,7 @@ const Gt = class Gt extends tt {
       <div class="head ${this._searching ? "searching" : ""}">
         ${Ps}
         <nachschub-press @press-long=${() => this._scanning = !0}><h1>Vorrat</h1></nachschub-press>
-        <div class="chips">
+        <div class="chips ${s ? "paused" : ""}" title=${s ? a("search_all_hint", t) : ""}>
           ${At(i).length || r ? l`<button class="chip ${!this._group && !(this._favOnly && r) ? "active" : ""}" data-group=""
                 @click=${() => this._pick("")}>${a("all_groups", t)}</button>` : v}
           ${r ? l`<button class="chip favchip ${this._favOnly && r ? "active" : ""}" data-fav-filter
@@ -4915,6 +4917,10 @@ Gt.properties = {
         padding: 2px 0;
         -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
         mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+      }
+      /* while searching the filters do not apply: shown faded */
+      .chips.paused {
+        opacity: 0.45;
       }
       .chips::-webkit-scrollbar {
         display: none;
@@ -6898,7 +6904,7 @@ const Jt = class Jt extends tt {
   _items() {
     var i;
     const t = this._withEmpty ?? this._config.auch_leere ?? !1, e = this._query.trim().toLowerCase();
-    return (((i = this._snap) == null ? void 0 : i.items) ?? []).filter((s) => s.status === "aktiv").filter((s) => t || s.bestand > 0).filter((s) => !this._group || (s.gruppe ?? "") === this._group).filter((s) => !e || s.name.toLowerCase().includes(e));
+    return (((i = this._snap) == null ? void 0 : i.items) ?? []).filter((s) => s.status === "aktiv").filter((s) => t || s.bestand > 0).filter((s) => !!e || !this._group || (s.gruppe ?? "") === this._group).filter((s) => !e || s.name.toLowerCase().includes(e));
   }
   _mhdText(t) {
     if (!t.mhd) return "";

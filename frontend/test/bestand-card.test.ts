@@ -62,4 +62,16 @@ describe("nachschub-bestand-card", () => {
     await el.updateComplete;
     expect(rows(el)[0]).toBe("a");
   });
+
+  it("search ignores the selected group", async () => {
+    const { el, hass } = await mount("nachschub-bestand-card");
+    hass.sub(snap(items));
+    await el.updateComplete;
+    q(el, '[data-group="Konserven"]').click();
+    const input = q(el, "[data-q]") as HTMLInputElement;
+    input.value = "rump";
+    input.dispatchEvent(new Event("input"));
+    await el.updateComplete;
+    expect(rows(el)).toEqual(["a"]);
+  });
 });
