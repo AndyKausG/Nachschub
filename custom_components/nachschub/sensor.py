@@ -119,9 +119,14 @@ class ExpiringSensor(_Base):
         # the date changes without any data change: refresh shortly after midnight
         self.async_on_remove(
             async_track_time_change(
-                self.hass, lambda _now: self._refresh(), hour=0, minute=1, second=0
+                self.hass, self._midnight, hour=0, minute=1, second=0
             )
         )
+
+    @callback
+    def _midnight(self, _now) -> None:
+        """Runs in the event loop (a plain lambda would run in a worker thread)."""
+        self.async_write_ha_state()
 
     @property
     def native_value(self) -> int:
