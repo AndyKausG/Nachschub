@@ -82,6 +82,17 @@ describe("nachschub-vorrat-card", () => {
     expect(q(el, ".missing").hasAttribute("data-some")).toBe(false);
   });
 
+  it("used-up stock-only items are hidden unless editing, and come last", async () => {
+    const { el, hass } = await mount("nachschub-vorrat-card", { sperre: true });
+    const items = [item({ id: "g", name: "A Gulasch", nachkauf: false, bestand: 0 }), item({ id: "s", name: "Salami" })];
+    await push(el, hass, snap(items));
+    const ids = () => qa(el, "nachschub-tile").map((t) => t.getAttribute("data-id"));
+    expect(ids()).toEqual(["s"]);
+    el._mode = "edit";
+    await el.updateComplete;
+    expect(ids()).toEqual(["s", "g"]);
+  });
+
   it("tap on an empty tile sends nothing (no '−0' in the history)", async () => {
     const { el, hass } = await mount("nachschub-vorrat-card");
     await push(el, hass, snap([item({ bestand: 0 })]));

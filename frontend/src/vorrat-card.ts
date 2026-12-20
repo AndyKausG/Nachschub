@@ -5,7 +5,7 @@ import "./components/press";
 import "./components/scan-flow";
 import "./components/tile";
 import { tileStyles } from "./components/tile";
-import { groups, visible } from "./format";
+import { groups, restocks, visible } from "./format";
 import { t } from "./i18n";
 import { Lockout } from "./lockout";
 import { daysUntil } from "./mhd";
@@ -245,7 +245,11 @@ export class NachschubVorratCard extends NachschubBase {
     const shown = items
       .filter((i) => !this._group || i.gruppe === this._group)
       .filter((i) => !this._mhdOnly || !!i.mhd)
-      .filter((i) => !q || i.name.toLowerCase().includes(q) || (i.gruppe ?? "").toLowerCase().includes(q));
+      .filter((i) => !q || i.name.toLowerCase().includes(q) || (i.gruppe ?? "").toLowerCase().includes(q))
+      // used-up stock-only items (e.g. eaten frozen portions) only show when editing or searching
+      .filter((i) => restocks(i) || i.bestand > 0 || !!q || this._mode === "edit" || this._mode === "free");
+    // ... and then at the end
+    shown.sort((a, b) => Number(!restocks(a) && a.bestand <= 0) - Number(!restocks(b) && b.bestand <= 0));
     const cols = effectiveCols(this._config.spalten, this._width);
     if (this._mhdOnly) shown.sort((a, b) => (a.mhd ?? "").localeCompare(b.mhd ?? ""));
     const withMhd = items.filter((i) => i.mhd);

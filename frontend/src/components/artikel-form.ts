@@ -202,7 +202,7 @@ export class NachschubArtikelForm extends LitElement {
     const lang = this.lang;
     return html`<div class="card">
         <button class="chipx ${this._perish ? "on" : ""}" data-perish
-          @click=${() => (this._perish = !this._perish)}>${t("perishable", lang)}</button>
+          @click=${() => (this._perish = !this._perish)}>${t(this._kind === "stock" ? "perishable_stock" : "perishable", lang)}</button>
         <div class="mrow2" ?hidden=${!this._perish}><span>${t("shelf_default", lang)}</span>
           <nachschub-stepper compact data-days .value=${this._days} .min=${1}
             @change=${(e: CustomEvent<number>) => (this._days = e.detail)}></nachschub-stepper></div>
