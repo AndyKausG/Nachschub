@@ -6,6 +6,7 @@ from homeassistant.exceptions import ServiceValidationError
 from custom_components.nachschub.const import DOMAIN
 
 from .test_actions import call, data  # noqa: F401
+from .test_catalog_actions import add
 
 
 async def test_undo_last_restores_previous_value(hass, data):  # noqa: F811
@@ -68,3 +69,40 @@ async def test_undo_works_for_paused_item_and_keeps_status(hass, data):  # noqa:
     assert data.get("i1").bestand == 3
     assert data.get("i1").status == "pausiert"
     assert DOMAIN in hass.data
+
+
+async def test_failed_merge_undo_changes_nothing(hass, data):  # noqa: F811
+    """Name taken again since the merge: undo fails and leaves the stock alone."""
+    a = (await add(hass, name="Tomaten A", soll=5, bestand=2))["id"]
+    b = (await add(hass, name="Tomaten B", soll=5, bestand=3))["id"]
+    await call(hass, "merge_items", source_id=b, target_id=a)
+    await add(hass, name="Tomaten B", soll=1, bestand=0)
+    merge = next(e for e in data._log if e.art == "merge")
+    with pytest.raises(ServiceValidationError):
+        await call(hass, "undo", log_id=merge.id)
+    assert data.get(a).bestand == 5
+    assert data.get(b).status == "archiviert"
+    assert not merge.rueckgaengig
+
+
+async def test_merge_undo_fits_batches_to_stock(hass, data):  # noqa: F811
+    """Used after the merge: the restored batches never exceed the stock."""
+    a = (
+        await add(
+            hass, name="Steak A", soll=5, bestand=2, verderblich=True, mhd="2027-01-01"
+        )
+    )["id"]
+    b = (
+        await add(
+            hass, name="Steak B", soll=5, bestand=3, verderblich=True, mhd="2027-02-01"
+        )
+    )["id"]
+    await call(hass, "merge_items", source_id=b, target_id=a)
+    await call(hass, "consume", item_id=a, menge=3)
+    merge = next(e for e in data._log if e.art == "merge")
+    await call(hass, "undo", log_id=merge.id)
+    item = data.get(a)
+    assert item.bestand == 0
+    assert item.chargen == []
+    assert item.mhd is None
+    assert data.get(b).bestand == 3

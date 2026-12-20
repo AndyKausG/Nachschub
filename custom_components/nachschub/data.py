@@ -402,16 +402,27 @@ class NachschubData:
         source = self._items.get(before_s.id)
         if source is None:
             raise _error("item_not_found")
-        vorher = target.bestand
-        target.bestand = max(0, vorher - before_s.bestand)
-        for key in ("ean", "weitere_eans", "laeden", "mhd", "verderblich", "chargen"):
-            setattr(target, key, getattr(before_t, key))
-        target.haltbarkeit_tage = before_t.haltbarkeit_tage
         restored = Item.from_dict(before_s.to_dict())
         restored.foto_v = source.foto_v
         restored.geprueft = source.geprueft
-        self._validate(restored)
+        vorher = target.bestand
+        changed = Item.from_dict(target.to_dict())
+        changed.bestand = max(0, vorher - before_s.bestand)
+        for key in ("ean", "weitere_eans", "laeden", "verderblich", "chargen"):
+            setattr(changed, key, getattr(before_t, key))
+        changed.haltbarkeit_tage = before_t.haltbarkeit_tage
+        # the target may have been used since the merge: batches follow the stock
+        changed.chargen = chargen.fit(changed.chargen, changed.bestand)
+        changed.mhd = chargen.earliest(changed.chargen)
+        # validate against the split state; a failed undo must change nothing
+        self._items[target.id] = changed
+        try:
+            self._validate(restored)
+        except ServiceValidationError:
+            self._items[target.id] = target
+            raise
         self._items[restored.id] = restored
+        target = changed
         entry.rueckgaengig = True
         undo = self._write_log(target.id, "undo", vorher, target.bestand, quelle)
         await self._commit()
