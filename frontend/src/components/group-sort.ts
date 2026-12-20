@@ -30,6 +30,9 @@ export const STANDARD_GROUPS = [
 interface Row extends GroupSuggestion {
   ziel: string;
   an: boolean;
+  /** new name typed while sorting ("" = unchanged) */
+  neu: string;
+  edit: boolean;
 }
 
 /** Re-group all items at once: suggestions to check, then one tap applies them. */
@@ -67,7 +70,7 @@ export class NachschubGroupSort extends LitElement {
     try {
       const list: GroupSuggestion[] = await this.api.suggestGroups();
       this._rows = list
-        .map((s) => ({ ...s, ziel: s.vorschlag ?? "", an: !!s.vorschlag && s.vorschlag !== s.gruppe }))
+        .map((s) => ({ ...s, ziel: s.vorschlag ?? "", an: !!s.vorschlag && s.vorschlag !== s.gruppe, neu: "", edit: false }))
         .sort((a, b) => a.name.localeCompare(b.name));
     } catch (e) {
       this._error = e instanceof Error ? e.message : String(e);
@@ -80,8 +83,34 @@ export class NachschubGroupSort extends LitElement {
     this._rows = this._rows!.map((r) => (r.id === id ? { ...r, ...patch } : r));
   }
 
+  private _regroup(r: Row): boolean {
+    return r.an && !!r.ziel.trim() && r.ziel.trim() !== r.gruppe;
+  }
+
+  private _renamed(r: Row): boolean {
+    return !!r.neu.trim() && r.neu.trim() !== r.name;
+  }
+
   private _changes(): Row[] {
-    return (this._rows ?? []).filter((r) => r.an && r.ziel.trim() && r.ziel.trim() !== r.gruppe);
+    return (this._rows ?? []).filter((r) => this._regroup(r) || this._renamed(r));
+  }
+
+  /** Start renaming: the field gets the focus once it is rendered. */
+  private _startEdit(e: Event, r: Row) {
+    e.preventDefault(); // inside the <label>: do not toggle the checkbox
+    e.stopPropagation();
+    this._set(r.id, { edit: true, neu: r.neu || r.name });
+    void this.updateComplete.then(() => {
+      const f = this.renderRoot.querySelector<HTMLInputElement>(`[data-group-row="${r.id}"] [data-rename-input]`);
+      f?.focus();
+      f?.select();
+    });
+  }
+
+  private _endEdit(r: Row, cancel = false) {
+    const cur = this._rows?.find((x) => x.id === r.id);
+    if (!cur?.edit) return;
+    this._set(r.id, { edit: false, neu: cancel ? "" : cur.neu.trim() === cur.name ? "" : cur.neu.trim() });
   }
 
   private async _apply() {
@@ -90,7 +119,10 @@ export class NachschubGroupSort extends LitElement {
     this._done = 0;
     try {
       for (const r of todo) {
-        await this.api.updateItem(r.id, { gruppe: r.ziel.trim() });
+        const patch: Record<string, string> = {};
+        if (this._regroup(r)) patch.gruppe = r.ziel.trim();
+        if (this._renamed(r)) patch.name = r.neu.trim();
+        await this.api.updateItem(r.id, patch);
         this._done += 1;
       }
       this.dispatchEvent(new CustomEvent("close", { detail: { n: todo.length }, bubbles: true, composed: true }));
@@ -110,8 +142,22 @@ export class NachschubGroupSort extends LitElement {
     return html`<label class="row ${r.an ? "on" : ""}" data-group-row=${r.id}>
       <input type="checkbox" .checked=${r.an} @change=${(e: Event) => this._set(r.id, { an: (e.target as HTMLInputElement).checked })} />
       <div class="txt">
-        <div class="nm">${r.name}</div>
-        <div class="sub">${r.gruppe ?? t("no_group", lang)} →
+        ${r.edit
+          ? html`<input class="field rename" data-rename-input type="text" enterkeyhint="done" autocomplete="off"
+              aria-label=${t("rename", lang)} .value=${r.neu}
+              @click=${(e: Event) => e.preventDefault()}
+              @input=${(e: Event) => this._set(r.id, { neu: (e.target as HTMLInputElement).value })}
+              @keydown=${(e: KeyboardEvent) => {
+                e.stopPropagation();
+                if (e.key === "Enter") this._endEdit(r);
+                if (e.key === "Escape") this._endEdit(r, true);
+              }}
+              @blur=${() => this._endEdit(r)} />`
+          : html`<button class="nm namebtn" data-rename title=${t("rename", lang)} @click=${(e: Event) => this._startEdit(e, r)}>
+              ${this._renamed(r)
+                ? html`<span class="new">${r.neu}</span> <s class="old">${r.name}</s>`
+                : html`<span class="new">${r.name}</span>`}<span class="pen" aria-hidden="true">✎</span></button>`}
+        <div class="sub">${r.gruppe ?? t("no_group", lang)}${r.vorschlag || r.ziel ? " →" : ` · ${t("group_no_suggestion", lang)}`}
           ${r.quelle ? html`<span class="src">${t(r.quelle === "ean" ? "group_src_ean" : "group_src_name", lang)}</span>` : nothing}</div>
       </div>
       <input class="field ziel" list="nachschub-groups" .value=${r.ziel} placeholder=${t("group_none_found", lang)}
@@ -195,6 +241,44 @@ export class NachschubGroupSort extends LitElement {
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+      }
+      .namebtn {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        max-width: 100%;
+        padding: 2px 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        font-weight: 700;
+        text-align: left;
+        cursor: text;
+        min-height: 32px;
+      }
+      .namebtn .new,
+      .namebtn .old {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+      }
+      .namebtn .old {
+        font-weight: 400;
+        color: var(--n-muted);
+        flex: 0 1 auto;
+      }
+      .pen {
+        flex: none;
+        font-weight: 400;
+        color: var(--n-muted);
+        font-size: 14px;
+      }
+      .rename {
+        width: 100%;
+        box-sizing: border-box;
+        font-weight: 700;
+        padding: 6px 8px;
       }
       .sub {
         font-size: 12px;
