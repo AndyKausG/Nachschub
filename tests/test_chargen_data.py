@@ -191,3 +191,24 @@ async def test_update_chargen_replaces_the_batches(hass, data):  # noqa: F811
         await call(
             hass, "update_item", item_id=sid, chargen=[{"mhd": "bald", "menge": 1}]
         )
+
+
+async def test_merge_takes_the_basket_of_the_source(hass, data):  # noqa: F811
+    a = (await add(hass, name="Mais A", soll=5, bestand=0))["id"]
+    b = (await add(hass, name="Mais B", soll=5, bestand=0))["id"]
+    await call(hass, "put_in_basket", item_id=b, menge=4, mhd="2027-03-01")
+    await call(hass, "merge_items", source_id=b, target_id=a)
+    assert data.get(a).korb == 4
+    assert data.get(a).korb_mhd == "2027-03-01"
+    assert data.get(b).korb is None
+    await call(hass, "finish_shopping")
+    assert data.get(a).bestand == 4
+
+
+async def test_pausing_takes_the_item_out_of_the_basket(hass, data):  # noqa: F811
+    a = (await add(hass, name="Mais C", soll=5, bestand=0))["id"]
+    await call(hass, "put_in_basket", item_id=a, menge=4)
+    await call(hass, "update_item", item_id=a, status="pausiert")
+    assert data.get(a).korb is None
+    await call(hass, "finish_shopping")
+    assert data.get(a).gekauft is None

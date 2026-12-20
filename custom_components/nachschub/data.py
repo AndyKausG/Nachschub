@@ -390,6 +390,10 @@ class NachschubData:
                 elif key == "korb_mhd":
                     value = value or None
                 setattr(changed, key, value)
+            if changed.status != "aktiv":
+                # paused/archived items leave the basket (it only shows active ones)
+                changed.korb = None
+                changed.korb_mhd = None
             self._validate(changed)
             self._items[item_id] = changed
             await self._commit()
@@ -405,6 +409,9 @@ class NachschubData:
         restored = Item.from_dict(before_s.to_dict())
         restored.foto_v = source.foto_v
         restored.geprueft = source.geprueft
+        # its basket pieces moved to the target at the merge and stay there
+        restored.korb = None
+        restored.korb_mhd = None
         vorher = target.bestand
         changed = Item.from_dict(target.to_dict())
         changed.bestand = max(0, vorher - before_s.bestand)
@@ -487,6 +494,13 @@ class NachschubData:
                 target.haltbarkeit_tage = (
                     target.haltbarkeit_tage or source.haltbarkeit_tage
                 )
+            # pieces of the source already in the basket go with the target
+            if source.korb:
+                target.korb = (target.korb or 0) + source.korb
+                dates = [d for d in (target.korb_mhd, source.korb_mhd) if d]
+                target.korb_mhd = min(dates) if dates else None
+            source.korb = None
+            source.korb_mhd = None
             source.status = "archiviert"
             source.ean = None
             source.weitere_eans = []
@@ -535,19 +549,19 @@ class NachschubData:
         async with self._lock:
             now = dt_util.utcnow().isoformat()
             for item in self._items.values():
-                if not item.korb:
+                if not item.korb or item.status != "aktiv":
                     item.korb = None
+                    item.korb_mhd = None
                     continue
                 item.gekauft = now
-                if item.status == "aktiv":
-                    vorher = item.bestand
-                    daten = self._move_stock(
-                        item, vorher + item.korb, new_mhd=item.korb_mhd
-                    )
-                    entry = self._write_log(
-                        item.id, "restock", vorher, item.bestand, quelle
-                    )
-                    entry.daten = daten
+                vorher = item.bestand
+                daten = self._move_stock(
+                    item, vorher + item.korb, new_mhd=item.korb_mhd
+                )
+                entry = self._write_log(
+                    item.id, "restock", vorher, item.bestand, quelle
+                )
+                entry.daten = daten
                 item.korb = None
                 item.korb_mhd = None
             self.shopping_finished_at = dt_util.utcnow().isoformat()
