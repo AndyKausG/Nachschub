@@ -146,7 +146,9 @@ class NachschubData:
 
     def missing(self) -> list[Item]:
         return [
-            i for i in self.items if i.status == "aktiv" and i.bestand <= i.schwelle
+            i
+            for i in self.items
+            if i.status == "aktiv" and i.nachkauf and i.bestand <= i.schwelle
         ]
 
     def recent(self, n: int = 5) -> list[LogEntry]:
@@ -261,8 +263,12 @@ class NachschubData:
         art: Literal["consume", "restock", "set_stock", "check"],
         menge: int | None,
         quelle: str,
+        mhd: str | None = None,
     ) -> LogEntry:
-        """Change stock of an active item and log it."""
+        """Change stock of an active item and log it.
+
+        `mhd` (restock only): best-before date of the added pieces (a batch).
+        """
         async with self._lock:
             item = self._active_item(item_id)
             vorher = item.bestand
@@ -300,9 +306,16 @@ class NachschubData:
                 if menge is None or menge < 0:
                     raise _error("invalid_amount")
                 nachher = menge
+            if mhd is not None:
+                if art != "restock":
+                    raise _error("invalid_mhd")
+                try:
+                    date.fromisoformat(mhd)
+                except ValueError as err:
+                    raise _error("invalid_mhd") from err
             if art in ("check", "set_stock"):
                 item.geprueft = dt_util.utcnow().isoformat()
-            daten = self._move_stock(item, nachher)
+            daten = self._move_stock(item, nachher, new_mhd=mhd)
             entry = self._write_log(item_id, art, vorher, nachher, quelle)
             entry.daten = daten
             await self._commit()
@@ -391,6 +404,7 @@ class NachschubData:
         packung: str | None = None,
         gebinde: int = 1,
         kategorie: str | None = None,
+        nachkauf: bool = True,
     ) -> Item:
         async with self._lock:
             item = Item(
@@ -409,6 +423,7 @@ class NachschubData:
                 packung=(packung or "").strip() or None,
                 gebinde=gebinde,
                 kategorie=(kategorie or "").strip() or None,
+                nachkauf=nachkauf,
             )
             if mhd:
                 try:

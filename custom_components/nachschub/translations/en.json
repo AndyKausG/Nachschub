@@ -113,6 +113,10 @@
         "quelle": {
           "name": "Source",
           "description": "Device or user (default: triggering user)."
+        },
+        "mhd": {
+          "name": "Best before",
+          "description": "Best-before date of the added pieces (own batch)."
         }
       }
     },
@@ -212,6 +216,10 @@
         "gebinde": {
           "name": "Pieces per pack",
           "description": "Single pieces in one pack (e.g. 3 cans)."
+        },
+        "nachkauf": {
+          "name": "Restock",
+          "description": "Off: stock only (with best-before and batches), never on the shopping list."
         }
       }
     },
@@ -278,6 +286,10 @@
         "gebinde": {
           "name": "Pieces per pack",
           "description": "Single pieces in one pack (e.g. 3 cans)."
+        },
+        "nachkauf": {
+          "name": "Restock",
+          "description": "Off: stock only (with best-before and batches), never on the shopping list."
         }
       }
     },

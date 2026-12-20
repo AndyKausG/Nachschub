@@ -31,6 +31,7 @@ _SCHEMA = vol.Schema(
 )
 
 
+_RESTOCK_SCHEMA = _SCHEMA.extend({vol.Optional("mhd"): _SHORT})
 _UNDO_SCHEMA = vol.Schema({vol.Optional("log_id"): _ID, vol.Optional("quelle"): _SHORT})
 
 
@@ -47,6 +48,7 @@ _ITEM_FIELDS = {
     vol.Optional("packung"): vol.Any(None, _SHORT),
     vol.Optional("gebinde"): _COUNT,
     vol.Optional("kategorie"): vol.Any(None, vol.All(str, vol.Length(max=120))),
+    vol.Optional("nachkauf"): bool,
 }
 _ADD_SCHEMA = vol.Schema(
     {
@@ -123,12 +125,14 @@ def async_setup_services(hass: HomeAssistant) -> None:
                 "check" if art == "check_stock" else art,
                 call.data.get("menge"),
                 await _source(call),
+                call.data.get("mhd"),
             )
 
         return handler
 
     for art in ACTIONS:
-        hass.services.async_register(DOMAIN, art, _make(art), schema=_SCHEMA)
+        schema = _RESTOCK_SCHEMA if art == "restock" else _SCHEMA
+        hass.services.async_register(DOMAIN, art, _make(art), schema=schema)
 
     async def undo(call: ServiceCall) -> None:
         await _data(hass).async_undo(call.data.get("log_id"), await _source(call))

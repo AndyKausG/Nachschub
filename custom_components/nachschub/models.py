@@ -35,6 +35,9 @@ class Item:
     gekauft: str | None = None  # last time bought (finish shopping)
     chargen: list[dict[str, Any]] = field(default_factory=list)  # [{mhd, menge}]
     korb_mhd: str | None = None  # best-before date of the basket pieces
+    # False: stock only (e.g. frozen portions, home-made): tracked with batches
+    # and best-before dates, but never missing, never on the shopping list
+    nachkauf: bool = True
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -75,6 +78,7 @@ class Item:
             gekauft=d.get("gekauft"),
             chargen=chargen,
             korb_mhd=d.get("korb_mhd"),
+            nachkauf=d.get("nachkauf", True),
         )
 
 

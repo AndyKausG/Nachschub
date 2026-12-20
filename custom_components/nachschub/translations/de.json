@@ -113,6 +113,10 @@
         "quelle": {
           "name": "Quelle",
           "description": "Gerät oder Benutzer (Standard: auslösender Benutzer)."
+        },
+        "mhd": {
+          "name": "MHD",
+          "description": "MHD der zugebuchten Stücke (eigene Charge)."
         }
       }
     },
@@ -212,6 +216,10 @@
         "gebinde": {
           "name": "Stück je Packung",
           "description": "Einzelstücke in einer Verpackung (z. B. 3 Konserven)."
+        },
+        "nachkauf": {
+          "name": "Nachkaufen",
+          "description": "Aus: nur Bestand (mit MHD und Chargen), nie auf der Einkaufsliste."
         }
       }
     },
@@ -278,6 +286,10 @@
         "gebinde": {
           "name": "Stück je Packung",
           "description": "Einzelstücke in einer Verpackung (z. B. 3 Konserven)."
+        },
+        "nachkauf": {
+          "name": "Nachkaufen",
+          "description": "Aus: nur Bestand (mit MHD und Chargen), nie auf der Einkaufsliste."
         }
       }
     },

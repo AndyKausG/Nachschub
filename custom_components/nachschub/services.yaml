@@ -23,6 +23,9 @@ restock:
         number:
           min: 0
           mode: box
+    mhd:
+      selector:
+        date:
     quelle:
       selector:
         text:
@@ -104,6 +107,9 @@ add_item:
     kategorie:
       selector:
         text:
+    nachkauf:
+      selector:
+        boolean:
 update_item:
   fields:
     item_id:
@@ -164,6 +170,9 @@ update_item:
     kategorie:
       selector:
         text:
+    nachkauf:
+      selector:
+        boolean:
 finish_shopping:
   fields:
     quelle:

@@ -89,7 +89,8 @@ class ItemSensor(_Base):
         return {
             "soll": item.soll,
             "schwelle": item.schwelle,
-            "fehlt": item.bestand <= item.schwelle,
+            "fehlt": item.nachkauf and item.bestand <= item.schwelle,
+            "nachkauf": item.nachkauf,
         }
 
 

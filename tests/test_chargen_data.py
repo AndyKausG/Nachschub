@@ -1,6 +1,7 @@
 """Batches (MHD per charge) in the data layer."""
 
 import pytest
+from homeassistant.exceptions import ServiceValidationError
 
 from custom_components.nachschub.models import Item
 
@@ -282,3 +283,27 @@ async def test_newer_catalog_is_not_loaded(hass, hass_storage):
     }
     with pytest.raises(NotImplementedError):
         await NachschubData(hass).async_load()
+
+
+async def test_stock_only_item_is_never_missing(hass, data):  # noqa: F811
+    """Frozen portions: batches and best-before, but no shopping list."""
+    sid = (
+        await add(hass, name="Gulasch eingefroren", soll=1, bestand=0, nachkauf=False)
+    )["id"]
+    assert sid not in [i.id for i in data.missing()]
+    await call(hass, "restock", item_id=sid, menge=3, mhd="2027-04-01")
+    item = data.get(sid)
+    assert (item.bestand, item.chargen) == (3, [{"mhd": "2027-04-01", "menge": 3}])
+    await call(hass, "consume", item_id=sid, menge=3)
+    assert sid not in [i.id for i in data.missing()]
+    await call(hass, "update_item", item_id=sid, nachkauf=True)
+    assert sid in [i.id for i in data.missing()]
+
+
+async def test_restock_with_mhd_undo_removes_that_batch(hass, data):  # noqa: F811
+    sid = await steak(hass, bestand=0)
+    await call(hass, "restock", item_id=sid, menge=2, mhd="2027-01-09")
+    await call(hass, "undo")
+    assert data.get(sid).chargen == []
+    with pytest.raises(ServiceValidationError):
+        await call(hass, "restock", item_id=sid, menge=2, mhd="kein-datum")
