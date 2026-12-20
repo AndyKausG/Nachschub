@@ -47,6 +47,8 @@ export class NachschubVorratCard extends NachschubBase {
     _query: { state: true },
     _mhdOnly: { state: true },
     _favOnly: { state: true },
+    _groupsCollapsed: { state: true },
+    _groupMenu: { state: true },
     _searching: { state: true },
     _mode: { state: true },
     _width: { state: true },
@@ -65,6 +67,12 @@ export class NachschubVorratCard extends NachschubBase {
   declare protected _query: string;
   declare protected _mhdOnly: boolean;
   declare protected _favOnly: boolean;
+  /** the group chips do not fit in the header: one "Gruppe ▾" chip opens them below */
+  declare protected _groupsCollapsed: boolean;
+  declare protected _groupMenu: boolean;
+  /** width the inline group chips needed, to expand them again when there is room */
+  private _inlineNeed = 0;
+  private _groupsKey = "";
   declare protected _searching: boolean;
   declare protected _mode: Mode;
   declare protected _width: number;
@@ -84,6 +92,8 @@ export class NachschubVorratCard extends NachschubBase {
     this._query = "";
     this._mhdOnly = false;
     this._favOnly = false;
+    this._groupsCollapsed = false;
+    this._groupMenu = false;
     this._searching = false;
     this._mode = "locked";
     this._width = 0;
@@ -240,10 +250,26 @@ export class NachschubVorratCard extends NachschubBase {
   }
 
   protected updated() {
+    this._fitChips();
     const grid = this.renderRoot.querySelector<HTMLElement>(".grid");
     if (!grid) return;
     grid.style.setProperty("--rows", String(this._rows));
     grid.style.setProperty("--cols", String(effectiveCols(this._config.spalten, this._width)));
+  }
+
+  /** Many or long group names: collapse them into one chip instead of scrolling sideways. */
+  private _fitChips() {
+    const chips = this.renderRoot.querySelector<HTMLElement>(".chips");
+    if (!chips || !chips.clientWidth) return;
+    if (!this._groupsCollapsed) {
+      if (chips.scrollWidth > chips.clientWidth + 2) {
+        this._inlineNeed = chips.scrollWidth;
+        this._groupsCollapsed = true;
+      }
+    } else if (this._inlineNeed && chips.clientWidth >= this._inlineNeed + 2) {
+      this._groupsCollapsed = false;
+      this._groupMenu = false;
+    }
   }
 
   /** Not in stock and no item yet: note it for the shopping list. */
@@ -263,9 +289,11 @@ export class NachschubVorratCard extends NachschubBase {
   private _pick(g: string) {
     this._group = g;
     this._favOnly = false;
+    this._groupMenu = false;
   }
 
   private _pickFav() {
+    this._groupMenu = false;
     this._favOnly = !(this._favOnly && this._snap?.items.some((i) => i.favorit));
     this._group = "";
   }
@@ -283,6 +311,14 @@ export class NachschubVorratCard extends NachschubBase {
     const q = this._query.trim().toLowerCase();
     // used-up stock-only items (e.g. eaten frozen portions) only show when editing or searching
     const favs = items.filter((i) => i.favorit).length;
+    const groupList = groups(items);
+    const key = groupList.join("|");
+    if (key !== this._groupsKey) {
+      // other groups: measure again whether they fit inline
+      this._groupsKey = key;
+      this._groupsCollapsed = false;
+      this._inlineNeed = 0;
+    }
     const listed = items.filter((i) => restocks(i) || i.bestand > 0 || !!q || this._mode === "edit" || this._mode === "free");
     const shown = listed
       // a search looks through everything: group, favourites and MHD filters pause while typing
@@ -311,7 +347,7 @@ export class NachschubVorratCard extends NachschubBase {
         ${LOGO}
         <nachschub-press @press-long=${() => (this._scanning = true)}><h1>Vorrat</h1></nachschub-press>
         <div class="chips ${q ? "paused" : ""}" title=${q ? t("search_all_hint", lang) : ""}>
-          ${groups(items).length || favs
+          ${groupList.length || favs
             ? html`<button class="chip ${!this._group && !(this._favOnly && favs) ? "active" : ""}" data-group=""
                 @click=${() => this._pick("")}>${t("all_groups", lang)}</button>`
             : nothing}
@@ -319,14 +355,18 @@ export class NachschubVorratCard extends NachschubBase {
             ? html`<button class="chip favchip ${this._favOnly && favs ? "active" : ""}" data-fav-filter
                 @click=${() => this._pickFav()}>★ ${t("favourites", lang)}</button>`
             : nothing}
-          ${groups(items).map(
-            (g) => html`<button class="chip ${this._group === g ? "active" : ""}" data-group=${g}
-              @click=${() => this._pick(g)}>${g}</button>`,
-          )}
           ${withMhd.length
             ? html`<button class="chip mhdchip ${this._mhdOnly ? "active" : ""} ${expiring ? "warn" : ""}" data-mhd-filter
                 @click=${() => (this._mhdOnly = !this._mhdOnly)}>${t("mhd_chip", lang)}${expiring ? ` · ${expiring}` : ""}</button>`
             : nothing}
+          ${this._groupsCollapsed && groupList.length
+            ? html`<button class="chip groupchip ${this._group ? "active" : ""} ${this._groupMenu ? "open" : ""}" data-group-menu
+                aria-expanded=${this._groupMenu ? "true" : "false"}
+                @click=${() => (this._groupMenu = !this._groupMenu)}>${this._group || t("group", lang)} ▾</button>`
+            : groupList.map(
+                (g) => html`<button class="chip ${this._group === g ? "active" : ""}" data-group=${g}
+                  @click=${() => this._pick(g)}>${g}</button>`,
+              )}
         </div>
         <div class="search ${this._searching ? "open" : ""}">
           <input data-search-input type="text" inputmode="search" enterkeyhint="search" autocomplete="off"
@@ -347,6 +387,14 @@ export class NachschubVorratCard extends NachschubBase {
             </nachschub-press>`
           : nothing}
       </div>
+      ${this._groupsCollapsed && this._groupMenu
+        ? html`<div class="groupmenu" data-group-panel>
+            ${groupList.map(
+              (g) => html`<button class="chip ${this._group === g ? "active" : ""}" data-group=${g}
+                @click=${() => this._pick(g)}>${g}</button>`,
+            )}
+          </div>`
+        : nothing}
       <div class="notices">
         ${this._mode === "locked" ? html`<div class="banner locked">${t("locked_hint", lang)}</div>` : nothing}
         ${this._mode === "capture" ? html`<div class="banner capture" data-banner="capture">${t("capture_hint", lang)}</div>` : nothing}
@@ -469,6 +517,19 @@ export class NachschubVorratCard extends NachschubBase {
         padding: 2px 0;
         -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
         mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+      }
+      .groupmenu {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 12px;
+        margin: 2px 0 10px;
+        border: 1px solid var(--n-line);
+        border-radius: 16px;
+        background: var(--n-surface);
+      }
+      .chip.groupchip.open {
+        border-color: var(--n-text);
       }
       /* while searching the filters do not apply: shown faded */
       .chips.paused {

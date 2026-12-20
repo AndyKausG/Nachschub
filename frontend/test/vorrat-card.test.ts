@@ -473,6 +473,45 @@ describe("nachschub-vorrat-card", () => {
     expect(q(el, ".chips").classList.contains("paused")).toBe(false);
   });
 
+  it("chip order: Alle, Favoriten, MHD first, then the groups", async () => {
+    const { el, hass } = await mount("nachschub-vorrat-card", { sperre: false });
+    const d = new Date(); d.setDate(d.getDate() + 1);
+    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    await push(el, hass, snap([
+      item({ id: "a", name: "A", gruppe: "Kühl", favorit: true, mhd: iso } as any),
+      item({ id: "b", name: "B", gruppe: "Vorrat" }),
+    ]));
+    const chips = qa(el, ".chips .chip").map((c) => c.textContent!.trim());
+    expect(chips[0]).toBe("Alle");
+    expect(chips[1]).toContain("Favoriten");
+    expect(chips[2]).toContain("MHD");
+    expect(chips.slice(3)).toEqual(["Kühl", "Vorrat"]);
+  });
+
+  it("groups that do not fit collapse into one chip that opens a group panel", async () => {
+    const { el, hass } = await mount("nachschub-vorrat-card", { sperre: false });
+    await push(el, hass, snap([
+      item({ id: "a", name: "A", gruppe: "Brot & Backwaren" }),
+      item({ id: "b", name: "B", gruppe: "Fleisch & Wurst" }),
+    ]));
+    el._groupsCollapsed = true; // happy-dom has no layout: what the width check decides on a tablet
+    await el.updateComplete;
+    expect(q(el, '.chips [data-group="Fleisch & Wurst"]')).toBeNull();
+    const menu = q(el, "[data-group-menu]");
+    expect(menu.textContent).toContain("Gruppe ▾");
+    menu.click();
+    await el.updateComplete;
+    q(el, '[data-group-panel] [data-group="Fleisch & Wurst"]').click();
+    await el.updateComplete;
+    expect(q(el, "[data-group-panel]")).toBeNull(); // closes after the choice
+    expect(q(el, "[data-group-menu]").textContent).toContain("Fleisch & Wurst ▾");
+    expect(q(el, "[data-group-menu]").classList.contains("active")).toBe(true);
+    expect(qa(el, "nachschub-tile").map((t) => t.getAttribute("data-id"))).toEqual(["b"]);
+    q(el, '[data-group=""]').click();
+    await el.updateComplete;
+    expect(qa(el, "nachschub-tile")).toHaveLength(2);
+  });
+
   it("typed keys in the search input do not reach window hotkeys", async () => {
     const { el, hass } = await mount("nachschub-vorrat-card");
     await push(el, hass, snap([item()]));
