@@ -3,18 +3,18 @@
  * Copyright 2019 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const Z = globalThis, Bt = Z.ShadowRoot && (Z.ShadyCSS === void 0 || Z.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, Lt = Symbol(), Rt = /* @__PURE__ */ new WeakMap();
-let re = class {
+const Y = globalThis, Lt = Y.ShadowRoot && (Y.ShadyCSS === void 0 || Y.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, Ot = Symbol(), Ft = /* @__PURE__ */ new WeakMap();
+let oe = class {
   constructor(t, e, s) {
-    if (this._$cssResult$ = !0, s !== Lt) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
+    if (this._$cssResult$ = !0, s !== Ot) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
     this.cssText = t, this.t = e;
   }
   get styleSheet() {
     let t = this.o;
     const e = this.t;
-    if (Bt && t === void 0) {
+    if (Lt && t === void 0) {
       const s = e !== void 0 && e.length === 1;
-      s && (t = Rt.get(e)), t === void 0 && ((this.o = t = new CSSStyleSheet()).replaceSync(this.cssText), s && Rt.set(e, t));
+      s && (t = Ft.get(e)), t === void 0 && ((this.o = t = new CSSStyleSheet()).replaceSync(this.cssText), s && Ft.set(e, t));
     }
     return t;
   }
@@ -22,33 +22,33 @@ let re = class {
     return this.cssText;
   }
 };
-const Ce = (r) => new re(typeof r == "string" ? r : r + "", void 0, Lt), b = (r, ...t) => {
+const Te = (r) => new oe(typeof r == "string" ? r : r + "", void 0, Ot), v = (r, ...t) => {
   const e = r.length === 1 ? r[0] : t.reduce((s, i, a) => s + ((o) => {
     if (o._$cssResult$ === !0) return o.cssText;
     if (typeof o == "number") return o;
     throw Error("Value passed to 'css' function must be a 'css' function result: " + o + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
   })(i) + r[a + 1], r[0]);
-  return new re(e, r, Lt);
-}, Te = (r, t) => {
-  if (Bt) r.adoptedStyleSheets = t.map((e) => e instanceof CSSStyleSheet ? e : e.styleSheet);
+  return new oe(e, r, Ot);
+}, Be = (r, t) => {
+  if (Lt) r.adoptedStyleSheets = t.map((e) => e instanceof CSSStyleSheet ? e : e.styleSheet);
   else for (const e of t) {
-    const s = document.createElement("style"), i = Z.litNonce;
+    const s = document.createElement("style"), i = Y.litNonce;
     i !== void 0 && s.setAttribute("nonce", i), s.textContent = e.cssText, r.appendChild(s);
   }
-}, Ft = Bt ? (r) => r : (r) => r instanceof CSSStyleSheet ? ((t) => {
+}, Ut = Lt ? (r) => r : (r) => r instanceof CSSStyleSheet ? ((t) => {
   let e = "";
   for (const s of t.cssRules) e += s.cssText;
-  return Ce(e);
+  return Te(e);
 })(r) : r;
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { is: Be, defineProperty: Le, getOwnPropertyDescriptor: Oe, getOwnPropertyNames: Ie, getOwnPropertySymbols: Pe, getPrototypeOf: Ne } = Object, S = globalThis, Ut = S.trustedTypes, De = Ut ? Ut.emptyScript : "", lt = S.reactiveElementPolyfillSupport, F = (r, t) => r, ut = { toAttribute(r, t) {
+const { is: Le, defineProperty: Oe, getOwnPropertyDescriptor: Ie, getOwnPropertyNames: Pe, getOwnPropertySymbols: Ne, getPrototypeOf: De } = Object, S = globalThis, jt = S.trustedTypes, He = jt ? jt.emptyScript : "", ct = S.reactiveElementPolyfillSupport, U = (r, t) => r, _t = { toAttribute(r, t) {
   switch (t) {
     case Boolean:
-      r = r ? De : null;
+      r = r ? He : null;
       break;
     case Object:
     case Array:
@@ -73,23 +73,23 @@ const { is: Be, defineProperty: Le, getOwnPropertyDescriptor: Oe, getOwnProperty
       }
   }
   return e;
-} }, oe = (r, t) => !Be(r, t), jt = { attribute: !0, type: String, converter: ut, reflect: !1, useDefault: !1, hasChanged: oe };
+} }, le = (r, t) => !Le(r, t), Wt = { attribute: !0, type: String, converter: _t, reflect: !1, useDefault: !1, hasChanged: le };
 Symbol.metadata ?? (Symbol.metadata = Symbol("metadata")), S.litPropertyMetadata ?? (S.litPropertyMetadata = /* @__PURE__ */ new WeakMap());
-let I = class extends HTMLElement {
+let N = class extends HTMLElement {
   static addInitializer(t) {
     this._$Ei(), (this.l ?? (this.l = [])).push(t);
   }
   static get observedAttributes() {
     return this.finalize(), this._$Eh && [...this._$Eh.keys()];
   }
-  static createProperty(t, e = jt) {
+  static createProperty(t, e = Wt) {
     if (e.state && (e.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(t) && ((e = Object.create(e)).wrapped = !0), this.elementProperties.set(t, e), !e.noAccessor) {
       const s = Symbol(), i = this.getPropertyDescriptor(t, s, e);
-      i !== void 0 && Le(this.prototype, t, i);
+      i !== void 0 && Oe(this.prototype, t, i);
     }
   }
   static getPropertyDescriptor(t, e, s) {
-    const { get: i, set: a } = Oe(this.prototype, t) ?? { get() {
+    const { get: i, set: a } = Ie(this.prototype, t) ?? { get() {
       return this[e];
     }, set(o) {
       this[e] = o;
@@ -100,17 +100,17 @@ let I = class extends HTMLElement {
     }, configurable: !0, enumerable: !0 };
   }
   static getPropertyOptions(t) {
-    return this.elementProperties.get(t) ?? jt;
+    return this.elementProperties.get(t) ?? Wt;
   }
   static _$Ei() {
-    if (this.hasOwnProperty(F("elementProperties"))) return;
-    const t = Ne(this);
+    if (this.hasOwnProperty(U("elementProperties"))) return;
+    const t = De(this);
     t.finalize(), t.l !== void 0 && (this.l = [...t.l]), this.elementProperties = new Map(t.elementProperties);
   }
   static finalize() {
-    if (this.hasOwnProperty(F("finalized"))) return;
-    if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(F("properties"))) {
-      const e = this.properties, s = [...Ie(e), ...Pe(e)];
+    if (this.hasOwnProperty(U("finalized"))) return;
+    if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(U("properties"))) {
+      const e = this.properties, s = [...Pe(e), ...Ne(e)];
       for (const i of s) this.createProperty(i, e[i]);
     }
     const t = this[Symbol.metadata];
@@ -129,8 +129,8 @@ let I = class extends HTMLElement {
     const e = [];
     if (Array.isArray(t)) {
       const s = new Set(t.flat(1 / 0).reverse());
-      for (const i of s) e.unshift(Ft(i));
-    } else t !== void 0 && e.push(Ft(t));
+      for (const i of s) e.unshift(Ut(i));
+    } else t !== void 0 && e.push(Ut(t));
     return e;
   }
   static _$Eu(t, e) {
@@ -159,7 +159,7 @@ let I = class extends HTMLElement {
   }
   createRenderRoot() {
     const t = this.shadowRoot ?? this.attachShadow(this.constructor.shadowRootOptions);
-    return Te(t, this.constructor.elementStyles), t;
+    return Be(t, this.constructor.elementStyles), t;
   }
   connectedCallback() {
     var t;
@@ -184,7 +184,7 @@ let I = class extends HTMLElement {
     var a;
     const s = this.constructor.elementProperties.get(t), i = this.constructor._$Eu(t, s);
     if (i !== void 0 && s.reflect === !0) {
-      const o = (((a = s.converter) == null ? void 0 : a.toAttribute) !== void 0 ? s.converter : ut).toAttribute(e, s.type);
+      const o = (((a = s.converter) == null ? void 0 : a.toAttribute) !== void 0 ? s.converter : _t).toAttribute(e, s.type);
       this._$Em = t, o == null ? this.removeAttribute(i) : this.setAttribute(i, o), this._$Em = null;
     }
   }
@@ -192,7 +192,7 @@ let I = class extends HTMLElement {
     var a, o;
     const s = this.constructor, i = s._$Eh.get(t);
     if (i !== void 0 && this._$Em !== i) {
-      const h = s.getPropertyOptions(i), c = typeof h.converter == "function" ? { fromAttribute: h.converter } : ((a = h.converter) == null ? void 0 : a.fromAttribute) !== void 0 ? h.converter : ut;
+      const h = s.getPropertyOptions(i), c = typeof h.converter == "function" ? { fromAttribute: h.converter } : ((a = h.converter) == null ? void 0 : a.fromAttribute) !== void 0 ? h.converter : _t;
       this._$Em = i;
       const g = c.fromAttribute(e, h.type);
       this[i] = g ?? ((o = this._$Ej) == null ? void 0 : o.get(i)) ?? g, this._$Em = null;
@@ -202,7 +202,7 @@ let I = class extends HTMLElement {
     var o;
     if (t !== void 0) {
       const h = this.constructor;
-      if (i === !1 && (a = this[t]), s ?? (s = h.getPropertyOptions(t)), !((s.hasChanged ?? oe)(a, e) || s.useDefault && s.reflect && a === ((o = this._$Ej) == null ? void 0 : o.get(t)) && !this.hasAttribute(h._$Eu(t, s)))) return;
+      if (i === !1 && (a = this[t]), s ?? (s = h.getPropertyOptions(t)), !((s.hasChanged ?? le)(a, e) || s.useDefault && s.reflect && a === ((o = this._$Ej) == null ? void 0 : o.get(t)) && !this.hasAttribute(h._$Eu(t, s)))) return;
       this.C(t, e, s);
     }
     this.isUpdatePending === !1 && (this._$ES = this._$EP());
@@ -278,59 +278,59 @@ let I = class extends HTMLElement {
   firstUpdated(t) {
   }
 };
-I.elementStyles = [], I.shadowRootOptions = { mode: "open" }, I[F("elementProperties")] = /* @__PURE__ */ new Map(), I[F("finalized")] = /* @__PURE__ */ new Map(), lt == null || lt({ ReactiveElement: I }), (S.reactiveElementVersions ?? (S.reactiveElementVersions = [])).push("2.1.2");
+N.elementStyles = [], N.shadowRootOptions = { mode: "open" }, N[U("elementProperties")] = /* @__PURE__ */ new Map(), N[U("finalized")] = /* @__PURE__ */ new Map(), ct == null || ct({ ReactiveElement: N }), (S.reactiveElementVersions ?? (S.reactiveElementVersions = [])).push("2.1.2");
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const U = globalThis, Wt = (r) => r, Y = U.trustedTypes, Kt = Y ? Y.createPolicy("lit-html", { createHTML: (r) => r }) : void 0, le = "$lit$", w = `lit$${Math.random().toFixed(9).slice(2)}$`, ce = "?" + w, He = `<${ce}>`, B = document, j = () => B.createComment(""), W = (r) => r === null || typeof r != "object" && typeof r != "function", Ot = Array.isArray, qe = (r) => Ot(r) || typeof (r == null ? void 0 : r[Symbol.iterator]) == "function", ct = `[ 	
-\f\r]`, H = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, Vt = /-->/g, Gt = />/g, M = RegExp(`>|${ct}(?:([^\\s"'>=/]+)(${ct}*=${ct}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), Zt = /'/g, Yt = /"/g, de = /^(?:script|style|textarea|title)$/i, Re = (r) => (t, ...e) => ({ _$litType$: r, strings: t, values: e }), l = Re(1), E = Symbol.for("lit-noChange"), d = Symbol.for("lit-nothing"), Qt = /* @__PURE__ */ new WeakMap(), C = B.createTreeWalker(B, 129);
-function he(r, t) {
-  if (!Ot(r) || !r.hasOwnProperty("raw")) throw Error("invalid template strings array");
-  return Kt !== void 0 ? Kt.createHTML(t) : t;
+const j = globalThis, Kt = (r) => r, Q = j.trustedTypes, Vt = Q ? Q.createPolicy("lit-html", { createHTML: (r) => r }) : void 0, ce = "$lit$", w = `lit$${Math.random().toFixed(9).slice(2)}$`, de = "?" + w, qe = `<${de}>`, B = document, W = () => B.createComment(""), K = (r) => r === null || typeof r != "object" && typeof r != "function", It = Array.isArray, Re = (r) => It(r) || typeof (r == null ? void 0 : r[Symbol.iterator]) == "function", dt = `[ 	
+\f\r]`, q = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, Gt = /-->/g, Zt = />/g, M = RegExp(`>|${dt}(?:([^\\s"'>=/]+)(${dt}*=${dt}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`, "g"), Yt = /'/g, Qt = /"/g, he = /^(?:script|style|textarea|title)$/i, Fe = (r) => (t, ...e) => ({ _$litType$: r, strings: t, values: e }), l = Fe(1), E = Symbol.for("lit-noChange"), d = Symbol.for("lit-nothing"), Xt = /* @__PURE__ */ new WeakMap(), C = B.createTreeWalker(B, 129);
+function pe(r, t) {
+  if (!It(r) || !r.hasOwnProperty("raw")) throw Error("invalid template strings array");
+  return Vt !== void 0 ? Vt.createHTML(t) : t;
 }
-const Fe = (r, t) => {
+const Ue = (r, t) => {
   const e = r.length - 1, s = [];
-  let i, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", o = H;
+  let i, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", o = q;
   for (let h = 0; h < e; h++) {
     const c = r[h];
-    let g, p, _ = -1, f = 0;
-    for (; f < c.length && (o.lastIndex = f, p = o.exec(c), p !== null); ) f = o.lastIndex, o === H ? p[1] === "!--" ? o = Vt : p[1] !== void 0 ? o = Gt : p[2] !== void 0 ? (de.test(p[2]) && (i = RegExp("</" + p[2], "g")), o = M) : p[3] !== void 0 && (o = M) : o === M ? p[0] === ">" ? (o = i ?? H, _ = -1) : p[1] === void 0 ? _ = -2 : (_ = o.lastIndex - p[2].length, g = p[1], o = p[3] === void 0 ? M : p[3] === '"' ? Yt : Zt) : o === Yt || o === Zt ? o = M : o === Vt || o === Gt ? o = H : (o = M, i = void 0);
-    const m = o === M && r[h + 1].startsWith("/>") ? " " : "";
-    a += o === H ? c + He : _ >= 0 ? (s.push(g), c.slice(0, _) + le + c.slice(_) + w + m) : c + w + (_ === -2 ? h : m);
+    let g, p, m = -1, f = 0;
+    for (; f < c.length && (o.lastIndex = f, p = o.exec(c), p !== null); ) f = o.lastIndex, o === q ? p[1] === "!--" ? o = Gt : p[1] !== void 0 ? o = Zt : p[2] !== void 0 ? (he.test(p[2]) && (i = RegExp("</" + p[2], "g")), o = M) : p[3] !== void 0 && (o = M) : o === M ? p[0] === ">" ? (o = i ?? q, m = -1) : p[1] === void 0 ? m = -2 : (m = o.lastIndex - p[2].length, g = p[1], o = p[3] === void 0 ? M : p[3] === '"' ? Qt : Yt) : o === Qt || o === Yt ? o = M : o === Gt || o === Zt ? o = q : (o = M, i = void 0);
+    const u = o === M && r[h + 1].startsWith("/>") ? " " : "";
+    a += o === q ? c + qe : m >= 0 ? (s.push(g), c.slice(0, m) + ce + c.slice(m) + w + u) : c + w + (m === -2 ? h : u);
   }
-  return [he(r, a + (r[e] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), s];
+  return [pe(r, a + (r[e] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), s];
 };
-class K {
+class V {
   constructor({ strings: t, _$litType$: e }, s) {
     let i;
     this.parts = [];
     let a = 0, o = 0;
-    const h = t.length - 1, c = this.parts, [g, p] = Fe(t, e);
-    if (this.el = K.createElement(g, s), C.currentNode = this.el.content, e === 2 || e === 3) {
-      const _ = this.el.content.firstChild;
-      _.replaceWith(..._.childNodes);
+    const h = t.length - 1, c = this.parts, [g, p] = Ue(t, e);
+    if (this.el = V.createElement(g, s), C.currentNode = this.el.content, e === 2 || e === 3) {
+      const m = this.el.content.firstChild;
+      m.replaceWith(...m.childNodes);
     }
     for (; (i = C.nextNode()) !== null && c.length < h; ) {
       if (i.nodeType === 1) {
-        if (i.hasAttributes()) for (const _ of i.getAttributeNames()) if (_.endsWith(le)) {
-          const f = p[o++], m = i.getAttribute(_).split(w), u = /([.?@])?(.*)/.exec(f);
-          c.push({ type: 1, index: a, name: u[2], strings: m, ctor: u[1] === "." ? je : u[1] === "?" ? We : u[1] === "@" ? Ke : ot }), i.removeAttribute(_);
-        } else _.startsWith(w) && (c.push({ type: 6, index: a }), i.removeAttribute(_));
-        if (de.test(i.tagName)) {
-          const _ = i.textContent.split(w), f = _.length - 1;
+        if (i.hasAttributes()) for (const m of i.getAttributeNames()) if (m.endsWith(ce)) {
+          const f = p[o++], u = i.getAttribute(m).split(w), b = /([.?@])?(.*)/.exec(f);
+          c.push({ type: 1, index: a, name: b[2], strings: u, ctor: b[1] === "." ? We : b[1] === "?" ? Ke : b[1] === "@" ? Ve : lt }), i.removeAttribute(m);
+        } else m.startsWith(w) && (c.push({ type: 6, index: a }), i.removeAttribute(m));
+        if (he.test(i.tagName)) {
+          const m = i.textContent.split(w), f = m.length - 1;
           if (f > 0) {
-            i.textContent = Y ? Y.emptyScript : "";
-            for (let m = 0; m < f; m++) i.append(_[m], j()), C.nextNode(), c.push({ type: 2, index: ++a });
-            i.append(_[f], j());
+            i.textContent = Q ? Q.emptyScript : "";
+            for (let u = 0; u < f; u++) i.append(m[u], W()), C.nextNode(), c.push({ type: 2, index: ++a });
+            i.append(m[f], W());
           }
         }
-      } else if (i.nodeType === 8) if (i.data === ce) c.push({ type: 2, index: a });
+      } else if (i.nodeType === 8) if (i.data === de) c.push({ type: 2, index: a });
       else {
-        let _ = -1;
-        for (; (_ = i.data.indexOf(w, _ + 1)) !== -1; ) c.push({ type: 7, index: a }), _ += w.length - 1;
+        let m = -1;
+        for (; (m = i.data.indexOf(w, m + 1)) !== -1; ) c.push({ type: 7, index: a }), m += w.length - 1;
       }
       a++;
     }
@@ -340,14 +340,14 @@ class K {
     return s.innerHTML = t, s;
   }
 }
-function N(r, t, e = r, s) {
+function H(r, t, e = r, s) {
   var o, h;
   if (t === E) return t;
   let i = s !== void 0 ? (o = e._$Co) == null ? void 0 : o[s] : e._$Cl;
-  const a = W(t) ? void 0 : t._$litDirective$;
-  return (i == null ? void 0 : i.constructor) !== a && ((h = i == null ? void 0 : i._$AO) == null || h.call(i, !1), a === void 0 ? i = void 0 : (i = new a(r), i._$AT(r, e, s)), s !== void 0 ? (e._$Co ?? (e._$Co = []))[s] = i : e._$Cl = i), i !== void 0 && (t = N(r, i._$AS(r, t.values), i, s)), t;
+  const a = K(t) ? void 0 : t._$litDirective$;
+  return (i == null ? void 0 : i.constructor) !== a && ((h = i == null ? void 0 : i._$AO) == null || h.call(i, !1), a === void 0 ? i = void 0 : (i = new a(r), i._$AT(r, e, s)), s !== void 0 ? (e._$Co ?? (e._$Co = []))[s] = i : e._$Cl = i), i !== void 0 && (t = H(r, i._$AS(r, t.values), i, s)), t;
 }
-class Ue {
+class je {
   constructor(t, e) {
     this._$AV = [], this._$AN = void 0, this._$AD = t, this._$AM = e;
   }
@@ -364,7 +364,7 @@ class Ue {
     for (; c !== void 0; ) {
       if (o === c.index) {
         let g;
-        c.type === 2 ? g = new G(a, a.nextSibling, this, t) : c.type === 1 ? g = new c.ctor(a, c.name, c.strings, this, t) : c.type === 6 && (g = new Ve(a, this, t)), this._$AV.push(g), c = s[++h];
+        c.type === 2 ? g = new Z(a, a.nextSibling, this, t) : c.type === 1 ? g = new c.ctor(a, c.name, c.strings, this, t) : c.type === 6 && (g = new Ge(a, this, t)), this._$AV.push(g), c = s[++h];
       }
       o !== (c == null ? void 0 : c.index) && (a = C.nextNode(), o++);
     }
@@ -375,7 +375,7 @@ class Ue {
     for (const s of this._$AV) s !== void 0 && (s.strings !== void 0 ? (s._$AI(t, s, e), e += s.strings.length - 2) : s._$AI(t[e])), e++;
   }
 }
-class G {
+class Z {
   get _$AU() {
     var t;
     return ((t = this._$AM) == null ? void 0 : t._$AU) ?? this._$Cv;
@@ -395,7 +395,7 @@ class G {
     return this._$AB;
   }
   _$AI(t, e = this) {
-    t = N(this, t, e), W(t) ? t === d || t == null || t === "" ? (this._$AH !== d && this._$AR(), this._$AH = d) : t !== this._$AH && t !== E && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : qe(t) ? this.k(t) : this._(t);
+    t = H(this, t, e), K(t) ? t === d || t == null || t === "" ? (this._$AH !== d && this._$AR(), this._$AH = d) : t !== this._$AH && t !== E && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : Re(t) ? this.k(t) : this._(t);
   }
   O(t) {
     return this._$AA.parentNode.insertBefore(t, this._$AB);
@@ -404,33 +404,33 @@ class G {
     this._$AH !== t && (this._$AR(), this._$AH = this.O(t));
   }
   _(t) {
-    this._$AH !== d && W(this._$AH) ? this._$AA.nextSibling.data = t : this.T(B.createTextNode(t)), this._$AH = t;
+    this._$AH !== d && K(this._$AH) ? this._$AA.nextSibling.data = t : this.T(B.createTextNode(t)), this._$AH = t;
   }
   $(t) {
     var a;
-    const { values: e, _$litType$: s } = t, i = typeof s == "number" ? this._$AC(t) : (s.el === void 0 && (s.el = K.createElement(he(s.h, s.h[0]), this.options)), s);
+    const { values: e, _$litType$: s } = t, i = typeof s == "number" ? this._$AC(t) : (s.el === void 0 && (s.el = V.createElement(pe(s.h, s.h[0]), this.options)), s);
     if (((a = this._$AH) == null ? void 0 : a._$AD) === i) this._$AH.p(e);
     else {
-      const o = new Ue(i, this), h = o.u(this.options);
+      const o = new je(i, this), h = o.u(this.options);
       o.p(e), this.T(h), this._$AH = o;
     }
   }
   _$AC(t) {
-    let e = Qt.get(t.strings);
-    return e === void 0 && Qt.set(t.strings, e = new K(t)), e;
+    let e = Xt.get(t.strings);
+    return e === void 0 && Xt.set(t.strings, e = new V(t)), e;
   }
   k(t) {
-    Ot(this._$AH) || (this._$AH = [], this._$AR());
+    It(this._$AH) || (this._$AH = [], this._$AR());
     const e = this._$AH;
     let s, i = 0;
-    for (const a of t) i === e.length ? e.push(s = new G(this.O(j()), this.O(j()), this, this.options)) : s = e[i], s._$AI(a), i++;
+    for (const a of t) i === e.length ? e.push(s = new Z(this.O(W()), this.O(W()), this, this.options)) : s = e[i], s._$AI(a), i++;
     i < e.length && (this._$AR(s && s._$AB.nextSibling, i), e.length = i);
   }
   _$AR(t = this._$AA.nextSibling, e) {
     var s;
     for ((s = this._$AP) == null ? void 0 : s.call(this, !1, !0, e); t !== this._$AB; ) {
-      const i = Wt(t).nextSibling;
-      Wt(t).remove(), t = i;
+      const i = Kt(t).nextSibling;
+      Kt(t).remove(), t = i;
     }
   }
   setConnected(t) {
@@ -438,7 +438,7 @@ class G {
     this._$AM === void 0 && (this._$Cv = t, (e = this._$AP) == null || e.call(this, t));
   }
 }
-class ot {
+class lt {
   get tagName() {
     return this.element.tagName;
   }
@@ -451,11 +451,11 @@ class ot {
   _$AI(t, e = this, s, i) {
     const a = this.strings;
     let o = !1;
-    if (a === void 0) t = N(this, t, e, 0), o = !W(t) || t !== this._$AH && t !== E, o && (this._$AH = t);
+    if (a === void 0) t = H(this, t, e, 0), o = !K(t) || t !== this._$AH && t !== E, o && (this._$AH = t);
     else {
       const h = t;
       let c, g;
-      for (t = a[0], c = 0; c < a.length - 1; c++) g = N(this, h[s + c], e, c), g === E && (g = this._$AH[c]), o || (o = !W(g) || g !== this._$AH[c]), g === d ? t = d : t !== d && (t += (g ?? "") + a[c + 1]), this._$AH[c] = g;
+      for (t = a[0], c = 0; c < a.length - 1; c++) g = H(this, h[s + c], e, c), g === E && (g = this._$AH[c]), o || (o = !K(g) || g !== this._$AH[c]), g === d ? t = d : t !== d && (t += (g ?? "") + a[c + 1]), this._$AH[c] = g;
     }
     o && !i && this.j(t);
   }
@@ -463,7 +463,7 @@ class ot {
     t === d ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, t ?? "");
   }
 }
-class je extends ot {
+class We extends lt {
   constructor() {
     super(...arguments), this.type = 3;
   }
@@ -471,7 +471,7 @@ class je extends ot {
     this.element[this.name] = t === d ? void 0 : t;
   }
 }
-class We extends ot {
+class Ke extends lt {
   constructor() {
     super(...arguments), this.type = 4;
   }
@@ -479,12 +479,12 @@ class We extends ot {
     this.element.toggleAttribute(this.name, !!t && t !== d);
   }
 }
-class Ke extends ot {
+class Ve extends lt {
   constructor(t, e, s, i, a) {
     super(t, e, s, i, a), this.type = 5;
   }
   _$AI(t, e = this) {
-    if ((t = N(this, t, e, 0) ?? d) === E) return;
+    if ((t = H(this, t, e, 0) ?? d) === E) return;
     const s = this._$AH, i = t === d && s !== d || t.capture !== s.capture || t.once !== s.once || t.passive !== s.passive, a = t !== d && (s === d || i);
     i && this.element.removeEventListener(this.name, this, s), a && this.element.addEventListener(this.name, this, t), this._$AH = t;
   }
@@ -493,7 +493,7 @@ class Ke extends ot {
     typeof this._$AH == "function" ? this._$AH.call(((e = this.options) == null ? void 0 : e.host) ?? this.element, t) : this._$AH.handleEvent(t);
   }
 }
-class Ve {
+class Ge {
   constructor(t, e, s) {
     this.element = t, this.type = 6, this._$AN = void 0, this._$AM = e, this.options = s;
   }
@@ -501,17 +501,17 @@ class Ve {
     return this._$AM._$AU;
   }
   _$AI(t) {
-    N(this, t);
+    H(this, t);
   }
 }
-const dt = U.litHtmlPolyfillSupport;
-dt == null || dt(K, G), (U.litHtmlVersions ?? (U.litHtmlVersions = [])).push("3.3.3");
-const Ge = (r, t, e) => {
+const ht = j.litHtmlPolyfillSupport;
+ht == null || ht(V, Z), (j.litHtmlVersions ?? (j.litHtmlVersions = [])).push("3.3.3");
+const Ze = (r, t, e) => {
   const s = (e == null ? void 0 : e.renderBefore) ?? t;
   let i = s._$litPart$;
   if (i === void 0) {
     const a = (e == null ? void 0 : e.renderBefore) ?? null;
-    s._$litPart$ = i = new G(t.insertBefore(j(), a), a, void 0, e ?? {});
+    s._$litPart$ = i = new Z(t.insertBefore(W(), a), a, void 0, e ?? {});
   }
   return i._$AI(r), i;
 };
@@ -521,7 +521,7 @@ const Ge = (r, t, e) => {
  * SPDX-License-Identifier: BSD-3-Clause
  */
 const T = globalThis;
-let x = class extends I {
+let $ = class extends N {
   constructor() {
     super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
   }
@@ -532,7 +532,7 @@ let x = class extends I {
   }
   update(t) {
     const e = this.render();
-    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(t), this._$Do = Ge(e, this.renderRoot, this.renderOptions);
+    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(t), this._$Do = Ze(e, this.renderRoot, this.renderOptions);
   }
   connectedCallback() {
     var t;
@@ -546,18 +546,18 @@ let x = class extends I {
     return E;
   }
 };
-var ne;
-x._$litElement$ = !0, x.finalized = !0, (ne = T.litElementHydrateSupport) == null || ne.call(T, { LitElement: x });
-const ht = T.litElementPolyfillSupport;
-ht == null || ht({ LitElement: x });
+var re;
+$._$litElement$ = !0, $.finalized = !0, (re = T.litElementHydrateSupport) == null || re.call(T, { LitElement: $ });
+const pt = T.litElementPolyfillSupport;
+pt == null || pt({ LitElement: $ });
 (T.litElementVersions ?? (T.litElementVersions = [])).push("4.2.2");
-const Xt = "nachschub";
-class q extends Error {
+const Jt = "nachschub";
+class R extends Error {
   constructor() {
     super("not connected"), this.name = "NotConnectedError";
   }
 }
-class Jt {
+class te {
   constructor(t, e, s) {
     this.hass = t, this.geraet = e, this.person = s;
   }
@@ -571,14 +571,14 @@ class Jt {
     return this.person ? { person: this.person } : {};
   }
   async call(t, e) {
-    if (!this.connected) throw new q();
-    return this.hass.callService(Xt, t, e);
+    if (!this.connected) throw new R();
+    return this.hass.callService(Jt, t, e);
   }
   async callResponse(t, e) {
-    if (!this.connected) throw new q();
+    if (!this.connected) throw new R();
     return (await this.hass.callWS({
       type: "call_service",
-      domain: Xt,
+      domain: Jt,
       service: t,
       service_data: e,
       return_response: !0
@@ -649,7 +649,7 @@ class Jt {
     return this.call("check_stock", { item_id: t, ...this.quelle() });
   }
   async setPhoto(t, e) {
-    if (!this.connected) throw new q();
+    if (!this.connected) throw new R();
     await this.hass.callWS({ type: "nachschub/set_photo", item_id: t, data: e });
   }
   getPhotos(t) {
@@ -659,7 +659,7 @@ class Jt {
     });
   }
   lookupBarcode(t) {
-    if (!this.connected) throw new q();
+    if (!this.connected) throw new R();
     return this.hass.callWS({ type: "nachschub/lookup_barcode", ean: t });
   }
   /** Books the own basket; returns the id of the purchase entry (for undo), null if empty. */
@@ -671,7 +671,7 @@ class Jt {
     return (t == null ? void 0 : t.log_id) ?? null;
   }
 }
-class Ze {
+class Ye {
   constructor() {
     this.data = /* @__PURE__ */ new Map(), this.pending = /* @__PURE__ */ new Set();
   }
@@ -701,13 +701,13 @@ class Ze {
     }
   }
 }
-async function pe(r, t = 256, e = 0.8) {
+async function ue(r, t = 256, e = 0.8) {
   const s = await createImageBitmap(r), i = Math.min(1, t / Math.max(s.width, s.height)), a = document.createElement("canvas");
   return a.width = Math.round(s.width * i), a.height = Math.round(s.height * i), a.getContext("2d").drawImage(s, 0, 0, a.width, a.height), a.toDataURL("image/jpeg", e);
 }
-const Dt = class Dt extends x {
+const Ht = class Ht extends $ {
   constructor() {
-    super(), this._config = {}, this.photos = new Ze(), this._subscribing = !1, this._wasConnected = !1, this._error = "", this._connected = !0;
+    super(), this._config = {}, this.photos = new Ye(), this._subscribing = !1, this._wasConnected = !1, this._error = "", this._connected = !0;
     for (const t of ["keydown", "keyup", "keypress"])
       this.addEventListener(t, (e) => {
         const s = e.composedPath()[0];
@@ -715,13 +715,13 @@ const Dt = class Dt extends x {
       });
   }
   setConfig(t) {
-    this._config = t ?? {}, this.api && (this.api = new Jt(this.api.hass, this._config.geraet, this._config.person), this._unsub && this._subscribe());
+    this._config = t ?? {}, this.api && (this.api = new te(this.api.hass, this._config.geraet, this._config.person), this._unsub && this._subscribe());
   }
   getCardSize() {
     return 6;
   }
   set hass(t) {
-    this.api ? this.api.hass = t : this.api = new Jt(t, this._config.geraet, this._config.person);
+    this.api ? this.api.hass = t : this.api = new te(t, this._config.geraet, this._config.person);
     const e = this.api.connected;
     this._connected = e, e && (!this._unsub || !this._wasConnected) && this._subscribe(), this._wasConnected = e;
   }
@@ -754,7 +754,7 @@ const Dt = class Dt extends x {
     super.disconnectedCallback(), (t = this._unsub) == null || t.call(this), this._unsub = void 0, this._wasConnected = !1;
   }
   showError(t) {
-    if (t instanceof q) return;
+    if (t instanceof R) return;
     const e = t instanceof Error ? t.message : String(t);
     this._error = e, clearTimeout(this._errTimer), this._errTimer = setTimeout(() => this._error = "", 4e3);
   }
@@ -767,19 +767,19 @@ const Dt = class Dt extends x {
     }
   }
 };
-Dt.properties = {
+Ht.properties = {
   _snap: { state: !0 },
   _error: { state: !0 },
   _connected: { state: !0 }
 };
-let y = Dt;
+let y = Ht;
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const ue = { ATTRIBUTE: 1, CHILD: 2 }, _e = (r) => (...t) => ({ _$litDirective$: r, values: t });
-let ge = class {
+const _e = { ATTRIBUTE: 1, CHILD: 2 }, ge = (r) => (...t) => ({ _$litDirective$: r, values: t });
+let me = class {
   constructor(t) {
   }
   get _$AU() {
@@ -800,9 +800,9 @@ let ge = class {
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-class _t extends ge {
+class gt extends me {
   constructor(t) {
-    if (super(t), this.it = d, t.type !== ue.CHILD) throw Error(this.constructor.directiveName + "() can only be used in child bindings");
+    if (super(t), this.it = d, t.type !== _e.CHILD) throw Error(this.constructor.directiveName + "() can only be used in child bindings");
   }
   render(t) {
     if (t === d || t == null) return this._t = void 0, this.it = t;
@@ -814,16 +814,16 @@ class _t extends ge {
     return e.raw = e, this._t = { _$litType$: this.constructor.resultType, strings: e, values: [] };
   }
 }
-_t.directiveName = "unsafeHTML", _t.resultType = 1;
+gt.directiveName = "unsafeHTML", gt.resultType = 1;
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-let gt = class extends _t {
+let mt = class extends gt {
 };
-gt.directiveName = "unsafeSVG", gt.resultType = 2;
-const Ye = _e(gt), me = {
+mt.directiveName = "unsafeSVG", mt.resultType = 2;
+const Qe = ge(mt), fe = {
   dose: '<rect x="16" y="14" width="32" height="38" rx="4" fill="#cfd8dc"/><rect x="16" y="26" width="32" height="14" fill="#e53935"/><rect x="14" y="10" width="36" height="6" rx="3" fill="#90a4ae"/><rect x="14" y="50" width="36" height="6" rx="3" fill="#90a4ae"/><circle cx="32" cy="33" r="4" fill="#fff"/>',
   glas: '<rect x="14" y="20" width="36" height="38" rx="9" fill="#ffe0b2"/><rect x="14" y="30" width="36" height="28" rx="9" fill="#c62828"/><rect x="18" y="8" width="28" height="12" rx="3" fill="#f9a825"/><rect x="21" y="36" width="22" height="14" rx="3" fill="#fff"/>',
   tetrapack: '<rect x="14" y="8" width="36" height="7" rx="2" fill="#b0bec5"/><rect x="17" y="15" width="30" height="42" rx="2" fill="#26a69a"/><path d="M32 26c5 6 7 9 7 12a7 7 0 0 1-14 0c0-3 2-6 7-12z" fill="#fff"/>',
@@ -859,7 +859,7 @@ const Ye = _e(gt), me = {
   schwamm: '<rect x="10" y="26" width="44" height="24" rx="6" fill="#fdd835"/><rect x="10" y="40" width="44" height="10" rx="5" fill="#43a047"/><circle cx="20" cy="32" r="2" fill="#f9a825"/><circle cx="32" cy="30" r="2.5" fill="#f9a825"/><circle cx="43" cy="34" r="2" fill="#f9a825"/>',
   shampoo: '<rect x="26" y="4" width="12" height="8" rx="2" fill="#7e57c2"/><rect x="29" y="12" width="6" height="6" fill="#9575cd"/><rect x="18" y="18" width="28" height="40" rx="9" fill="#ab47bc"/><rect x="22" y="30" width="20" height="16" rx="3" fill="#fff"/><path d="M32 33c3 4 4 5 4 7a4 4 0 0 1-8 0c0-2 1-3 4-7z" fill="#ce93d8"/>',
   zahnpasta: '<path d="M12 36 46 24l4 12-34 12z" fill="#fff"/><path d="M12 36l34-12" stroke="#1e88e5" stroke-width="0"/><path d="M10 34 18 32 22 46 12 50z" fill="#1e88e5"/><rect x="46" y="20" width="10" height="16" rx="2" transform="rotate(-20 51 28)" fill="#e53935"/><path d="M22 36l22-8" stroke="#1e88e5" stroke-width="4" stroke-linecap="round"/>'
-}, mt = "nachschub:", Qe = {
+}, ft = "nachschub:", Xe = {
   Konservendosen: "nachschub:dose",
   Milchprodukte: "nachschub:karton",
   Getränke: "nachschub:flasche",
@@ -870,14 +870,14 @@ const Ye = _e(gt), me = {
   Genuss: "nachschub:schokolade",
   Haushalt: "nachschub:spuelmittel",
   Drogerie: "nachschub:shampoo"
-}, fe = "📦";
+}, be = "📦";
 function L(r) {
   const t = r ?? "";
-  if (!t.startsWith(mt)) return t;
-  const e = me[t.slice(mt.length)];
-  return e ? l`<svg viewBox="0 0 64 64" width="1em" height="1em" style="display:inline-block;vertical-align:-0.12em" aria-hidden="true">${Ye(e)}</svg>` : fe;
+  if (!t.startsWith(ft)) return t;
+  const e = fe[t.slice(ft.length)];
+  return e ? l`<svg viewBox="0 0 64 64" width="1em" height="1em" style="display:inline-block;vertical-align:-0.12em" aria-hidden="true">${Qe(e)}</svg>` : be;
 }
-const Xe = {
+const Je = {
   kind: "Art",
   kind_restock: "Nachkaufen",
   kind_restock_sub: "Fehlt er, kommt er auf die Einkaufsliste",
@@ -1065,7 +1065,7 @@ const Xe = {
   looking_up: "Suche Produkt …",
   shopping: "Einkaufen",
   have_target: "da {b} · Soll {s}"
-}, te = {
+}, ee = {
   kind: "Kind",
   kind_restock: "Restock",
   kind_restock_sub: "When it runs out it goes on the shopping list",
@@ -1255,23 +1255,23 @@ const Xe = {
   have_target: "have {b} · target {s}"
 };
 function n(r, t = "en", e = {}) {
-  let i = (t.startsWith("de") ? Xe : te)[r] ?? te[r] ?? r;
+  let i = (t.startsWith("de") ? Je : ee)[r] ?? ee[r] ?? r;
   for (const [a, o] of Object.entries(e)) i = i.replace(`{${a}}`, String(o));
   return i;
 }
-const Je = 864e5, ft = (r) => `${r.getFullYear()}-${String(r.getMonth() + 1).padStart(2, "0")}-${String(r.getDate()).padStart(2, "0")}`;
-function It(r) {
+const ts = 864e5, bt = (r) => `${r.getFullYear()}-${String(r.getMonth() + 1).padStart(2, "0")}-${String(r.getDate()).padStart(2, "0")}`;
+function Pt(r) {
   const [t, e, s] = r.split("-").map(Number);
   return new Date(t, e - 1, s);
 }
-function bt(r, t) {
+function vt(r, t) {
   return new Date(r.getFullYear(), r.getMonth(), r.getDate() + t);
 }
 function O(r, t = /* @__PURE__ */ new Date()) {
   const e = new Date(t.getFullYear(), t.getMonth(), t.getDate());
-  return Math.round((It(r).getTime() - e.getTime()) / Je);
+  return Math.round((Pt(r).getTime() - e.getTime()) / ts);
 }
-function Pt(r, t, e = /* @__PURE__ */ new Date()) {
+function Nt(r, t, e = /* @__PURE__ */ new Date()) {
   if (!r) return;
   const s = O(r, e);
   if (s < 0) return { text: n("expired", t), level: "red" };
@@ -1279,23 +1279,23 @@ function Pt(r, t, e = /* @__PURE__ */ new Date()) {
   if (s === 1) return { text: n("tomorrow", t), level: "yellow" };
   if (s === 2) return { text: n("in_days", t, { n: 2 }), level: "yellow" };
 }
-function P(r, t) {
+function D(r, t) {
   return `${new Intl.DateTimeFormat(t.startsWith("de") ? "de-DE" : "en-GB", {
     weekday: "short"
   }).format(r).replace(".", "")} ${String(r.getDate()).padStart(2, "0")}.${String(r.getMonth() + 1).padStart(2, "0")}.`;
 }
-const v = (r) => r.nachkauf !== !1, ts = (r) => v(r) && r.bestand <= r.schwelle, es = (r) => Math.max(0, Math.min(1, r.bestand / Math.max(1, r.soll))), ss = (r) => r.filter((t) => t.status === "aktiv");
-function R(r) {
+const k = (r) => r.nachkauf !== !1, es = (r) => k(r) && r.bestand <= r.schwelle, ss = (r) => Math.max(0, Math.min(1, r.bestand / Math.max(1, r.soll))), is = (r) => r.filter((t) => t.status === "aktiv");
+function F(r) {
   return [
     ...new Set(r.map((t) => t.gruppe).filter((t) => !!t))
   ].sort((t, e) => t.localeCompare(e));
 }
-function V(r) {
+function G(r) {
   if (!/^\d+$/.test(r) || ![8, 12, 13, 14].includes(r.length)) return !1;
   const t = [...r].map(Number), e = t.pop();
   return (10 - t.reverse().reduce((i, a, o) => i + a * (o % 2 === 0 ? 3 : 1), 0) % 10) % 10 === e;
 }
-const A = b`
+const A = v`
   :host {
     display: block;
     font-family: Inter, system-ui, sans-serif;
@@ -1387,10 +1387,10 @@ const A = b`
  * Copyright 2018 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const be = "important", is = " !" + be, vt = _e(class extends ge {
+const ve = "important", as = " !" + ve, kt = ge(class extends me {
   constructor(r) {
     var t;
-    if (super(r), r.type !== ue.ATTRIBUTE || r.name !== "style" || ((t = r.strings) == null ? void 0 : t.length) > 2) throw Error("The `styleMap` directive must be used in the `style` attribute and must be the only part in the attribute.");
+    if (super(r), r.type !== _e.ATTRIBUTE || r.name !== "style" || ((t = r.strings) == null ? void 0 : t.length) > 2) throw Error("The `styleMap` directive must be used in the `style` attribute and must be the only part in the attribute.");
   }
   render(r) {
     return Object.keys(r).reduce((t, e) => {
@@ -1406,19 +1406,19 @@ const be = "important", is = " !" + be, vt = _e(class extends ge {
       const i = t[s];
       if (i != null) {
         this.ft.add(s);
-        const a = typeof i == "string" && i.endsWith(is);
-        s.includes("-") || a ? e.setProperty(s, a ? i.slice(0, -11) : i, a ? be : "") : e[s] = i;
+        const a = typeof i == "string" && i.endsWith(as);
+        s.includes("-") || a ? e.setProperty(s, a ? i.slice(0, -11) : i, a ? ve : "") : e[s] = i;
       }
     }
     return E;
   }
-}), ee = ["#F6E3DC", "#F4E1E3", "#FAF0CF", "#E3ECF6", "#EAE4F4", "#F0EBDD", "#E1F0E5", "#F3E6D8"];
-function ve(r) {
+}), se = ["#F6E3DC", "#F4E1E3", "#FAF0CF", "#E3ECF6", "#EAE4F4", "#F0EBDD", "#E1F0E5", "#F3E6D8"];
+function ke(r) {
   let t = 0;
   for (const e of r) t = t * 31 + e.charCodeAt(0) >>> 0;
-  return ee[t % ee.length];
+  return se[t % se.length];
 }
-const Q = class Q extends x {
+const X = class X extends $ {
   constructor() {
     super(), this.value = 0, this.min = 0, this.max = 999, this.big = !1, this.compact = !1;
   }
@@ -1434,13 +1434,13 @@ const Q = class Q extends x {
     </div>`;
   }
 };
-Q.properties = {
+X.properties = {
   value: { type: Number },
   min: { type: Number },
   max: { type: Number },
   big: { type: Boolean },
   compact: { type: Boolean }
-}, Q.styles = b`
+}, X.styles = v`
     .st {
       display: flex;
       align-items: center;
@@ -1493,9 +1493,9 @@ Q.properties = {
       min-width: 56px;
     }
   `;
-let kt = Q;
-customElements.define("nachschub-stepper", kt);
-const Ht = class Ht extends x {
+let xt = X;
+customElements.define("nachschub-stepper", xt);
+const qt = class qt extends $ {
   close() {
     this.dispatchEvent(new CustomEvent("close", { bubbles: !0, composed: !0 }));
   }
@@ -1505,7 +1505,7 @@ const Ht = class Ht extends x {
     </div>`;
   }
 };
-Ht.styles = b`
+qt.styles = v`
     .backdrop {
       position: fixed;
       inset: 0;
@@ -1533,13 +1533,13 @@ Ht.styles = b`
       }
     }
   `;
-let xt = Ht;
-customElements.define("nachschub-sheet", xt);
-function k(r, t, e = 44) {
-  const s = t ? { width: `${e}px`, height: `${e}px`, backgroundImage: `url(${t})` } : { width: `${e}px`, height: `${e}px`, background: ve(r.name), fontSize: `${Math.round(e * 0.6)}px` };
-  return l`<div class="thumb ${t ? "photo" : ""}" style=${vt(s)}>${t ? d : L(r.symbol)}</div>`;
+let $t = qt;
+customElements.define("nachschub-sheet", $t);
+function x(r, t, e = 44) {
+  const s = t ? { width: `${e}px`, height: `${e}px`, backgroundImage: `url(${t})` } : { width: `${e}px`, height: `${e}px`, background: ke(r.name), fontSize: `${Math.round(e * 0.6)}px` };
+  return l`<div class="thumb ${t ? "photo" : ""}" style=${kt(s)}>${t ? d : L(r.symbol)}</div>`;
 }
-const z = b`
+const z = v`
   .thumb {
     border-radius: 10px;
     display: flex;
@@ -1619,8 +1619,8 @@ const z = b`
     background: var(--n-surface);
     color: var(--n-text);
   }
-`, ke = [
-  ...Object.keys(me).map((r) => mt + r),
+`, xe = [
+  ...Object.keys(fe).map((r) => ft + r),
   "📦",
   "🥫",
   "🍝",
@@ -1647,7 +1647,7 @@ const z = b`
   "🧴",
   "🧻",
   "🧼"
-], X = class X extends x {
+], J = class J extends $ {
   constructor() {
     super(), this.options = [], this.value = "", this.placeholder = "", this.addLabel = "+", this.allowNone = !1, this.symbols = !1, this._text = "";
   }
@@ -1677,7 +1677,7 @@ const z = b`
     </div>`;
   }
 };
-X.properties = {
+J.properties = {
   options: { attribute: !1 },
   value: {},
   placeholder: {},
@@ -1685,9 +1685,9 @@ X.properties = {
   allowNone: { type: Boolean },
   symbols: { type: Boolean },
   _text: { state: !0 }
-}, X.styles = [
+}, J.styles = [
   z,
-  b`
+  v`
       :host {
         display: block;
         min-width: 0;
@@ -1713,9 +1713,9 @@ X.properties = {
       }
     `
 ];
-let $t = X;
-customElements.define("nachschub-picker", $t);
-const J = class J extends x {
+let yt = J;
+customElements.define("nachschub-picker", yt);
+const tt = class tt extends $ {
   constructor() {
     super(), this._init = !1, this._mode = "", this._n = 0, this._stock = 0, this._text = "", this._sym = "", this._sel = [], this._perish = !1, this._newShop = "", this._busy = !1, this._err = "", this._date = "", this.groups = [], this.shops = [], this.items = [], this._mergeTo = "", this._more = !1, this._shield = !0;
   }
@@ -1740,7 +1740,7 @@ const J = class J extends x {
   }
   _open(t) {
     const e = this.item;
-    this._mode = t, this._err = "", this._n = t === "target" ? e.soll : t === "threshold" ? e.schwelle : t === "pack" ? e.gebinde : t === "add_stock" ? 1 : e.haltbarkeit_tage ?? 7, this._date = t === "add_stock" && e.haltbarkeit_tage ? ft(bt(/* @__PURE__ */ new Date(), e.haltbarkeit_tage)) : "", this._text = t === "group" ? e.gruppe ?? "" : t === "merge" ? "" : e.name, this._mergeTo = "", this._sym = e.symbol, this._sel = [...e.laeden], this._perish = e.verderblich, this._newShop = "";
+    this._mode = t, this._err = "", this._n = t === "target" ? e.soll : t === "threshold" ? e.schwelle : t === "pack" ? e.gebinde : t === "add_stock" ? 1 : e.haltbarkeit_tage ?? 7, this._date = t === "add_stock" && e.haltbarkeit_tage ? bt(vt(/* @__PURE__ */ new Date(), e.haltbarkeit_tage)) : "", this._text = t === "group" ? e.gruppe ?? "" : t === "merge" ? "" : e.name, this._mergeTo = "", this._sym = e.symbol, this._sel = [...e.laeden], this._perish = e.verderblich, this._newShop = "";
   }
   async _guard(t) {
     this._busy = !0;
@@ -1786,7 +1786,7 @@ const J = class J extends x {
   async _pickPhoto(t) {
     var s;
     const e = (s = t.target.files) == null ? void 0 : s[0];
-    e && await this._guard(async () => this.api.setPhoto(this.item.id, await pe(e)));
+    e && await this._guard(async () => this.api.setPhoto(this.item.id, await ue(e)));
   }
   _toggleShop(t) {
     this._sel = this._sel.includes(t) ? this._sel.filter((e) => e !== t) : [...this._sel, t];
@@ -1797,8 +1797,8 @@ const J = class J extends x {
   }
   _sub() {
     const t = this.item, e = this.lang, s = [
-      v(t) ? n("stock_of", e, { a: t.bestand, b: t.soll }) : `${n("stock_now", e)} ${t.bestand} · ${n("stock_only", e)}`
-    ], i = Pt(t.mhd, e);
+      k(t) ? n("stock_of", e, { a: t.bestand, b: t.soll }) : `${n("stock_now", e)} ${t.bestand} · ${n("stock_only", e)}`
+    ], i = Nt(t.mhd, e);
     return t.mhd && s.push(n("mhd_short", e, { x: i ? i.text : t.mhd })), t.laeden.length && s.push(t.laeden.join(", ")), s.join(" · ");
   }
   _editor() {
@@ -1808,7 +1808,7 @@ const J = class J extends x {
                 .placeholder=${n("new_group", t)} .addLabel=${n("add", t)}
                 @change=${(i) => this._text = i.detail}></nachschub-picker>` : e === "name_symbol" ? l`<div class="ns"><input class="field" data-field="name" .value=${this._text} placeholder=${n("name", t)}
                   @input=${(i) => this._text = i.target.value} />
-                <nachschub-picker data-symbol .symbols=${!0} .options=${ke} .value=${this._sym}
+                <nachschub-picker data-symbol .symbols=${!0} .options=${xe} .value=${this._sym}
                   .placeholder=${n("new_symbol", t)} .addLabel=${n("add", t)}
                   @change=${(i) => this._sym = i.detail || this.item.symbol}></nachschub-picker>
                 <label class="btn photo-btn">${n("photo", t)}
@@ -1866,7 +1866,7 @@ const J = class J extends x {
   /** Read-only list of batches ("2 × Mi 23.12. · 1 × So 27.12."); dates change in the MHD card. */
   _batches(t) {
     if ((t.chargen ?? []).filter((a) => a.mhd).length === 0) return d;
-    const s = this.lang, i = (t.chargen ?? []).map((a) => `${a.menge} × ${a.mhd ? P(It(a.mhd), s) : n("no_date", s)}`).join(" · ");
+    const s = this.lang, i = (t.chargen ?? []).map((a) => `${a.menge} × ${a.mhd ? D(Pt(a.mhd), s) : n("no_date", s)}`).join(" · ");
     return l`<div class="mrow" data-batches><span class="ttl">${n("batches", s)}</span><span class="val">${i}</span></div>`;
   }
   _row(t, e, s) {
@@ -1878,7 +1878,7 @@ const J = class J extends x {
     return l`<div class="shieldwrap">${this._shield ? l`<div class="guard" data-guard></div>` : d}<nachschub-sheet @close=${() => this._close()}>
       <div class="menu">
         <div class="mhead">
-          ${k(e, this.photo, 60)}
+          ${x(e, this.photo, 60)}
           <div class="mtitle"><div class="nm">${e.name}</div><div class="sub">${this._sub()}</div></div>
           <button class="x" data-cancel aria-label=${n("close", t)} @click=${() => this._close()}>✕</button>
         </div>
@@ -1894,20 +1894,20 @@ const J = class J extends x {
               <button class="mrow link" data-action="add_stock" @click=${() => this._open("add_stock")}>
                 <span><span class="ttl">${n("add_stock", t)}</span><span class="sub block">${n("add_stock_sub", t)}</span></span>
                 <span class="val">+ ›</span></button>
-              ${v(e) ? this._row("target", n("target", t), String(e.soll)) : d}
-              ${v(e) ? this._row("stores", n("stores", t), e.laeden.join(", ") || n("stores_hint", t)) : d}
+              ${k(e) ? this._row("target", n("target", t), String(e.soll)) : d}
+              ${k(e) ? this._row("stores", n("stores", t), e.laeden.join(", ") || n("stores_hint", t)) : d}
               ${this._row("shelf_life", n("shelf_life", t), e.verderblich ? n("days_n", t, { n: e.haltbarkeit_tage ?? "?" }) : "–")}
               <button class="mrow link" data-action="more" @click=${() => this._more = !this._more}>
                 <span class="ttl">${n("more_settings", t)}</span><span class="val">${this._more ? "⌃" : "›"}</span></button>
               ${this._more ? l`<div class="more">
-                    ${v(e) ? this._row("threshold", n("threshold", t), String(e.schwelle)) : d}
-                    ${v(e) ? this._row("pack", n("pack_size", t), String(e.gebinde)) : d}
+                    ${k(e) ? this._row("threshold", n("threshold", t), String(e.schwelle)) : d}
+                    ${k(e) ? this._row("pack", n("pack_size", t), String(e.gebinde)) : d}
                     ${this._row("group", n("group", t), e.gruppe ?? "–")}
                     ${this._row("name_symbol", n("name_symbol", t), e.name)}
                     <button class="mrow link" data-action="kind"
-                      @click=${() => this._doClose(() => this.api.updateItem(e.id, { nachkauf: !v(e) }))}>
-                      <span><span class="ttl">${n(v(e) ? "kind_toggle_stock" : "kind_toggle_restock", t)}</span>
-                        <span class="sub block">${n(v(e) ? "kind_stock_sub" : "kind_restock_sub", t)}</span></span>
+                      @click=${() => this._doClose(() => this.api.updateItem(e.id, { nachkauf: !k(e) }))}>
+                      <span><span class="ttl">${n(k(e) ? "kind_toggle_stock" : "kind_toggle_restock", t)}</span>
+                        <span class="sub block">${n(k(e) ? "kind_stock_sub" : "kind_restock_sub", t)}</span></span>
                       <span class="val">›</span></button>
                     ${this._row("merge", n("merge", t), "")}
                   </div>` : d}
@@ -1923,7 +1923,7 @@ const J = class J extends x {
     </nachschub-sheet></div>`;
   }
 };
-J.properties = {
+tt.properties = {
   item: { attribute: !1 },
   api: { attribute: !1 },
   groups: { attribute: !1 },
@@ -1945,10 +1945,10 @@ J.properties = {
   _busy: { state: !0 },
   _err: { state: !0 },
   _date: { state: !0 }
-}, J.styles = [
+}, tt.styles = [
   A,
   z,
-  b`
+  v`
       .mhead {
         display: flex;
         align-items: center;
@@ -2086,33 +2086,33 @@ J.properties = {
       }
     `
 ];
-let yt = J;
-customElements.define("nachschub-item-menu", yt);
-function xe(r, t, e, { ms: s = 600, moveTolerancePx: i = 10 } = {}) {
+let wt = tt;
+customElements.define("nachschub-item-menu", wt);
+function $e(r, t, e, { ms: s = 600, moveTolerancePx: i = 10 } = {}) {
   let a, o = !1, h = !1, c = 0, g = 0;
   const p = () => {
     a !== void 0 && clearTimeout(a), a = void 0;
-  }, _ = ($) => {
-    const D = $;
-    o = !0, h = !1, c = D.clientX, g = D.clientY, p(), a = setTimeout(() => {
+  }, m = (I) => {
+    const _ = I;
+    o = !0, h = !1, c = _.clientX, g = _.clientY, p(), a = setTimeout(() => {
       o && (h = !0, e());
     }, s);
-  }, f = ($) => {
+  }, f = (I) => {
     if (!o) return;
-    const D = $;
-    Math.hypot(D.clientX - c, D.clientY - g) > i && (o = !1, p());
-  }, m = () => {
-    o && (o = !1, p(), h || t());
+    const _ = I;
+    Math.hypot(_.clientX - c, _.clientY - g) > i && (o = !1, p());
   }, u = () => {
+    o && (o = !1, p(), h || t());
+  }, b = () => {
     o = !1, p();
   };
-  return r.addEventListener("pointerdown", _), r.addEventListener("pointermove", f), r.addEventListener("pointerup", m), r.addEventListener("pointercancel", u), r.addEventListener("pointerleave", u), () => {
-    u(), r.removeEventListener("pointerdown", _), r.removeEventListener("pointermove", f), r.removeEventListener("pointerup", m), r.removeEventListener("pointercancel", u), r.removeEventListener("pointerleave", u);
+  return r.addEventListener("pointerdown", m), r.addEventListener("pointermove", f), r.addEventListener("pointerup", u), r.addEventListener("pointercancel", b), r.addEventListener("pointerleave", b), () => {
+    b(), r.removeEventListener("pointerdown", m), r.removeEventListener("pointermove", f), r.removeEventListener("pointerup", u), r.removeEventListener("pointercancel", b), r.removeEventListener("pointerleave", b);
   };
 }
-class as extends HTMLElement {
+class ns extends HTMLElement {
   connectedCallback() {
-    this.detach = xe(
+    this.detach = $e(
       this,
       () => this.dispatchEvent(new CustomEvent("press-tap", { bubbles: !0 })),
       () => this.dispatchEvent(new CustomEvent("press-long", { bubbles: !0 })),
@@ -2124,24 +2124,24 @@ class as extends HTMLElement {
     (t = this.detach) == null || t.call(this);
   }
 }
-customElements.define("nachschub-press", as);
-function $e(r) {
+customElements.define("nachschub-press", ns);
+function ye(r) {
   if (!/^\d{6}$/.test(r)) return;
   const t = 2e3 + Number(r.slice(0, 2)), e = Number(r.slice(2, 4));
   let s = Number(r.slice(4, 6));
   if (!(e < 1 || e > 12))
     return s === 0 && (s = new Date(t, e, 0).getDate()), `${t}-${String(e).padStart(2, "0")}-${String(s).padStart(2, "0")}`;
 }
-const se = (r, t) => Number(r) / 10 ** t, ye = "";
-function ie(r, t) {
-  const e = r.indexOf(ye, t);
+const ie = (r, t) => Number(r) / 10 ** t, we = "";
+function ae(r, t) {
+  const e = r.indexOf(we, t);
   return e < 0 ? [r.slice(t), r.length] : [r.slice(t, e), e + 1];
 }
-function ns(r) {
+function rs(r) {
   const t = {};
   let e = 0;
   for (; e < r.length; ) {
-    if (r[e] === ye) {
+    if (r[e] === we) {
       e += 1;
       continue;
     }
@@ -2149,60 +2149,60 @@ function ns(r) {
     if (s === "01" || s === "02")
       t.gtin ?? (t.gtin = r.slice(e + 2, e + 16)), e += 16;
     else if (s === "15" || s === "17" || s === "11" || s === "13") {
-      const a = $e(r.slice(e + 2, e + 8));
+      const a = ye(r.slice(e + 2, e + 8));
       (s === "15" || s === "17") && (t.mhd = a ?? t.mhd), e += 8;
     } else if (/^310\d$/.test(i))
-      t.kg = se(r.slice(e + 4, e + 10), Number(i[3])), e += 10;
+      t.kg = ie(r.slice(e + 4, e + 10), Number(i[3])), e += 10;
     else if (/^392\d$/.test(i)) {
-      const [a, o] = ie(r, e + 4);
-      /^\d+$/.test(a) && (t.preis = se(a, Number(i[3]))), e = o;
+      const [a, o] = ae(r, e + 4);
+      /^\d+$/.test(a) && (t.preis = ie(a, Number(i[3]))), e = o;
     } else if (s === "10") {
-      const [a, o] = ie(r, e + 2);
+      const [a, o] = ae(r, e + 2);
       t.charge = a, e = o;
     } else
       break;
   }
   return t;
 }
-function rs(r) {
+function os(r) {
   const t = r.split("/").filter(Boolean), e = /* @__PURE__ */ new Map(), s = t.indexOf("01");
   if (s < 0) return e;
   for (let i = s; i + 1 < t.length; i += 2) e.set(t[i], decodeURIComponent(t[i + 1]));
   return e;
 }
-function Nt(r) {
+function Dt(r) {
   const t = r.trim();
   if (!t || /^\d+$/.test(t) && !(t.length >= 16 && t.startsWith("01"))) return null;
   let e = {};
   try {
-    const a = new URL(t), o = a.searchParams, h = rs(a.pathname), c = (g) => o.get(g) ?? h.get(g) ?? null;
+    const a = new URL(t), o = a.searchParams, h = os(a.pathname), c = (g) => o.get(g) ?? h.get(g) ?? null;
     e = {
       gtin: c("01") ?? void 0,
-      mhd: $e(c("15") ?? c("17") ?? ""),
+      mhd: ye(c("15") ?? c("17") ?? ""),
       charge: c("10") ?? void 0
     };
   } catch {
     const a = t.replace(/^\][A-Za-z]\d/, "").replace(/^\x1d+/, "").replace(/\((\d{2,4})\)/g, "$1");
-    /^0[12]\d{14}/.test(a) && (e = ns(a));
+    /^0[12]\d{14}/.test(a) && (e = rs(a));
   }
   const s = e.gtin;
   if (!s || !/^\d{8,14}$/.test(s)) return null;
   const i = s.length === 14 && s[0] === "0" ? s.slice(1) : s;
-  return V(i) ? { ...e, gtin: i } : null;
+  return G(i) ? { ...e, gtin: i } : null;
 }
-const we = (r) => {
+const Se = (r) => {
   var t;
-  return ((t = Nt(r)) == null ? void 0 : t.gtin) ?? null;
+  return ((t = Dt(r)) == null ? void 0 : t.gtin) ?? null;
 };
-function Se(r) {
-  const t = r.trim(), e = Nt(t);
+function Ee(r) {
+  const t = r.trim(), e = Dt(t);
   return e ? { code: e.gtin, raw: t, gs1: e } : { code: t };
 }
-let Ee;
-const Ae = (r, t) => {
-  Ee = { at: (/* @__PURE__ */ new Date()).toISOString(), via: r, raw: typeof t == "string" ? t : JSON.stringify(t) };
-}, os = () => Ee;
-function ls(r) {
+let Ae;
+const ze = (r, t) => {
+  Ae = { at: (/* @__PURE__ */ new Date()).toISOString(), via: r, raw: typeof t == "string" ? t : JSON.stringify(t) };
+}, ls = () => Ae;
+function cs(r) {
   var e, s;
   const t = (e = r == null ? void 0 : r.auth) == null ? void 0 : e.external;
   return {
@@ -2211,21 +2211,21 @@ function ls(r) {
     barcodeDetector: !!globalThis.BarcodeDetector
   };
 }
-async function ze(r, t) {
+async function Me(r, t) {
   var s, i;
   const e = (s = r == null ? void 0 : r.auth) == null ? void 0 : s.external;
   if (e && typeof e.sendMessage == "function" && typeof e.addCommandHandler == "function") {
     const a = (i = e.config) == null ? void 0 : i.hasBarCodeScanner;
-    if (a !== 0 && a !== !1) return cs(e, t);
+    if (a !== 0 && a !== !1) return ds(e, t);
   }
-  return ds();
+  return hs();
 }
-function cs(r, t) {
+function ds(r, t) {
   return new Promise((e) => {
     let s = !1;
     r.addCommandHandler((i) => {
       var a, o;
-      return s ? !1 : (((i == null ? void 0 : i.command) === "bar_code/scan_result" || (i == null ? void 0 : i.command) === "bar_code/aborted") && Ae("app", i), (i == null ? void 0 : i.command) === "bar_code/scan_result" ? (s = !0, r.sendMessage({ type: "bar_code/close" }), e({ status: "ok", ...Se(String(((a = i.payload) == null ? void 0 : a.rawValue) ?? "")) }), !0) : (i == null ? void 0 : i.command) === "bar_code/aborted" ? (s = !0, e(
+      return s ? !1 : (((i == null ? void 0 : i.command) === "bar_code/scan_result" || (i == null ? void 0 : i.command) === "bar_code/aborted") && ze("app", i), (i == null ? void 0 : i.command) === "bar_code/scan_result" ? (s = !0, r.sendMessage({ type: "bar_code/close" }), e({ status: "ok", ...Ee(String(((a = i.payload) == null ? void 0 : a.rawValue) ?? "")) }), !0) : (i == null ? void 0 : i.command) === "bar_code/aborted" ? (s = !0, e(
         ((o = i.payload) == null ? void 0 : o.reason) === "alternative_options" ? { status: "unavailable" } : { status: "cancelled" }
       ), !0) : !1);
     }), r.sendMessage({
@@ -2238,7 +2238,7 @@ function cs(r, t) {
     });
   });
 }
-async function ds() {
+async function hs() {
   var o;
   const r = globalThis.BarcodeDetector;
   if (!r || !((o = navigator == null ? void 0 : navigator.mediaDevices) != null && o.getUserMedia)) return { status: "unavailable" };
@@ -2256,16 +2256,16 @@ async function ds() {
   return a.textContent = "✕", a.style.cssText = "padding:18px;font-size:20px", s.append(i, a), document.body.appendChild(s), await i.play().catch(() => {
   }), new Promise((h) => {
     let c = !1;
-    const g = (_) => {
-      c || (c = !0, t.getTracks().forEach((f) => f.stop()), s.remove(), h(_));
+    const g = (m) => {
+      c || (c = !0, t.getTracks().forEach((f) => f.stop()), s.remove(), h(m));
     };
     a.onclick = () => g({ status: "cancelled" });
     const p = async () => {
       if (!c) {
         try {
-          const _ = await e.detect(i);
-          if (_.length)
-            return Ae("camera", { rawValue: _[0].rawValue, format: _[0].format }), g({ status: "ok", ...Se(String(_[0].rawValue)) });
+          const m = await e.detect(i);
+          if (m.length)
+            return ze("camera", { rawValue: m[0].rawValue, format: m[0].format }), g({ status: "ok", ...Ee(String(m[0].rawValue)) });
         } catch {
         }
         setTimeout(p, 300);
@@ -2274,7 +2274,7 @@ async function ds() {
     p();
   });
 }
-const hs = /fleisch|wurst|schinken|milch|sahne|rahm|cream|butter|joghurt|quark|käse|kaese|frisch|fisch|geflügel|salat|obst|gemüse|brot|meat|dairy|cheese|fresh|fish/i, tt = class tt extends x {
+const ps = /fleisch|wurst|schinken|milch|sahne|rahm|cream|butter|joghurt|quark|käse|kaese|frisch|fisch|geflügel|salat|obst|gemüse|brot|meat|dairy|cheese|fresh|fish/i, et = class et extends $ {
   constructor() {
     super(), this.groups = [], this.shops = [], this._name = "", this._symbol = "📦", this._gruppe = "", this._soll = 1, this._schwelle = 0, this._gebinde = 1, this._perish = !1, this._days = 3, this._sel = [], this._newShop = "", this._err = "", this._busy = !1, this._kind = "restock", this._stock = 1, this._mhd = "";
   }
@@ -2283,10 +2283,10 @@ const hs = /fleisch|wurst|schinken|milch|sahne|rahm|cream|butter|joghurt|quark|k
     if (t.has("prefill") && ((e = this.prefill) != null && e.name) && !this._name && (this._name = this.prefill.name), t.has("prefill") && ((s = this.prefill) != null && s.gebinde) && this.prefill.gebinde > 1 && (this._gebinde = this.prefill.gebinde), t.has("prefill") && ((i = this.prefill) != null && i.gruppe) && !this._gruppe) {
       const o = this.prefill.gruppe.toLowerCase();
       this._gruppe = (this.groups ?? []).find((c) => c.toLowerCase() === o) ?? this.prefill.gruppe;
-      const h = Qe[this.prefill.gruppe];
-      h && this._symbol === fe && (this._symbol = h);
+      const h = Xe[this.prefill.gruppe];
+      h && this._symbol === be && (this._symbol = h);
     }
-    t.has("prefill") && hs.test(((a = this.prefill) == null ? void 0 : a.kategorie) ?? "") && (this._perish = !0);
+    t.has("prefill") && ps.test(((a = this.prefill) == null ? void 0 : a.kategorie) ?? "") && (this._perish = !0);
   }
   _valid() {
     return this._name.trim() !== "" && this._soll >= 1;
@@ -2299,7 +2299,7 @@ const hs = /fleisch|wurst|schinken|milch|sahne|rahm|cream|butter|joghurt|quark|k
     const e = (s = t.target.files) == null ? void 0 : s[0];
     if (e)
       try {
-        this._photo = await pe(e);
+        this._photo = await ue(e);
       } catch (i) {
         this._err = i instanceof Error ? i.message : String(i);
       }
@@ -2408,7 +2408,7 @@ const hs = /fleisch|wurst|schinken|milch|sahne|rahm|cream|butter|joghurt|quark|k
       <h2>${n("new_item", t)}</h2>
       <div class="card">
         <div class="namerow">
-          ${k(s, this._photo, 56)}
+          ${x(s, this._photo, 56)}
           <label class="grow">${n("name", t)}
             <input class="field" data-field="name" .value=${this._name}
               @input=${(i) => this._name = i.target.value} /></label>
@@ -2435,7 +2435,7 @@ const hs = /fleisch|wurst|schinken|milch|sahne|rahm|cream|butter|joghurt|quark|k
       </div>
       <div class="card">
         <div class="lbl">${n("symbol", t)}</div>
-        <nachschub-picker data-symbol .symbols=${!0} .options=${ke} .value=${this._symbol}
+        <nachschub-picker data-symbol .symbols=${!0} .options=${xe} .value=${this._symbol}
           .placeholder=${n("new_symbol", t)} .addLabel=${n("add", t)}
           @change=${(i) => this._symbol = i.detail || "📦"}></nachschub-picker>
       </div>
@@ -2450,7 +2450,7 @@ const hs = /fleisch|wurst|schinken|milch|sahne|rahm|cream|butter|joghurt|quark|k
     </div>`;
   }
 };
-tt.properties = {
+et.properties = {
   api: { attribute: !1 },
   groups: { attribute: !1 },
   shops: { attribute: !1 },
@@ -2474,10 +2474,10 @@ tt.properties = {
   _mhd: { state: !0 },
   _err: { state: !0 },
   _busy: { state: !0 }
-}, tt.styles = [
+}, et.styles = [
   A,
   z,
-  b`
+  v`
       :host {
         display: block;
         min-width: 0;
@@ -2601,9 +2601,9 @@ tt.properties = {
       }
     `
 ];
-let wt = tt;
-customElements.define("nachschub-artikel-form", wt);
-const et = class et extends x {
+let St = et;
+customElements.define("nachschub-artikel-form", St);
+const st = class st extends $ {
   constructor() {
     super(), this.items = [], this.shops = [], this._step = "scanning", this._ean = "", this._err = "", this._filter = "", this.openable = !1, this.mode = "add";
   }
@@ -2616,7 +2616,7 @@ const et = class et extends x {
   async _scan() {
     var s;
     this._step = "scanning";
-    const t = this.lang, e = await ze((s = this.api) == null ? void 0 : s.hass, {
+    const t = this.lang, e = await Me((s = this.api) == null ? void 0 : s.hass, {
       title: n("scan_title", t),
       description: n("scan_desc", t),
       alternativeLabel: n("manual_ean", t)
@@ -2630,7 +2630,7 @@ const et = class et extends x {
   }
   async _doLookup() {
     var t;
-    if (!V(this._ean)) {
+    if (!G(this._ean)) {
       this._err = n("invalid_ean", this.lang), this._step = "manual";
       return;
     }
@@ -2711,7 +2711,7 @@ const et = class et extends x {
       <div class="err">${this._err}</div>
       <div class="buttons">
         <button data-cancel @click=${() => this._close()}>${n("cancel", t)}</button>
-        <button data-ok class="primary" ?disabled=${!V(this._ean)}
+        <button data-ok class="primary" ?disabled=${!G(this._ean)}
           @click=${() => this._doLookup()}>${n("ok", t)}</button>
       </div>
     </div>`;
@@ -2736,7 +2736,7 @@ const et = class et extends x {
     </div>`;
   }
 };
-et.properties = {
+st.properties = {
   api: { attribute: !1 },
   items: { attribute: !1 },
   shops: { attribute: !1 },
@@ -2748,9 +2748,9 @@ et.properties = {
   _lookup: { state: !0 },
   _err: { state: !0 },
   _filter: { state: !0 }
-}, et.styles = [
+}, st.styles = [
   A,
-  b`
+  v`
       :host {
         display: block;
         min-width: 0;
@@ -2818,14 +2818,14 @@ et.properties = {
       }
     `
 ];
-let St = et;
-customElements.define("nachschub-scan-flow", St);
-const qt = class qt extends x {
+let Et = st;
+customElements.define("nachschub-scan-flow", Et);
+const Rt = class Rt extends $ {
   createRenderRoot() {
     return this;
   }
   connectedCallback() {
-    super.connectedCallback(), this.detach = xe(
+    super.connectedCallback(), this.detach = $e(
       this,
       () => this.dispatchEvent(new CustomEvent("tile-tap", { bubbles: !0 })),
       () => this.dispatchEvent(new CustomEvent("tile-long", { bubbles: !0 }))
@@ -2836,11 +2836,11 @@ const qt = class qt extends x {
     super.disconnectedCallback(), (t = this.detach) == null || t.call(this);
   }
   render() {
-    const t = this.item, e = ts(t), s = !v(t), i = s && t.bestand <= 0, a = Pt(t.mhd, this.lang), o = this.photo ? { backgroundImage: `url(${this.photo})` } : { background: ve(t.name) };
+    const t = this.item, e = es(t), s = !k(t), i = s && t.bestand <= 0, a = Nt(t.mhd, this.lang), o = this.photo ? { backgroundImage: `url(${this.photo})` } : { background: ke(t.name) };
     return l`
       <div class="tile ${e ? "empty" : i ? "gone" : "ok"} ${s ? "stock-only" : ""} ${this.pulse ? "pulse" : ""} ${this.counted ? "counted-on" : ""}"
         role="button" aria-label="${s ? `${t.name}, ${t.bestand}` : `${t.name}, ${t.bestand} / ${t.soll}`}${e ? `, ${n("empty", this.lang)}` : ""}">
-        <div class="img ${this.photo ? "photo" : ""}" style=${vt(o)}>
+        <div class="img ${this.photo ? "photo" : ""}" style=${kt(o)}>
           ${this.photo ? d : l`<span class="symbol">${L(t.symbol)}</span>`}
           ${this.inBasket ? l`<span class="pill basket">${n("in_basket_pill", this.lang)}</span>` : this.counted ? l`<span class="pill counted">${n("counted", this.lang)}</span>` : e ? l`<span class="pill empty-pill">${n("empty", this.lang)}</span>` : i ? l`<span class="pill gone-pill">${n("empty", this.lang)}</span>` : s ? d : l`<span class="okdot" aria-hidden="true">✓</span>`}
         </div>
@@ -2849,12 +2849,12 @@ const qt = class qt extends x {
           <span class="count">${s ? `${t.bestand} ${n("pieces_short", this.lang)}` : `${t.bestand} / ${t.soll}`}</span>
           ${a ? l`<span class="mhd ${a.level}">${a.text}</span>` : d}
         </div>
-        ${s ? l`<div class="bar none"></div>` : l`<div class="bar"><div style=${vt({ width: `${es(t) * 100}%` })}></div></div>`}
+        ${s ? l`<div class="bar none"></div>` : l`<div class="bar"><div style=${kt({ width: `${ss(t) * 100}%` })}></div></div>`}
       </div>
     `;
   }
 };
-qt.properties = {
+Rt.properties = {
   item: { attribute: !1 },
   photo: {},
   counted: { type: Boolean },
@@ -2862,9 +2862,9 @@ qt.properties = {
   inBasket: { type: Boolean },
   lang: {}
 };
-let Et = qt;
-customElements.define("nachschub-tile", Et);
-const ps = b`
+let At = Rt;
+customElements.define("nachschub-tile", At);
+const us = v`
   nachschub-tile {
     display: block;
     min-height: 0;
@@ -3014,7 +3014,7 @@ const ps = b`
     }
   }
 `;
-class us {
+class _s {
   constructor(t = 1500, e = () => performance.now()) {
     this.ms = t, this.now = e, this.last = /* @__PURE__ */ new Map();
   }
@@ -3026,18 +3026,18 @@ class us {
     return this.isLocked(t) ? !1 : (this.last.set(t, this.now()), !0);
   }
 }
-const pt = 132;
-function ae(r, t) {
+const ut = 132, gs = 3;
+function ne(r, t) {
   const e = t > 0 && t <= 520 ? 3 : t > 0 && t <= 900 ? 4 : 1 / 0;
   return Math.min(r || 6, e);
 }
-const _s = l`<svg class="logo" width="40" height="40" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="28" fill="#14532D"></rect><rect x="22" y="22" width="40" height="40" rx="9" fill="#E8F3EC"></rect><rect x="66" y="22" width="40" height="40" rx="9" fill="#E8F3EC"></rect><rect x="22" y="66" width="40" height="40" rx="9" fill="#E8F3EC"></rect><rect x="67.5" y="67.5" width="37" height="37" rx="8" fill="none" stroke="#F2C12E" stroke-width="3" stroke-dasharray="6 5"></rect><path d="M86 98 V76 M76 85 L86 75 L96 85" fill="none" stroke="#F2C12E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path></svg>`;
-function gs(r) {
+const ms = l`<svg class="logo" width="40" height="40" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="28" fill="#14532D"></rect><rect x="22" y="22" width="40" height="40" rx="9" fill="#E8F3EC"></rect><rect x="66" y="22" width="40" height="40" rx="9" fill="#E8F3EC"></rect><rect x="22" y="66" width="40" height="40" rx="9" fill="#E8F3EC"></rect><rect x="67.5" y="67.5" width="37" height="37" rx="8" fill="none" stroke="#F2C12E" stroke-width="3" stroke-dasharray="6 5"></rect><path d="M86 98 V76 M76 85 L86 75 L96 85" fill="none" stroke="#F2C12E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path></svg>`;
+function fs(r) {
   history.pushState(null, "", r), window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: !1 } }));
 }
-const st = class st extends y {
+const it = class it extends y {
   constructor() {
-    super(), this._lock = new us(1500), this._rows = 1, this._group = "", this._counted = /* @__PURE__ */ new Set(), this._pulse = /* @__PURE__ */ new Set(), this._scanning = !1, this._hist = !1, this._adding = !1, this._query = "", this._mhdOnly = !1, this._searching = !1, this._mode = "locked", this._width = 0;
+    super(), this._lock = new _s(1500), this._rows = 1, this._group = "", this._counted = /* @__PURE__ */ new Set(), this._pulse = /* @__PURE__ */ new Set(), this._scanning = !1, this._hist = !1, this._adding = !1, this._query = "", this._mhdOnly = !1, this._searching = !1, this._mode = "locked", this._width = 0;
   }
   static getStubConfig() {
     return {};
@@ -3133,7 +3133,7 @@ const st = class st extends y {
   }
   updated() {
     const t = this.renderRoot.querySelector(".grid");
-    t && (t.style.setProperty("--rows", String(this._rows)), t.style.setProperty("--cols", String(ae(this._config.spalten, this._width))));
+    t && (t.style.setProperty("--rows", String(this._rows)), t.style.setProperty("--cols", String(ne(this._config.spalten, this._width))));
   }
   /** Focus synchronously inside the tap: Android WebViews only bind the keyboard then. */
   _openSearch() {
@@ -3141,37 +3141,37 @@ const st = class st extends y {
     this._searching = !0, t == null || t.focus();
   }
   render() {
-    const t = this.lang, e = this._snap, s = e ? ss(e.items) : [], i = this._query.trim().toLowerCase(), a = s.filter((u) => !this._group || u.gruppe === this._group).filter((u) => !this._mhdOnly || !!u.mhd).filter((u) => !i || u.name.toLowerCase().includes(i) || (u.gruppe ?? "").toLowerCase().includes(i)).filter((u) => v(u) || u.bestand > 0 || !!i || this._mode === "edit" || this._mode === "free");
-    a.sort((u, $) => +(!v(u) && u.bestand <= 0) - +(!v($) && $.bestand <= 0));
-    const o = ae(this._config.spalten, this._width);
-    this._mhdOnly && a.sort((u, $) => (u.mhd ?? "").localeCompare($.mhd ?? ""));
-    const h = s.filter((u) => u.mhd), c = (e == null ? void 0 : e.warn_tage) ?? 3, g = h.filter((u) => O(u.mhd) <= c).length, p = !!e && (this._mode === "edit" || this._mode === "free");
-    this._rows = Math.max(1, Math.ceil((a.length + (p ? 1 : 0)) / o));
-    const _ = e ? e.missing.length : 0, f = ((e == null ? void 0 : e.recent) ?? []).slice(0, 5), m = this._config.einkaufen_pfad ?? this._config.navigation_path;
+    const t = this.lang, e = this._snap, s = e ? is(e.items) : [], i = this._query.trim().toLowerCase(), a = s.filter((_) => k(_) || _.bestand > 0 || !!i || this._mode === "edit" || this._mode === "free"), o = a.filter((_) => !this._group || _.gruppe === this._group).filter((_) => !this._mhdOnly || !!_.mhd).filter((_) => !i || _.name.toLowerCase().includes(i) || (_.gruppe ?? "").toLowerCase().includes(i));
+    o.sort((_, P) => +(!k(_) && _.bestand <= 0) - +(!k(P) && P.bestand <= 0));
+    const h = ne(this._config.spalten, this._width);
+    this._mhdOnly && o.sort((_, P) => (_.mhd ?? "").localeCompare(P.mhd ?? ""));
+    const c = s.filter((_) => _.mhd), g = (e == null ? void 0 : e.warn_tage) ?? 3, p = c.filter((_) => O(_.mhd) <= g).length, m = !!e && (this._mode === "edit" || this._mode === "free"), f = (_) => Math.ceil((_ + (m ? 1 : 0)) / h);
+    this._rows = Math.max(gs, f(o.length), f(a.length));
+    const u = e ? e.missing.length : 0, b = ((e == null ? void 0 : e.recent) ?? []).slice(0, 5), I = this._config.einkaufen_pfad ?? this._config.navigation_path;
     return l`<div class="root" @pointerdown=${() => this._armLock()}>
       <div class="head">
-        ${_s}
+        ${ms}
         <nachschub-press @press-long=${() => this._scanning = !0}><h1>Vorrat</h1></nachschub-press>
         <div class="chips">
-          ${R(s).length ? ["", ...R(s)].map(
-      (u) => l`<button class="chip ${this._group === u ? "active" : ""}"
-                  @click=${() => this._group = u}>${u === "" ? n("all_groups", t) : u}</button>`
+          ${F(s).length ? ["", ...F(s)].map(
+      (_) => l`<button class="chip ${this._group === _ ? "active" : ""}"
+                  @click=${() => this._group = _}>${_ === "" ? n("all_groups", t) : _}</button>`
     ) : d}
-          ${h.length ? l`<button class="chip mhdchip ${this._mhdOnly ? "active" : ""} ${g ? "warn" : ""}" data-mhd-filter
-                @click=${() => this._mhdOnly = !this._mhdOnly}>${n("mhd_chip", t)}${g ? ` · ${g}` : ""}</button>` : d}
+          ${c.length ? l`<button class="chip mhdchip ${this._mhdOnly ? "active" : ""} ${p ? "warn" : ""}" data-mhd-filter
+                @click=${() => this._mhdOnly = !this._mhdOnly}>${n("mhd_chip", t)}${p ? ` · ${p}` : ""}</button>` : d}
         </div>
         <div class="search ${this._searching ? "open" : ""}">
           <input data-search-input type="text" inputmode="search" enterkeyhint="search" autocomplete="off"
             autocapitalize="off" spellcheck="false" .value=${this._query} placeholder=${n("search", t)}
-            @input=${(u) => this._query = u.target.value} />
+            @input=${(_) => this._query = _.target.value} />
           <button data-search-close aria-label=${n("close", t)}
             @click=${() => {
       this._query = "", this._searching = !1;
     }}>✕</button></div>
         <button class="searchbtn ${this._searching ? "gone" : ""}" data-search aria-label=${n("search", t)}
           @click=${() => this._openSearch()}>🔍</button>
-        <div class="missing" ?data-some=${_ > 0}>
-          ${_ ? n("missing_n", t, { n: _ }) : n("nothing_missing", t)}
+        <div class="missing" ?data-some=${u > 0}>
+          ${u ? n("missing_n", t, { n: u }) : n("nothing_missing", t)}
         </div>
         ${this._mode !== "free" ? l`<nachschub-press ms="1500" @press-tap=${() => this._toggleLock()} @press-long=${() => this._enterEdit()}>
               <button class="lockbtn ${this._mode}" data-lock data-mode=${this._mode}
@@ -3186,14 +3186,14 @@ const st = class st extends y {
         ${this._error ? l`<div class="error">${n("action_failed", t)}: ${this._error}</div>` : d}
       </div>
       <div class="grid ${this._mode === "locked" ? "dim" : ""}">
-        ${a.map(
-      (u) => l`<nachschub-tile data-id=${u.id} .item=${u} .lang=${t} .photo=${this._mode === "locked" ? void 0 : this.photoOf(u)}
-            .inBasket=${((e == null ? void 0 : e.basket) ?? []).includes(u.id) || ((e == null ? void 0 : e.basket_andere) ?? []).includes(u.id)} .counted=${this._counted.has(u.id)} .pulse=${this._pulse.has(u.id)}
-            @tile-tap=${() => this._tap(u)}
-            @tile-long=${() => this._long(u)}></nachschub-tile>`
+        ${o.map(
+      (_) => l`<nachschub-tile data-id=${_.id} .item=${_} .lang=${t} .photo=${this._mode === "locked" ? void 0 : this.photoOf(_)}
+            .inBasket=${((e == null ? void 0 : e.basket) ?? []).includes(_.id) || ((e == null ? void 0 : e.basket_andere) ?? []).includes(_.id)} .counted=${this._counted.has(_.id)} .pulse=${this._pulse.has(_.id)}
+            @tile-tap=${() => this._tap(_)}
+            @tile-long=${() => this._long(_)}></nachschub-tile>`
     )}
-        ${e && i && a.length === 0 ? l`<div class="nohits" data-no-hits>${n("no_hits", t)}</div>` : d}
-        ${p ? l`<button class="addtile" data-add-tile aria-label=${n("add_item", t)}
+        ${e && i && o.length === 0 ? l`<div class="nohits" data-no-hits>${n("no_hits", t)}</div>` : d}
+        ${m ? l`<button class="addtile" data-add-tile aria-label=${n("add_item", t)}
           @click=${() => this._adding = !0}>+</button>` : d}
       </div>
       <div class="foot">
@@ -3203,34 +3203,34 @@ const st = class st extends y {
                   <button @click=${() => this._barRun()}>${n("undo", t)}</button>
                   <svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"></circle></svg></div>` : d}
           </div>
-          ${m && _ ? l`<button class="reorder" data-reorder @click=${() => gs(m)}>${n("reorder_open", t, { n: _ })}</button>` : d}
+          ${I && u ? l`<button class="reorder" data-reorder @click=${() => fs(I)}>${n("reorder_open", t, { n: u })}</button>` : d}
           <div class="hint">${n("hint_vorrat", t)}
-            ${f.length ? l`<button class="histbtn" data-history @click=${() => this._hist = !0}>${n("recent", t)} ›</button>` : d}</div>
+            ${b.length ? l`<button class="histbtn" data-history @click=${() => this._hist = !0}>${n("recent", t)} ›</button>` : d}</div>
         </div>
       </div>
       ${this._hist ? l`<nachschub-sheet @close=${() => this._hist = !1}><div class="history">
             <h2>${n("recent", t)}</h2><ul>
-              ${f.map(
-      (u) => l`<li><div class="txt"><div class="what">${this._describe(u)}</div>
-                    <div class="meta">${this._time(u.zeit)} · ${u.quelle}</div></div>
-                  ${u.rueckgaengig || u.art === "undo" ? l`<span class="nobtn"></span>` : l`<button @click=${() => this._undo(u.id)}>${n("undo", t)}</button>`}</li>`
+              ${b.map(
+      (_) => l`<li><div class="txt"><div class="what">${this._describe(_)}</div>
+                    <div class="meta">${this._time(_.zeit)} · ${_.quelle}</div></div>
+                  ${_.rueckgaengig || _.art === "undo" ? l`<span class="nobtn"></span>` : l`<button @click=${() => this._undo(_.id)}>${n("undo", t)}</button>`}</li>`
     )}</ul></div></nachschub-sheet>` : d}
       ${this._adding ? l`<div class="scan-overlay"><div class="add-wrap"><nachschub-artikel-form .api=${this.api} .lang=${t}
-            .groups=${R(s)} .shops=${(e == null ? void 0 : e.shops) ?? []}
+            .groups=${F(s)} .shops=${(e == null ? void 0 : e.shops) ?? []}
             @close=${() => this._adding = !1}></nachschub-artikel-form></div></div>` : d}
       ${this._scanning ? l`<div class="scan-overlay"><nachschub-scan-flow .api=${this.api} .lang=${t}
             .items=${(e == null ? void 0 : e.items) ?? []} .shops=${(e == null ? void 0 : e.shops) ?? []} .openable=${!0}
-            @open-item=${(u) => this._menuItem = e == null ? void 0 : e.items.find(($) => $.id === u.detail)}
+            @open-item=${(_) => this._menuItem = e == null ? void 0 : e.items.find((P) => P.id === _.detail)}
             @close=${() => this._scanning = !1}></nachschub-scan-flow></div>` : d}
-      ${this._menuItem ? l`<nachschub-item-menu .item=${(e == null ? void 0 : e.items.find((u) => u.id === this._menuItem.id)) ?? this._menuItem}
-            .api=${this.api} .groups=${R(s)} .shops=${(e == null ? void 0 : e.shops) ?? []} .items=${(e == null ? void 0 : e.items) ?? []}
+      ${this._menuItem ? l`<nachschub-item-menu .item=${(e == null ? void 0 : e.items.find((_) => _.id === this._menuItem.id)) ?? this._menuItem}
+            .api=${this.api} .groups=${F(s)} .shops=${(e == null ? void 0 : e.shops) ?? []} .items=${(e == null ? void 0 : e.items) ?? []}
             .photo=${this.photoOf(this._menuItem)} .lang=${t}
-            @status-changed=${(u) => this._statusChanged(u)}
+            @status-changed=${(_) => this._statusChanged(_)}
             @close=${() => this._menuItem = void 0}></nachschub-item-menu>` : d}
     </div>`;
   }
 };
-st.properties = {
+it.properties = {
   ...y.properties,
   _group: { state: !0 },
   _counted: { state: !0 },
@@ -3245,11 +3245,11 @@ st.properties = {
   _searching: { state: !0 },
   _mode: { state: !0 },
   _width: { state: !0 }
-}, st.styles = [
+}, it.styles = [
   A,
   z,
-  ps,
-  b`
+  us,
+  v`
       :host {
         container-type: inline-size;
         height: 100%;
@@ -3404,11 +3404,11 @@ st.properties = {
         gap: 14px;
         margin-top: 10px;
         grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-        grid-template-rows: repeat(var(--rows), minmax(${b`${pt}px`}, 1fr));
+        grid-template-rows: repeat(var(--rows), minmax(${v`${ut}px`}, 1fr));
         overflow: auto;
       }
       .addtile {
-        min-height: ${b`${pt}px`};
+        min-height: ${v`${ut}px`};
         border: 2px dashed var(--n-line);
         border-radius: 16px;
         background: transparent;
@@ -3427,7 +3427,7 @@ st.properties = {
         box-sizing: border-box;
       }
       .grid nachschub-tile {
-        min-height: ${b`${pt}px`};
+        min-height: ${v`${ut}px`};
       }
       /* locked: still readable (looking is allowed), only visibly calmer */
       .grid.dim {
@@ -3595,15 +3595,15 @@ st.properties = {
       }
     `
 ];
-let At = st;
-customElements.define("nachschub-vorrat-card", At);
-function ms(r) {
+let zt = it;
+customElements.define("nachschub-vorrat-card", zt);
+function bs(r) {
   if (!/^\d{7,}$/.test(r)) return "";
   const e = [...r.slice(0, -1)].map(Number).reverse().reduce((s, i, a) => s + i * (a % 2 === 0 ? 3 : 1), 0);
   return String((10 - e % 10) % 10);
 }
-function fs(r) {
-  const t = we(r), e = Nt(r), s = t ? [`GS1-Daten erkannt → EAN ${t}`] : [];
+function vs(r) {
+  const t = Se(r), e = Dt(r), s = t ? [`GS1-Daten erkannt → EAN ${t}`] : [];
   e != null && e.mhd && s.push(`  MHD: ${e.mhd}`), (e == null ? void 0 : e.kg) !== void 0 && s.push(`  Gewicht: ${e.kg} kg`), (e == null ? void 0 : e.preis) !== void 0 && s.push(`  Preis: ${e.preis.toFixed(2)}`), e != null && e.charge && s.push(`  Charge: ${e.charge}`);
   const i = t ?? r, a = /^\d+$/.test(i), o = [
     ...s,
@@ -3612,18 +3612,18 @@ function fs(r) {
   ];
   if (a) {
     o.push(`Länge ${i.length}: ${[8, 12, 13, 14].includes(i.length) ? "gültige EAN-Länge" : "keine EAN-Länge (8/12/13/14)"}`), o.push(`Erstes Zeichen: ${i[0]}`);
-    const h = ms(i);
-    o.push(`Prüfziffer: ${i.slice(-1)} (erwartet ${h}) → ${V(i) ? "gültig" : "UNGÜLTIG"}`), i.length === 13 && i[0] === "2" && o.push(`Gewichtsware (Präfix 2): Artikelteil = ${i.slice(0, 7)}, Rest = ${i.slice(7)}`);
+    const h = bs(i);
+    o.push(`Prüfziffer: ${i.slice(-1)} (erwartet ${h}) → ${G(i) ? "gültig" : "UNGÜLTIG"}`), i.length === 13 && i[0] === "2" && o.push(`Gewichtsware (Präfix 2): Artikelteil = ${i.slice(0, 7)}, Rest = ${i.slice(7)}`);
   }
   return o;
 }
-const it = class it extends x {
+const at = class at extends $ {
   constructor() {
     super(), this.lang = "de", this._code = "", this._report = "", this._busy = !1;
   }
   _env() {
     var s;
-    const t = ls((s = this.api) == null ? void 0 : s.hass), e = os();
+    const t = cs((s = this.api) == null ? void 0 : s.hass), e = ls();
     return [
       `Companion-App-Bus: ${t.externalBus ? "ja" : "nein"}, hasBarCodeScanner: ${JSON.stringify(t.hasBarCodeScanner)}, BarcodeDetector: ${t.barcodeDetector ? "ja" : "nein"}`,
       e ? `Letzter Scan ${e.at} (${e.via}): ${e.raw}` : "Noch kein Scan in dieser Sitzung."
@@ -3631,15 +3631,15 @@ const it = class it extends x {
   }
   async _scan() {
     var e;
-    const t = await ze((e = this.api) == null ? void 0 : e.hass, { title: n("diag", this.lang), description: n("diag_hint", this.lang) });
+    const t = await Me((e = this.api) == null ? void 0 : e.hass, { title: n("diag", this.lang), description: n("diag_hint", this.lang) });
     t.status === "ok" ? (this._code = t.raw ?? t.code, await this._check()) : this._report = [...this._env(), `Scan: ${t.status}`].join(`
 `);
   }
   async _check() {
-    const t = this._code.trim(), e = we(t) ?? t;
+    const t = this._code.trim(), e = Se(t) ?? t;
     this._busy = !0;
-    const s = [...this._env(), "", ...fs(t)];
-    if (e && V(e))
+    const s = [...this._env(), "", ...vs(t)];
+    if (e && G(e))
       try {
         const i = await this.api.lookupBarcode(e);
         s.push("", "Abfrage: " + JSON.stringify(i));
@@ -3676,16 +3676,16 @@ const it = class it extends x {
     </div>`;
   }
 };
-it.properties = {
+at.properties = {
   api: { attribute: !1 },
   lang: {},
   _code: { state: !0 },
   _report: { state: !0 },
   _busy: { state: !0 }
-}, it.styles = [
+}, at.styles = [
   A,
   z,
-  b`
+  v`
       .diag {
         display: grid;
         gap: 10px;
@@ -3722,17 +3722,17 @@ it.properties = {
       }
     `
 ];
-let zt = it;
-customElements.define("nachschub-scan-diag", zt);
-const Me = "nachschub-store", bs = () => {
+let Mt = at;
+customElements.define("nachschub-scan-diag", Mt);
+const Ce = "nachschub-store", ks = () => {
   try {
-    return localStorage.getItem(Me) ?? "";
+    return localStorage.getItem(Ce) ?? "";
   } catch {
     return "";
   }
-}, at = class at extends y {
+}, nt = class nt extends y {
   constructor() {
-    super(), this._view = "list", this._menu = !1, this._store = bs(), this._checked = /* @__PURE__ */ new Set(), this._q = "", this._allQ = "", this._fromSearch = !1;
+    super(), this._view = "list", this._menu = !1, this._store = ks(), this._checked = /* @__PURE__ */ new Set(), this._q = "", this._allQ = "", this._fromSearch = !1;
   }
   static getStubConfig() {
     return {};
@@ -3744,7 +3744,7 @@ const Me = "nachschub-store", bs = () => {
   _setStore(t) {
     this._store = t;
     try {
-      localStorage.setItem(Me, t);
+      localStorage.setItem(Ce, t);
     } catch {
     }
   }
@@ -3773,7 +3773,7 @@ const Me = "nachschub-store", bs = () => {
     if (!(i && s)) {
       if (i && (t.verderblich || t.haltbarkeit_tage !== null)) {
         const a = t.haltbarkeit_tage ?? 5;
-        this._mhd = { item: t, days: a, date: ft(bt(/* @__PURE__ */ new Date(), a)) };
+        this._mhd = { item: t, days: a, date: bt(vt(/* @__PURE__ */ new Date(), a)) };
       }
     }
   }
@@ -3800,7 +3800,7 @@ const Me = "nachschub-store", bs = () => {
     if (!((g = this._snap) != null && g.missing.includes(t))) return this._say(`${n("toast_not_missing", s, { name: i })} · ${a}`, t);
     const o = this._scanInfo;
     this._scanInfo = void 0, await this._bought(e, void 0, o == null ? void 0 : o.mhd);
-    const h = o != null && o.mhd ? ` · MHD ${P(/* @__PURE__ */ new Date(o.mhd + "T00:00"), s)}` : "";
+    const h = o != null && o.mhd ? ` · MHD ${D(/* @__PURE__ */ new Date(o.mhd + "T00:00"), s)}` : "";
     this._say(`${n("toast_bought", s, { name: i })} · ${a}${h}`);
   }
   /** A new item created while shopping: straight into the basket. */
@@ -3823,7 +3823,7 @@ const Me = "nachschub-store", bs = () => {
         ${h.map((c) => {
         var g;
         return l`<div class="row hit" data-hit=${c.id}>
-          ${k(c, this.photoOf(c), 44)}
+          ${x(c, this.photoOf(c), 44)}
           <div class="txt"><div class="nm">${c.name}</div>
             <div class="sub">${n("have_target", t, { b: c.bestand, s: c.soll })}</div></div>
           ${s.has(c.id) ? l`<span class="pill">${n("in_basket_pill", t)}</span>` : (g = c.korb_andere) != null && g.length ? l`<span class="pill who">${this._othersLabel(c)}</span>
@@ -3876,7 +3876,7 @@ const Me = "nachschub-store", bs = () => {
   }
   _mhdIso() {
     const t = this._mhd;
-    return t.days === "date" ? t.date : ft(bt(/* @__PURE__ */ new Date(), t.days));
+    return t.days === "date" ? t.date : bt(vt(/* @__PURE__ */ new Date(), t.days));
   }
   async _saveMhd() {
     var i;
@@ -3900,7 +3900,7 @@ const Me = "nachschub-store", bs = () => {
   _row(t, e) {
     const s = this.lang;
     return l`<div class="row ${e}" data-row=${t.id}>
-      ${k(t, this.photoOf(t), 52)}
+      ${x(t, this.photoOf(t), 52)}
       <div class="txt">
         <div class="nm">${t.name}</div>
         <div class="sub">${e === "basket" ? n("basket_now", s, { a: t.bestand, b: t.soll, k: t.korb ?? 0 }) : n("have_target", s, { b: t.bestand, s: t.soll })}${t.gebinde > 1 ? " · " + n("pack_of", s, { n: this._packs(t), g: t.gebinde }) : ""}</div>
@@ -3930,7 +3930,7 @@ const Me = "nachschub-store", bs = () => {
         @input=${(a) => this._allQ = a.target.value} />
       ${s.map(
       (a) => l`<div class="row" data-row=${a.id}>
-          ${k(a, this.photoOf(a), 44)}
+          ${x(a, this.photoOf(a), 44)}
           <div class="txt"><div class="nm">${a.name}</div>
             <div class="sub">${[
         a.status === "aktiv" ? "" : n(a.status === "pausiert" ? "paused" : "archived", t),
@@ -3960,7 +3960,7 @@ const Me = "nachschub-store", bs = () => {
       <div class="count-list">
         ${e.map(
       (o) => l`<div class="row ${this._checked.has(o.id) ? "ok" : ""}" data-row=${o.id}>
-            ${k(o, this.photoOf(o), 44)}
+            ${x(o, this.photoOf(o), 44)}
             <div class="txt"><div class="nm">${o.name}</div><div class="sub">Soll ${o.soll}</div></div>
             <nachschub-stepper compact .value=${o.bestand} .min=${0}
               @change=${async (h) => {
@@ -3989,34 +3989,34 @@ const Me = "nachschub-store", bs = () => {
       <div class="big">${L("nachschub:tuete")}</div>
       <h2>${n("all_there", t)}</h2>
       <p>${n("all_there_hint", t)}</p>
-      ${i ? l`<div class="info warn" data-soon>${k(i, this.photoOf(i), 44)}
+      ${i ? l`<div class="info warn" data-soon>${x(i, this.photoOf(i), 44)}
             <div><b>${n("expiry_soon", t, { name: i.name })}</b>
-              <small>${((h = Pt(i.mhd, t)) == null ? void 0 : h.text) ?? P(/* @__PURE__ */ new Date(i.mhd + "T00:00"), t)}</small></div></div>` : d}
-      ${o ? l`<div class="info" data-last><div><b>${n("last_shopping", t, { d: P(a, t) })}</b></div></div>` : d}
+              <small>${((h = Nt(i.mhd, t)) == null ? void 0 : h.text) ?? D(/* @__PURE__ */ new Date(i.mhd + "T00:00"), t)}</small></div></div>` : d}
+      ${o ? l`<div class="info" data-last><div><b>${n("last_shopping", t, { d: D(a, t) })}</b></div></div>` : d}
     </div>`;
   }
   _list() {
-    const t = this.lang, e = this._snap, s = e ? e.missing.filter((m) => !this._taken(m)).map((m) => this._byId(m)).filter((m) => !!m) : [], i = s.filter((m) => this._visibleHere(m)), a = s.filter((m) => !this._visibleHere(m)), o = e ? e.basket.map((m) => this._byId(m)).filter((m) => !!m) : [], h = e ? (e.basket_andere ?? []).map((m) => this._byId(m)).filter((m) => !!m) : [], c = [...new Set(a.flatMap((m) => m.laeden))], g = i.length + o.length;
+    const t = this.lang, e = this._snap, s = e ? e.missing.filter((u) => !this._taken(u)).map((u) => this._byId(u)).filter((u) => !!u) : [], i = s.filter((u) => this._visibleHere(u)), a = s.filter((u) => !this._visibleHere(u)), o = e ? e.basket.map((u) => this._byId(u)).filter((u) => !!u) : [], h = e ? (e.basket_andere ?? []).map((u) => this._byId(u)).filter((u) => !!u) : [], c = [...new Set(a.flatMap((u) => u.laeden))], g = i.length + o.length;
     if (this._q.trim() !== "") return this._searchPanel();
     if (g === 0 && a.length === 0 && h.length === 0) return l`<div class="lists">${this._searchPanel()}${this._empty()}</div>`;
     const p = /* @__PURE__ */ new Map();
-    for (const m of i) p.set(m.gruppe ?? "", [...p.get(m.gruppe ?? "") ?? [], m]);
-    const _ = [...p.keys()].sort((m, u) => m === "" ? 1 : u === "" ? -1 : m.localeCompare(u)), f = _.some((m) => m !== "");
+    for (const u of i) p.set(u.gruppe ?? "", [...p.get(u.gruppe ?? "") ?? [], u]);
+    const m = [...p.keys()].sort((u, b) => u === "" ? 1 : b === "" ? -1 : u.localeCompare(b)), f = m.some((u) => u !== "");
     return l`<div class="lists">
       ${this._searchPanel()}
       ${g > 0 ? l`<div class="prog" data-progress-card><b>${n("progress_n", t, { a: o.length, b: g })}</b>
             <div class="ibar"><i data-w=${Math.round(o.length / g * 100)}></i></div></div>` : d}
-      <div class="missing-list">${_.map((m) => l`<div class="grpblock">
-        ${f ? l`<div class="grp"><span>${m || n("no_group", t)}</span><span>${p.get(m).length}</span></div>` : d}
-        ${p.get(m).map((u) => this._row(u, "missing"))}</div>`)}</div>
+      <div class="missing-list">${m.map((u) => l`<div class="grpblock">
+        ${f ? l`<div class="grp"><span>${u || n("no_group", t)}</span><span>${p.get(u).length}</span></div>` : d}
+        ${p.get(u).map((b) => this._row(b, "missing"))}</div>`)}</div>
       ${o.length || !h.length ? l`<div class="section">${n(h.length ? "in_basket_mine" : "in_basket", t)} (${o.length})</div>` : d}
-      <div class="basket-list">${o.map((m) => this._row(m, "basket"))}</div>
+      <div class="basket-list">${o.map((u) => this._row(u, "basket"))}</div>
       ${h.length ? l`<div class="section">${n("in_basket_others", t)} (${h.length})</div>
-            <div class="others-list">${h.map((m) => l`<div class="row other" data-other=${m.id}>
-              ${k(m, this.photoOf(m), 44)}
-              <div class="txt"><div class="nm">${m.name}</div>
-                <div class="sub">${n("have_target", t, { b: m.bestand, s: m.soll })}</div></div>
-              <span class="pill who">${this._othersLabel(m)}</span>
+            <div class="others-list">${h.map((u) => l`<div class="row other" data-other=${u.id}>
+              ${x(u, this.photoOf(u), 44)}
+              <div class="txt"><div class="nm">${u.name}</div>
+                <div class="sub">${n("have_target", t, { b: u.bestand, s: u.soll })}</div></div>
+              <span class="pill who">${this._othersLabel(u)}</span>
             </div>`)}</div>` : d}
       <div class="hidden-slot">
         ${a.length ? l`<div class="hidden-note"><span>${n("only_at", t, { n: a.length, shops: c.join(", ") })}</span>
@@ -4077,7 +4077,7 @@ const Me = "nachschub-store", bs = () => {
               <button data-toast-close aria-label=${n("close", t)} @click=${() => this._toast = void 0}>✕</button></div>` : d}
       </div>
       <div class="body">
-        ${this._view === "add" ? l`<nachschub-artikel-form .api=${this.api} .lang=${t} .groups=${R((e == null ? void 0 : e.items) ?? [])}
+        ${this._view === "add" ? l`<nachschub-artikel-form .api=${this.api} .lang=${t} .groups=${F((e == null ? void 0 : e.items) ?? [])}
               .shops=${s} .prefill=${this._prefill}
               @saved=${(a) => {
       this._fromSearch && this._quickBuy(a.detail);
@@ -4106,7 +4106,7 @@ const Me = "nachschub-store", bs = () => {
     const t = this.lang, e = this._amount;
     return l`<nachschub-sheet @close=${() => this._amount = void 0}>
       <div class="amount">
-        <div class="sheet-head">${k(e.item, this.photoOf(e.item), 52)}
+        <div class="sheet-head">${x(e.item, this.photoOf(e.item), 52)}
           <div><div class="nm big">${e.item.name}</div><div class="sub">${n("buy_amount_title", t)}</div></div></div>
         <div class="buyrow"><span class="lbl">${n("buy", t)}</span>
           <nachschub-stepper big .value=${e.n} .min=${1}
@@ -4123,7 +4123,7 @@ const Me = "nachschub-store", bs = () => {
     const t = this.lang, e = this._mhd, s = [.../* @__PURE__ */ new Set([3, 5, 7, ...typeof e.days == "number" ? [e.days] : []])].sort((c, g) => c - g), i = this._mhdIso(), [a, o, h] = i.split("-").map(Number);
     return l`<nachschub-sheet @close=${() => this._mhd = void 0}>
       <div class="amount">
-        <div class="sheet-head">${k(e.item, this.photoOf(e.item), 52)}
+        <div class="sheet-head">${x(e.item, this.photoOf(e.item), 52)}
           <div><div class="nm big">${e.item.name}</div><div class="sub">${n("expiry_q", t)}</div></div></div>
         <div class="chips-wrap">
           ${s.map((c) => l`<button class="chipx ${e.days === c ? "on" : ""}" data-days=${c}
@@ -4136,7 +4136,7 @@ const Me = "nachschub-store", bs = () => {
         <div class="sub">${n("expiry_hint", t)}</div>
         <div class="row-actions">
           <button class="btn" data-skip @click=${() => this._mhd = void 0}>${n("skip", t)}</button>
-          <button class="btn primary" data-save ?disabled=${!i} @click=${() => this._saveMhd()}>${n("accept_date", t, { d: P(new Date(a, o - 1, h), t) })}</button>
+          <button class="btn primary" data-save ?disabled=${!i} @click=${() => this._saveMhd()}>${n("accept_date", t, { d: D(new Date(a, o - 1, h), t) })}</button>
         </div>
       </div>
     </nachschub-sheet>`;
@@ -4148,7 +4148,7 @@ const Me = "nachschub-store", bs = () => {
     e && (e.style.width = `${e.getAttribute("data-w") ?? 0}%`);
   }
 };
-at.properties = {
+nt.properties = {
   ...y.properties,
   _view: { state: !0 },
   _menu: { state: !0 },
@@ -4161,10 +4161,10 @@ at.properties = {
   _allQ: { state: !0 },
   _fromSearch: { state: !0 },
   _prefill: { state: !0 }
-}, at.styles = [
+}, nt.styles = [
   A,
   z,
-  b`
+  v`
       .root {
         background: var(--n-bg);
         padding: 12px 16px;
@@ -4570,9 +4570,9 @@ at.properties = {
       }
     `
 ];
-let Mt = at;
-customElements.define("nachschub-einkaufen-card", Mt);
-const nt = class nt extends y {
+let Ct = nt;
+customElements.define("nachschub-einkaufen-card", Ct);
+const rt = class rt extends y {
   constructor() {
     super(), this._date = "";
   }
@@ -4630,9 +4630,9 @@ const nt = class nt extends y {
         ${e.map((s) => {
       const i = s.item, a = O(s.mhd);
       return l`<button class="row ${this._level(a)}" data-row=${i.id} data-batch=${s.mhd} @click=${() => this._open(i, s.mhd)}>
-            ${k(i, this.photoOf(i), 44)}
+            ${x(i, this.photoOf(i), 44)}
             <span class="txt"><span class="nm">${i.name}</span>
-              <span class="sub">${P(It(s.mhd), t)} · ${i.chargen && i.chargen.length > 1 ? `${s.menge} ×` : `${i.bestand} / ${i.soll}`}</span></span>
+              <span class="sub">${D(Pt(s.mhd), t)} · ${i.chargen && i.chargen.length > 1 ? `${s.menge} ×` : `${i.bestand} / ${i.soll}`}</span></span>
             <span class="when">${this._when(a)}</span></button>`;
     })}
       </div>
@@ -4643,7 +4643,7 @@ const nt = class nt extends y {
     const t = this.lang, e = this._edit.item;
     return l`<nachschub-sheet @close=${() => this._edit = void 0}>
       <div class="edit">
-        <div class="sheet-head">${k(e, this.photoOf(e), 52)}<div class="nm big">${e.name}</div></div>
+        <div class="sheet-head">${x(e, this.photoOf(e), 52)}<div class="nm big">${e.name}</div></div>
         <label>${n("mhd_new_date", t)}
           <input class="field" type="date" data-date .value=${this._date}
             @input=${(s) => this._date = s.target.value} /></label>
@@ -4656,14 +4656,14 @@ const nt = class nt extends y {
     </nachschub-sheet>`;
   }
 };
-nt.properties = {
+rt.properties = {
   ...y.properties,
   _edit: { state: !0 },
   _date: { state: !0 }
-}, nt.styles = [
+}, rt.styles = [
   A,
   z,
-  b`
+  v`
       :host([hidden]) {
         display: none;
       }
@@ -4756,9 +4756,9 @@ nt.properties = {
       }
     `
 ];
-let Ct = nt;
-customElements.define("nachschub-mhd-card", Ct);
-const rt = class rt extends y {
+let Tt = rt;
+customElements.define("nachschub-mhd-card", Tt);
+const ot = class ot extends y {
   constructor() {
     super(), this._query = "", this._group = "", this._mhdFirst = !1;
   }
@@ -4776,19 +4776,19 @@ const rt = class rt extends y {
     var i;
     const e = t.mhd ? O(t.mhd) : null, s = e === null ? "" : e <= 0 ? "red" : e <= (((i = this._snap) == null ? void 0 : i.warn_tage) ?? 3) ? "yellow" : "";
     return l`<div class="row" data-row=${t.id}>
-      ${k(t, this.photoOf(t), 36)}
+      ${x(t, this.photoOf(t), 36)}
       <span class="nm">${t.name}</span>
       <span class="mhd ${s}">${this._mhdText(t)}</span>
       <span class="cnt">${t.bestand}</span></div>`;
   }
   render() {
     var g;
-    const t = this.lang, e = ((g = this._snap) == null ? void 0 : g.items.filter((p) => p.status === "aktiv")) ?? [], s = [...new Set(e.map((p) => p.gruppe).filter((p) => !!p))].sort((p, _) => p.localeCompare(_)), i = this._items(), a = /* @__PURE__ */ new Map();
+    const t = this.lang, e = ((g = this._snap) == null ? void 0 : g.items.filter((p) => p.status === "aktiv")) ?? [], s = [...new Set(e.map((p) => p.gruppe).filter((p) => !!p))].sort((p, m) => p.localeCompare(m)), i = this._items(), a = /* @__PURE__ */ new Map();
     for (const p of i) {
-      const _ = p.gruppe ?? "";
-      a.set(_, [...a.get(_) ?? [], p]);
+      const m = p.gruppe ?? "";
+      a.set(m, [...a.get(m) ?? [], p]);
     }
-    const o = this._mhdFirst ? (p, _) => (p.mhd ?? "9999").localeCompare(_.mhd ?? "9999") || p.name.localeCompare(_.name) : (p, _) => p.name.localeCompare(_.name), h = [...a.keys()].sort((p, _) => p === "" ? 1 : _ === "" ? -1 : p.localeCompare(_)), c = this._withEmpty ?? this._config.auch_leere ?? !1;
+    const o = this._mhdFirst ? (p, m) => (p.mhd ?? "9999").localeCompare(m.mhd ?? "9999") || p.name.localeCompare(m.name) : (p, m) => p.name.localeCompare(m.name), h = [...a.keys()].sort((p, m) => p === "" ? 1 : m === "" ? -1 : p.localeCompare(m)), c = this._withEmpty ?? this._config.auch_leere ?? !1;
     return l`<div class="root">
       <div class="head"><h1>${n("stock_title", t)}</h1>
         <input class="field" data-q type="text" autocomplete="off" .value=${this._query}
@@ -4807,21 +4807,21 @@ const rt = class rt extends y {
         ${this._snap && i.length === 0 ? l`<div class="empty" data-empty>${n("stock_empty", t)}</div>` : d}
         ${h.map((p) => l`<div class="grp" data-grp=${p}>
           <div class="gh">${p === "" ? n("no_group", t) : p}</div>
-          ${(a.get(p) ?? []).sort(o).map((_) => this._row(_))}</div>`)}
+          ${(a.get(p) ?? []).sort(o).map((m) => this._row(m))}</div>`)}
       </div>
     </div>`;
   }
 };
-rt.properties = {
+ot.properties = {
   ...y.properties,
   _query: { state: !0 },
   _group: { state: !0 },
   _withEmpty: { state: !0 },
   _mhdFirst: { state: !0 }
-}, rt.styles = [
+}, ot.styles = [
   A,
   z,
-  b`
+  v`
       :host {
         color: var(--primary-text-color, #1a1f1c);
       }
@@ -4906,8 +4906,8 @@ rt.properties = {
       }
     `
 ];
-let Tt = rt;
-customElements.define("nachschub-bestand-card", Tt);
+let Bt = ot;
+customElements.define("nachschub-bestand-card", Bt);
 window.customCards = window.customCards ?? [];
 window.customCards.push(
   {

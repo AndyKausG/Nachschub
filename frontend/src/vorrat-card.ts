@@ -14,6 +14,8 @@ import type { Item, LogEntry, Snapshot, Status } from "./types";
 import { uiStyles } from "./ui";
 
 const MIN_TILE_PX = 132;
+/** a small catalog does not get screen-high tiles either */
+const MIN_ROWS = 3;
 
 /** Configured columns, capped by the card width so a phone never gets 6 tiny columns. */
 export function effectiveCols(configured: number | undefined, width: number): number {
@@ -242,12 +244,12 @@ export class NachschubVorratCard extends NachschubBase {
     const snap = this._snap;
     const items = snap ? visible(snap.items) : [];
     const q = this._query.trim().toLowerCase();
-    const shown = items
+    // used-up stock-only items (e.g. eaten frozen portions) only show when editing or searching
+    const listed = items.filter((i) => restocks(i) || i.bestand > 0 || !!q || this._mode === "edit" || this._mode === "free");
+    const shown = listed
       .filter((i) => !this._group || i.gruppe === this._group)
       .filter((i) => !this._mhdOnly || !!i.mhd)
-      .filter((i) => !q || i.name.toLowerCase().includes(q) || (i.gruppe ?? "").toLowerCase().includes(q))
-      // used-up stock-only items (e.g. eaten frozen portions) only show when editing or searching
-      .filter((i) => restocks(i) || i.bestand > 0 || !!q || this._mode === "edit" || this._mode === "free");
+      .filter((i) => !q || i.name.toLowerCase().includes(q) || (i.gruppe ?? "").toLowerCase().includes(q));
     // ... and then at the end
     shown.sort((a, b) => Number(!restocks(a) && a.bestand <= 0) - Number(!restocks(b) && b.bestand <= 0));
     const cols = effectiveCols(this._config.spalten, this._width);
@@ -256,7 +258,10 @@ export class NachschubVorratCard extends NachschubBase {
     const warn = snap?.warn_tage ?? 3;
     const expiring = withMhd.filter((i) => daysUntil(i.mhd!) <= warn).length;
     const plusTile = !!snap && (this._mode === "edit" || this._mode === "free");
-    this._rows = Math.max(1, Math.ceil((shown.length + (plusTile ? 1 : 0)) / cols));
+    // tiles keep the size they have under "Alle": a filter leaves the rest empty
+    // instead of stretching two tiles over the whole screen
+    const rowsFor = (n: number) => Math.ceil((n + (plusTile ? 1 : 0)) / cols);
+    this._rows = Math.max(MIN_ROWS, rowsFor(shown.length), rowsFor(listed.length));
     const missing = snap ? snap.missing.length : 0;
     const history = (snap?.recent ?? []).slice(0, 5);
     const path = this._config.einkaufen_pfad ?? this._config.navigation_path;

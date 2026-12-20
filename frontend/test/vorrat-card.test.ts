@@ -62,6 +62,25 @@ describe("nachschub-vorrat-card", () => {
     expect(qa(el, "nachschub-tile").map((t) => t.getAttribute("data-id"))).toEqual(["b"]);
   });
 
+  it("a group filter keeps the tile size of \"Alle\" (no screen-high tiles)", async () => {
+    const { el, hass } = await mount("nachschub-vorrat-card", { spalten: 3 });
+    const many = Array.from({ length: 14 }, (_, n) =>
+      item({ id: "x" + n, name: "X" + n, gruppe: n < 2 ? "Butter" : "Genuss" }));
+    await push(el, hass, snap(many));
+    const grid = q(el, ".grid") as HTMLElement;
+    expect(grid.style.getPropertyValue("--rows")).toBe("5");
+    qa(el, ".chip").find((c) => c.textContent!.trim() === "Butter")!.click();
+    await el.updateComplete;
+    expect(qa(el, "nachschub-tile")).toHaveLength(2);
+    expect(grid.style.getPropertyValue("--rows")).toBe("5");
+  });
+
+  it("a small catalog still gets at least three rows", async () => {
+    const { el, hass } = await mount("nachschub-vorrat-card", { spalten: 3 });
+    await push(el, hass, snap([item()]));
+    expect((q(el, ".grid") as HTMLElement).style.getPropertyValue("--rows")).toBe("3");
+  });
+
   it("long press opens the menu and does not consume", async () => {
     const { el, hass } = await mount("nachschub-vorrat-card");
     await push(el, hass, snap([item()]));
