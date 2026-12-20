@@ -19,6 +19,9 @@ from .barcode import is_valid_code, normalize_ean
 from .const import (
     DEFAULT_WARN_DAYS,
     DOMAIN,
+    LOG_KEEP_DAYS,
+    LOG_KEEP_MIN,
+    LOG_SAVE_DELAY,
     MAX_PHOTO_CHARS,
     SIGNAL_UPDATED,
     STORAGE_CATALOG,
@@ -62,18 +65,40 @@ class NachschubData:
         self.shopping_finished_at = catalog.get("shopping_finished_at")
         log = await self._log_store.async_load() or {}
         self._log = [LogEntry.from_dict(d) for d in log.get("entries", [])]
+        self._trim_log()
         self._photos = dict(
             (await self._photo_store.async_load() or {}).get("photos", {})
         )
 
+    def _trim_log(self) -> None:
+        """Drop old entries (see LOG_KEEP_DAYS); keeps the file small."""
+        if len(self._log) <= LOG_KEEP_MIN:
+            return
+        cutoff = (dt_util.utcnow() - timedelta(days=LOG_KEEP_DAYS)).isoformat()
+        recent_from = len(self._log) - LOG_KEEP_MIN
+        self._log = [
+            e
+            for n, e in enumerate(self._log)
+            if n >= recent_from or e.zeit >= cutoff or e.art == "merge"
+        ]
+
+    def _log_data(self) -> dict:
+        return {"entries": [e.to_dict() for e in self._log]}
+
     async def _async_save(self) -> None:
+        # The catalog (stock) is written at once; the log, which only serves
+        # history and undo, is written a few seconds later, coalesced.
         await self._catalog_store.async_save(
             {
                 "items": [i.to_dict() for i in self._items.values()],
                 "shopping_finished_at": self.shopping_finished_at,
             }
         )
-        await self._log_store.async_save({"entries": [e.to_dict() for e in self._log]})
+        self._log_store.async_delay_save(self._log_data, LOG_SAVE_DELAY)
+
+    async def async_flush(self) -> None:
+        """Write a pending log at once (unload, reload)."""
+        await self._log_store.async_save(self._log_data())
 
     @property
     def items(self) -> list[Item]:
@@ -93,8 +118,13 @@ class NachschubData:
 
     def recent(self, n: int = 5) -> list[LogEntry]:
         """Newest first; stock checks are not shown."""
-        shown = [e for e in self._log if e.art != "check"]
-        return list(reversed(shown[-n:]))
+        out: list[LogEntry] = []
+        for e in reversed(self._log):
+            if e.art != "check":
+                out.append(e)
+                if len(out) == n:
+                    break
+        return out
 
     def with_mhd(self) -> list[Item]:
         """Active items with a best-before date, soonest first."""
@@ -136,6 +166,8 @@ class NachschubData:
             quelle=quelle,
         )
         self._log.append(entry)
+        if len(self._log) > 2 * LOG_KEEP_MIN and len(self._log) % 100 == 0:
+            self._trim_log()
         return entry
 
     async def _commit(self) -> None:

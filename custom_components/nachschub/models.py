@@ -93,7 +93,18 @@ class LogEntry:
     daten: dict[str, Any] | None = None  # merge: items before the merge
 
     def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
+        # by hand: asdict() deep-copies and is slow for thousands of entries
+        return {
+            "id": self.id,
+            "zeit": self.zeit,
+            "item_id": self.item_id,
+            "art": self.art,
+            "vorher": self.vorher,
+            "nachher": self.nachher,
+            "quelle": self.quelle,
+            "rueckgaengig": self.rueckgaengig,
+            "daten": self.daten,
+        }
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> LogEntry:

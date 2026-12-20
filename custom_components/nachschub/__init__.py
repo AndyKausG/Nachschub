@@ -42,5 +42,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         return False
     async_unregister_cards(hass)
     async_unload_services(hass)
-    hass.data.pop(DOMAIN, None)
+    data: NachschubData | None = hass.data.pop(DOMAIN, None)
+    if data is not None:
+        await data.async_flush()
     return True

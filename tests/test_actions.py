@@ -120,8 +120,31 @@ async def test_concurrent_consume_no_lost_update(hass, data):
 
 
 async def test_persisted_without_shutdown(hass, data):
+    """Stock is written at once, the log a few seconds later (coalesced)."""
+    from datetime import timedelta
+
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed
+
+    from custom_components.nachschub.const import LOG_SAVE_DELAY
+
     await call(hass, "consume", item_id="i1")
     fresh = NachschubData(hass)
     await fresh.async_load()
     assert fresh.get("i1").bestand == 2
+    async_fire_time_changed(
+        hass, dt_util.utcnow() + timedelta(seconds=LOG_SAVE_DELAY + 1)
+    )
+    await hass.async_block_till_done()
+    fresh = NachschubData(hass)
+    await fresh.async_load()
+    assert fresh.recent()[0].art == "consume"
+
+
+async def test_unload_writes_the_pending_log(hass, data):
+    await call(hass, "consume", item_id="i1")
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    fresh = NachschubData(hass)
+    await fresh.async_load()
     assert fresh.recent()[0].art == "consume"

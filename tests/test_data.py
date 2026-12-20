@@ -100,3 +100,27 @@ async def test_load_from_existing_storage(hass, hass_storage):
     assert data.shopping_finished_at == "2026-12-19T09:00:00+00:00"
     assert [e.id for e in data.recent()] == ["l1"]
     assert data.get("nope") is None
+
+
+async def test_old_log_entries_are_dropped_on_load(hass, hass_storage):
+    """Entries older than LOG_KEEP_DAYS go, the newest LOG_KEEP_MIN and merges stay."""
+    from custom_components.nachschub.const import LOG_KEEP_MIN
+
+    old = "2020-01-01T10:00:00+00:00"
+    entries = [
+        LogEntry(f"o{n}", old, "i1", "consume", 3, 2, "x").to_dict()
+        for n in range(LOG_KEEP_MIN + 50)
+    ]
+    entries.insert(0, LogEntry("m", old, "i1", "merge", 1, 2, "x").to_dict())
+    hass_storage[STORAGE_LOG] = {
+        "version": 1,
+        "minor_version": 1,
+        "key": STORAGE_LOG,
+        "data": {"entries": entries},
+    }
+    data = NachschubData(hass)
+    await data.async_load()
+    ids = [e.id for e in data._log]
+    assert len(ids) == LOG_KEEP_MIN + 1
+    assert ids[0] == "m"
+    assert ids[-1] == f"o{LOG_KEEP_MIN + 49}"
