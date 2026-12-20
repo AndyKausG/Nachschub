@@ -32,7 +32,8 @@ export class NachschubScanFlow extends LitElement {
   declare shops: string[];
   declare lang: string;
   declare openable: boolean;
-  declare mode: "add" | "buy";
+  /** add: create/show items; buy: into the basket; list: onto the shopping list */
+  declare mode: "add" | "buy" | "list";
   /** name of the wish being bought: the form starts with it when no database knows the code */
   declare wishName: string;
   declare _step: Step;
@@ -57,6 +58,11 @@ export class NachschubScanFlow extends LitElement {
   connectedCallback() {
     super.connectedCallback();
     void this._scan();
+  }
+
+  /** Known items go straight back to the card (basket or list), no "known" step. */
+  private _direct(): boolean {
+    return this.mode === "buy" || this.mode === "list";
   }
 
   private _close() {
@@ -91,7 +97,7 @@ export class NachschubScanFlow extends LitElement {
       this._step = "manual";
       return;
     }
-    if (this.mode === "buy" && item.status === "aktiv") {
+    if (this._direct() && item.status === "aktiv") {
       this.dispatchEvent(new CustomEvent("item-scanned", { detail: item.id, bubbles: true, composed: true }));
       this._close();
       return;
@@ -116,7 +122,7 @@ export class NachschubScanFlow extends LitElement {
     try {
       this._lookup = await this.api.lookupBarcode(this._ean);
       const known = this._lookup?.known_item_id;
-      if (known && this.mode === "buy") {
+      if (known && this._direct()) {
         this._announce();
         this.dispatchEvent(new CustomEvent("item-scanned", { detail: known, bubbles: true, composed: true }));
         this._close();
@@ -164,7 +170,7 @@ export class NachschubScanFlow extends LitElement {
   private async _assignTo(id: string) {
     try {
       await this.api.addEan(id, this._ean);
-      if (this.mode === "buy") {
+      if (this._direct()) {
         this._announce();
         this.dispatchEvent(new CustomEvent("item-scanned", { detail: id, bubbles: true, composed: true }));
       }
@@ -236,9 +242,9 @@ export class NachschubScanFlow extends LitElement {
                 .prefill=${{ name: this._name(), ean: this._ean, packung: this._lookup?.product?.menge ?? null, gebinde: this._lookup?.product?.gebinde ?? 1, kategorie: this._lookup?.product?.kategorie ?? null, gruppe: this._lookup?.product?.gruppe ?? null }}
                 .shops=${this.shops}
                 .hint=${this._hint()}
-                ?bought=${this.mode === "buy"}
+                ?bought=${this._direct()}
                 @saved=${(e: CustomEvent<Item>) => {
-                  if (this.mode !== "buy") return;
+                  if (!this._direct()) return;
                   this._announce();
                   this.dispatchEvent(new CustomEvent("item-created", { detail: e.detail, bubbles: true, composed: true }));
                 }}

@@ -1046,6 +1046,10 @@ const ti = {
   finish_shopping: "Einkauf beenden",
   add_item: "Artikel anlegen",
   scan_item: "Artikel scannen",
+  scan_list: "Auf die Liste scannen",
+  toast_on_list: "{name} steht auf der Liste",
+  toast_already_on_list: "{name} steht schon auf der Liste",
+  toast_stock_only: "{name} ist ein Nur-Bestand-Artikel und kommt nie auf die Liste",
   all_items: "Alle Artikel",
   wishes: "Wünsche",
   wish: "Wunsch",
@@ -1265,6 +1269,10 @@ const ti = {
   finish_shopping: "Finish shopping",
   add_item: "Add item",
   scan_item: "Scan item",
+  scan_list: "Scan onto the list",
+  toast_on_list: "{name} is on the list",
+  toast_already_on_list: "{name} is already on the list",
+  toast_stock_only: "{name} is stock only and never goes on the list",
   all_items: "All items",
   wishes: "Wishes",
   wish: "Wish",
@@ -3859,6 +3867,10 @@ const jt = class jt extends Z {
   connectedCallback() {
     super.connectedCallback(), this._scan();
   }
+  /** Known items go straight back to the card (basket or list), no "known" step. */
+  _direct() {
+    return this.mode === "buy" || this.mode === "list";
+  }
   _close() {
     this.dispatchEvent(new CustomEvent("close", { bubbles: !0, composed: !0 }));
   }
@@ -3886,7 +3898,7 @@ const jt = class jt extends Z {
       this._err = a("label_unknown", this.lang), this._step = "manual";
       return;
     }
-    if (this.mode === "buy" && e.status === "aktiv") {
+    if (this._direct() && e.status === "aktiv") {
       this.dispatchEvent(new CustomEvent("item-scanned", { detail: e.id, bubbles: !0, composed: !0 })), this._close();
       return;
     }
@@ -3906,7 +3918,7 @@ const jt = class jt extends Z {
     try {
       this._lookup = await this.api.lookupBarcode(this._ean);
       const e = (t = this._lookup) == null ? void 0 : t.known_item_id;
-      if (e && this.mode === "buy") {
+      if (e && this._direct()) {
         this._announce(), this.dispatchEvent(new CustomEvent("item-scanned", { detail: e, bubbles: !0, composed: !0 })), this._close();
         return;
       }
@@ -3941,7 +3953,7 @@ const jt = class jt extends Z {
   }
   async _assignTo(t) {
     try {
-      await this.api.addEan(t, this._ean), this.mode === "buy" && (this._announce(), this.dispatchEvent(new CustomEvent("item-scanned", { detail: t, bubbles: !0, composed: !0 }))), this._close();
+      await this.api.addEan(t, this._ean), this._direct() && (this._announce(), this.dispatchEvent(new CustomEvent("item-scanned", { detail: t, bubbles: !0, composed: !0 }))), this._close();
     } catch (e) {
       this._err = e instanceof Error ? e.message : String(e);
     }
@@ -3995,9 +4007,9 @@ const jt = class jt extends Z {
                 .prefill=${{ name: this._name(), ean: this._ean, packung: ((s = (e = this._lookup) == null ? void 0 : e.product) == null ? void 0 : s.menge) ?? null, gebinde: ((r = (i = this._lookup) == null ? void 0 : i.product) == null ? void 0 : r.gebinde) ?? 1, kategorie: ((p = (o = this._lookup) == null ? void 0 : o.product) == null ? void 0 : p.kategorie) ?? null, gruppe: ((C = (c = this._lookup) == null ? void 0 : c.product) == null ? void 0 : C.gruppe) ?? null }}
                 .shops=${this.shops}
                 .hint=${this._hint()}
-                ?bought=${this.mode === "buy"}
+                ?bought=${this._direct()}
                 @saved=${(S) => {
-      this.mode === "buy" && (this._announce(), this.dispatchEvent(new CustomEvent("item-created", { detail: S.detail, bubbles: !0, composed: !0 })));
+      this._direct() && (this._announce(), this.dispatchEvent(new CustomEvent("item-created", { detail: S.detail, bubbles: !0, composed: !0 })));
     }}
                 .groups=${[...new Set(this.items.map((S) => S.gruppe).filter(Boolean))]}
                 @close=${() => this._close()}></nachschub-artikel-form></div>` : h`<div class="wait">${a("looking_up", t)}</div>`}
@@ -5351,6 +5363,18 @@ const As = "nachschub-store", Li = () => {
     const e = this._scanInfo;
     this._scanInfo = void 0, await this._bought(t, void 0, e == null ? void 0 : e.mhd), this._say(a("toast_bought", this.lang, { name: t.name }), void 0, this._undoBuy(t.id));
   }
+  /** Scanned at home because it ran out: stock down to the threshold, so it is missing. */
+  async _toList(t) {
+    var p;
+    const e = this._byId(t);
+    if (!e) return;
+    const s = this.lang, i = e.name;
+    if (e.status !== "aktiv") return this._say(a("toast_inactive", s, { name: i }));
+    if (e.nachkauf === !1) return this._say(a("toast_stock_only", s, { name: i }));
+    if ((p = this._snap) != null && p.missing.includes(t)) return this._say(a("toast_already_on_list", s, { name: i }));
+    const r = e.bestand, o = Math.min(r, e.schwelle);
+    await this.run(() => this.api.setStock(t, o)) && this._say(a("toast_on_list", s, { name: i }), void 0, () => this.run(() => this.api.setStock(t, r)));
+  }
   /** A wish is bought as this item: into the basket with the wished amount. */
   async _fulfil(t) {
     const e = this._wish;
@@ -5650,6 +5674,9 @@ const As = "nachschub-store", Li = () => {
               <button data-menu-action="add_item" @click=${() => {
       this._menu = !1, this._view = "add";
     }}>${a("add_item", t)}</button>
+              <button data-menu-action="scan_list" @click=${() => {
+      this._menu = !1, this._view = "scanlist";
+    }}>${a("scan_list", t)}</button>
               <button data-menu-action="scan_item" @click=${() => {
       this._menu = !1, this._view = "scan";
     }}>${a("scan_item", t)}</button>
@@ -5702,7 +5729,10 @@ const As = "nachschub-store", Li = () => {
                 .wishName=${((r = this._wish) == null ? void 0 : r.text) ?? ""}
                 @close=${() => {
       this._view = "list", this._wish = void 0;
-    }}></nachschub-scan-flow>` : this._view === "scan" ? h`<nachschub-scan-flow .api=${this.api} .lang=${t} .items=${(e == null ? void 0 : e.items) ?? []} .shops=${s}
+    }}></nachschub-scan-flow>` : this._view === "scanlist" ? h`<nachschub-scan-flow .api=${this.api} .lang=${t} .items=${(e == null ? void 0 : e.items) ?? []} .shops=${s} mode="list"
+                @item-scanned=${(o) => void this._toList(o.detail)}
+                @item-created=${(o) => this._say(a("toast_on_list", t, { name: o.detail.name }))}
+                @close=${() => this._view = "list"}></nachschub-scan-flow>` : this._view === "scan" ? h`<nachschub-scan-flow .api=${this.api} .lang=${t} .items=${(e == null ? void 0 : e.items) ?? []} .shops=${s}
                 @close=${() => this._view = "list"}></nachschub-scan-flow>` : this._view === "groups" ? h`<nachschub-group-sort .api=${this.api} .lang=${t}
                   @close=${(o) => {
       var p;

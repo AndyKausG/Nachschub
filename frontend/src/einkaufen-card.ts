@@ -16,7 +16,7 @@ import type { Item } from "./types";
 import { thumb, uiStyles } from "./ui";
 import "./ui";
 
-type View = "list" | "all" | "add" | "scan" | "scanbuy" | "count" | "diag" | "groups";
+type View = "list" | "all" | "add" | "scan" | "scanbuy" | "scanlist" | "count" | "diag" | "groups";
 
 const STORE_KEY = "nachschub-store";
 const loadStore = (): string => {
@@ -171,6 +171,22 @@ export class NachschubEinkaufenCard extends NachschubBase {
     this._scanInfo = undefined;
     await this._bought(item, undefined, info?.mhd);
     this._say(t("toast_bought", this.lang, { name: item.name }), undefined, this._undoBuy(item.id));
+  }
+
+  /** Scanned at home because it ran out: stock down to the threshold, so it is missing. */
+  private async _toList(id: string) {
+    const item = this._byId(id);
+    if (!item) return;
+    const lang = this.lang;
+    const name = item.name;
+    if (item.status !== "aktiv") return this._say(t("toast_inactive", lang, { name }));
+    if (item.nachkauf === false) return this._say(t("toast_stock_only", lang, { name }));
+    if (this._snap?.missing.includes(id)) return this._say(t("toast_already_on_list", lang, { name }));
+    const before = item.bestand;
+    const target = Math.min(before, item.schwelle);
+    if (await this.run(() => this.api!.setStock(id, target))) {
+      this._say(t("toast_on_list", lang, { name }), undefined, () => this.run(() => this.api!.setStock(id, before)));
+    }
   }
 
   /** A wish is bought as this item: into the basket with the wished amount. */
@@ -557,6 +573,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
         ${this._menu
           ? html`<div class="menu">
               <button data-menu-action="add_item" @click=${() => { this._menu = false; this._view = "add"; }}>${t("add_item", lang)}</button>
+              <button data-menu-action="scan_list" @click=${() => { this._menu = false; this._view = "scanlist"; }}>${t("scan_list", lang)}</button>
               <button data-menu-action="scan_item" @click=${() => { this._menu = false; this._view = "scan"; }}>${t("scan_item", lang)}</button>
               <button data-menu-action="count_mode" @click=${() => { this._menu = false; this._checked = new Set(); this._view = "count"; }}>${t("count_mode", lang)}</button>
               <button data-menu-action="all_items" @click=${() => { this._menu = false; this._view = "all"; }}>${t("all_items", lang)}</button>
@@ -598,6 +615,11 @@ export class NachschubEinkaufenCard extends NachschubBase {
                 @item-scanned=${(e: CustomEvent<string>) => void this._scanned(e.detail)}
                 .wishName=${this._wish?.text ?? ""}
                 @close=${() => { this._view = "list"; this._wish = undefined; }}></nachschub-scan-flow>`
+          : this._view === "scanlist"
+            ? html`<nachschub-scan-flow .api=${this.api} .lang=${lang} .items=${snap?.items ?? []} .shops=${shops} mode="list"
+                @item-scanned=${(e: CustomEvent<string>) => void this._toList(e.detail)}
+                @item-created=${(e: CustomEvent<Item>) => this._say(t("toast_on_list", lang, { name: e.detail.name }))}
+                @close=${() => (this._view = "list")}></nachschub-scan-flow>`
           : this._view === "scan"
             ? html`<nachschub-scan-flow .api=${this.api} .lang=${lang} .items=${snap?.items ?? []} .shops=${shops}
                 @close=${() => (this._view = "list")}></nachschub-scan-flow>`

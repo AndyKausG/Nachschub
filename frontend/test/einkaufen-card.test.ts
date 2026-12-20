@@ -557,4 +557,29 @@ describe("nachschub-einkaufen-card", () => {
     await vi.advanceTimersByTimeAsync(0);
     expect(hass.callService).toHaveBeenCalledWith("nachschub", "put_in_basket", { item_id: "s", person: "Andy" });
   });
+  it("scan onto the list: stock goes down to the threshold, with undo; already missing is only reported", async () => {
+    const { el, hass } = await mount("nachschub-einkaufen-card");
+    await push(el, hass, snap([
+      item({ id: "z", name: "Zahnpasta", bestand: 2, schwelle: 0 }),
+      item({ id: "m", name: "Milch", bestand: 0 }),
+    ], { missing: ["m"] }));
+    q(el, "[data-menu]").click();
+    await el.updateComplete;
+    q(el, '[data-menu-action="scan_list"]').click();
+    await el.updateComplete;
+    const flow = q(el, "nachschub-scan-flow") as any;
+    expect(flow.mode).toBe("list");
+    flow.dispatchEvent(new CustomEvent("item-scanned", { detail: "z", bubbles: true, composed: true }));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(hass.callService).toHaveBeenCalledWith("nachschub", "set_stock", expect.objectContaining({ item_id: "z", menge: 0 }));
+    await el.updateComplete;
+    expect(q(el, ".toast").textContent).toContain("Zahnpasta steht auf der Liste");
+    (q(el, "[data-toast-undo]") ?? q(el, ".toast button")).click();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(hass.callService).toHaveBeenLastCalledWith("nachschub", "set_stock", expect.objectContaining({ item_id: "z", menge: 2 }));
+    hass.callService.mockClear();
+    flow.dispatchEvent(new CustomEvent("item-scanned", { detail: "m", bubbles: true, composed: true }));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(hass.callService).not.toHaveBeenCalled();
+  });
 });
