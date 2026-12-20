@@ -1,5 +1,7 @@
 """Batches (MHD per charge) in the data layer."""
 
+import pytest
+
 from custom_components.nachschub.models import Item
 
 from .test_actions import call, data  # noqa: F401
@@ -244,3 +246,39 @@ async def test_finish_with_empty_basket_writes_nothing(hass, data):  # noqa: F81
     )
     assert res == {"log_id": None}
     assert len(data._log) == n
+
+
+async def test_catalog_v1_is_migrated_and_saved_as_v2(hass, hass_storage):
+    from custom_components.nachschub.const import STORAGE_CATALOG
+    from custom_components.nachschub.data import CATALOG_VERSION, NachschubData
+
+    old = Item.from_dict(
+        {"id": "x", "name": "Quark", "soll": 2, "bestand": 2, "mhd": "2027-01-04"}
+    ).to_dict()
+    del old["chargen"]
+    hass_storage[STORAGE_CATALOG] = {
+        "version": 1,
+        "minor_version": 1,
+        "key": STORAGE_CATALOG,
+        "data": {"items": [old], "shopping_finished_at": None},
+    }
+    store = NachschubData(hass)
+    await store.async_load()
+    assert store.get("x").chargen == [{"mhd": "2027-01-04", "menge": 2}]
+    await store.async_update_item("x", name="Magerquark")
+    assert hass_storage[STORAGE_CATALOG]["version"] == CATALOG_VERSION
+
+
+async def test_newer_catalog_is_not_loaded(hass, hass_storage):
+    """After a downgrade the file is left alone instead of losing fields."""
+    from custom_components.nachschub.const import STORAGE_CATALOG
+    from custom_components.nachschub.data import CATALOG_VERSION, NachschubData
+
+    hass_storage[STORAGE_CATALOG] = {
+        "version": CATALOG_VERSION + 1,
+        "minor_version": 1,
+        "key": STORAGE_CATALOG,
+        "data": {"items": [], "shopping_finished_at": None},
+    }
+    with pytest.raises(NotImplementedError):
+        await NachschubData(hass).async_load()

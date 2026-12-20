@@ -14,6 +14,16 @@ Status: Stufe 1 (Alltagstest) / stage 1 (daily test). Lizenz / license: MIT. Min
 
 Die Karten werden von der Integration selbst geladen; es ist keine Dashboard-Ressource nötig. / The cards are loaded by the integration; no dashboard resource is needed.
 
+### Update
+
+1. **Vorher eine Sicherung anlegen** (Einstellungen → System → Sicherungen). Die Daten liegen in `.storage/nachschub.catalog`, `nachschub.log`, `nachschub.photos`.
+2. HACS → Nachschub → Aktualisieren, Home Assistant neu starten.
+3. Companion App: Einstellungen → Companion App → Fehlerbehebung → Frontend-Cache zurücksetzen (sonst läuft altes Karten-JS).
+
+Das Datenformat ist versioniert (`nachschub.catalog` Version 2). Beim ersten Start nach einem Update wird es migriert und sofort gespeichert. Ein **Downgrade** auf eine ältere Version lädt neuere Daten absichtlich nicht (Fehler im Log statt stillem Datenverlust): dann die Sicherung von vor dem Update zurückspielen.
+
+Das Protokoll (Verlauf, Rückgängig) behält 90 Tage, mindestens die letzten 200 Einträge; Zusammenführungen bleiben dauerhaft rückgängig machbar.
+
 ## Karten / Cards
 
 Tablet (Küche, Vorrat), Dashboard-Ansicht „Panel“ oder „Masonry“:

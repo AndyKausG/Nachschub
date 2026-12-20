@@ -35,6 +35,37 @@ def _error(key: str) -> ServiceValidationError:
     return ServiceValidationError(translation_domain=DOMAIN, translation_key=key)
 
 
+CATALOG_VERSION = 2
+
+
+class _CatalogStore(Store):
+    """Catalog file with versioned migrations.
+
+    1 -> 2: batches (chargen). An existing best-before date becomes one batch
+    with the whole stock. HA saves the migrated file at once. A newer file
+    (after a downgrade) is not loaded at all instead of being overwritten
+    without the new fields; version 0.1.x (store version 1) refuses version 2
+    the same way.
+    """
+
+    async def _async_migrate_func(self, old_major, old_minor, old_data):
+        if old_major > CATALOG_VERSION:
+            raise NotImplementedError(f"catalog version {old_major} is newer")
+        data = dict(old_data)
+        if old_major < 2:
+            items = []
+            for d in data.get("items", []):
+                d = dict(d)
+                if "chargen" not in d:
+                    mhd, bestand = d.get("mhd"), d.get("bestand", 0)
+                    d["chargen"] = (
+                        [{"mhd": mhd, "menge": bestand}] if mhd and bestand > 0 else []
+                    )
+                items.append(d)
+            data["items"] = items
+        return data
+
+
 def _clean_shops(shops: list[str] | None) -> list[str]:
     seen: list[str] = []
     for shop in shops or []:
@@ -49,7 +80,9 @@ class NachschubData:
 
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
-        self._catalog_store: Store = Store(hass, 1, STORAGE_CATALOG)
+        self._catalog_store: Store = _CatalogStore(
+            hass, CATALOG_VERSION, STORAGE_CATALOG
+        )
         self._log_store: Store = Store(hass, 1, STORAGE_LOG)
         self._photo_store: Store = Store(hass, 1, STORAGE_PHOTOS)
         self._photos: dict[str, str] = {}
