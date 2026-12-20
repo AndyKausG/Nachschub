@@ -1,5 +1,6 @@
 const DE: Record<string, string> = {
   count_of: "{n} von {m}",
+  scan_lookup: "Artikel per Barcode suchen",
   groups_head: "Gruppen",
   tile_low: "knapp",
   mode_locked: "Gesperrt",
@@ -249,6 +250,7 @@ const DE: Record<string, string> = {
 };
 const EN: Record<string, string> = {
   count_of: "{n} of {m}",
+  scan_lookup: "Find an item by barcode",
   groups_head: "Groups",
   tile_low: "low",
   mode_locked: "Locked",

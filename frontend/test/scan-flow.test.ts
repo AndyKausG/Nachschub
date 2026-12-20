@@ -88,15 +88,22 @@ describe("nachschub-scan-flow", () => {
     expect(api.addItem).not.toHaveBeenCalled();
   });
 
-  it("known ean of an active item: only a hint and optional open", async () => {
+  it("stock card (openable): a known active item opens its menu right away", async () => {
     vi.mocked(scanBarcode).mockResolvedValue({ status: "ok", code: "4012345678901" });
     const api = mkApi({ known_item_id: "i1", product: null, lookup_failed: false });
     const opened = vi.fn();
-    const el = await start(api, [item()], { openable: true });
+    const el: any = document.createElement("nachschub-scan-flow");
     el.addEventListener("open-item", (e: any) => opened(e.detail));
-    expect(q(el, "[data-reactivate]")).toBeNull();
-    (q(el, "[data-open]") as HTMLElement).click();
-    expect(opened).toHaveBeenCalledWith("i1");
+    el.api = api; el.items = [item()]; el.lang = "de"; el.openable = true;
+    document.body.appendChild(el);
+    await vi.waitFor(() => expect(opened).toHaveBeenCalledWith("i1"));
+  });
+
+  it("stock card (openable): an archived item still shows the reactivate step", async () => {
+    vi.mocked(scanBarcode).mockResolvedValue({ status: "ok", code: "4012345678901" });
+    const api = mkApi({ known_item_id: "i1", product: null, lookup_failed: false });
+    const el = await start(api, [item({ status: "archiviert" })], { openable: true });
+    expect(q(el, "[data-reactivate]")).toBeTruthy();
   });
 
   it("unavailable scanner: manual EAN entry; invalid check digit is refused", async () => {

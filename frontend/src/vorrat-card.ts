@@ -131,6 +131,8 @@ export function vorratConfigForm() {
   };
 }
 
+const SCAN_ICON = html`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"></path><path d="M7 8v8M10 8v8M13 8v8M17 8v8" stroke-width="1.6"></path></svg>`;
+
 export function navigate(path: string) {
   history.pushState(null, "", path);
   window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
@@ -539,6 +541,8 @@ export class NachschubVorratCard extends NachschubBase {
             @click=${() => { this._query = ""; this._searching = false; }}>✕</button></div>
         <button class="searchbtn ${this._searching ? "gone" : ""}" data-search aria-label=${t("search", lang)}
           @click=${() => this._openSearch()}>🔍</button>
+        <button class="searchbtn scanbtn ${this._searching ? "gone" : ""}" data-scan aria-label=${t("scan_lookup", lang)}
+          title=${t("scan_lookup", lang)} @click=${() => (this._scanning = true)}>${SCAN_ICON}</button>
         ${status
           ? nothing
           : html`<div class="missing" ?data-some=${missing > 0}>
@@ -764,6 +768,13 @@ export class NachschubVorratCard extends NachschubBase {
         opacity: 0;
         pointer-events: none;
         margin: 0;
+      }
+      .scanbtn {
+        margin-left: 0;
+        color: var(--n-text);
+        display: grid;
+        place-items: center;
+        padding: 0;
       }
       .searchbtn.gone {
         display: none;
@@ -1133,6 +1144,7 @@ export class NachschubVorratCard extends NachschubBase {
         .head.searching h1 {
           display: none;
         }
+
         .missing {
           padding: 0 12px;
           white-space: nowrap;
@@ -1144,6 +1156,10 @@ export class NachschubVorratCard extends NachschubBase {
         }
         h1 {
           font-size: 28px;
+        }
+        /* phone: the logo makes room for search, scan, status and lock */
+        .head > .logo {
+          display: none;
         }
         .foot {
           flex-direction: column;

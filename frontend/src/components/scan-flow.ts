@@ -131,6 +131,14 @@ export class NachschubScanFlow extends LitElement {
         this._close();
         return;
       }
+      // stock card lookup: a known item opens its menu right away (correct stock, MHD, −1 while cooking)
+      const hit = known && this.openable ? this.items?.find((i) => i.id === known) : undefined;
+      if (hit && hit.status !== "archiviert") {
+        this._announce();
+        this.dispatchEvent(new CustomEvent("open-item", { detail: hit.id, bubbles: true, composed: true }));
+        this._close();
+        return;
+      }
       this._step = known ? "known" : this._matchStep() ? "match" : "form";
     } catch (e) {
       this._err = e instanceof Error ? e.message : String(e);

@@ -160,4 +160,17 @@ describe("layout options", () => {
     expect(form.computeLabel({ name: "kacheln" })).toBeTruthy();
     expect(vorratConfigForm().schema.length).toBeGreaterThan(5);
   });
+
+  it("scan button opens the scanner; a scanned item opens its menu, even while locked", async () => {
+    const { el, hass } = await mount("nachschub-vorrat-card", { sperre: true });
+    await push(el, hass, snap(items()));
+    q(el, "[data-scan]").click();
+    await el.updateComplete;
+    const flow = q(el, "nachschub-scan-flow") as any;
+    expect(flow.openable).toBe(true);
+    flow.dispatchEvent(new CustomEvent("open-item", { detail: "c", bubbles: true, composed: true }));
+    await el.updateComplete;
+    expect(q(el, "nachschub-item-menu")).toBeTruthy();
+    expect((q(el, "nachschub-item-menu") as any).item.id).toBe("c");
+  });
 });
