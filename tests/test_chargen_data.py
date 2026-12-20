@@ -5,6 +5,7 @@ from homeassistant.exceptions import ServiceValidationError
 
 from custom_components.nachschub.models import Item
 
+from .basket import korb, korb_mhd
 from .test_actions import call, data  # noqa: F401
 from .test_catalog_actions import add  # noqa: F401
 
@@ -28,7 +29,7 @@ async def steak(hass, bestand=0):
 async def test_purchases_make_batches_and_mhd_is_the_earliest(hass, data):  # noqa: F811
     sid = await steak(hass)
     await call(hass, "put_in_basket", item_id=sid, menge=2, mhd="2026-12-25")
-    assert data.get(sid).korb_mhd == "2026-12-25"
+    assert korb_mhd(data.get(sid)) == "2026-12-25"
     await call(hass, "finish_shopping")
     await call(hass, "put_in_basket", item_id=sid, menge=1, mhd="2026-12-30")
     await call(hass, "finish_shopping")
@@ -36,7 +37,7 @@ async def test_purchases_make_batches_and_mhd_is_the_earliest(hass, data):  # no
     assert item.bestand == 3
     assert chargen(item) == [("2026-12-25", 2), ("2026-12-30", 1)]
     assert item.mhd == "2026-12-25"
-    assert item.korb_mhd is None
+    assert korb_mhd(item) is None
 
 
 async def test_consume_takes_the_earliest_batch_and_undo_restores_it(hass, data):  # noqa: F811
@@ -92,7 +93,7 @@ async def test_take_from_basket_forgets_the_pending_date(hass, data):  # noqa: F
     sid = await steak(hass)
     await call(hass, "put_in_basket", item_id=sid, menge=1, mhd="2026-12-25")
     await call(hass, "take_from_basket", item_id=sid)
-    assert data.get(sid).korb_mhd is None
+    assert korb_mhd(data.get(sid)) is None
 
 
 async def test_items_without_expiry_get_no_batches_unless_dated(hass, data):  # noqa: F811
@@ -201,9 +202,9 @@ async def test_merge_takes_the_basket_of_the_source(hass, data):  # noqa: F811
     b = (await add(hass, name="Mais B", soll=5, bestand=0))["id"]
     await call(hass, "put_in_basket", item_id=b, menge=4, mhd="2027-03-01")
     await call(hass, "merge_items", source_id=b, target_id=a)
-    assert data.get(a).korb == 4
-    assert data.get(a).korb_mhd == "2027-03-01"
-    assert data.get(b).korb is None
+    assert korb(data.get(a)) == 4
+    assert korb_mhd(data.get(a)) == "2027-03-01"
+    assert korb(data.get(b)) is None
     await call(hass, "finish_shopping")
     assert data.get(a).bestand == 4
 
@@ -212,7 +213,7 @@ async def test_pausing_takes_the_item_out_of_the_basket(hass, data):  # noqa: F8
     a = (await add(hass, name="Mais C", soll=5, bestand=0))["id"]
     await call(hass, "put_in_basket", item_id=a, menge=4)
     await call(hass, "update_item", item_id=a, status="pausiert")
-    assert data.get(a).korb is None
+    assert korb(data.get(a)) is None
     await call(hass, "finish_shopping")
     assert data.get(a).gekauft is None
 
@@ -231,8 +232,8 @@ async def test_finish_can_be_undone_as_a_whole(hass, data):  # noqa: F811
     assert [e.art for e in data.recent()].count("restock") == 0
     await call(hass, "undo")  # the latest action: the whole purchase
     ia, ib = data.get(a), data.get(b)
-    assert (ia.bestand, ia.korb, ia.korb_mhd, ia.chargen) == (0, 2, "2027-01-03", [])
-    assert (ib.bestand, ib.korb) == (1, 3)
+    assert (ia.bestand, korb(ia), korb_mhd(ia), ia.chargen) == (0, 2, "2027-01-03", [])
+    assert (ib.bestand, korb(ib)) == (1, 3)
     assert ia.gekauft is None
     finish = next(e for e in data._log if e.id == res["log_id"])
     assert finish.rueckgaengig

@@ -69,10 +69,15 @@ _BASKET_SCHEMA = vol.Schema(
         vol.Required("item_id"): str,
         vol.Optional("menge"): vol.All(vol.Coerce(int), vol.Range(min=1)),
         vol.Optional("mhd"): str,
+        vol.Optional("person"): _SHORT,
     }
 )
-_ITEM_ONLY_SCHEMA = vol.Schema({vol.Required("item_id"): str})
-_FINISH_SCHEMA = vol.Schema({vol.Optional("quelle"): str})
+_TAKE_SCHEMA = vol.Schema(
+    {vol.Required("item_id"): str, vol.Optional("person"): _SHORT}
+)
+_FINISH_SCHEMA = vol.Schema(
+    {vol.Optional("quelle"): str, vol.Optional("person"): _SHORT}
+)
 _EXPIRING_SCHEMA = vol.Schema(
     {vol.Optional("tage"): vol.All(vol.Coerce(int), vol.Range(min=0))}
 )
@@ -82,7 +87,6 @@ _UPDATE_SCHEMA = vol.Schema(
         vol.Required("item_id"): str,
         vol.Optional("name"): _NAME,
         vol.Optional("status"): vol.In(["aktiv", "pausiert", "archiviert"]),
-        vol.Optional("korb_mhd"): vol.Any(None, str),
         vol.Optional("chargen"): [
             {
                 vol.Required("mhd"): vol.Any(None, str),
@@ -102,6 +106,11 @@ def _data(hass: HomeAssistant):
             translation_domain=DOMAIN, translation_key="not_loaded"
         )
     return data
+
+
+def _person(call: ServiceCall) -> str:
+    """Whose basket: the given person, else the calling user ("" = shared)."""
+    return call.data.get("person") or call.context.user_id or ""
 
 
 async def _source(call: ServiceCall) -> str:
@@ -175,14 +184,19 @@ def async_setup_services(hass: HomeAssistant) -> None:
 
     async def put_in_basket(call: ServiceCall) -> None:
         await _data(hass).async_put_in_basket(
-            call.data["item_id"], call.data.get("menge"), call.data.get("mhd")
+            call.data["item_id"],
+            call.data.get("menge"),
+            call.data.get("mhd"),
+            _person(call),
         )
 
     async def take_from_basket(call: ServiceCall) -> None:
-        await _data(hass).async_take_from_basket(call.data["item_id"])
+        await _data(hass).async_take_from_basket(call.data["item_id"], _person(call))
 
     async def finish_shopping(call: ServiceCall) -> ServiceResponse:
-        entry = await _data(hass).async_finish_shopping(await _source(call))
+        entry = await _data(hass).async_finish_shopping(
+            await _source(call), _person(call)
+        )
         return {"log_id": entry.id if entry else None}
 
     async def get_stock(call: ServiceCall) -> ServiceResponse:
@@ -228,7 +242,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
         DOMAIN, "put_in_basket", put_in_basket, schema=_BASKET_SCHEMA
     )
     hass.services.async_register(
-        DOMAIN, "take_from_basket", take_from_basket, schema=_ITEM_ONLY_SCHEMA
+        DOMAIN, "take_from_basket", take_from_basket, schema=_TAKE_SCHEMA
     )
     hass.services.async_register(
         DOMAIN,

@@ -18,23 +18,29 @@ from .barcode import (
 from .const import DOMAIN, SIGNAL_UPDATED
 
 
-@websocket_api.websocket_command({vol.Required("type"): "nachschub/subscribe"})
-@callback
-def ws_subscribe(
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "nachschub/subscribe",
+        vol.Optional("person"): vol.All(str, vol.Length(max=60)),
+    }
+)
+@websocket_api.async_response
+async def ws_subscribe(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict
 ) -> None:
-    """Push the full state now and after every change."""
-    data = hass.data.get(DOMAIN)
-    if data is None:
+    """Push the state, as this person sees it, now and after every change."""
+    if hass.data.get(DOMAIN) is None:
         connection.send_error(msg["id"], "not_loaded", "Nachschub is not loaded")
         return
+    person = msg.get("person") or connection.user.id
+    names = {u.id: u.name for u in await hass.auth.async_get_users() if u.name}
 
     @callback
     def _send() -> None:
         current = hass.data.get(DOMAIN)
         if current is not None:
             connection.send_message(
-                websocket_api.event_message(msg["id"], current.snapshot())
+                websocket_api.event_message(msg["id"], current.snapshot(person, names))
             )
 
     connection.subscriptions[msg["id"]] = async_dispatcher_connect(

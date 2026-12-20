@@ -35,14 +35,16 @@ def _error(key: str) -> ServiceValidationError:
     return ServiceValidationError(translation_domain=DOMAIN, translation_key=key)
 
 
-CATALOG_VERSION = 2
+CATALOG_VERSION = 3
+SHARED = ""  # basket of nobody in particular (automations, data before 0.3)
 
 
 class _CatalogStore(Store):
     """Catalog file with versioned migrations.
 
     1 -> 2: batches (chargen). An existing best-before date becomes one batch
-    with the whole stock. HA saves the migrated file at once. A newer file
+    with the whole stock. 2 -> 3: baskets per person; a basket in progress
+    becomes the shared one. HA saves the migrated file at once. A newer file
     (after a downgrade) is not loaded at all instead of being overwritten
     without the new fields; version 0.1.x (store version 1) refuses version 2
     the same way.
@@ -61,6 +63,16 @@ class _CatalogStore(Store):
                     d["chargen"] = (
                         [{"mhd": mhd, "menge": bestand}] if mhd and bestand > 0 else []
                     )
+                items.append(d)
+            data["items"] = items
+        if old_major < 3:
+            items = []
+            for d in data.get("items", []):
+                d = dict(d)
+                korb, korb_mhd = d.pop("korb", None), d.pop("korb_mhd", None)
+                d.setdefault(
+                    "koerbe", {SHARED: {"menge": korb, "mhd": korb_mhd}} if korb else {}
+                )
                 items.append(d)
             data["items"] = items
         return data
@@ -178,7 +190,15 @@ class NachschubData:
 
     def basket(self) -> list[Item]:
         """Active items in the basket: bought on the way, not yet at home."""
-        return [i for i in self.items if i.status == "aktiv" and i.korb]
+        return [i for i in self.items if i.status == "aktiv" and i.in_basket()]
+
+    @staticmethod
+    def own_basket(item: Item, person: str) -> tuple[int, str | None]:
+        """Pieces and date in this person's basket (their own plus the shared one)."""
+        parts = [item.koerbe[k] for k in {person, SHARED} if k in item.koerbe]
+        menge = sum(int(b.get("menge") or 0) for b in parts)
+        dates = [b["mhd"] for b in parts if b.get("mhd")]
+        return menge, (min(dates) if dates else None)
 
     def _active_item(self, item_id: str) -> Item:
         item = self._items.get(item_id)
@@ -372,7 +392,8 @@ class NachschubData:
             raise _error("invalid_gebinde")
         if item.haltbarkeit_tage is not None and item.haltbarkeit_tage < 1:
             raise _error("invalid_haltbarkeit")
-        for day in (item.mhd, item.korb_mhd, *(b["mhd"] for b in item.chargen)):
+        basket_days = (b.get("mhd") for b in item.koerbe.values())
+        for day in (item.mhd, *basket_days, *(b["mhd"] for b in item.chargen)):
             if day is not None:
                 try:
                     date.fromisoformat(day)
@@ -484,13 +505,10 @@ class NachschubData:
                     )
                     changed.mhd = chargen.earliest(changed.chargen)
                     continue
-                elif key == "korb_mhd":
-                    value = value or None
                 setattr(changed, key, value)
             if changed.status != "aktiv":
                 # paused/archived items leave the basket (it only shows active ones)
-                changed.korb = None
-                changed.korb_mhd = None
+                changed.koerbe = {}
             self._validate(changed)
             self._items[item_id] = changed
             await self._commit()
@@ -507,8 +525,7 @@ class NachschubData:
         restored.foto_v = source.foto_v
         restored.geprueft = source.geprueft
         # its basket pieces moved to the target at the merge and stay there
-        restored.korb = None
-        restored.korb_mhd = None
+        restored.koerbe = {}
         vorher = target.bestand
         changed = Item.from_dict(target.to_dict())
         changed.bestand = max(0, vorher - before_s.bestand)
@@ -592,12 +609,14 @@ class NachschubData:
                     target.haltbarkeit_tage or source.haltbarkeit_tage
                 )
             # pieces of the source already in the basket go with the target
-            if source.korb:
-                target.korb = (target.korb or 0) + source.korb
-                dates = [d for d in (target.korb_mhd, source.korb_mhd) if d]
-                target.korb_mhd = min(dates) if dates else None
-            source.korb = None
-            source.korb_mhd = None
+            for person, b in source.koerbe.items():
+                have = target.koerbe.get(person, {"menge": 0, "mhd": None})
+                dates = [d for d in (have.get("mhd"), b.get("mhd")) if d]
+                target.koerbe[person] = {
+                    "menge": int(have.get("menge") or 0) + int(b.get("menge") or 0),
+                    "mhd": min(dates) if dates else None,
+                }
+            source.koerbe = {}
             source.status = "archiviert"
             source.ean = None
             source.weitere_eans = []
@@ -608,9 +627,16 @@ class NachschubData:
             return target
 
     async def async_put_in_basket(
-        self, item_id: str, menge: int | None, mhd: str | None = None
+        self,
+        item_id: str,
+        menge: int | None,
+        mhd: str | None = None,
+        person: str = SHARED,
     ) -> Item:
-        """Mark an item as bought; stock only changes at finish_shopping."""
+        """Into this person's basket; stock only changes at finish_shopping.
+
+        `menge` sets the pieces (not adds); `mhd` dates them (kept if omitted).
+        """
         async with self._lock:
             item = self._active_item(item_id)
             if menge is None:
@@ -626,69 +652,74 @@ class NachschubData:
                     date.fromisoformat(mhd)
                 except ValueError as err:
                     raise _error("invalid_mhd") from err
-                item.korb_mhd = mhd
-            item.korb = menge
+            _, old_mhd = self.own_basket(item, person)
+            if person != SHARED:
+                item.koerbe.pop(SHARED, None)  # the shared pieces become theirs
+            item.koerbe[person] = {"menge": menge, "mhd": mhd or old_mhd}
             await self._commit()
             return item
 
-    async def async_take_from_basket(self, item_id: str) -> Item:
+    async def async_take_from_basket(self, item_id: str, person: str = SHARED) -> Item:
         async with self._lock:
             item = self._items.get(item_id)
             if item is None:
                 raise _error("item_not_found")
-            item.korb = None
-            item.korb_mhd = None
+            item.koerbe.pop(person, None)
+            item.koerbe.pop(SHARED, None)
             await self._commit()
             return item
 
-    async def async_finish_shopping(self, quelle: str = "system") -> LogEntry | None:
-        """Bring the basket home: add its pieces to the stock.
+    async def async_finish_shopping(
+        self, quelle: str = "system", person: str = SHARED
+    ) -> LogEntry | None:
+        """Bring this person's basket home: add its pieces to the stock.
 
-        Every item gets its own restock entry; one "finish" entry groups them
-        and holds the basket, so the whole purchase can be undone at once.
+        Only their own basket (and the shared one) is booked; others may still
+        be shopping. Every item gets its own restock entry; one "finish" entry
+        groups them and holds the basket, so the purchase can be undone at once.
         """
         async with self._lock:
             now = dt_util.utcnow().isoformat()
             parts: list[LogEntry] = []
             korb: list[dict] = []
             for item in self._items.values():
-                if not item.korb or item.status != "aktiv":
-                    item.korb = None
-                    item.korb_mhd = None
+                menge, mhd = self.own_basket(item, person)
+                if item.status != "aktiv":
+                    item.koerbe = {}
+                    continue
+                if not menge:
                     continue
                 korb.append(
-                    {
-                        "id": item.id,
-                        "korb": item.korb,
-                        "korb_mhd": item.korb_mhd,
-                        "gekauft": item.gekauft,
-                    }
+                    {"id": item.id, "menge": menge, "mhd": mhd, "gekauft": item.gekauft}
                 )
+                item.koerbe.pop(person, None)
+                item.koerbe.pop(SHARED, None)
                 item.gekauft = now
                 vorher = item.bestand
-                daten = self._move_stock(
-                    item, vorher + item.korb, new_mhd=item.korb_mhd
-                )
+                daten = self._move_stock(item, vorher + menge, new_mhd=mhd)
                 entry = self._write_log(
                     item.id, "restock", vorher, item.bestand, quelle
                 )
                 entry.daten = daten
                 parts.append(entry)
-                item.korb = None
-                item.korb_mhd = None
             self.shopping_finished_at = now
             finish = None
             if parts:
                 finish = self._write_log("", "finish", 0, len(parts), quelle)
-                finish.daten = {"buchungen": [e.id for e in parts], "korb": korb}
+                finish.daten = {
+                    "buchungen": [e.id for e in parts],
+                    "korb": korb,
+                    "person": person,
+                }
                 for e in parts:
                     e.daten = {**(e.daten or {}), "teil_von": finish.id}
             await self._commit()
             return finish
 
     async def _undo_finish(self, finish: LogEntry, quelle: str) -> LogEntry:
-        """Take a whole purchase back: stock down, items back in the basket."""
+        """Take a whole purchase back: stock down, back into that basket."""
         ids = set(finish.daten["buchungen"])
+        person = finish.daten.get("person", SHARED)
         for part in self._log:
             if part.id not in ids or part.rueckgaengig:
                 continue
@@ -702,8 +733,14 @@ class NachschubData:
             item = self._items.get(b["id"])
             if item is None or item.status != "aktiv":
                 continue
-            item.korb = (item.korb or 0) + b["korb"]
-            item.korb_mhd = item.korb_mhd or b["korb_mhd"]
+            # entries written by 0.2 used "korb"/"korb_mhd"
+            menge = b.get("menge", b.get("korb", 0))
+            mhd = b.get("mhd", b.get("korb_mhd"))
+            have = item.koerbe.get(person, {"menge": 0, "mhd": None})
+            item.koerbe[person] = {
+                "menge": int(have.get("menge") or 0) + menge,
+                "mhd": have.get("mhd") or mhd,
+            }
             item.gekauft = b["gekauft"]
         finish.rueckgaengig = True
         entry = self._write_log("", "undo", finish.nachher, 0, quelle)
@@ -711,18 +748,43 @@ class NachschubData:
         await self._commit()
         return entry
 
-    def snapshot(self) -> dict:
-        """Full state for the cards."""
-        names = {i.id: i.name for i in self._items.values()}
-        basket = self.basket()
+    def snapshot(
+        self, person: str = SHARED, names: dict[str, str] | None = None
+    ) -> dict:
+        """Full state for the cards, seen by one person.
+
+        `korb`/`korb_mhd` of an item are that person's basket; `korb_andere`
+        lists what others have in their baskets (to avoid buying twice).
+        """
+        names = names or {}
+        item_names = {i.id: i.name for i in self._items.values()}
+        items = []
+        mine: list[str] = []
+        others: list[str] = []
+        for i in self.items:
+            d = i.to_dict()
+            del d["koerbe"]
+            menge, mhd = self.own_basket(i, person)
+            d["korb"], d["korb_mhd"] = (menge or None), (mhd if menge else None)
+            d["korb_andere"] = [
+                {"name": names.get(k, k), "menge": b.get("menge")}
+                for k, b in i.koerbe.items()
+                if k not in (person, SHARED) and b.get("menge")
+            ]
+            if i.status == "aktiv" and menge:
+                mine.append(i.id)
+            elif i.status == "aktiv" and d["korb_andere"]:
+                others.append(i.id)
+            items.append(d)
         return {
-            "items": [i.to_dict() for i in self.items],
+            "items": items,
             "missing": [i.id for i in self.missing()],
-            "basket": [i.id for i in basket],
+            "basket": mine,
+            "basket_andere": others,
             "recent": [
                 {
                     **{k: v for k, v in e.to_dict().items() if k != "daten"},
-                    "item_name": names.get(e.item_id, ""),
+                    "item_name": item_names.get(e.item_id, ""),
                 }
                 for e in self.recent(5)
             ],

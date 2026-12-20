@@ -295,11 +295,15 @@
     },
     "finish_shopping": {
       "name": "Finish shopping",
-      "description": "Book the basket into the stock and clear it (each item becomes a batch). Response: log_id of the purchase for undo.",
+      "description": "Book your own basket (and the shared one) into stock and empty it; other people's baskets stay. Each item becomes a batch. Response: log_id of the purchase for undo.",
       "fields": {
         "quelle": {
           "name": "Source",
           "description": "Device or user (default: triggering user)."
+        },
+        "person": {
+          "name": "Person",
+          "description": "Whose basket (default: the calling user; automations without a user use the shared basket)."
         }
       }
     },
@@ -347,7 +351,7 @@
     },
     "put_in_basket": {
       "name": "Put in basket",
-      "description": "Marks an item as bought. Stock only changes with “Finish shopping”.",
+      "description": "Puts an item into your own basket. Stock only changes on finish shopping.",
       "fields": {
         "item_id": {
           "name": "Item",
@@ -360,6 +364,10 @@
         "mhd": {
           "name": "Best-before",
           "description": "Best-before date (yyyy-mm-dd) of this batch."
+        },
+        "person": {
+          "name": "Person",
+          "description": "Whose basket (default: the calling user; automations without a user use the shared basket)."
         }
       }
     },
@@ -370,6 +378,10 @@
         "item_id": {
           "name": "Item",
           "description": "ID of the item."
+        },
+        "person": {
+          "name": "Person",
+          "description": "Whose basket (default: the calling user; automations without a user use the shared basket)."
         }
       }
     },

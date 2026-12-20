@@ -5,6 +5,7 @@ from homeassistant.exceptions import ServiceValidationError
 
 from custom_components.nachschub.const import DOMAIN
 
+from .basket import korb
 from .test_actions import call, data  # noqa: F401
 
 
@@ -147,7 +148,7 @@ async def test_basket_default_amount_multipack(hass, data):  # noqa: F811
     res = await add(hass, name="Mais P", soll=6, gebinde=3)
     await call(hass, "set_stock", item_id=res["id"], menge=1)
     await call(hass, "put_in_basket", item_id=res["id"])
-    assert data.get(res["id"]).korb == 3
+    assert korb(data.get(res["id"])) == 3
     await call(hass, "finish_shopping")
     assert data.get(res["id"]).bestand == 4
 

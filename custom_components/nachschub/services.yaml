@@ -178,6 +178,9 @@ finish_shopping:
     quelle:
       selector:
         text:
+    person:
+      selector:
+        text:
 get_stock:
 check_stock:
   fields:
@@ -222,10 +225,16 @@ put_in_basket:
     mhd:
       selector:
         text:
+    person:
+      selector:
+        text:
 take_from_basket:
   fields:
     item_id:
       required: true
+      selector:
+        text:
+    person:
       selector:
         text:
 get_expiring:

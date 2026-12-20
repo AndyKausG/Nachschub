@@ -29,18 +29,22 @@ class Item:
     packung: str | None = None
     gebinde: int = 1
     kategorie: str | None = None
-    korb: int | None = None  # pieces in the shopping basket, not yet at home
     foto_v: int = 0
     geprueft: str | None = None
     gekauft: str | None = None  # last time bought (finish shopping)
     chargen: list[dict[str, Any]] = field(default_factory=list)  # [{mhd, menge}]
-    korb_mhd: str | None = None  # best-before date of the basket pieces
+    # shopping baskets per person (HA user id; "" = shared, e.g. automations):
+    # {person: {"menge": pieces, "mhd": best-before or None}}, not yet at home
+    koerbe: dict[str, dict[str, Any]] = field(default_factory=dict)
     # False: stock only (e.g. frozen portions, home-made): tracked with batches
     # and best-before dates, but never missing, never on the shopping list
     nachkauf: bool = True
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
+
+    def in_basket(self) -> bool:
+        return any(b.get("menge") for b in self.koerbe.values())
 
     def all_eans(self) -> list[str]:
         return ([self.ean] if self.ean else []) + list(self.weitere_eans)
@@ -54,6 +58,13 @@ class Item:
             chargen = [{"mhd": d["mhd"], "menge": d["bestand"]}]
         else:
             chargen = []
+        if "koerbe" in d:
+            koerbe = {k: dict(v) for k, v in (d["koerbe"] or {}).items()}
+        elif d.get("korb"):
+            # data from before baskets per person: one shared basket
+            koerbe = {"": {"menge": d["korb"], "mhd": d.get("korb_mhd")}}
+        else:
+            koerbe = {}
         return cls(
             id=d["id"],
             name=d["name"],
@@ -72,12 +83,11 @@ class Item:
             packung=d.get("packung"),
             gebinde=d.get("gebinde", 1),
             kategorie=d.get("kategorie"),
-            korb=d.get("korb"),
             foto_v=d.get("foto_v", 0),
             geprueft=d.get("geprueft"),
             gekauft=d.get("gekauft"),
             chargen=chargen,
-            korb_mhd=d.get("korb_mhd"),
+            koerbe=koerbe,
             nachkauf=d.get("nachkauf", True),
         )
 

@@ -295,11 +295,15 @@
     },
     "finish_shopping": {
       "name": "Einkauf beenden",
-      "description": "Korb in den Bestand buchen und leeren (jeder Artikel wird eine Charge). Antwort: log_id des Einkaufs für „Rückgängig“.",
+      "description": "Den eigenen Korb (und den gemeinsamen) in den Bestand buchen und leeren; Körbe anderer bleiben. Jeder Artikel wird eine Charge. Antwort: log_id des Einkaufs für „Rückgängig“.",
       "fields": {
         "quelle": {
           "name": "Quelle",
           "description": "Gerät oder Benutzer (Standard: auslösender Benutzer)."
+        },
+        "person": {
+          "name": "Person",
+          "description": "Wessen Korb (Standard: auslösender Benutzer; leer bei Automationen = gemeinsamer Korb)."
         }
       }
     },
@@ -347,7 +351,7 @@
     },
     "put_in_basket": {
       "name": "In den Korb",
-      "description": "Markiert einen Artikel als gekauft. Der Bestand ändert sich erst mit „Einkauf beenden“.",
+      "description": "Legt einen Artikel in den eigenen Korb. Der Bestand ändert sich erst mit „Einkauf beenden“.",
       "fields": {
         "item_id": {
           "name": "Artikel",
@@ -355,11 +359,15 @@
         },
         "menge": {
           "name": "Menge",
-          "description": "Stück, die dazukommen (Standard: eine Packung bzw. bis Soll)."
+          "description": "Stück im Korb (Standard: eine Packung bzw. bis Soll)."
         },
         "mhd": {
           "name": "MHD",
           "description": "Mindesthaltbarkeitsdatum (JJJJ-MM-TT) dieser Charge."
+        },
+        "person": {
+          "name": "Person",
+          "description": "Wessen Korb (Standard: auslösender Benutzer; leer bei Automationen = gemeinsamer Korb)."
         }
       }
     },
@@ -370,6 +378,10 @@
         "item_id": {
           "name": "Artikel",
           "description": "ID des Artikels."
+        },
+        "person": {
+          "name": "Person",
+          "description": "Wessen Korb (Standard: auslösender Benutzer; leer bei Automationen = gemeinsamer Korb)."
         }
       }
     },
