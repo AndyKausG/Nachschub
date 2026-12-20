@@ -295,7 +295,9 @@ QR-Codes mit GS1-Link (z. B. `https://kauf.land/t1?01=<EAN>&10=<Charge>` oder `/
 <details>
 <summary><b>Eigene Symbole</b></summary>
 
-Neben Emoji gibt es 35 flache, mehrfarbige SVG-Symbole ([Übersicht](symbole-vorschau.png)), z. B. `dose`, `glas`, `tetrapack`, `flasche`, `tuete`, `brot`, `kaese`, `wurst`, `steak`, `fisch`, `apfel`, `karotte`, `schokolade`, `kaffee` und Haushalt (`spuelmittel`, `klopapier`, `zahnpasta`, `waschmittel` …). Sie sind im Karten-JS eingebettet und brauchen kein Netz. Beim Scan wird das Symbol je Standardgruppe vorbelegt, solange noch das Standardsymbol 📦 gesetzt ist.
+Neben Emoji gibt es 59 flache, mehrfarbige SVG-Symbole ([Übersicht](symbole-vorschau.png)): Verpackungen (`dose`, `glas`, `tetrapack`, `flasche`, `tuete` …), Lebensmittel (`brot`, `kaese`, `wurst`, `apfel`, `schokolade`, `kaffee` …), Haushalt (`spuelmittel`, `klopapier`, `zahnpasta` …) und beliebte Produktarten (`nussnougat`, `cola`, `limodose`, `bier`, `wein`, `senf`, `mayo`, `muesli`, `toast`, `gummibaer`, `chips`, `chipsrolle`, `kekse`, `tee`, `kapsel`, `pizza`, `fischstaebchen`, `bruehe`, `eis`, `frischkaese`, `tabs`, `taschentuecher`, `deo`, `tierfutter`). Sie sind im Karten-JS eingebettet und brauchen kein Netz.
+
+**Automatische Auswahl:** Beim Anlegen sucht Nachschub im Namen (und in der Kategorie aus Open Food Facts) nach Produktart oder Marke – „Nutella“ → Nuss-Nougat-Glas, „Heinz Ketchup“ → Ketchup, „Haribo“ → Gummibärchen, „Pringles“ → Chipsrolle, „Whiskas“ → Tierfutter. Ohne Treffer gilt das Symbol der Gruppe, sonst 📦. Ein von Hand gewähltes Symbol bleibt immer stehen. Die Piktogramme sind bewusst neutral, ohne Markenlogos.
 </details>
 
 <details>

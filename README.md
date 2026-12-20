@@ -49,6 +49,7 @@ Nachschub ersetzt die geteilte Einkaufsliste durch einen Vorrat, der sich nebenb
 | 💭 **Wünsche** | „3x Schokolade“ auf den Zettel, auch wenn es noch kein Artikel ist |
 | 📅 **MHD** | Haltbarkeit je Einkauf (Charge), entnommen wird das Älteste zuerst, eigene Karte und Sensor für Benachrichtigungen |
 | 🏷️ **Etiketten** | QR-Etiketten für Unverpacktes, Eingemachtes und Gefrierbeutel |
+| 🖼️ **Symbole** | 59 eigene Piktogramme (Dose, Nuss-Nougat-Glas, Cola, Chips …), beim Anlegen automatisch nach Name oder Marke gewählt |
 | ⭐ **Favoriten** | Häufig genutzte Artikel als eigener Filter, ideal fürs Wandtablet |
 | 🧊 **Nur Bestand** | Eingefrorenes, Selbstgemachtes: mit Bestand und MHD, aber nie auf der Einkaufsliste |
 | 🔁 **Rückgängig** | Jede Aktion ist umkehrbar, nichts wird gelöscht (nur pausiert oder archiviert) |

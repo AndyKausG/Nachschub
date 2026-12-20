@@ -1,5 +1,5 @@
 import { css, html, LitElement, nothing } from "lit";
-import { DEFAULT_SYMBOL, GROUP_SYMBOLS, renderSymbol } from "../symbols";
+import { DEFAULT_SYMBOL, GROUP_SYMBOLS, renderSymbol, symbolForName } from "../symbols";
 import { t } from "../i18n";
 import { UNITS } from "../format";
 import { resizeImage } from "../photos";
@@ -65,6 +65,8 @@ export class NachschubArtikelForm extends LitElement {
   declare _unit: string;
   declare _err: string;
   declare _busy: boolean;
+  /** the symbol was not picked by hand: it follows the name (brand, product type) and group */
+  private _symAuto = true;
 
   constructor() {
     super();
@@ -94,10 +96,16 @@ export class NachschubArtikelForm extends LitElement {
     if (changed.has("prefill") && this.prefill?.gruppe && !this._gruppe) {
       const sug = this.prefill.gruppe.toLowerCase();
       this._gruppe = (this.groups ?? []).find((g) => g.toLowerCase() === sug) ?? this.prefill.gruppe;
-      const gs = GROUP_SYMBOLS[this.prefill.gruppe];
-      if (gs && this._symbol === DEFAULT_SYMBOL) this._symbol = gs;
     }
+    if (changed.has("prefill")) this._autoSymbol();
     if (changed.has("prefill") && FRESH.test(this.prefill?.kategorie ?? "")) this._perish = true;
+  }
+
+  /** Pictogram from name/category ("Nutella" -> nut-nougat jar), else the group's, else the default. */
+  private _autoSymbol() {
+    if (!this._symAuto) return;
+    const gs = this.prefill?.gruppe ? GROUP_SYMBOLS[this.prefill.gruppe] : undefined;
+    this._symbol = symbolForName(this._name, this.prefill?.kategorie) ?? gs ?? DEFAULT_SYMBOL;
   }
 
   private _valid() {
@@ -240,7 +248,7 @@ export class NachschubArtikelForm extends LitElement {
           ${thumb(fake, this._photo, 56)}
           <label class="grow">${t("name", lang)}
             <input class="field" data-field="name" .value=${this._name}
-              @input=${(e: Event) => (this._name = (e.target as HTMLInputElement).value)} /></label>
+              @input=${(e: Event) => { this._name = (e.target as HTMLInputElement).value; this._autoSymbol(); }} /></label>
         </div>
         <div class="tags">
           ${p?.packung ? html`<span class="tag">${p.packung}</span>` : nothing}
@@ -275,7 +283,7 @@ export class NachschubArtikelForm extends LitElement {
         <div class="lbl">${t("symbol", lang)}</div>
         <nachschub-picker data-symbol .symbols=${true} .options=${DEFAULT_SYMBOLS} .value=${this._symbol}
           .placeholder=${t("new_symbol", lang)} .addLabel=${t("add", lang)}
-          @change=${(e: CustomEvent<string>) => (this._symbol = e.detail || "📦")}></nachschub-picker>
+          @change=${(e: CustomEvent<string>) => { this._symbol = e.detail || "📦"; this._symAuto = false; }}></nachschub-picker>
       </div>
       <div class="err">${this._err}</div>
       <label class="btn photo">${p?.ean ? t("photo", lang) : t("photo_no_barcode", lang)}

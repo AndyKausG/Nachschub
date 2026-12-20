@@ -41,6 +41,35 @@ describe("nachschub-artikel-form", () => {
     expect(api.addItem.mock.calls[0][0].symbol).toBe("nachschub:dose");
   });
 
+  it("brand or product type in the name picks the pictogram (scan prefill and typing)", async () => {
+    const { el, api } = await mountForm({ name: "Ferrero Nutella", gruppe: "Genuss" });
+    expect(el._symbol).toBe("nachschub:nussnougat"); // name beats the group symbol
+    const name = q(el, "[data-field=name]") as HTMLInputElement;
+    name.value = "Heinz Ketchup";
+    name.dispatchEvent(new Event("input"));
+    await el.updateComplete;
+    expect(el._symbol).toBe("nachschub:ketchup");
+    name.value = "Irgendwas";
+    name.dispatchEvent(new Event("input"));
+    await el.updateComplete;
+    expect(el._symbol).toBe("nachschub:schokolade"); // back to the group's symbol
+    q(el, "[data-save]").click();
+    await vi.waitFor(() => expect(api.addItem).toHaveBeenCalled());
+  });
+
+  it("a symbol picked by hand stays, whatever the name says", async () => {
+    const { el } = await mountForm();
+    const s: any = q(el, "[data-symbol]");
+    await s.updateComplete;
+    s.shadowRoot.querySelector('[data-opt="🌽"]').click();
+    await el.updateComplete;
+    const name = q(el, "[data-field=name]") as HTMLInputElement;
+    name.value = "Coca-Cola";
+    name.dispatchEvent(new Event("input"));
+    await el.updateComplete;
+    expect(el._symbol).toBe("🌽");
+  });
+
   it("uses the standard group when it does not exist yet", async () => {
     const { el, api } = await mountForm({ name: "Mais", gruppe: "Konservendosen" });
     q(el, "[data-save]").click();
