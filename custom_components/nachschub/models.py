@@ -39,6 +39,9 @@ class Item:
     # False: stock only (e.g. frozen portions, home-made): tracked with batches
     # and best-before dates, but never missing, never on the shopping list
     nachkauf: bool = True
+    einheit: str | None = None  # shown with the count: "2 Bund"; None = pieces
+    # ids of items merged into this one: their printed labels still find it
+    alte_ids: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -89,6 +92,8 @@ class Item:
             chargen=chargen,
             koerbe=koerbe,
             nachkauf=d.get("nachkauf", True),
+            einheit=d.get("einheit"),
+            alte_ids=list(d.get("alte_ids") or []),
         )
 
 

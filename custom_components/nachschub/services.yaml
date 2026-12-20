@@ -110,6 +110,9 @@ add_item:
     nachkauf:
       selector:
         boolean:
+    einheit:
+      selector:
+        text:
 update_item:
   fields:
     item_id:
@@ -173,6 +176,9 @@ update_item:
     nachkauf:
       selector:
         boolean:
+    einheit:
+      selector:
+        text:
 finish_shopping:
   fields:
     quelle:

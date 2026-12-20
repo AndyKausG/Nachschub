@@ -220,6 +220,10 @@
         "nachkauf": {
           "name": "Nachkaufen",
           "description": "Aus: nur Bestand (mit MHD und Chargen), nie auf der Einkaufsliste."
+        },
+        "einheit": {
+          "name": "Einheit",
+          "description": "Wie gezählt wird, z. B. Bund, Netz, Laib, Portion (leer = Stück)."
         }
       }
     },
@@ -290,6 +294,10 @@
         "nachkauf": {
           "name": "Nachkaufen",
           "description": "Aus: nur Bestand (mit MHD und Chargen), nie auf der Einkaufsliste."
+        },
+        "einheit": {
+          "name": "Einheit",
+          "description": "Wie gezählt wird, z. B. Bund, Netz, Laib, Portion (leer = Stück)."
         }
       }
     },

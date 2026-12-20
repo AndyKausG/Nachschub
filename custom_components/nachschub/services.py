@@ -49,6 +49,7 @@ _ITEM_FIELDS = {
     vol.Optional("gebinde"): _COUNT,
     vol.Optional("kategorie"): vol.Any(None, vol.All(str, vol.Length(max=120))),
     vol.Optional("nachkauf"): bool,
+    vol.Optional("einheit"): vol.Any(None, vol.All(str, vol.Length(max=20))),
 }
 _ADD_SCHEMA = vol.Schema(
     {

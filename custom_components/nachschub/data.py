@@ -426,6 +426,7 @@ class NachschubData:
         gebinde: int = 1,
         kategorie: str | None = None,
         nachkauf: bool = True,
+        einheit: str | None = None,
     ) -> Item:
         async with self._lock:
             item = Item(
@@ -445,6 +446,7 @@ class NachschubData:
                 gebinde=gebinde,
                 kategorie=(kategorie or "").strip() or None,
                 nachkauf=nachkauf,
+                einheit=(einheit or "").strip() or None,
             )
             if mhd:
                 try:
@@ -473,7 +475,7 @@ class NachschubData:
                     value = value.strip()
                 elif key == "laeden":
                     value = _clean_shops(value)
-                elif key in ("packung", "kategorie"):
+                elif key in ("packung", "kategorie", "einheit"):
                     value = (value or "").strip() or None
                 elif key == "mhd":
                     value = value or None
@@ -529,7 +531,14 @@ class NachschubData:
         vorher = target.bestand
         changed = Item.from_dict(target.to_dict())
         changed.bestand = max(0, vorher - before_s.bestand)
-        for key in ("ean", "weitere_eans", "laeden", "verderblich", "chargen"):
+        for key in (
+            "ean",
+            "weitere_eans",
+            "laeden",
+            "verderblich",
+            "chargen",
+            "alte_ids",
+        ):
             setattr(changed, key, getattr(before_t, key))
         changed.haltbarkeit_tage = before_t.haltbarkeit_tage
         # the target may have been used since the merge: batches follow the stock
@@ -617,6 +626,9 @@ class NachschubData:
                     "mhd": min(dates) if dates else None,
                 }
             source.koerbe = {}
+            target.alte_ids = list(
+                dict.fromkeys([*target.alte_ids, source.id, *source.alte_ids])
+            )
             source.status = "archiviert"
             source.ean = None
             source.weitere_eans = []

@@ -220,6 +220,10 @@
         "nachkauf": {
           "name": "Restock",
           "description": "Off: stock only (with best-before and batches), never on the shopping list."
+        },
+        "einheit": {
+          "name": "Unit",
+          "description": "How it is counted, e.g. bunch, net, loaf, portion (empty = pieces)."
         }
       }
     },
@@ -290,6 +294,10 @@
         "nachkauf": {
           "name": "Restock",
           "description": "Off: stock only (with best-before and batches), never on the shopping list."
+        },
+        "einheit": {
+          "name": "Unit",
+          "description": "How it is counted, e.g. bunch, net, loaf, portion (empty = pieces)."
         }
       }
     },
