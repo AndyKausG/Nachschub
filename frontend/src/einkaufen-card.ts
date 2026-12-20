@@ -299,7 +299,10 @@ export class NachschubEinkaufenCard extends NachschubBase {
         (i) => html`<div class="row" data-row=${i.id}>
           ${thumb(i, this.photoOf(i), 44)}
           <div class="txt"><div class="nm">${i.name}</div>
-            <div class="sub">${i.status === "aktiv" ? "" : t(i.status === "pausiert" ? "paused" : "archived", lang)}</div></div>
+            <div class="sub">${[
+              i.status === "aktiv" ? "" : t(i.status === "pausiert" ? "paused" : "archived", lang),
+              i.nachkauf === false ? t("stock_only", lang) : "",
+            ].filter(Boolean).join(" · ")}</div></div>
           ${i.status === "aktiv"
             ? html`<button class="btn small" data-pause @click=${() => this.run(() => this.api!.updateItem(i.id, { status: "pausiert" }))}>${t("pause", lang)}</button>`
             : html`<button class="btn small" data-reactivate @click=${() => this.run(() => this.api!.updateItem(i.id, { status: "aktiv" }))}>${t("reactivate", lang)}</button>`}
