@@ -266,7 +266,7 @@ export class NachschubVorratCard extends NachschubBase {
     const history = (snap?.recent ?? []).slice(0, 5);
     const path = this._config.einkaufen_pfad ?? this._config.navigation_path;
     return html`<div class="root" @pointerdown=${() => this._armLock()}>
-      <div class="head">
+      <div class="head ${this._searching ? "searching" : ""}">
         ${LOGO}
         <nachschub-press @press-long=${() => (this._scanning = true)}><h1>Vorrat</h1></nachschub-press>
         <div class="chips">
@@ -560,6 +560,49 @@ export class NachschubVorratCard extends NachschubBase {
           --cols: 4;
         }
       }
+      /* phone: title, search, status and lock in one row; the group chips
+         below in a single row to swipe instead of four wrapped rows */
+      @container (max-width: 700px) {
+        .head {
+          gap: 10px;
+        }
+        .chips {
+          order: 10;
+          flex: 1 1 100%;
+          flex-wrap: nowrap;
+          overflow-x: auto;
+          scrollbar-width: none;
+          margin: 0 -16px;
+          padding: 2px 16px;
+          scroll-padding: 0 16px;
+          -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 24px), transparent);
+          mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 24px), transparent);
+        }
+        .chips::-webkit-scrollbar {
+          display: none;
+        }
+        .chips .chip {
+          flex: none;
+          white-space: nowrap;
+        }
+        .search.open {
+          flex: 1 1 0;
+          min-width: 0;
+        }
+        .search input {
+          width: auto;
+          flex: 1 1 0;
+          min-width: 0;
+          max-width: none;
+        }
+        .head.searching h1 {
+          display: none;
+        }
+        .missing {
+          padding: 0 12px;
+          white-space: nowrap;
+        }
+      }
       @container (max-width: 520px) {
         .grid {
           --cols: 3;
@@ -572,6 +615,13 @@ export class NachschubVorratCard extends NachschubBase {
         }
         .tile .count {
           font-size: 14px;
+        }
+        .tile .meta {
+          gap: 4px;
+        }
+        .tile .mhd {
+          font-size: 11px;
+          padding: 1px 6px;
         }
         .addtile {
           min-height: 120px;

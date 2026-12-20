@@ -179,7 +179,9 @@ export const tileStyles = css`
     white-space: nowrap;
   }
   .tile .meta {
-    flex-wrap: wrap;
+    /* one line: a wrapped date pill would push over the name on narrow tiles */
+    flex-wrap: nowrap;
+    min-width: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -196,6 +198,9 @@ export const tileStyles = css`
   }
   .tile .mhd {
     white-space: nowrap;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     font-size: 12px;
     font-weight: 700;
     border-radius: 9px;

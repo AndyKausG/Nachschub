@@ -2982,7 +2982,9 @@ const _s = v`
     white-space: nowrap;
   }
   .tile .meta {
-    flex-wrap: wrap;
+    /* one line: a wrapped date pill would push over the name on narrow tiles */
+    flex-wrap: nowrap;
+    min-width: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -2999,6 +3001,9 @@ const _s = v`
   }
   .tile .mhd {
     white-space: nowrap;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     font-size: 12px;
     font-weight: 700;
     border-radius: 9px;
@@ -3172,7 +3177,7 @@ const it = class it extends y {
     this._rows = Math.max(fs, f(o.length), f(a.length));
     const u = e ? e.missing.length : 0, b = ((e == null ? void 0 : e.recent) ?? []).slice(0, 5), I = this._config.einkaufen_pfad ?? this._config.navigation_path;
     return l`<div class="root" @pointerdown=${() => this._armLock()}>
-      <div class="head">
+      <div class="head ${this._searching ? "searching" : ""}">
         ${bs}
         <nachschub-press @press-long=${() => this._scanning = !0}><h1>Vorrat</h1></nachschub-press>
         <div class="chips">
@@ -3462,6 +3467,49 @@ it.properties = {
           --cols: 4;
         }
       }
+      /* phone: title, search, status and lock in one row; the group chips
+         below in a single row to swipe instead of four wrapped rows */
+      @container (max-width: 700px) {
+        .head {
+          gap: 10px;
+        }
+        .chips {
+          order: 10;
+          flex: 1 1 100%;
+          flex-wrap: nowrap;
+          overflow-x: auto;
+          scrollbar-width: none;
+          margin: 0 -16px;
+          padding: 2px 16px;
+          scroll-padding: 0 16px;
+          -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 24px), transparent);
+          mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 24px), transparent);
+        }
+        .chips::-webkit-scrollbar {
+          display: none;
+        }
+        .chips .chip {
+          flex: none;
+          white-space: nowrap;
+        }
+        .search.open {
+          flex: 1 1 0;
+          min-width: 0;
+        }
+        .search input {
+          width: auto;
+          flex: 1 1 0;
+          min-width: 0;
+          max-width: none;
+        }
+        .head.searching h1 {
+          display: none;
+        }
+        .missing {
+          padding: 0 12px;
+          white-space: nowrap;
+        }
+      }
       @container (max-width: 520px) {
         .grid {
           --cols: 3;
@@ -3474,6 +3522,13 @@ it.properties = {
         }
         .tile .count {
           font-size: 14px;
+        }
+        .tile .meta {
+          gap: 4px;
+        }
+        .tile .mhd {
+          font-size: 11px;
+          padding: 1px 6px;
         }
         .addtile {
           min-height: 120px;
