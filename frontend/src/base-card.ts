@@ -15,6 +15,16 @@ export interface CardConfig {
   auch_leere?: boolean;
   /** stock card starts with the favourites filter and returns to it when it locks */
   favoriten?: boolean;
+  /** tile look: klassisch | fuellstand | vollbild | ring | liste */
+  kacheln?: string;
+  /** filters: chips (one row) | seitenleiste (left column) | umschalter (Alle|★|MHD + Gruppe ▾) */
+  filter?: string;
+  /** status bar at the bottom: missing -> shopping, last action, lock as labelled pill */
+  statusleiste?: boolean;
+  /** "Alle" shows one section per group */
+  gruppiert?: boolean;
+  /** filtered views with few items get bigger tiles (up to a third of the height) */
+  kacheln_wachsen?: boolean;
   sperre?: boolean;
   sperre_sekunden?: number;
   bearbeiten_sekunden?: number;

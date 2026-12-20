@@ -4,7 +4,7 @@ import "./components/long-press-menu";
 import "./components/press";
 import "./components/scan-flow";
 import "./components/tile";
-import { tileStyles } from "./components/tile";
+import { tileStyles, type TileVariant } from "./components/tile";
 import { groups, restocks, visible, parseWish } from "./format";
 import { t } from "./i18n";
 import { Lockout } from "./lockout";
@@ -25,7 +25,111 @@ export function effectiveCols(configured: number | undefined, width: number): nu
 
 /** locked: look only · capture: tap = -1 · edit: tap opens the menu · free: no lock configured */
 type Mode = "locked" | "capture" | "edit" | "free";
+interface Filters {
+  favs: number;
+  groups: string[];
+  mhd: boolean;
+  expiring: number;
+}
 const LOGO = html`<svg class="logo" width="40" height="40" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="28" fill="#14532D"></rect><rect x="22" y="22" width="40" height="40" rx="9" fill="#E8F3EC"></rect><rect x="66" y="22" width="40" height="40" rx="9" fill="#E8F3EC"></rect><rect x="22" y="66" width="40" height="40" rx="9" fill="#E8F3EC"></rect><rect x="67.5" y="67.5" width="37" height="37" rx="8" fill="none" stroke="#F2C12E" stroke-width="3" stroke-dasharray="6 5"></rect><path d="M86 98 V76 M76 85 L86 75 L96 85" fill="none" stroke="#F2C12E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path></svg>`;
+
+const opt = (value: string, label: string) => ({ value, label });
+const LABELS: Record<string, [string, string]> = {
+  kacheln: ["Kacheln", "Tiles"],
+  filter: ["Filter", "Filters"],
+  statusleiste: ["Statusleiste unten", "Status bar at the bottom"],
+  gruppiert: ["„Alle“ nach Gruppen gliedern", "Split “All” by group"],
+  kacheln_wachsen: ["Kacheln in Filtern größer", "Bigger tiles in filters"],
+  favoriten: ["Mit Favoriten starten", "Start with favourites"],
+  spalten: ["Spalten", "Columns"],
+  einkaufen_pfad: ["Pfad zur Einkaufsliste", "Path to the shopping list"],
+  sperre: ["Display-Sperre", "Display lock"],
+  sperre_sekunden: ["Sperre nach (s)", "Lock after (s)"],
+  bearbeiten_sekunden: ["Bearbeiten endet nach (s)", "Edit ends after (s)"],
+  geraet: ["Gerätename (Protokoll)", "Device name (log)"],
+  person: ["Person (eigener Korb)", "Person (own basket)"],
+};
+const HELP: Record<string, [string, string]> = {
+  kacheln: ["Klassisch, Füllstand (füllt sich wie ein Glas), Vollbild, Ring oder kompakte Liste", "Classic, fill level, full picture, ring or compact list"],
+  filter: ["Chip-Zeile, Seitenleiste links (Querformat) oder Umschalter Alle|★|MHD + Gruppe ▾", "Chip row, left sidebar (landscape) or switch All|★|MHD + Group ▾"],
+  statusleiste: ["„N fehlen → Einkaufen“, letzte Aktion und Schloss mit Text unten statt Hinweis-Leisten", "Missing → shopping, last action and a labelled lock instead of banners"],
+  kacheln_wachsen: ["Wenige Artikel im Filter: Kacheln bis 1/3 der Höhe", "Few items in a filter: tiles up to a third of the height"],
+};
+
+/** Schema for HA's form editor (labels follow the HA language). */
+export function vorratConfigForm() {
+  const de = (document.documentElement.lang || navigator.language || "de").toLowerCase().startsWith("de");
+  const l = (m: Record<string, [string, string]>, k: string) => (m[k] ? m[k][de ? 0 : 1] : undefined);
+  return {
+    schema: [
+      {
+        type: "grid",
+        name: "",
+        schema: [
+          {
+            name: "kacheln",
+            selector: {
+              select: {
+                mode: "dropdown",
+                options: [
+                  opt("klassisch", de ? "Klassisch" : "Classic"),
+                  opt("fuellstand", de ? "Füllstand" : "Fill level"),
+                  opt("vollbild", de ? "Vollbild" : "Full picture"),
+                  opt("ring", "Ring"),
+                  opt("liste", de ? "Kompakte Liste" : "Compact list"),
+                ],
+              },
+            },
+          },
+          {
+            name: "filter",
+            selector: {
+              select: {
+                mode: "dropdown",
+                options: [
+                  opt("chips", de ? "Chip-Zeile" : "Chip row"),
+                  opt("seitenleiste", de ? "Seitenleiste" : "Sidebar"),
+                  opt("umschalter", de ? "Umschalter" : "Switch"),
+                ],
+              },
+            },
+          },
+        ],
+      },
+      { name: "statusleiste", selector: { boolean: {} } },
+      { name: "gruppiert", selector: { boolean: {} } },
+      { name: "kacheln_wachsen", selector: { boolean: {} } },
+      { name: "favoriten", selector: { boolean: {} } },
+      {
+        type: "grid",
+        name: "",
+        schema: [
+          { name: "spalten", selector: { number: { min: 2, max: 10, mode: "box" } } },
+          { name: "einkaufen_pfad", selector: { text: {} } },
+        ],
+      },
+      { name: "sperre", selector: { boolean: {} } },
+      {
+        type: "grid",
+        name: "",
+        schema: [
+          { name: "sperre_sekunden", selector: { number: { min: 5, max: 600, mode: "box", unit_of_measurement: "s" } } },
+          { name: "bearbeiten_sekunden", selector: { number: { min: 5, max: 600, mode: "box", unit_of_measurement: "s" } } },
+        ],
+      },
+      {
+        type: "grid",
+        name: "",
+        schema: [
+          { name: "geraet", selector: { text: {} } },
+          { name: "person", selector: { text: {} } },
+        ],
+      },
+    ],
+    computeLabel: (s: { name: string }) => l(LABELS, s.name),
+    computeHelper: (s: { name: string }) => l(HELP, s.name),
+  };
+}
 
 export function navigate(path: string) {
   history.pushState(null, "", path);
@@ -101,6 +205,11 @@ export class NachschubVorratCard extends NachschubBase {
 
   static getStubConfig() {
     return {};
+  }
+
+  /** HA's built-in visual editor (dashboard → edit card): dropdowns instead of YAML. */
+  static getConfigForm() {
+    return vorratConfigForm();
   }
 
   protected onSnapshot(s: Snapshot) {
@@ -251,14 +360,15 @@ export class NachschubVorratCard extends NachschubBase {
 
   protected updated() {
     this._fitChips();
-    const grid = this.renderRoot.querySelector<HTMLElement>(".grid");
-    if (!grid) return;
-    grid.style.setProperty("--rows", String(this._rows));
-    grid.style.setProperty("--cols", String(effectiveCols(this._config.spalten, this._width)));
+    for (const grid of this.renderRoot.querySelectorAll<HTMLElement>(".grid")) {
+      grid.style.setProperty("--rows", String(this._rows));
+      grid.style.setProperty("--cols", String(effectiveCols(this._config.spalten, this._width)));
+    }
   }
 
   /** Many or long group names: collapse them into one chip instead of scrolling sideways. */
   private _fitChips() {
+    if ((this._config.filter ?? "chips") !== "chips") return;
     const chips = this.renderRoot.querySelector<HTMLElement>(".chips");
     if (!chips || !chips.clientWidth) return;
     if (!this._groupsCollapsed) {
@@ -304,6 +414,46 @@ export class NachschubVorratCard extends NachschubBase {
     input?.focus();
   }
 
+  /** "Alle", favourites and MHD: the same buttons as chips, segments or sidebar rows. */
+  private _baseFilters(f: Filters) {
+    const lang = this.lang;
+    return html`<div class="fset">${f.groups.length || f.favs
+      ? html`<button class="chip ${!this._group && !(this._favOnly && f.favs) ? "active" : ""}" data-group=""
+          @click=${() => this._pick("")}>${t("all_groups", lang)}</button>`
+      : nothing}${f.favs
+      ? html`<button class="chip favchip ${this._favOnly && f.favs ? "active" : ""}" data-fav-filter
+          @click=${() => this._pickFav()}>★ ${t("favourites", lang)}</button>`
+      : nothing}${f.mhd
+      ? html`<button class="chip mhdchip ${this._mhdOnly ? "active" : ""} ${f.expiring ? "warn" : ""}" data-mhd-filter
+          @click=${() => (this._mhdOnly = !this._mhdOnly)}>${t("mhd_chip", lang)}${f.expiring ? ` · ${f.expiring}` : ""}</button>`
+      : nothing}</div>`;
+  }
+
+  private _groupBtns(groups: string[]) {
+    return groups.map(
+      (g) => html`<button class="chip ${this._group === g ? "active" : ""}" data-group=${g}
+        @click=${() => this._pick(g)}>${g}</button>`,
+    );
+  }
+
+  private _groupMenuChip() {
+    return html`<button class="chip groupchip ${this._group ? "active" : ""} ${this._groupMenu ? "open" : ""}" data-group-menu
+      aria-expanded=${this._groupMenu ? "true" : "false"}
+      @click=${() => (this._groupMenu = !this._groupMenu)}>${this._group || t("group", this.lang)} ▾</button>`;
+  }
+
+  /** "Alle" split by group (option gruppiert); items without a group come last. */
+  private _sections(items: Item[]): { name: string; items: Item[] }[] {
+    const by = new Map<string, Item[]>();
+    for (const i of items) {
+      const k = i.gruppe || "";
+      by.set(k, [...(by.get(k) ?? []), i]);
+    }
+    return [...by.keys()]
+      .sort((a, b) => (!a ? 1 : !b ? -1 : a.localeCompare(b)))
+      .map((k) => ({ name: k || t("no_group", this.lang), items: by.get(k)! }));
+  }
+
   render() {
     const lang = this.lang;
     const snap = this._snap;
@@ -338,36 +488,49 @@ export class NachschubVorratCard extends NachschubBase {
     // tiles keep the size they have under "Alle": a filter leaves the rest empty
     // instead of stretching two tiles over the whole screen
     const rowsFor = (n: number) => Math.ceil((n + (plusTile ? 1 : 0)) / cols);
-    this._rows = Math.max(MIN_ROWS, rowsFor(shown.length), rowsFor(listed.length));
+    const cfg = this._config;
+    // filtered views either keep the "Alle" tile size or (kacheln_wachsen) grow up to a third of the height
+    this._rows = cfg.kacheln_wachsen
+      ? Math.max(MIN_ROWS, rowsFor(shown.length))
+      : Math.max(MIN_ROWS, rowsFor(shown.length), rowsFor(listed.length));
     const missing = snap ? snap.missing.length : 0;
     const history = (snap?.recent ?? []).slice(0, 5);
     const path = this._config.einkaufen_pfad ?? this._config.navigation_path;
+    const variant = (cfg.kacheln ?? "klassisch") as TileVariant;
+    const list = variant === "liste";
+    const mode = cfg.filter ?? "chips";
+    // the sidebar needs room: on a phone it falls back to the chip row
+    const side = mode === "seitenleiste" && !(this._width > 0 && this._width <= 700);
+    const seg = mode === "umschalter" || (mode === "seitenleiste" && !side);
+    const status = !!cfg.statusleiste;
+    const f: Filters = { favs, groups: groupList, mhd: withMhd.length > 0, expiring };
+    const allView = !q && !this._group && !(this._favOnly && favs) && !this._mhdOnly;
+    const sections = cfg.gruppiert && allView && groupList.length ? this._sections(shown) : undefined;
+    const paused = q ? "paused" : "";
+    const tile = (i: Item) => html`<nachschub-tile data-id=${i.id} .item=${i} .lang=${lang} .variant=${variant}
+      .photo=${this._mode === "locked" ? undefined : this.photoOf(i)}
+      .inBasket=${(snap?.basket ?? []).includes(i.id) || (snap?.basket_andere ?? []).includes(i.id)} .counted=${this._counted.has(i.id)} .pulse=${this._pulse.has(i.id)}
+      @tile-tap=${() => this._tap(i)}
+      @tile-long=${() => this._long(i)}></nachschub-tile>`;
+    const addTile = plusTile
+      ? html`<button class="addtile" data-add-tile aria-label=${t("add_item", lang)}
+          @click=${() => (this._adding = true)}>+</button>`
+      : nothing;
+    const modeLabel = { locked: "mode_locked", capture: "mode_capture", edit: "mode_edit", free: "" }[this._mode];
+    const modeIcon = this._mode === "locked" ? "🔒" : this._mode === "edit" ? "✏️" : "🔓";
     return html`<div class="root" @pointerdown=${() => this._armLock()}>
       <div class="head ${this._searching ? "searching" : ""}">
         ${LOGO}
         <nachschub-press @press-long=${() => (this._scanning = true)}><h1>Vorrat</h1></nachschub-press>
-        <div class="chips ${q ? "paused" : ""}" title=${q ? t("search_all_hint", lang) : ""}>
-          ${groupList.length || favs
-            ? html`<button class="chip ${!this._group && !(this._favOnly && favs) ? "active" : ""}" data-group=""
-                @click=${() => this._pick("")}>${t("all_groups", lang)}</button>`
-            : nothing}
-          ${favs
-            ? html`<button class="chip favchip ${this._favOnly && favs ? "active" : ""}" data-fav-filter
-                @click=${() => this._pickFav()}>★ ${t("favourites", lang)}</button>`
-            : nothing}
-          ${withMhd.length
-            ? html`<button class="chip mhdchip ${this._mhdOnly ? "active" : ""} ${expiring ? "warn" : ""}" data-mhd-filter
-                @click=${() => (this._mhdOnly = !this._mhdOnly)}>${t("mhd_chip", lang)}${expiring ? ` · ${expiring}` : ""}</button>`
-            : nothing}
-          ${this._groupsCollapsed && groupList.length
-            ? html`<button class="chip groupchip ${this._group ? "active" : ""} ${this._groupMenu ? "open" : ""}" data-group-menu
-                aria-expanded=${this._groupMenu ? "true" : "false"}
-                @click=${() => (this._groupMenu = !this._groupMenu)}>${this._group || t("group", lang)} ▾</button>`
-            : groupList.map(
-                (g) => html`<button class="chip ${this._group === g ? "active" : ""}" data-group=${g}
-                  @click=${() => this._pick(g)}>${g}</button>`,
-              )}
-        </div>
+        ${side
+          ? html`<div class="chips spacer"></div>`
+          : seg
+            ? html`<div class="chips seg-row ${paused}" title=${q ? t("search_all_hint", lang) : ""}>
+                ${favs || withMhd.length || groupList.length ? html`<div class="seg" data-segment>${this._baseFilters(f)}</div>` : nothing}
+                ${groupList.length ? this._groupMenuChip() : nothing}</div>`
+            : html`<div class="chips ${paused}" title=${q ? t("search_all_hint", lang) : ""}>
+                ${this._baseFilters(f)}
+                ${this._groupsCollapsed && groupList.length ? this._groupMenuChip() : this._groupBtns(groupList)}</div>`}
         <div class="search ${this._searching ? "open" : ""}">
           <input data-search-input type="text" inputmode="search" enterkeyhint="search" autocomplete="off"
             autocapitalize="off" spellcheck="false" .value=${this._query} placeholder=${t("search", lang)}
@@ -376,46 +539,55 @@ export class NachschubVorratCard extends NachschubBase {
             @click=${() => { this._query = ""; this._searching = false; }}>✕</button></div>
         <button class="searchbtn ${this._searching ? "gone" : ""}" data-search aria-label=${t("search", lang)}
           @click=${() => this._openSearch()}>🔍</button>
-        <div class="missing" ?data-some=${missing > 0}>
-          ${missing ? t("missing_n", lang, { n: missing }) : t("nothing_missing", lang)}
-        </div>
+        ${status
+          ? nothing
+          : html`<div class="missing" ?data-some=${missing > 0}>
+              ${missing ? t("missing_n", lang, { n: missing }) : t("nothing_missing", lang)}
+            </div>`}
         ${this._mode !== "free"
           ? html`<nachschub-press ms="1500" @press-tap=${() => this._toggleLock()} @press-long=${() => this._enterEdit()}>
-              <button class="lockbtn ${this._mode}" data-lock data-mode=${this._mode}
-                aria-label=${this._mode === "locked" ? t("unlock", lang) : t("lock", lang)}>${
-                  this._mode === "locked" ? "🔒" : this._mode === "edit" ? "✏️" : "🔓"}</button>
+              <button class="lockbtn ${this._mode} ${status ? "pillmode" : ""}" data-lock data-mode=${this._mode}
+                aria-label=${this._mode === "locked" ? t("unlock", lang) : t("lock", lang)}>${modeIcon}${
+                  status ? html`<span class="locklabel">${t(modeLabel, lang)}</span>` : nothing}</button>
             </nachschub-press>`
           : nothing}
       </div>
-      ${this._groupsCollapsed && this._groupMenu
-        ? html`<div class="groupmenu" data-group-panel>
-            ${groupList.map(
-              (g) => html`<button class="chip ${this._group === g ? "active" : ""}" data-group=${g}
-                @click=${() => this._pick(g)}>${g}</button>`,
-            )}
-          </div>`
+      ${(this._groupsCollapsed || seg) && this._groupMenu && !side
+        ? html`<div class="groupmenu" data-group-panel>${this._groupBtns(groupList)}</div>`
         : nothing}
       <div class="notices">
-        ${this._mode === "locked" ? html`<div class="banner locked">${t("locked_hint", lang)}</div>` : nothing}
-        ${this._mode === "capture" ? html`<div class="banner capture" data-banner="capture">${t("capture_hint", lang)}</div>` : nothing}
-        ${this._mode === "edit" ? html`<div class="banner edit" data-banner="edit">${t("edit_hint", lang)}</div>` : nothing}
+        ${!status && this._mode === "locked" ? html`<div class="banner locked">${t("locked_hint", lang)}</div>` : nothing}
+        ${!status && this._mode === "capture" ? html`<div class="banner capture" data-banner="capture">${t("capture_hint", lang)}</div>` : nothing}
+        ${!status && this._mode === "edit" ? html`<div class="banner edit" data-banner="edit">${t("edit_hint", lang)}</div>` : nothing}
         ${!this._connected ? html`<div class="banner">${t("disconnected", lang)}</div>` : nothing}
         ${this._error ? html`<div class="error">${t("action_failed", lang)}: ${this._error}</div>` : nothing}
       </div>
-      <div class="grid ${this._mode === "locked" ? "dim" : ""}">
-        ${shown.map(
-          (i) => html`<nachschub-tile data-id=${i.id} .item=${i} .lang=${lang} .photo=${this._mode === "locked" ? undefined : this.photoOf(i)}
-            .inBasket=${(snap?.basket ?? []).includes(i.id) || (snap?.basket_andere ?? []).includes(i.id)} .counted=${this._counted.has(i.id)} .pulse=${this._pulse.has(i.id)}
-            @tile-tap=${() => this._tap(i)}
-            @tile-long=${() => this._long(i)}></nachschub-tile>`,
-        )}
-        ${snap && q && shown.length === 0
-          ? html`<div class="nohits" data-no-hits>${t("no_hits", lang)}
-              <button class="btn wishbtn" data-wish-add @click=${() => this._addWish()}>💭 ${t("wish_add", lang, { q: parseWish(this._query).text })}</button></div>`
+      <div class="body">
+        ${side
+          ? html`<nav class="side ${paused}" data-sidebar>
+              ${this._baseFilters(f)}
+              ${groupList.length ? html`<div class="fset"><div class="sidehead">${t("groups_head", lang)}</div>${this._groupBtns(groupList)}</div>` : nothing}
+            </nav>`
           : nothing}
-        ${this._wished ? html`<div class="nohits wished" data-wished>${t("wish_added", lang, this._wished)}</div>` : nothing}
-        ${plusTile ? html`<button class="addtile" data-add-tile aria-label=${t("add_item", lang)}
-          @click=${() => (this._adding = true)}>+</button>` : nothing}
+        ${sections
+          ? html`<div class="sections ${this._mode === "locked" ? "dim" : ""}" data-sections>
+              ${sections.map(
+                (sec) => html`<section data-section=${sec.name}>
+                  <h3 class="sechead">${sec.name} · ${sec.items.length}</h3>
+                  <div class="grid sec ${list ? "list" : ""}">${sec.items.map(tile)}</div>
+                </section>`,
+              )}
+              ${plusTile ? html`<div class="grid sec ${list ? "list" : ""}">${addTile}</div>` : nothing}
+            </div>`
+          : html`<div class="grid ${list ? "list" : ""} ${this._mode === "locked" ? "dim" : ""}">
+              ${shown.map(tile)}
+              ${snap && q && shown.length === 0
+                ? html`<div class="nohits" data-no-hits>${t("no_hits", lang)}
+                    <button class="btn wishbtn" data-wish-add @click=${() => this._addWish()}>💭 ${t("wish_add", lang, { q: parseWish(this._query).text })}</button></div>`
+                : nothing}
+              ${this._wished ? html`<div class="nohits wished" data-wished>${t("wish_added", lang, this._wished)}</div>` : nothing}
+              ${addTile}
+            </div>`}
       </div>
       <div class="foot">
         <div class="left">
@@ -426,11 +598,26 @@ export class NachschubVorratCard extends NachschubBase {
                   <svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"></circle></svg></div>`
               : nothing}
           </div>
-          ${path && missing
-            ? html`<button class="reorder" data-reorder @click=${() => navigate(path)}>${t("reorder_open", lang, { n: missing })}</button>`
-            : nothing}
-          <div class="hint">${t("hint_vorrat", lang)}
-            ${history.length ? html`<button class="histbtn" data-history @click=${() => (this._hist = true)}>${t("recent", lang)} ›</button>` : nothing}</div>
+          ${status
+            ? html`<div class="statusbar" data-statusbar>
+                <button class="stmissing ${missing ? "some" : ""}" data-status-missing ?disabled=${!path || !missing}
+                  @click=${() => path && navigate(path)}>${missing ? t("status_missing", lang, { n: missing }) : t("nothing_missing", lang)}</button>
+                ${history[0]
+                  ? html`<button class="strecent" data-history @click=${() => (this._hist = true)}>${t("status_recent", lang, {
+                      what: this._describe(history[0]),
+                      time: this._time(history[0].zeit),
+                    })} ›</button>`
+                  : nothing}
+                <span class="sthint">${t(
+                  { locked: "locked_hint", capture: "capture_hint", edit: "edit_hint", free: "hint_vorrat" }[this._mode],
+                  lang,
+                )}</span>
+              </div>`
+            : html`<div class="fset">${path && missing
+                ? html`<button class="reorder" data-reorder @click=${() => navigate(path)}>${t("reorder_open", lang, { n: missing })}</button>`
+                : nothing}
+              <div class="hint">${t("hint_vorrat", lang)}
+                ${history.length ? html`<button class="histbtn" data-history @click=${() => (this._hist = true)}>${t("recent", lang)} ›</button>` : nothing}</div></div>`}
         </div>
       </div>
       ${this._hist
@@ -674,6 +861,207 @@ export class NachschubVorratCard extends NachschubBase {
         grid-template-rows: repeat(var(--rows), minmax(${css`${MIN_TILE_PX}px`}, 1fr));
         overflow: auto;
       }
+      .body {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        gap: 16px;
+      }
+      .body > .grid,
+      .body > .sections {
+        flex: 1;
+        min-width: 0;
+      }
+      .fset {
+        display: contents;
+      }
+      .chips.spacer {
+        visibility: hidden;
+      }
+      /* option filter: seitenleiste */
+      .side {
+        flex: none;
+        width: 200px;
+        margin-top: 10px;
+        padding-right: 14px;
+        border-right: 1px solid var(--n-line);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        overflow: auto;
+        scrollbar-width: thin;
+      }
+      .side .chip {
+        flex: none;
+        text-align: left;
+        border-radius: 12px;
+        height: 40px;
+        padding: 0 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .side .chip[data-group]:not([data-group=""]):not(.active) {
+        border-color: transparent;
+        background: transparent;
+      }
+      .side .sidehead {
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--n-muted);
+        margin: 10px 4px 2px;
+      }
+      .side.paused {
+        opacity: 0.45;
+      }
+      /* option filter: umschalter */
+      .chips.seg-row {
+        -webkit-mask-image: none;
+        mask-image: none;
+        align-items: center;
+      }
+      .seg {
+        flex: none;
+        display: flex;
+        gap: 2px;
+        padding: 3px;
+        border: 1px solid var(--n-line);
+        border-radius: 25px;
+        background: var(--n-surface);
+      }
+      .seg .chip {
+        height: 38px;
+        border-radius: 19px;
+      }
+      .seg .chip:not(.active) {
+        border-color: transparent;
+        background: transparent;
+      }
+      /* option gruppiert */
+      .sections {
+        min-height: 0;
+        overflow: auto;
+        margin-top: 4px;
+      }
+      .sections.dim {
+        filter: saturate(0.55);
+        opacity: 0.88;
+      }
+      .sechead {
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--n-muted);
+        margin: 12px 2px 8px;
+      }
+      .grid.sec {
+        flex: none;
+        margin-top: 0;
+        overflow: visible;
+        grid-template-rows: none;
+        grid-auto-rows: clamp(150px, 15.5cqw, 196px);
+      }
+      .sections > .grid.sec:last-child:not(:first-child) {
+        margin-top: 14px;
+      }
+      .grid.sec.list {
+        grid-auto-rows: 66px;
+      }
+      /* option kacheln: liste */
+      .grid.list {
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+        grid-template-rows: none;
+        grid-auto-rows: 66px;
+        align-content: start;
+        gap: 10px;
+      }
+      .grid.list nachschub-tile,
+      .grid.list .addtile {
+        min-height: 0;
+      }
+      .grid.list .addtile {
+        font-size: 30px;
+      }
+      /* option statusleiste */
+      .lockbtn.pillmode {
+        width: auto;
+        padding: 0 16px 0 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--n-text);
+        white-space: nowrap;
+        border-radius: 22px;
+      }
+      .lockbtn.pillmode.locked {
+        color: var(--n-on-inverse);
+      }
+      .lockbtn.pillmode.edit {
+        color: var(--n-yellow-text);
+      }
+      .lockbtn.pillmode.capture {
+        color: var(--n-accent-text);
+      }
+      .statusbar {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        border-top: 1px solid var(--n-line);
+        padding-top: 10px;
+      }
+      .stmissing {
+        border: 0;
+        border-radius: 22px;
+        height: 44px;
+        padding: 0 18px;
+        font: inherit;
+        font-weight: 700;
+        font-size: 15px;
+        background: var(--n-green-bg);
+        color: var(--n-accent-text);
+        cursor: pointer;
+      }
+      .stmissing.some {
+        background: var(--n-red-bg);
+        color: var(--n-red-text);
+      }
+      .stmissing:disabled {
+        cursor: default;
+      }
+      .strecent {
+        border: 0;
+        background: none;
+        font: inherit;
+        font-weight: 700;
+        color: var(--n-accent-text);
+        cursor: pointer;
+        padding: 4px;
+        text-align: left;
+      }
+      .sthint {
+        margin-left: auto;
+        font-size: 12px;
+        color: var(--n-muted);
+      }
+      @container (max-width: 700px) {
+        .lockbtn.pillmode .locklabel {
+          display: none;
+        }
+        .lockbtn.pillmode {
+          width: 44px;
+          padding: 0;
+          justify-content: center;
+        }
+        .sthint {
+          display: none;
+        }
+      }
       .addtile {
         min-height: ${css`${MIN_TILE_PX}px`};
         border: 2px dashed var(--n-line);
@@ -781,6 +1169,7 @@ export class NachschubVorratCard extends NachschubBase {
         align-items: flex-start;
       }
       .left {
+        align-self: stretch;
         flex: 1;
         min-width: 0;
         display: grid;

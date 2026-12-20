@@ -102,6 +102,31 @@ Die Chargen mit ihrem MHD stehen im Menü als Liste („2 × Mi 23.12. · 1 × S
 
 „Zuletzt ›“ unten öffnet die letzten Aktionen mit Gerät („von Küchentablet“) und Rückgängig-Knopf. **Lang-Tipp auf die Überschrift „Vorrat“** startet den Barcode-Scan (Artikel anlegen oder per QR-Etikett öffnen).
 
+### Aussehen anpassen
+
+Die Vorrat-Karte hat fünf Kachel-Looks und drei Filter-Layouts. Am einfachsten im **visuellen Editor**: Dashboard bearbeiten → Karte ✏️ → *Kacheln* und *Filter* auswählen, Schalter für *Statusleiste*, *Gruppiert* und *Kacheln in Filtern größer*.
+
+| Kacheln (`kacheln:`) | Wirkung |
+|---|---|
+| `klassisch` | Bildfeld, Name, „3 / 7“, Balken, Haken – wie bisher |
+| `fuellstand` | Die Kachel füllt sich wie ein Glas: grün, knapp (≤ 1/3) gelb, leer roter Rahmen. Zahl groß oben rechts |
+| `vollbild` | Symbol oder Foto über die ganze Kachel, Name und „3 von 7“ auf dunklem Verlauf. Am schönsten mit Fotos |
+| `ring` | Fortschrittsring um das Symbol, leer = gestrichelt rot |
+| `liste` | Kompakte Zeilen mit einem Punkt je Stück – doppelt so viele Artikel auf dem Schirm, gut fürs Handy |
+
+![Füllstand](img/kacheln-fuellstand.png)
+
+| Layout | Wirkung |
+|---|---|
+| `filter: chips` | Eine Chip-Zeile; zu viele Gruppen klappen in „Gruppe ▾“ zusammen |
+| `filter: seitenleiste` | Alle, ★, MHD und alle Gruppen links untereinander. Unter 700 px Breite wird daraus der Umschalter |
+| `filter: umschalter` | Umschalter „Alle \| ★ Favoriten \| MHD“ und daneben immer „Gruppe ▾“ |
+| `statusleiste: true` | Unten „N fehlen → Einkaufen“, letzte Aktion (öffnet den Verlauf) und der Bedienhinweis. Das Schloss zeigt den Modus als Text, die grünen Hinweis-Leisten entfallen |
+| `gruppiert: true` | Unter „Alle“ ein Abschnitt je Gruppe; ohne Gruppe kommt zuletzt. Ein Filter oder die Suche zeigen wieder das normale Raster |
+| `kacheln_wachsen: true` | Ein Filter mit wenigen Artikeln bekommt größere Kacheln (bis 1/3 der Höhe) |
+
+![Umschalter und Statusleiste](img/layout-umschalter-statusleiste.png)
+
 ## 4. Artikel anlegen
 
 Drei Wege:

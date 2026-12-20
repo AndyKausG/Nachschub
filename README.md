@@ -96,6 +96,29 @@ einkaufen_pfad: /lovelace/einkaufen
 | `bearbeiten_sekunden` | `60` | Bearbeiten-Modus sperrt nach dieser Ruhezeit wieder (min. 5) |
 | `favoriten` | `false` | Startet im Filter „★ Favoriten“ und kehrt beim Sperren dorthin zurück |
 | `einkaufen_pfad` | – | Knopf „Nachschub bestellen“ führt zu dieser Dashboard-Seite (Alias `navigation_path`) |
+| `kacheln` | `klassisch` | Aussehen der Kacheln: `klassisch`, `fuellstand`, `vollbild`, `ring`, `liste` |
+| `filter` | `chips` | `chips` (eine Zeile), `seitenleiste` (links, Querformat; am Handy Umschalter), `umschalter` (Alle \| ★ \| MHD + Gruppe ▾) |
+| `statusleiste` | `false` | Leiste unten: „N fehlen → Einkaufen“, letzte Aktion, Schloss mit Text statt Hinweis-Leisten |
+| `gruppiert` | `false` | „Alle“ zeigt je Gruppe einen Abschnitt mit Überschrift |
+| `kacheln_wachsen` | `false` | Filter mit wenigen Artikeln: Kacheln bis 1/3 der Höhe statt Größe wie unter „Alle“ |
+
+Alle Optionen lassen sich auch im **visuellen Editor** setzen (Dashboard bearbeiten → Karte ✏️), ohne YAML.
+
+<details>
+<summary><b>Aussehen: Kacheln und Layout</b></summary>
+
+| `kacheln: fuellstand` | `kacheln: ring` |
+|---|---|
+| ![Füllstand](docs/img/kacheln-fuellstand.png) | ![Ring](docs/img/kacheln-ring.png) |
+| `kacheln: vollbild` | `kacheln: liste` |
+| ![Vollbild](docs/img/kacheln-vollbild.png) | ![Liste](docs/img/kacheln-liste.png) |
+| `filter: seitenleiste` | `filter: umschalter` + `statusleiste: true` |
+| ![Seitenleiste](docs/img/layout-seitenleiste.png) | ![Umschalter](docs/img/layout-umschalter-statusleiste.png) |
+| `gruppiert: true` | |
+| ![Gruppiert](docs/img/layout-gruppiert.png) | |
+
+Empfehlung Wandtablet quer: `kacheln: fuellstand`, `filter: umschalter`, `statusleiste: true`.
+</details>
 
 ### Einkaufen – Handy
 

@@ -1,4 +1,12 @@
 const DE: Record<string, string> = {
+  count_of: "{n} von {m}",
+  groups_head: "Gruppen",
+  tile_low: "knapp",
+  mode_locked: "Gesperrt",
+  mode_capture: "Erfassen",
+  mode_edit: "Bearbeiten",
+  status_missing: "{n} fehlen → Einkaufen",
+  status_recent: "Zuletzt: {what} · {time}",
   kind: "Art",
   kind_restock: "Nachkaufen",
   kind_restock_sub: "Fehlt er, kommt er auf die Einkaufsliste",
@@ -240,6 +248,14 @@ const DE: Record<string, string> = {
   have_target: "da {b} · Soll {s}",
 };
 const EN: Record<string, string> = {
+  count_of: "{n} of {m}",
+  groups_head: "Groups",
+  tile_low: "low",
+  mode_locked: "Locked",
+  mode_capture: "Capture",
+  mode_edit: "Edit",
+  status_missing: "{n} missing → Shopping",
+  status_recent: "Recent: {what} · {time}",
   kind: "Kind",
   kind_restock: "Restock",
   kind_restock_sub: "When it runs out it goes on the shopping list",
