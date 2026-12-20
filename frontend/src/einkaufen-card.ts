@@ -490,17 +490,23 @@ export class NachschubEinkaufenCard extends NachschubBase {
     const hidden = missingAll.filter((i) => !this._visibleHere(i));
     const basket = snap ? snap.basket.map((id) => this._byId(id)).filter((i): i is Item => !!i) : [];
     const others = snap ? (snap.basket_andere ?? []).map((id) => this._byId(id)).filter((i): i is Item => !!i) : [];
-    const hiddenShops = [...new Set(hidden.flatMap((i) => i.laeden))];
     const wishes = snap?.wishes ?? [];
     const total = missing.length + basket.length + wishes.length;
-    if (this._q.trim() !== "") return this._searchPanel();
-    if (total === 0 && hidden.length === 0 && others.length === 0 && wishes.length === 0) return html`<div class="lists">${this._searchPanel()}${this._empty()}</div>`;
+    // One template for every case: the search field must stay the same element,
+    // re-creating it drops the focus and iOS closes the keyboard after one letter.
+    const searching = this._q.trim() !== "";
+    const empty = total === 0 && hidden.length === 0 && others.length === 0 && wishes.length === 0;
+    return html`<div class="lists">${this._searchPanel()}${searching ? nothing : empty ? this._empty() : this._content(missing, hidden, basket, others, wishes, total)}</div>`;
+  }
+
+  private _content(missing: Item[], hidden: Item[], basket: Item[], others: Item[], wishes: Wish[], total: number) {
+    const lang = this.lang;
+    const hiddenShops = [...new Set(hidden.flatMap((i) => i.laeden))];
     const buckets = new Map<string, Item[]>();
     for (const i of missing) buckets.set(i.gruppe ?? "", [...(buckets.get(i.gruppe ?? "") ?? []), i]);
     const names = [...buckets.keys()].sort((a, b) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b)));
     const headed = names.some((n) => n !== "");
-    return html`<div class="lists">
-      ${this._searchPanel()}
+    return html`<div class="content">
       ${total > 0
         ? html`<div class="prog" data-progress-card><b>${t("progress_n", lang, { a: basket.length, b: total })}</b>
             <div class="ibar"><i data-w=${Math.round((basket.length / total) * 100)}></i></div></div>`
@@ -530,8 +536,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
           ? html`<div class="hidden-note"><span>${t("only_at", lang, { n: hidden.length, shops: hiddenShops.join(", ") })}</span>
               <button data-show-all @click=${() => this._setStore("")}>${t("show_all", lang)}</button></div>`
           : nothing}
-      </div>
-    </div>`;
+      </div></div>`;
   }
 
   render() {
@@ -787,6 +792,9 @@ export class NachschubEinkaufenCard extends NachschubBase {
       }
       .row.basket .nm {
         text-decoration: line-through;
+      }
+      .content {
+        display: contents;
       }
       .row.wish {
         border-style: dashed;

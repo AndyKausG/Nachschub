@@ -52,6 +52,20 @@ describe("wishes on the shopping list", () => {
     expect(q(el, ".toast").textContent).toContain("Wunsch notiert: 3 × Schokolade");
   });
 
+  it("typing in the search keeps the same input (focus, iOS keyboard stays open)", async () => {
+    const { el, hass } = await mount("nachschub-einkaufen-card");
+    await push(el, hass, snap([item({ id: "a", bestand: 0 })], { missing: ["a"] }));
+    const input = q(el, "[data-search-input]") as HTMLInputElement;
+    input.value = "S";
+    input.dispatchEvent(new Event("input"));
+    await el.updateComplete;
+    expect(q(el, "[data-search-input]")).toBe(input);
+    input.value = "";
+    input.dispatchEvent(new Event("input"));
+    await el.updateComplete;
+    expect(q(el, "[data-search-input]")).toBe(input);
+  });
+
   it("wishes are listed with amount and person and count for the progress", async () => {
     const { el, hass } = await mount("nachschub-einkaufen-card");
     await push(el, hass, snap([item({ id: "a", bestand: 0 })], { missing: ["a"], wishes: [W] }));
