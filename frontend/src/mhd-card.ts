@@ -131,8 +131,8 @@ export class NachschubMhdCard extends NachschubBase {
         color: var(--primary-text-color, #1a1f1c);
       }
       .root {
-        background: var(--ha-card-background, var(--card-background-color, #f3f5f2));
-        border: var(--ha-card-border-width, 1px) solid var(--ha-card-border-color, var(--divider-color, #e3e8e4));
+        background: var(--ha-card-background, var(--card-background-color, var(--n-bg)));
+        border: var(--ha-card-border-width, 1px) solid var(--ha-card-border-color, var(--divider-color, var(--n-border)));
         border-radius: var(--ha-card-border-radius, 12px);
         box-shadow: var(--ha-card-box-shadow, none);
         padding: 12px 16px;
@@ -154,7 +154,7 @@ export class NachschubMhdCard extends NachschubBase {
         text-align: left;
         background: var(--secondary-background-color, #fff);
         color: var(--primary-text-color, #1a1f1c);
-        border: 1px solid var(--divider-color, #e3e8e4);
+        border: 1px solid var(--divider-color, var(--n-border));
         border-left: 6px solid var(--n-green);
         border-radius: 14px;
         padding: 10px 12px;
@@ -162,10 +162,10 @@ export class NachschubMhdCard extends NachschubBase {
         cursor: pointer;
       }
       .row.yellow {
-        border-left-color: #e0a100;
+        border-left-color: var(--n-yellow);
       }
       .row.red {
-        border-left-color: var(--n-red);
+        border-left-color: var(--n-red-text);
       }
       .txt {
         flex: 1;
@@ -189,10 +189,10 @@ export class NachschubMhdCard extends NachschubBase {
         font-weight: 700;
       }
       .row.red .when {
-        color: var(--n-red);
+        color: var(--n-red-text);
       }
       .row.yellow .when {
-        color: var(--warning-color, #e0a100);
+        color: var(--warning-color, var(--n-yellow));
       }
       .empty {
         padding: 16px;

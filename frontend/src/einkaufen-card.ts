@@ -568,8 +568,8 @@ export class NachschubEinkaufenCard extends NachschubBase {
         display: flex;
         align-items: center;
         gap: 10px;
-        background: #1a1f1c;
-        color: #fff;
+        background: var(--n-inverse);
+        color: var(--n-on-inverse);
         border-radius: 12px;
         padding: 10px 14px;
         margin: 6px 0;
@@ -584,8 +584,8 @@ export class NachschubEinkaufenCard extends NachschubBase {
         padding: 8px 12px;
         font-weight: 700;
         cursor: pointer;
-        background: #fff;
-        color: #1a1f1c;
+        background: var(--n-surface);
+        color: var(--n-text);
       }
       .toast button[data-toast-close] {
         background: transparent;
@@ -595,23 +595,23 @@ export class NachschubEinkaufenCard extends NachschubBase {
         width: 48px;
         height: 48px;
         border-radius: 24px;
-        border: 1.5px solid #c9d1cc;
-        background: #fff;
+        border: 1.5px solid var(--n-line);
+        background: var(--n-surface);
         font-size: 22px;
         font-weight: 700;
       }
       .menu {
         display: grid;
         gap: 6px;
-        background: #fff;
+        background: var(--n-surface);
         border: 1px solid var(--n-border);
         border-radius: 12px;
         padding: 8px;
         margin: 6px 0;
       }
       .menu button {
-        border: 1px solid #c9d1cc;
-        background: #fff;
+        border: 1px solid var(--n-line);
+        background: var(--n-surface);
         border-radius: 10px;
         padding: 12px 14px;
         font-size: 15px;
@@ -619,7 +619,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
         cursor: pointer;
       }
       .menu button.muted {
-        color: #6b756f;
+        color: var(--n-muted);
         font-size: 13px;
       }
       .stores {
@@ -636,14 +636,14 @@ export class NachschubEinkaufenCard extends NachschubBase {
       .section {
         font-size: 13px;
         font-weight: 700;
-        color: #3f4a45;
+        color: var(--n-muted);
         margin: 12px 0 6px;
       }
       .row {
         display: flex;
         align-items: center;
         gap: 12px;
-        background: #fff;
+        background: var(--n-surface);
         border: 1.5px solid var(--n-border);
         border-radius: 16px;
         padding: 10px 12px;
@@ -651,8 +651,8 @@ export class NachschubEinkaufenCard extends NachschubBase {
       }
       .row.basket,
       .row.ok {
-        background: #e8f6ed;
-        border-color: #bfe3cb;
+        background: var(--n-green-bg);
+        border-color: color-mix(in srgb, var(--n-green) 35%, var(--n-surface));
       }
       .row.basket .nm {
         text-decoration: line-through;
@@ -670,14 +670,14 @@ export class NachschubEinkaufenCard extends NachschubBase {
       }
       .sub {
         font-size: 12px;
-        color: #3f4a45;
+        color: var(--n-muted);
       }
       .qty {
         font-size: 14px;
         font-weight: 700;
         min-width: 28px;
         text-align: center;
-        background: #e8f0dc;
+        background: var(--n-lime-bg);
         border-radius: 12px;
         padding: 4px 10px;
       }
@@ -702,7 +702,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
         display: inline-flex;
       }
       .pill {
-        background: #e8f0dc;
+        background: var(--n-lime-bg);
         border-radius: 12px;
         padding: 4px 10px;
         font-weight: 700;
@@ -719,7 +719,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
         margin-top: 4px;
       }
       .prog {
-        background: #fff;
+        background: var(--n-surface);
         border: 1.5px solid var(--n-border);
         border-radius: 14px;
         padding: 12px 14px;
@@ -728,7 +728,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
       .ibar {
         height: 10px;
         border-radius: 5px;
-        background: #dfe5e0;
+        background: var(--n-border);
         margin-top: 8px;
         overflow: hidden;
       }
@@ -745,7 +745,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
         justify-content: space-between;
         font-size: 13px;
         font-weight: 700;
-        color: #3f4a45;
+        color: var(--n-muted);
         letter-spacing: 0.04em;
         text-transform: uppercase;
         margin: 16px 0 6px;
@@ -759,7 +759,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
         width: 150px;
         height: 150px;
         border-radius: 50%;
-        background: #e8f0dc;
+        background: var(--n-lime-bg);
         margin: 0 auto 18px;
         display: flex;
         align-items: center;
@@ -771,7 +771,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
         font-size: 24px;
       }
       .empty p {
-        color: #3f4a45;
+        color: var(--n-muted);
         margin: 0 16px 22px;
       }
       .info {
@@ -779,27 +779,27 @@ export class NachschubEinkaufenCard extends NachschubBase {
         gap: 12px;
         align-items: center;
         text-align: left;
-        background: #e8f0dc;
+        background: var(--n-lime-bg);
         border-radius: 14px;
         padding: 12px 14px;
         margin-bottom: 10px;
       }
       .info.warn {
-        background: #fff3e0;
+        background: var(--n-yellow-bg);
       }
       .info b,
       .info small {
         display: block;
       }
       .info small {
-        color: #3f4a45;
+        color: var(--n-muted);
       }
       .check {
         width: 56px;
         height: 56px;
         border-radius: 28px;
         border: 2px solid var(--n-green);
-        background: #fff;
+        background: var(--n-surface);
         font-size: 26px;
         color: #fff;
         cursor: pointer;
@@ -819,17 +819,17 @@ export class NachschubEinkaufenCard extends NachschubBase {
         justify-content: space-between;
         gap: 10px;
         align-items: center;
-        border: 1.5px dashed #b9c4bc;
+        border: 1.5px dashed var(--n-line);
         border-radius: 14px;
         padding: 12px 14px;
         font-size: 14px;
         margin-top: 8px;
-        color: #3f4a45;
+        color: var(--n-muted);
       }
       .hidden-note button {
         border: 0;
         background: none;
-        color: var(--n-dark);
+        color: var(--n-accent-text);
         font-weight: 700;
         text-decoration: underline;
         font-size: 14px;
@@ -845,7 +845,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
       }
       .hint {
         font-size: 12px;
-        color: #3f4a45;
+        color: var(--n-muted);
       }
       .finish {
         width: 100%;
@@ -871,7 +871,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        background: #f3f5f2;
+        background: var(--n-bg);
         border-radius: 14px;
         padding: 10px 14px;
       }
@@ -889,7 +889,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
       }
       .progress {
         height: 6px;
-        background: #dfe5e0;
+        background: var(--n-border);
         border-radius: 3px;
         margin: 8px 0;
       }

@@ -145,19 +145,19 @@ export class NachschubScanDiag extends LitElement {
       }
       .hint {
         font-size: 12px;
-        color: #3f4a45;
+        color: var(--n-muted);
       }
       .field {
         font-size: 16px;
         padding: 12px;
-        border: 1.5px solid #c9d1cc;
+        border: 1.5px solid var(--n-line);
         border-radius: 12px;
-        background: #fff;
-        color: #1a1f1c;
+        background: var(--n-surface);
+        color: var(--n-text);
       }
       pre {
-        background: #fff;
-        border: 1.5px solid #c9d1cc;
+        background: var(--n-surface);
+        border: 1.5px solid var(--n-line);
         border-radius: 12px;
         padding: 12px;
         font-size: 12px;

@@ -4,16 +4,29 @@ export const baseStyles = css`
   :host {
     display: block;
     font-family: Inter, system-ui, sans-serif;
-    color: #1a1f1c;
+    /* follows the Home Assistant theme (light/dark); fallbacks = own light look */
+    --n-surface: var(--card-background-color, var(--ha-card-background, #fff));
+    --n-text: var(--primary-text-color, #1a1f1c);
+    --n-muted: var(--secondary-text-color, #4a5650);
+    --n-line: var(--outline-color, var(--divider-color, #c9d1cc));
+    --n-border: var(--divider-color, #e3e8e4);
+    --n-bg: var(--secondary-background-color, #f3f5f2);
     --n-green: #1f8a4c;
     --n-dark: #14532d;
-    --n-red: #b42318;
-    --n-red-bg: #fee4e2;
-    --n-border: #e3e8e4;
-    --n-bg: #f3f5f2;
-    --n-surface: #fff;
-    --n-muted: #3f4a45;
-    --n-green-bg: #e8f3ec;
+    --n-red: #c62828;
+    --n-yellow: #b7791f;
+    --n-green-bg: color-mix(in srgb, var(--n-green) 14%, var(--n-surface));
+    --n-red-bg: color-mix(in srgb, var(--n-red) 13%, var(--n-surface));
+    --n-yellow-bg: color-mix(in srgb, #f2c12e 30%, var(--n-surface));
+    /* text on the tinted backgrounds: readable on light and dark themes */
+    --n-accent-text: color-mix(in srgb, var(--n-green) 65%, var(--n-text));
+    --n-red-text: color-mix(in srgb, var(--n-red) 75%, var(--n-text));
+    --n-yellow-text: color-mix(in srgb, #8a5a00 70%, var(--n-text));
+    --n-lime-bg: color-mix(in srgb, #8bc34a 24%, var(--n-surface));
+    /* strong inverse surfaces (selected chip, undo bar, toast) */
+    --n-inverse: var(--n-text);
+    --n-on-inverse: var(--n-surface);
+    color: var(--n-text);
   }
   button {
     font-family: inherit;
@@ -22,33 +35,33 @@ export const baseStyles = css`
   }
   .banner {
     background: var(--n-red-bg);
-    color: var(--n-red);
+    color: var(--n-red-text);
     padding: 10px 16px;
     border-radius: 12px;
     font-weight: 600;
     margin: 8px 0;
   }
   .error {
-    background: #fff4e5;
-    color: #8a4b00;
+    background: var(--n-yellow-bg);
+    color: var(--n-yellow-text);
     padding: 8px 14px;
     border-radius: 12px;
     margin: 8px 0;
   }
   .chip {
-    border: 1px solid #c9d1cc;
+    border: 1px solid var(--n-line);
     height: 44px;
     border-radius: 22px;
     padding: 0 18px;
-    background: #fff;
-    color: #1a1f1c;
+    background: var(--n-surface);
+    color: var(--n-text);
     font-size: 15px;
     font-weight: 600;
   }
   .chip.active {
-    background: #1a1f1c;
-    color: #fff;
-    border-color: #1a1f1c;
+    background: var(--n-inverse);
+    color: var(--n-on-inverse);
+    border-color: var(--n-inverse);
   }
   .undo-bar {
     position: sticky;
@@ -57,8 +70,8 @@ export const baseStyles = css`
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    background: #1a1f1c;
-    color: #fff;
+    background: var(--n-inverse);
+    color: var(--n-on-inverse);
     border-radius: 14px;
     padding: 12px 16px;
     font-size: 16px;
@@ -66,7 +79,7 @@ export const baseStyles = css`
   }
   .undo-bar button {
     background: #f2c12e;
-    color: #1a1f1c;
+    color: var(--n-text);
     border: 0;
     border-radius: 10px;
     padding: 10px 18px;

@@ -400,7 +400,7 @@ export class NachschubItemMenu extends LitElement {
       }
       .sub {
         font-size: 13px;
-        color: #3f4a45;
+        color: var(--n-muted);
       }
       .sub.block {
         display: block;
@@ -410,7 +410,7 @@ export class NachschubItemMenu extends LitElement {
         height: 44px;
         border-radius: 22px;
         border: 0;
-        background: #eef0ee;
+        background: var(--n-bg);
         font-size: 16px;
         cursor: pointer;
       }
@@ -424,7 +424,7 @@ export class NachschubItemMenu extends LitElement {
         z-index: 1000;
       }
       .more {
-        background: #f8f9f7;
+        background: color-mix(in srgb, var(--n-bg) 50%, var(--n-surface));
       }
       .addstock {
         display: grid;
@@ -470,28 +470,28 @@ export class NachschubItemMenu extends LitElement {
         padding: 12px 18px;
         border: 0;
         border-bottom: 1px solid var(--n-border);
-        background: #fff;
+        background: var(--n-surface);
         width: 100%;
         box-sizing: border-box;
         font-family: inherit;
         font-size: 16px;
         text-align: left;
-        color: #1a1f1c;
+        color: var(--n-text);
       }
       .mrow.hl {
-        background: #f3f5f2;
+        background: var(--n-bg);
       }
       .mrow.link {
         cursor: pointer;
       }
       .mrow.danger .ttl {
-        color: var(--n-red);
+        color: var(--n-red-text);
       }
       .ttl {
         font-weight: 700;
       }
       .val {
-        color: #3f4a45;
+        color: var(--n-muted);
       }
       .ctl {
         display: flex;
@@ -512,7 +512,7 @@ export class NachschubItemMenu extends LitElement {
         text-align: center;
       }
       .err {
-        color: var(--n-red);
+        color: var(--n-red-text);
         min-height: 1em;
         padding: 0 18px;
       }

@@ -251,7 +251,8 @@ export class NachschubVorratCard extends NachschubBase {
     const withMhd = items.filter((i) => i.mhd);
     const warn = snap?.warn_tage ?? 3;
     const expiring = withMhd.filter((i) => daysUntil(i.mhd!) <= warn).length;
-    this._rows = Math.max(1, Math.ceil((shown.length + 1) / cols));
+    const plusTile = !!snap && (this._mode === "edit" || this._mode === "free");
+    this._rows = Math.max(1, Math.ceil((shown.length + (plusTile ? 1 : 0)) / cols));
     const missing = snap ? snap.missing.length : 0;
     const history = (snap?.recent ?? []).slice(0, 5);
     const path = this._config.einkaufen_pfad ?? this._config.navigation_path;
@@ -305,7 +306,7 @@ export class NachschubVorratCard extends NachschubBase {
             @tile-long=${() => this._long(i)}></nachschub-tile>`,
         )}
         ${snap && q && shown.length === 0 ? html`<div class="nohits" data-no-hits>${t("no_hits", lang)}</div>` : nothing}
-        ${snap && (this._mode === "edit" || this._mode === "free") ? html`<button class="addtile" data-add-tile aria-label=${t("add_item", lang)}
+        ${plusTile ? html`<button class="addtile" data-add-tile aria-label=${t("add_item", lang)}
           @click=${() => (this._adding = true)}>+</button>` : nothing}
       </div>
       <div class="foot">
@@ -393,7 +394,7 @@ export class NachschubVorratCard extends NachschubBase {
       h2 {
         font-size: 12px;
         margin: 0 0 4px;
-        color: #3f4a45;
+        color: var(--n-muted);
       }
       .chips {
         display: flex;
@@ -401,16 +402,16 @@ export class NachschubVorratCard extends NachschubBase {
         flex-wrap: wrap;
       }
       .chip.mhdchip.warn:not(.active) {
-        color: var(--n-red);
-        border-color: var(--n-red);
+        color: var(--n-red-text);
+        border-color: var(--n-red-text);
       }
       .searchbtn {
         margin-left: auto;
         width: 44px;
         height: 44px;
         border-radius: 22px;
-        border: 1.5px solid #c9d1cc;
-        background: #fff;
+        border: 1.5px solid var(--n-line);
+        background: var(--n-surface);
         font-size: 18px;
         cursor: pointer;
       }
@@ -435,10 +436,10 @@ export class NachschubVorratCard extends NachschubBase {
       .search input {
         font-size: 18px;
         padding: 8px 12px;
-        border: 1.5px solid #c9d1cc;
+        border: 1.5px solid var(--n-line);
         border-radius: 20px;
-        background: #fff;
-        color: #1a1f1c;
+        background: var(--n-surface);
+        color: var(--n-text);
         width: 220px;
         max-width: 40vw;
       }
@@ -451,7 +452,7 @@ export class NachschubVorratCard extends NachschubBase {
       .nohits {
         grid-column: 1 / -1;
         padding: 24px;
-        color: #3f4a45;
+        color: var(--n-muted);
         font-weight: 600;
       }
       .missing {
@@ -462,40 +463,40 @@ export class NachschubVorratCard extends NachschubBase {
         display: flex;
         align-items: center;
         font-weight: 700;
-        background: #e8f3ec;
-        color: var(--n-dark);
+        background: var(--n-green-bg);
+        color: var(--n-accent-text);
       }
       .missing[data-some] {
         background: var(--n-red-bg);
-        color: var(--n-red);
+        color: var(--n-red-text);
       }
       .lockbtn {
         width: 44px;
         height: 44px;
         border-radius: 22px;
-        border: 1.5px solid #c9d1cc;
-        background: #fff;
+        border: 1.5px solid var(--n-line);
+        background: var(--n-surface);
         font-size: 20px;
       }
       .lockbtn.locked {
-        background: #1a1f1c;
-        border-color: #1a1f1c;
+        background: var(--n-inverse);
+        border-color: var(--n-inverse);
       }
       .lockbtn.capture {
-        background: #e8f3ec;
+        background: var(--n-green-bg);
         border-color: var(--n-green);
       }
       .lockbtn.edit {
-        background: #fff1d6;
-        border-color: #e0a100;
+        background: var(--n-yellow-bg);
+        border-color: var(--n-yellow);
       }
       .banner.capture {
-        background: #e8f3ec;
-        color: var(--n-dark);
+        background: var(--n-green-bg);
+        color: var(--n-accent-text);
       }
       .banner.edit {
-        background: #fff1d6;
-        color: #8a5a00;
+        background: var(--n-yellow-bg);
+        color: var(--n-yellow-text);
       }
       nachschub-press {
         display: block;
@@ -504,8 +505,8 @@ export class NachschubVorratCard extends NachschubBase {
         -webkit-user-select: none;
       }
       .banner.locked {
-        background: #e8f3ec;
-        color: var(--n-dark);
+        background: var(--n-green-bg);
+        color: var(--n-accent-text);
       }
       .grid {
         --cols: 6;
@@ -519,13 +520,11 @@ export class NachschubVorratCard extends NachschubBase {
         overflow: auto;
       }
       .addtile {
-        align-self: start;
-        aspect-ratio: 4 / 5;
-        max-height: 100%;
-        border: 2px dashed #c9d1cc;
+        min-height: ${css`${MIN_TILE_PX}px`};
+        border: 2px dashed var(--n-line);
         border-radius: 16px;
         background: transparent;
-        color: #3f4a45;
+        color: var(--n-muted);
         font-size: 44px;
         font-weight: 300;
         cursor: pointer;
@@ -540,13 +539,12 @@ export class NachschubVorratCard extends NachschubBase {
         box-sizing: border-box;
       }
       .grid nachschub-tile {
-        align-self: start;
-        height: auto;
-        aspect-ratio: 4 / 5;
-        max-height: 100%;
+        min-height: ${css`${MIN_TILE_PX}px`};
       }
+      /* locked: still readable (looking is allowed), only visibly calmer */
       .grid.dim {
-        opacity: 0.6;
+        filter: saturate(0.55);
+        opacity: 0.88;
       }
       @container (max-width: 900px) {
         .grid {
@@ -565,11 +563,6 @@ export class NachschubVorratCard extends NachschubBase {
         }
         .tile .count {
           font-size: 14px;
-        }
-        .grid nachschub-tile,
-        .addtile {
-          aspect-ratio: auto;
-          max-height: none;
         }
         .addtile {
           min-height: 120px;
@@ -595,8 +588,8 @@ export class NachschubVorratCard extends NachschubBase {
         display: flex;
         align-items: center;
         gap: 14px;
-        background: #1a1f1c;
-        color: #fff;
+        background: var(--n-inverse);
+        color: var(--n-on-inverse);
         border-radius: 16px;
         padding: 12px 16px;
         font-size: 20px;
@@ -607,7 +600,7 @@ export class NachschubVorratCard extends NachschubBase {
       }
       .undo-bar button {
         background: #f2c12e;
-        color: #1a1f1c;
+        color: var(--n-text);
         border: 0;
         border-radius: 12px;
         padding: 14px 24px;
@@ -645,7 +638,7 @@ export class NachschubVorratCard extends NachschubBase {
       }
       .hint {
         font-size: 12px;
-        color: #3f4a45;
+        color: var(--n-muted);
       }
       .history {
         min-width: 0;
@@ -666,7 +659,7 @@ export class NachschubVorratCard extends NachschubBase {
         align-items: center;
         gap: 12px;
         padding: 10px 0;
-        border-top: 1px solid #eef1ef;
+        border-top: 1px solid var(--n-border);
       }
       .history .what {
         font-size: 16px;
@@ -675,7 +668,7 @@ export class NachschubVorratCard extends NachschubBase {
       }
       .history .meta {
         font-size: 13px;
-        color: #3f4a45;
+        color: var(--n-muted);
         margin-top: 2px;
       }
       .histbtn {
@@ -689,9 +682,9 @@ export class NachschubVorratCard extends NachschubBase {
         padding: 4px 6px;
       }
       .history button {
-        border: 1.5px solid #c9d1cc;
-        background: #fff;
-        color: #1a1f1c;
+        border: 1.5px solid var(--n-line);
+        background: var(--n-surface);
+        color: var(--n-text);
         font-size: 15px;
         border-radius: 10px;
         padding: 8px 10px;

@@ -28,7 +28,7 @@ export function createFake(count = 12) {
     const names = Object.fromEntries(items.map((i) => [i.id, i.name]));
     return {
       items: sorted(),
-      missing: sorted().filter((i) => i.status === "aktiv" && i.bestand <= i.schwelle).map((i) => i.id),
+      missing: sorted().filter((i) => i.status === "aktiv" && i.nachkauf !== false && i.bestand <= i.schwelle).map((i) => i.id),
       basket: b.map((i) => i.id),
       recent: [...log].reverse().slice(0, 5).map((e) => ({ ...e, item_name: names[e.item_id] })),
       shopping_finished_at: finished, warn_tage: 3,
@@ -45,7 +45,7 @@ export function createFake(count = 12) {
     restock: (d) => {
       const i = items.find((x) => x.id === d.item_id);
       const g = i.gebinde || 1;
-      write(i, "restock", d.menge ?? (g > 1 ? i.bestand + g : i.soll));
+      write(i, "restock", d.menge ?? (g > 1 ? i.bestand + g : Math.max(i.bestand, i.soll)));
     },
     set_stock: (d) => { const i = items.find((x) => x.id === d.item_id); write(i, "set_stock", d.menge); },
     undo: (d) => {

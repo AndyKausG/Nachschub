@@ -292,7 +292,7 @@ export class NachschubArtikelForm extends LitElement {
         font-size: 28px;
       }
       .card {
-        background: #fff;
+        background: var(--n-surface);
         border: 1px solid var(--n-border);
         border-radius: 16px;
         padding: 14px;
@@ -320,7 +320,7 @@ export class NachschubArtikelForm extends LitElement {
         gap: 4px;
         font-size: 13px;
         font-weight: 600;
-        color: #3f4a45;
+        color: var(--n-muted);
       }
       .lbl {
         font-size: 13px;
@@ -377,7 +377,7 @@ export class NachschubArtikelForm extends LitElement {
         align-items: center;
       }
       .tag {
-        background: #e8ebe8;
+        background: var(--n-bg);
         border-radius: 10px;
         padding: 4px 10px;
         font-size: 13px;
@@ -385,7 +385,7 @@ export class NachschubArtikelForm extends LitElement {
       }
       .hint {
         font-size: 13px;
-        color: #3f4a45;
+        color: var(--n-muted);
       }
       .chips-wrap {
         display: flex;
@@ -396,7 +396,7 @@ export class NachschubArtikelForm extends LitElement {
         text-align: center;
       }
       .err {
-        color: var(--n-red);
+        color: var(--n-red-text);
       }
     `,
   ];

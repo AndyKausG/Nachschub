@@ -230,7 +230,7 @@ export class NachschubScanFlow extends LitElement {
       .flow,
       .known,
       .manual {
-        background: #fff;
+        background: var(--n-surface);
         border-radius: 16px;
         padding: 16px;
         display: grid;
@@ -243,7 +243,7 @@ export class NachschubScanFlow extends LitElement {
       .link {
         border: 0;
         background: none;
-        color: var(--n-dark);
+        color: var(--n-accent-text);
         font-weight: 700;
         text-align: left;
         padding: 4px 0;
@@ -262,7 +262,7 @@ export class NachschubScanFlow extends LitElement {
       input {
         font-size: 20px;
         padding: 10px;
-        border: 1px solid #c9d1cc;
+        border: 1px solid var(--n-line);
         border-radius: 10px;
       }
       .buttons {
@@ -271,8 +271,8 @@ export class NachschubScanFlow extends LitElement {
         justify-content: flex-end;
       }
       button {
-        border: 1px solid #c9d1cc;
-        background: #fff;
+        border: 1px solid var(--n-line);
+        background: var(--n-surface);
         border-radius: 12px;
         padding: 12px 18px;
         font-size: 16px;
@@ -286,7 +286,7 @@ export class NachschubScanFlow extends LitElement {
         opacity: 0.4;
       }
       .err {
-        color: var(--n-red);
+        color: var(--n-red-text);
       }
     `,
   ];

@@ -53,17 +53,17 @@ export class NachschubStepper extends LitElement {
       width: 44px;
       height: 44px;
       border-radius: 22px;
-      border: 1.5px solid #c9d1cc;
-      background: #fff;
+      border: 1.5px solid var(--n-line);
+      background: var(--n-surface);
       font-size: 22px;
       font-weight: 700;
-      color: #1a1f1c;
+      color: var(--n-text);
       cursor: pointer;
       padding: 0;
     }
     button.plus {
-      background: #14532d;
-      border-color: #14532d;
+      background: var(--n-dark);
+      border-color: var(--n-dark);
       color: #fff;
     }
     button[disabled] {
@@ -122,7 +122,7 @@ export class NachschubSheet extends LitElement {
       z-index: 100;
     }
     .sheet {
-      background: #fff;
+      background: var(--n-surface);
       border-radius: 24px;
       width: min(92vw, 520px);
       max-height: 90vh;
@@ -161,9 +161,9 @@ export const uiStyles = css`
     background-position: center;
   }
   .btn {
-    border: 1.5px solid #c9d1cc;
-    background: #fff;
-    color: #1a1f1c;
+    border: 1.5px solid var(--n-line);
+    background: var(--n-surface);
+    color: var(--n-text);
     border-radius: 14px;
     padding: 14px 18px;
     font-size: 16px;
@@ -172,33 +172,33 @@ export const uiStyles = css`
     cursor: pointer;
   }
   .btn.primary {
-    background: #14532d;
-    border-color: #14532d;
+    background: var(--n-dark);
+    border-color: var(--n-dark);
     color: #fff;
   }
   .btn.danger {
-    color: #b42318;
+    color: var(--n-red-text);
   }
   .btn[disabled] {
     opacity: 0.4;
     cursor: default;
   }
   .chipx {
-    border: 1.5px solid #c9d1cc;
+    border: 1.5px solid var(--n-line);
     border-radius: 20px;
     height: 44px;
     padding: 0 16px;
-    background: #fff;
-    color: #1a1f1c;
+    background: var(--n-surface);
+    color: var(--n-text);
     font-size: 15px;
     font-weight: 600;
     font-family: inherit;
     cursor: pointer;
   }
   .chipx.on {
-    background: #1a1f1c;
-    border-color: #1a1f1c;
-    color: #fff;
+    background: var(--n-inverse);
+    border-color: var(--n-inverse);
+    color: var(--n-on-inverse);
   }
   .row-actions {
     display: flex;
@@ -224,11 +224,11 @@ export const uiStyles = css`
     box-sizing: border-box;
     font-size: 18px;
     padding: 12px;
-    border: 1.5px solid #c9d1cc;
+    border: 1.5px solid var(--n-line);
     border-radius: 12px;
     font-family: inherit;
-    background: #fff;
-    color: #1a1f1c;
+    background: var(--n-surface);
+    color: var(--n-text);
   }
 `;
 

@@ -104,8 +104,8 @@ export class NachschubBestandCard extends NachschubBase {
         color: var(--primary-text-color, #1a1f1c);
       }
       .root {
-        background: var(--ha-card-background, var(--card-background-color, #f3f5f2));
-        border: var(--ha-card-border-width, 1px) solid var(--ha-card-border-color, var(--divider-color, #e3e8e4));
+        background: var(--ha-card-background, var(--card-background-color, var(--n-bg)));
+        border: var(--ha-card-border-width, 1px) solid var(--ha-card-border-color, var(--divider-color, var(--n-border)));
         border-radius: var(--ha-card-border-radius, 12px);
         padding: 12px 16px;
         box-sizing: border-box;
@@ -149,7 +149,7 @@ export class NachschubBestandCard extends NachschubBase {
         align-items: center;
         gap: 10px;
         padding: 6px 0;
-        border-top: 1px solid var(--divider-color, #e3e8e4);
+        border-top: 1px solid var(--divider-color, var(--n-border));
       }
       .nm {
         flex: 1;
@@ -164,11 +164,11 @@ export class NachschubBestandCard extends NachschubBase {
         color: var(--secondary-text-color, #3f4a45);
       }
       .mhd.yellow {
-        color: var(--warning-color, #e0a100);
+        color: var(--warning-color, var(--n-yellow));
         font-weight: 700;
       }
       .mhd.red {
-        color: var(--n-red);
+        color: var(--n-red-text);
         font-weight: 700;
       }
       .cnt {

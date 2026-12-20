@@ -96,7 +96,7 @@ export const tileStyles = css`
     box-sizing: border-box;
     height: 100%;
     border: 1.5px solid var(--n-border);
-    background: #fff;
+    background: var(--n-surface);
     border-radius: 18px;
     padding: 10px;
     display: flex;
@@ -105,8 +105,8 @@ export const tileStyles = css`
     overflow: hidden;
   }
   .tile.empty {
-    border-color: #b42318;
-    background: #fff5f3;
+    border-color: var(--n-red-text);
+    background: color-mix(in srgb, var(--n-red) 6%, var(--n-surface));
   }
   .tile.counted-on {
     border: 2.5px solid var(--n-green);
@@ -188,11 +188,11 @@ export const tileStyles = css`
   .tile .count {
     font-size: 16px;
     font-weight: 600;
-    color: #3f4a45;
+    color: var(--n-muted);
     white-space: nowrap;
   }
   .tile.empty .count {
-    color: #3f4a45;
+    color: var(--n-muted);
   }
   .tile .mhd {
     white-space: nowrap;
@@ -203,16 +203,16 @@ export const tileStyles = css`
   }
   .tile .mhd.red {
     background: var(--n-red-bg);
-    color: var(--n-red);
+    color: var(--n-red-text);
   }
   .tile .mhd.yellow {
-    background: #fdf0c8;
-    color: #8a5a00;
+    background: var(--n-yellow-bg);
+    color: var(--n-yellow-text);
   }
   .tile .bar {
     height: 6px;
     border-radius: 3px;
-    background: #e3e8e4;
+    background: var(--n-border);
   }
   .tile .bar div {
     height: 100%;
