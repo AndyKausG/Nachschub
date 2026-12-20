@@ -17,7 +17,10 @@ export interface Item {
   mhd: string | null;
   packung: string | null;
   gebinde: number;
+  /** pieces in the own basket (own + shared) */
   korb: number | null;
+  /** what others have of it in their baskets */
+  korb_andere?: Array<{ name: string; menge: number }>;
   kategorie: string | null;
   foto_v: number;
   geprueft: string | null;
@@ -45,6 +48,8 @@ export interface Snapshot {
   items: Item[];
   missing: string[];
   basket: string[];
+  /** active items only in other people's baskets */
+  basket_andere?: string[];
   recent: LogEntry[];
   shopping_finished_at: string | null;
   shops: string[];

@@ -11,6 +11,7 @@ body.dark{background:#111111;color-scheme:dark;--card-background-color:#1c1c1c;-
   if (q.get("dark") === "1") document.body.classList.add("dark"); // HA dark theme variables
   const fake = createFake(Number(q.get("n") ?? 12));
   window.fake = fake;
+  if (q.get("andere") === "1") fake.otherBasket("i1", "Angelika", 2); // ?andere=1: Käse in another basket
   const which = q.get("card") ?? "both";
   const app = document.getElementById("app");
   for (const tag of ["vorrat", "einkaufen"]) {

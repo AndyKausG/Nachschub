@@ -86,10 +86,21 @@ export class NachschubEinkaufenCard extends NachschubBase {
     const snap = this._snap;
     if (!snap) return "";
     const n = snap.missing
-      .filter((id) => !snap.basket.includes(id))
+      .filter((id) => !this._taken(id))
       .map((id) => this._byId(id))
       .filter((i): i is Item => !!i && (shop === "" || i.laeden.length === 0 || i.laeden.includes(shop))).length;
     return n > 0 ? ` · ${n}` : "";
+  }
+
+  /** In a basket already: the own one or someone else's (not bought twice). */
+  private _taken(id: string): boolean {
+    const snap = this._snap;
+    return !!snap && (snap.basket.includes(id) || (snap.basket_andere ?? []).includes(id));
+  }
+
+  /** "Angelika: 2, Andy: 1" */
+  private _othersLabel(item: Item): string {
+    return (item.korb_andere ?? []).map((b) => `${b.name}: ${b.menge}`).join(", ");
   }
 
   private _visibleHere(i: Item): boolean {
@@ -179,6 +190,9 @@ export class NachschubEinkaufenCard extends NachschubBase {
             <div class="sub">${t("have_target", lang, { b: i.bestand, s: i.soll })}</div></div>
           ${inBasket.has(i.id)
             ? html`<span class="pill">${t("in_basket_pill", lang)}</span>`
+            : i.korb_andere?.length
+            ? html`<span class="pill who">${this._othersLabel(i)}</span>
+                <button class="check addbtn" data-hit-add aria-label=${i.name} @click=${() => this._quickBuy(i)}>+</button>`
             : html`<button class="check addbtn" data-hit-add aria-label=${i.name} @click=${() => this._quickBuy(i)}>+</button>`}
         </div>`)}
         <button class="btn create" data-create @click=${() => { this._prefill = { name: this._q.trim() }; this._fromSearch = true; this._view = "add"; }}>
@@ -243,7 +257,8 @@ export class NachschubEinkaufenCard extends NachschubBase {
     if (!m) return;
     const iso = this._mhdIso();
     this._mhd = undefined;
-    await this.run(() => this.api!.updateItem(m.item.id, { korb_mhd: iso }));
+    const menge = this._byId(m.item.id)?.korb ?? undefined;
+    await this.run(() => this.api!.putInBasket(m.item.id, menge, iso));
   }
 
   /** Instant amount change in the basket (packs for multi-packs). */
@@ -380,14 +395,15 @@ export class NachschubEinkaufenCard extends NachschubBase {
   private _list() {
     const lang = this.lang;
     const snap = this._snap;
-    const missingAll = snap ? snap.missing.filter((id) => !snap.basket.includes(id)).map((id) => this._byId(id)).filter((i): i is Item => !!i) : [];
+    const missingAll = snap ? snap.missing.filter((id) => !this._taken(id)).map((id) => this._byId(id)).filter((i): i is Item => !!i) : [];
     const missing = missingAll.filter((i) => this._visibleHere(i));
     const hidden = missingAll.filter((i) => !this._visibleHere(i));
     const basket = snap ? snap.basket.map((id) => this._byId(id)).filter((i): i is Item => !!i) : [];
+    const others = snap ? (snap.basket_andere ?? []).map((id) => this._byId(id)).filter((i): i is Item => !!i) : [];
     const hiddenShops = [...new Set(hidden.flatMap((i) => i.laeden))];
     const total = missing.length + basket.length;
     if (this._q.trim() !== "") return this._searchPanel();
-    if (total === 0 && hidden.length === 0) return html`<div class="lists">${this._searchPanel()}${this._empty()}</div>`;
+    if (total === 0 && hidden.length === 0 && others.length === 0) return html`<div class="lists">${this._searchPanel()}${this._empty()}</div>`;
     const buckets = new Map<string, Item[]>();
     for (const i of missing) buckets.set(i.gruppe ?? "", [...(buckets.get(i.gruppe ?? "") ?? []), i]);
     const names = [...buckets.keys()].sort((a, b) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b)));
@@ -401,8 +417,17 @@ export class NachschubEinkaufenCard extends NachschubBase {
       <div class="missing-list">${names.map((n) => html`<div class="grpblock">
         ${headed ? html`<div class="grp"><span>${n || t("no_group", lang)}</span><span>${buckets.get(n)!.length}</span></div>` : nothing}
         ${buckets.get(n)!.map((i) => this._row(i, "missing"))}</div>`)}</div>
-      <div class="section">${t("in_basket", lang)} (${basket.length})</div>
+      <div class="section">${t(others.length ? "in_basket_mine" : "in_basket", lang)} (${basket.length})</div>
       <div class="basket-list">${basket.map((i) => this._row(i, "basket"))}</div>
+      ${others.length
+        ? html`<div class="section">${t("in_basket_others", lang)} (${others.length})</div>
+            <div class="others-list">${others.map((i) => html`<div class="row other" data-other=${i.id}>
+              ${thumb(i, this.photoOf(i), 44)}
+              <div class="txt"><div class="nm">${i.name}</div>
+                <div class="sub">${t("have_target", lang, { b: i.bestand, s: i.soll })}</div></div>
+              <span class="pill who">${this._othersLabel(i)}</span>
+            </div>`)}</div>`
+        : nothing}
       <div class="hidden-slot">
         ${hidden.length
           ? html`<div class="hidden-note"><span>${t("only_at", lang, { n: hidden.length, shops: hiddenShops.join(", ") })}</span>
@@ -660,6 +685,11 @@ export class NachschubEinkaufenCard extends NachschubBase {
       .row.basket .nm {
         text-decoration: line-through;
       }
+      .row.other {
+        background: var(--n-bg);
+        border-style: dashed;
+        opacity: 0.85;
+      }
       .txt {
         flex: 1;
         min-width: 0;
@@ -710,6 +740,14 @@ export class NachschubEinkaufenCard extends NachschubBase {
         padding: 4px 10px;
         font-weight: 700;
         font-size: 13px;
+      }
+      .pill.who {
+        background: var(--n-yellow-bg);
+        color: var(--n-yellow-text);
+        max-width: 45%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
       .check.addbtn {
         color: var(--n-green);

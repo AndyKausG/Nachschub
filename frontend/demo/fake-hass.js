@@ -30,6 +30,7 @@ export function createFake(count = 12) {
       items: sorted(),
       missing: sorted().filter((i) => i.status === "aktiv" && i.nachkauf !== false && i.bestand <= i.schwelle).map((i) => i.id),
       basket: b.map((i) => i.id),
+      basket_andere: sorted().filter((i) => i.status === "aktiv" && !i.korb && i.korb_andere?.length).map((i) => i.id),
       recent: [...log].reverse().slice(0, 5).map((e) => ({ ...e, item_name: names[e.item_id] })),
       shopping_finished_at: finished, warn_tage: 3,
       shops: [...new Set(items.flatMap((i) => i.laeden))].sort(),
@@ -87,5 +88,7 @@ export function createFake(count = 12) {
     },
     connection: { async subscribeMessage(cb) { subs.add(cb); cb(snapshot()); return () => subs.delete(cb); } },
   };
-  return { hass, items, snapshot };
+  /** Someone else (another HA user) has the item in their basket. */
+  const otherBasket = (id, name, menge) => { items.find((x) => x.id === id).korb_andere = [{ name, menge }]; push(); };
+  return { hass, items, snapshot, otherBasket };
 }

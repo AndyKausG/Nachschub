@@ -446,10 +446,10 @@ describe("nachschub-einkaufen-card", () => {
     await el.updateComplete;
     (q(el, ".amount [data-save]") as HTMLElement).click();
     await vi.advanceTimersByTimeAsync(0);
-    const call = hass.callWS.mock.calls.find((c: any) => c[0].service === "update_item")[0];
     const expected = new Date(); expected.setDate(expected.getDate() + 7);
     const iso = `${expected.getFullYear()}-${String(expected.getMonth() + 1).padStart(2, "0")}-${String(expected.getDate()).padStart(2, "0")}`;
-    expect(call.service_data).toEqual({ item_id: "s", korb_mhd: iso });
+    // the date goes with the pieces into the own basket
+    expect(hass.callService).toHaveBeenLastCalledWith("nachschub", "put_in_basket", { item_id: "s", mhd: iso });
   });
 
   it("perishable: skip leaves the date alone; non-perishable shows no sheet", async () => {
@@ -523,5 +523,29 @@ describe("nachschub-einkaufen-card", () => {
     await vi.advanceTimersByTimeAsync(0);
     await el.updateComplete;
     expect(q(el, ".error").textContent).toContain("boom");
+  });
+  it("items in someone else's basket are not missing here and are shown with the name", async () => {
+    const { el, hass } = await mount("nachschub-einkaufen-card");
+    await push(el, hass, snap(
+      [
+        item({ id: "a", name: "Käse", bestand: 0, korb_andere: [{ name: "Angelika", menge: 2 }] }),
+        item({ id: "b", name: "Milch", bestand: 0 }),
+      ],
+      { missing: ["a", "b"], basket_andere: ["a"] },
+    ));
+    expect(q(el, '.missing-list [data-row="a"]')).toBeNull();
+    expect(q(el, '.missing-list [data-row="b"]')).toBeTruthy();
+    expect(q(el, '[data-other="a"] .pill.who').textContent).toContain("Angelika: 2");
+    expect(q(el, "[data-progress-card] b").textContent).toContain("0");
+    expect(el.shadowRoot!.textContent).toContain("Mein Korb");
+  });
+
+  it("a person from the card config travels with basket actions and the subscription", async () => {
+    const { el, hass } = await mount("nachschub-einkaufen-card", { person: "Andy" });
+    expect(hass.connection.subscribeMessage).toHaveBeenCalledWith(expect.any(Function), { type: "nachschub/subscribe", person: "Andy" });
+    await push(el, hass, snap([item({ id: "s", name: "Salz", bestand: 0 })]));
+    tap(q(el, '[data-row="s"] nachschub-press'));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(hass.callService).toHaveBeenCalledWith("nachschub", "put_in_basket", { item_id: "s", person: "Andy" });
   });
 });

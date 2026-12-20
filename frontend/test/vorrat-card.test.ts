@@ -326,6 +326,12 @@ describe("nachschub-vorrat-card", () => {
     expect(q(el, ".missing").textContent).toContain("1");
   });
 
+  it("an item in someone else's basket is marked \"im Korb\" too", async () => {
+    const { el, hass } = await mount("nachschub-vorrat-card");
+    await push(el, hass, snap([item({ bestand: 0 })], { missing: ["i1"], basket: [], basket_andere: ["i1"] }));
+    expect(q(el, "nachschub-tile .pill.basket").textContent).toBe("im Korb");
+  });
+
   it("search filters tiles by name or group, empty hint, clear restores", async () => {
     const { el, hass } = await mount("nachschub-vorrat-card");
     await push(el, hass, snap([

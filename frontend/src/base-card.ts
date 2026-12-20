@@ -5,6 +5,8 @@ import type { Hass, Item, Snapshot } from "./types";
 
 export interface CardConfig {
   geraet?: string;
+  /** whose shopping basket (for a login shared by several people) */
+  person?: string;
   spalten?: number;
   einkaufen_pfad?: string;
   navigation_path?: string;
@@ -51,7 +53,10 @@ export abstract class NachschubBase extends LitElement {
 
   setConfig(config: CardConfig) {
     this._config = config ?? {};
-    if (this.api) this.api = new NachschubApi(this.api.hass, this._config.geraet);
+    if (this.api) {
+      this.api = new NachschubApi(this.api.hass, this._config.geraet, this._config.person);
+      if (this._unsub) void this._subscribe(); // another person sees another basket
+    }
   }
 
   getCardSize() {
@@ -59,7 +64,7 @@ export abstract class NachschubBase extends LitElement {
   }
 
   set hass(h: Hass) {
-    if (!this.api) this.api = new NachschubApi(h, this._config.geraet);
+    if (!this.api) this.api = new NachschubApi(h, this._config.geraet, this._config.person);
     else this.api.hass = h;
     const connected = this.api.connected;
     this._connected = connected;

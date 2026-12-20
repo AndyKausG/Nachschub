@@ -28,6 +28,8 @@ export class NachschubApi {
   constructor(
     public hass: Hass,
     private geraet?: string,
+    /** whose basket; default: the logged-in HA user */
+    private person?: string,
   ) {}
 
   get connected(): boolean {
@@ -36,6 +38,10 @@ export class NachschubApi {
 
   private quelle(): Record<string, unknown> {
     return this.geraet ? { quelle: this.geraet } : {};
+  }
+
+  private whose(): Record<string, unknown> {
+    return this.person ? { person: this.person } : {};
   }
 
   private async call(service: string, data: Record<string, unknown>) {
@@ -58,6 +64,7 @@ export class NachschubApi {
   subscribe(cb: (s: Snapshot) => void): Promise<() => void> {
     return this.hass.connection.subscribeMessage<Snapshot>(cb, {
       type: "nachschub/subscribe",
+      ...this.whose(),
     });
   }
 
@@ -74,11 +81,12 @@ export class NachschubApi {
       item_id: id,
       ...(menge !== undefined ? { menge } : {}),
       ...(mhd ? { mhd } : {}),
+      ...this.whose(),
     });
   }
 
   takeFromBasket(id: string) {
-    return this.call("take_from_basket", { item_id: id });
+    return this.call("take_from_basket", { item_id: id, ...this.whose() });
   }
 
   /** Stock to `menge` (absolute); `mhd` dates the added pieces (own batch). */
@@ -150,10 +158,11 @@ export class NachschubApi {
     return this.hass.callWS<BarcodeLookup>({ type: "nachschub/lookup_barcode", ean });
   }
 
-  /** Books the basket; returns the id of the purchase entry (for undo), null if empty. */
+  /** Books the own basket; returns the id of the purchase entry (for undo), null if empty. */
   async finishShopping(): Promise<string | null> {
     const res = await this.callResponse<{ log_id: string | null }>("finish_shopping", {
       ...this.quelle(),
+      ...this.whose(),
     });
     return res?.log_id ?? null;
   }
