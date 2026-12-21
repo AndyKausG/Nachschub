@@ -77,7 +77,7 @@ export class NachschubBestandCard extends NachschubBase {
     return html`<div class="root">
       <div class="head">${LOGO}<h1>${t("stock_title", lang)}</h1>
         <input class="field" data-q type="text" autocomplete="off" .value=${this._query}
-          placeholder=${t("search", lang)}
+          placeholder=${t("search_items", lang)}
           @input=${(e: Event) => (this._query = (e.target as HTMLInputElement).value)} /></div>
       <div class="chips">
         ${["", ...groupNames].map((g) => html`<button class="chipx ${this._group === g ? "on" : ""}" data-group=${g}

@@ -262,7 +262,8 @@ export class NachschubArtikelForm extends LitElement {
     const fake = { name: this._name || "?", symbol: this._symbol } as Item;
     const once = this._kind !== "restock";
     return html`<div class="form quick" data-quick-form>
-      <h2>${t("new_item", lang)}</h2>
+      <div class="fhead"><h2>${t("new_item", lang)}</h2>
+        <button class="fx" data-close aria-label=${t("close", lang)} @click=${() => this._close()}>✕</button></div>
       <div class="card">
         <div class="namerow">
           ${thumb(fake, this._photo, 56)}
@@ -302,7 +303,8 @@ export class NachschubArtikelForm extends LitElement {
     const p = this.prefill;
     const fake = { name: this._name || "?", symbol: this._symbol } as Item;
     return html`<div class="form">
-      <h2>${t("new_item", lang)}</h2>
+      <div class="fhead"><h2>${t("new_item", lang)}</h2>
+        <button class="fx" data-close aria-label=${t("close", lang)} @click=${() => this._close()}>✕</button></div>
       <div class="card">
         <div class="namerow">
           ${thumb(fake, this._photo, 56)}
@@ -414,6 +416,26 @@ export class NachschubArtikelForm extends LitElement {
       }
       .fields {
         display: contents;
+      }
+      .fhead {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .fhead h2 {
+        flex: 1;
+        min-width: 0;
+      }
+      .fx {
+        flex: none;
+        width: 44px;
+        height: 44px;
+        border-radius: 22px;
+        border: 1.5px solid var(--n-line);
+        background: var(--n-surface);
+        color: var(--n-text);
+        font-size: 18px;
+        cursor: pointer;
       }
       .kinds {
         display: grid;

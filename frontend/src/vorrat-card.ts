@@ -526,7 +526,7 @@ export class NachschubVorratCard extends NachschubBase {
                 ${this._groupsCollapsed && groupList.length ? this._groupMenuChip() : this._groupBtns(groupList)}</div>`}
         <div class="search ${this._searching ? "open" : ""}">
           <input data-search-input type="text" inputmode="search" enterkeyhint="search" autocomplete="off"
-            autocapitalize="off" spellcheck="false" .value=${this._query} placeholder=${t("search", lang)}
+            autocapitalize="off" spellcheck="false" .value=${this._query} placeholder=${t("search_items", lang)}
             @input=${(e: Event) => (this._query = (e.target as HTMLInputElement).value)} />
           <button data-search-close aria-label=${t("close", lang)}
             @click=${() => { this._query = ""; this._searching = false; }}>✕</button></div>

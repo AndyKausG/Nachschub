@@ -328,7 +328,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
         <input class="field" data-wish-q .value=${this._wishQ} placeholder=${t("search_items", lang)}
           @input=${(e: Event) => (this._wishQ = (e.target as HTMLInputElement).value)} />
         <div class="hits">${hits.map((i) => html`<button class="row hit" data-wish-pick=${i.id} @click=${() => this._fulfil(i)}>
-            ${thumb(i, this.photoOf(i), 40)}<div class="txt"><div class="nm">${i.name}</div>
+            ${thumb(i, this.photoOf(i), 40)}<div class="txt"><div class="nm" lang=${lang}>${i.name}</div>
             <div class="sub">${t("have_target", lang, { b: i.bestand, s: `${i.soll}${unitSuffix(i)}` })}</div></div><span class="addbtn">+</span></button>`)}</div>
         <button class="btn create" data-wish-new @click=${() => { this._view = "add"; this._prefill = { name: w.text }; this._fromSearch = true; }}>
           ${t("create_named", lang, { q: w.text })}</button>
@@ -363,7 +363,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
       body = html`<div class="hits">
         ${hits.map((i) => html`<div class="row hit" data-hit=${i.id}>
           ${thumb(i, this.photoOf(i), 44)}
-          <div class="txt"><div class="nm">${i.name}</div>
+          <div class="txt"><div class="nm" lang=${lang}>${i.name}</div>
             <div class="sub">${t("have_target", lang, { b: i.bestand, s: i.soll })}</div></div>
           ${inBasket.has(i.id)
             ? html`<span class="pill">${t("in_basket_pill", lang)}</span>`
@@ -547,7 +547,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
         ${items.map(
           (i) => html`<div class="row ${this._checked.has(i.id) ? "ok" : ""}" data-row=${i.id}>
             ${thumb(i, this.photoOf(i), 44)}
-            <div class="txt"><div class="nm">${i.name}</div><div class="sub">Soll ${i.soll}</div></div>
+            <div class="txt"><div class="nm" lang=${lang}>${i.name}</div><div class="sub">Soll ${i.soll}</div></div>
             <nachschub-stepper compact .value=${i.bestand} .min=${0}
               @change=${async (e: CustomEvent<number>) => {
                 if (await this.run(() => this.api!.setStock(i.id, e.detail))) mark(i.id);
@@ -635,7 +635,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
         ? html`<div class="section">${t("in_basket_others", lang)} (${others.length})</div>
             <div class="others-list">${others.map((i) => html`<div class="row other" data-other=${i.id}>
               ${thumb(i, this.photoOf(i), 44)}
-              <div class="txt"><div class="nm">${i.name}</div>
+              <div class="txt"><div class="nm" lang=${lang}>${i.name}</div>
                 <div class="sub">${t("have_target", lang, { b: i.bestand, s: i.soll })}</div></div>
               <span class="pill who">${this._othersLabel(i)}</span>
             </div>`)}</div>`
@@ -1319,8 +1319,12 @@ export class NachschubEinkaufenCard extends NachschubBase {
       }
       .count-list .nm {
         overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow-wrap: break-word;
+        hyphens: auto;
+        line-height: 1.2;
       }
       /* shopping rows: up to two lines, the full name is one tap on the picture away */
       .row .nm {

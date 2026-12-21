@@ -22,6 +22,7 @@ Wer aktualisiert, liest vor allem **Daten** und **Geändert**.
 - Zettel-Ansicht am Handy lief rechts über den Rand (Kopfzeile und Zeilen); jetzt volle Breite, kompakte Kopfzeile.
 
 ### Geändert
+- Feinschliff: „Bestand zählen“ heißt überall gleich, Namen auch im Zählmodus zweizeilig, das Artikelformular hat oben ein ✕, alle Suchfelder heißen „Artikel suchen …“.
 - Vorrat: Artikelnamen auf den Kacheln zweizeilig (mit Silbentrennung) statt nach wenigen Zeichen abgeschnitten.
 - Vorrat am Handy: „🛒 14“ bleibt in der Titelzeile statt einer eigenen Zeile.
 - Das Nachschub-Logo steht jetzt in allen Karten (Vorrat, Einkaufen, MHD, Bestand), auch am Handy; dort sind die Knöpfe kompakter und „Scannen“ ist nur ein Symbol.
