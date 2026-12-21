@@ -94,7 +94,9 @@ Versionsnummer nach SemVer, vor 1.0: neue Funktionen = MINOR, nur Fehlerbehebung
 
 **Bei jeder nennenswerten Änderung:** Eintrag in `CHANGELOG.md` unter `## [Unveröffentlicht]` (Neu / Geändert / Behoben / Daten / Entfernt), aus Nutzersicht formuliert.
 
-**Release** (wenn der Nutzer es will oder ein Funktionsblock fertig ist):
+**Noch keine Releases/Tags:** Der Nutzer gibt erst den initialen Umfang frei. Bis dahin Änderungen nur unter `[Unveröffentlicht]` sammeln, keine Versionsnummer anheben, keine Tags oder GitHub-Releases anlegen.
+
+**Release** (erst nach ausdrücklicher Freigabe durch den Nutzer):
 
 1. Version an allen Stellen gleich setzen – `tests/test_version.py` prüft das:
    - `custom_components/nachschub/manifest.json`
