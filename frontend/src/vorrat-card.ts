@@ -1,6 +1,9 @@
 import { css, html, nothing } from "lit";
 import { type CardConfig, NachschubBase } from "./base-card";
 import "./components/long-press-menu";
+import "./components/kitchen-menu";
+import "./components/list-sheet";
+import { personsOf } from "./components/kitchen-menu";
 import "./components/press";
 import "./components/scan-flow";
 import "./components/tile";
@@ -24,7 +27,6 @@ export function effectiveCols(configured: number | undefined, width: number): nu
 }
 
 /** locked: look only · capture: tap = -1 · edit: tap opens the menu · free: no lock configured */
-type Mode = "locked" | "capture" | "edit" | "free";
 interface Filters {
   favs: number;
   groups: string[];
@@ -37,22 +39,19 @@ const opt = (value: string, label: string) => ({ value, label });
 const LABELS: Record<string, [string, string]> = {
   kacheln: ["Kacheln", "Tiles"],
   filter: ["Filter", "Filters"],
-  statusleiste: ["Statusleiste unten", "Status bar at the bottom"],
+  tippen: ["Bedienung", "Touch"],
   gruppiert: ["„Alle“ nach Gruppen gliedern", "Split “All” by group"],
   kacheln_wachsen: ["Kacheln in Filtern größer", "Bigger tiles in filters"],
   favoriten: ["Mit Favoriten starten", "Start with favourites"],
   spalten: ["Spalten", "Columns"],
-  einkaufen_pfad: ["Pfad zur Einkaufsliste", "Path to the shopping list"],
-  sperre: ["Display-Sperre", "Display lock"],
-  sperre_sekunden: ["Sperre nach (s)", "Lock after (s)"],
-  bearbeiten_sekunden: ["Bearbeiten endet nach (s)", "Edit ends after (s)"],
   geraet: ["Gerätename (Protokoll)", "Device name (log)"],
   person: ["Person (eigener Korb)", "Person (own basket)"],
 };
 const HELP: Record<string, [string, string]> = {
   kacheln: ["Klassisch, Füllstand (füllt sich wie ein Glas), Vollbild, Ring oder kompakte Liste", "Classic, fill level, full picture, ring or compact list"],
   filter: ["Chip-Zeile, Seitenleiste links (Querformat) oder Umschalter Alle|★|MHD + Gruppe ▾", "Chip row, left sidebar (landscape) or switch All|★|MHD + Group ▾"],
-  statusleiste: ["„N fehlen → Einkaufen“, letzte Aktion und Schloss mit Text unten statt Hinweis-Leisten", "Missing → shopping, last action and a labelled lock instead of banners"],
+  tippen: ["Halten: Kachel halten = 1 geöffnet, Tippen = Menü (kindersicher, Küchentablet). Direkt: Tippen = 1 geöffnet, Halten = Menü (Handy)", "Hold: hold a tile = opened 1, tap = menu (child-safe kitchen tablet). Direct: tap = opened 1, hold = menu (phone)"],
+  favoriten: ["Startet im Filter ★ Favoriten und kehrt nach einer Minute ohne Bedienung dorthin zurück", "Starts in ★ Favourites and returns there after a minute idle"],
   kacheln_wachsen: ["Wenige Artikel im Filter: Kacheln bis 1/3 der Höhe", "Few items in a filter: tiles up to a third of the height"],
 };
 
@@ -96,27 +95,22 @@ export function vorratConfigForm() {
           },
         ],
       },
-      { name: "statusleiste", selector: { boolean: {} } },
+      {
+        name: "tippen",
+        selector: {
+          select: {
+            mode: "dropdown",
+            options: [
+              opt("halten", de ? "Halten = 1 geöffnet (Küchentablet)" : "Hold = opened 1 (kitchen tablet)"),
+              opt("direkt", de ? "Tippen = 1 geöffnet (Handy)" : "Tap = opened 1 (phone)"),
+            ],
+          },
+        },
+      },
       { name: "gruppiert", selector: { boolean: {} } },
       { name: "kacheln_wachsen", selector: { boolean: {} } },
       { name: "favoriten", selector: { boolean: {} } },
-      {
-        type: "grid",
-        name: "",
-        schema: [
-          { name: "spalten", selector: { number: { min: 2, max: 10, mode: "box" } } },
-          { name: "einkaufen_pfad", selector: { text: {} } },
-        ],
-      },
-      { name: "sperre", selector: { boolean: {} } },
-      {
-        type: "grid",
-        name: "",
-        schema: [
-          { name: "sperre_sekunden", selector: { number: { min: 5, max: 600, mode: "box", unit_of_measurement: "s" } } },
-          { name: "bearbeiten_sekunden", selector: { number: { min: 5, max: 600, mode: "box", unit_of_measurement: "s" } } },
-        ],
-      },
+      { name: "spalten", selector: { number: { min: 2, max: 10, mode: "box" } } },
       {
         type: "grid",
         name: "",
@@ -156,7 +150,8 @@ export class NachschubVorratCard extends NachschubBase {
     _groupsCollapsed: { state: true },
     _groupMenu: { state: true },
     _searching: { state: true },
-    _mode: { state: true },
+    _kitchen: { state: true },
+    _list: { state: true },
     _width: { state: true },
   };
 
@@ -164,7 +159,10 @@ export class NachschubVorratCard extends NachschubBase {
   declare protected _group: string;
   declare protected _counted: Set<string>;
   declare protected _pulse: Set<string>;
-  declare protected _bar?: { text: string; run: () => Promise<unknown> };
+  declare protected _bar?: { text: string; run?: () => Promise<unknown> };
+  /** kitchen menu of a tile (tap), optionally opened at the "for whom" step */
+  declare protected _kitchen?: { id: string; step: "main" | "list" };
+  declare protected _list: boolean;
   declare protected _menuItem?: Item;
   declare protected _scanning: boolean;
   declare protected _wished?: { n: number; w: string };
@@ -180,7 +178,7 @@ export class NachschubVorratCard extends NachschubBase {
   private _inlineNeed = 0;
   private _groupsKey = "";
   declare protected _searching: boolean;
-  declare protected _mode: Mode;
+
   declare protected _width: number;
   private _ro?: ResizeObserver;
   private _pending?: { itemId: string; lastId?: string };
@@ -201,7 +199,7 @@ export class NachschubVorratCard extends NachschubBase {
     this._groupsCollapsed = false;
     this._groupMenu = false;
     this._searching = false;
-    this._mode = "locked";
+    this._list = false;
     this._width = 0;
   }
 
@@ -220,12 +218,12 @@ export class NachschubVorratCard extends NachschubBase {
       const top = s.recent[0];
       if (top && top.item_id === p.itemId && top.id !== p.lastId && top.art === "consume") {
         this._pending = undefined;
-        this._showBar(`${top.item_name} −${top.vorher - top.nachher}`, () => this.api!.undo(top.id));
+        this._showBar(t("km_opened_n", this.lang, { name: top.item_name, n: top.vorher - top.nachher }), () => this.api!.undo(top.id));
       }
     }
   }
 
-  private _showBar(text: string, run: () => Promise<unknown>) {
+  private _showBar(text: string, run?: () => Promise<unknown>) {
     this._bar = { text, run };
     clearTimeout(this._barTimer);
     this._barTimer = setTimeout(() => (this._bar = undefined), 5000);
@@ -240,45 +238,32 @@ export class NachschubVorratCard extends NachschubBase {
     }, ms);
   }
 
-  private _lockTimer?: ReturnType<typeof setTimeout>;
+  private _idleTimer?: ReturnType<typeof setTimeout>;
 
-  /** Start/restart the idle timer; any touch while unlocked calls this. */
-  private _armLock() {
-    clearTimeout(this._lockTimer);
-    if (this._mode === "locked" || this._mode === "free") return;
-    const sec =
-      this._mode === "edit"
-        ? this._config.bearbeiten_sekunden ?? 60
-        : this._config.sperre_sekunden ?? 30;
-    this._lockTimer = setTimeout(() => {
-      // never lock under an open dialog: re-arm instead
-      if (this._menuItem || this._scanning || this._adding || this._hist) return this._armLock();
-      this._mode = "locked";
-      if (this._config.favoriten) this._startFilter();
-    }, Math.max(5, sec) * 1000);
+  /** Halten = 1 geöffnet, Tippen = Menü (kitchen tablet); "direkt": the other way round. */
+  private _direct(): boolean {
+    return this._config.tippen === "direkt" || this._config.sperre === false;
   }
 
-  /** Tap on the lock: locked -> capture, anything else -> locked. */
-  private _toggleLock() {
-    if (this._mode === "free") return;
-    this._mode = this._mode === "locked" ? "capture" : "locked";
-    this._armLock();
-  }
-
-  /** Long press on the lock: edit mode. */
-  private _enterEdit() {
-    if (this._mode === "free") return;
-    this._mode = "edit";
-    this._armLock();
+  /** Any touch restarts the idle timer; idle, the card returns to its start view. */
+  private _touch() {
+    clearTimeout(this._idleTimer);
+    if (!this._config.favoriten) return;
+    this._idleTimer = setTimeout(() => {
+      if (this._menuItem || this._kitchen || this._list || this._scanning || this._adding || this._hist) return this._touch();
+      this._query = "";
+      this._searching = false;
+      this._startFilter();
+    }, 60_000);
   }
 
   setConfig(config: CardConfig) {
     super.setConfig(config);
-    if (config?.sperre === false) this._mode = "free";
     if (config?.favoriten) this._startFilter();
+    this.requestUpdate(); // the config is no reactive property
   }
 
-  /** Back to the configured start view (favourites) — on load and when the card locks. */
+  /** Back to the configured start view (favourites) — on load and after a minute idle. */
   private _startFilter() {
     this._favOnly = true;
     this._group = "";
@@ -296,15 +281,23 @@ export class NachschubVorratCard extends NachschubBase {
   disconnectedCallback() {
     super.disconnectedCallback();
     this._ro?.disconnect();
-    clearTimeout(this._lockTimer);
+    clearTimeout(this._idleTimer);
   }
 
-  private async _tap(item: Item) {
-    if (!this._connected || this._mode === "locked") return;
-    if (this._mode === "edit") {
-      this._menuItem = item;
-      return;
-    }
+  private _tap(item: Item) {
+    if (!this._connected) return;
+    if (this._direct()) void this._consume(item);
+    else this._kitchen = { id: item.id, step: "main" };
+  }
+
+  private _long(item: Item) {
+    if (!this._connected) return;
+    if (this._direct()) this._kitchen = { id: item.id, step: "main" };
+    else void this._consume(item);
+  }
+
+  /** One opened: guarded against double taps, with an undo bar once it is logged. */
+  private async _consume(item: Item) {
     if (!this._lock.tryAcquire(item.id)) return;
     this._flag("_pulse", item.id, 400);
     if (item.bestand <= 0) return; // empty: nothing to take, nothing to undo
@@ -312,11 +305,6 @@ export class NachschubVorratCard extends NachschubBase {
     this._pending = { itemId: item.id, lastId: this._snap?.recent[0]?.id };
     const ok = await this.run(() => this.api!.consume(item.id));
     if (!ok) this._pending = undefined;
-  }
-
-  private _long(item: Item) {
-    if (this._mode !== "free") return; // edit mode opens the menu by tap
-    this._menuItem = item;
   }
 
   private _undo(logId: string) {
@@ -332,7 +320,11 @@ export class NachschubVorratCard extends NachschubBase {
   private _barRun() {
     const bar = this._bar;
     this._bar = undefined;
-    if (bar) void this.run(bar.run);
+    if (bar?.run) void this.run(bar.run);
+  }
+
+  private _done(e: CustomEvent<{ text: string; undo?: () => Promise<unknown> }>) {
+    this._showBar(e.detail.text, e.detail.undo);
   }
 
   private _time(zeit: string) {
@@ -471,7 +463,8 @@ export class NachschubVorratCard extends NachschubBase {
       this._groupsCollapsed = false;
       this._inlineNeed = 0;
     }
-    const listed = items.filter((i) => restocks(i) || i.bestand > 0 || !!q || this._mode === "edit" || this._mode === "free");
+    const direct = this._direct();
+    const listed = items.filter((i) => restocks(i) || i.bestand > 0 || !!q || direct);
     const shown = listed
       // a search looks through everything: group, favourites and MHD filters pause while typing
       .filter((i) => !!q || !this._group || i.gruppe === this._group)
@@ -486,7 +479,8 @@ export class NachschubVorratCard extends NachschubBase {
     const withMhd = items.filter((i) => i.mhd);
     const warn = snap?.warn_tage ?? 3;
     const expiring = withMhd.filter((i) => daysUntil(i.mhd!) <= warn).length;
-    const plusTile = !!snap && (this._mode === "edit" || this._mode === "free");
+    // adding needs a keyboard: only where taps book directly (phone), not on the kitchen tablet
+    const plusTile = !!snap && direct;
     // tiles keep the size they have under "Alle": a filter leaves the rest empty
     // instead of stretching two tiles over the whole screen
     const rowsFor = (n: number) => Math.ceil((n + (plusTile ? 1 : 0)) / cols);
@@ -495,22 +489,20 @@ export class NachschubVorratCard extends NachschubBase {
     this._rows = cfg.kacheln_wachsen
       ? Math.max(MIN_ROWS, rowsFor(shown.length))
       : Math.max(MIN_ROWS, rowsFor(shown.length), rowsFor(listed.length));
-    const missing = snap ? snap.missing.length : 0;
+    const onList = (snap ? snap.missing.length : 0) + (snap?.wishes?.length ?? 0);
     const history = (snap?.recent ?? []).slice(0, 5);
-    const path = this._config.einkaufen_pfad ?? this._config.navigation_path;
     const variant = (cfg.kacheln ?? "klassisch") as TileVariant;
     const list = variant === "liste";
     const mode = cfg.filter ?? "chips";
     // the sidebar needs room: on a phone it falls back to the chip row
     const side = mode === "seitenleiste" && !(this._width > 0 && this._width <= 700);
     const seg = mode === "umschalter" || (mode === "seitenleiste" && !side);
-    const status = !!cfg.statusleiste;
     const f: Filters = { favs, groups: groupList, mhd: withMhd.length > 0, expiring };
     const allView = !q && !this._group && !(this._favOnly && favs) && !this._mhdOnly;
     const sections = cfg.gruppiert && allView && groupList.length ? this._sections(shown) : undefined;
     const paused = q ? "paused" : "";
     const tile = (i: Item) => html`<nachschub-tile data-id=${i.id} .item=${i} .lang=${lang} .variant=${variant}
-      .photo=${this._mode === "locked" ? undefined : this.photoOf(i)}
+      .photo=${this.photoOf(i)} .holdRing=${!direct}
       .inBasket=${(snap?.basket ?? []).includes(i.id) || (snap?.basket_andere ?? []).includes(i.id)} .counted=${this._counted.has(i.id)} .pulse=${this._pulse.has(i.id)}
       @tile-tap=${() => this._tap(i)}
       @tile-long=${() => this._long(i)}></nachschub-tile>`;
@@ -518,9 +510,8 @@ export class NachschubVorratCard extends NachschubBase {
       ? html`<button class="addtile" data-add-tile aria-label=${t("add_item", lang)}
           @click=${() => (this._adding = true)}>+</button>`
       : nothing;
-    const modeLabel = { locked: "mode_locked", capture: "mode_capture", edit: "mode_edit", free: "" }[this._mode];
-    const modeIcon = this._mode === "locked" ? "🔒" : this._mode === "edit" ? "✏️" : "🔓";
-    return html`<div class="root" @pointerdown=${() => this._armLock()}>
+    const kitchen = this._kitchen && snap?.items.find((i) => i.id === this._kitchen!.id);
+    return html`<div class="root" @pointerdown=${() => this._touch()}>
       <div class="head ${this._searching ? "searching" : ""}">
         ${LOGO}
         <nachschub-press @press-long=${() => (this._scanning = true)}><h1>Vorrat</h1></nachschub-press>
@@ -543,26 +534,17 @@ export class NachschubVorratCard extends NachschubBase {
           @click=${() => this._openSearch()}>🔍</button>
         <button class="searchbtn scanbtn ${this._searching ? "gone" : ""}" data-scan aria-label=${t("scan_lookup", lang)}
           title=${t("scan_lookup", lang)} @click=${() => (this._scanning = true)}>${SCAN_ICON}</button>
-        ${status
-          ? nothing
-          : html`<div class="missing" ?data-some=${missing > 0}>
-              ${missing ? t("missing_n", lang, { n: missing }) : t("nothing_missing", lang)}
-            </div>`}
-        ${this._mode !== "free"
-          ? html`<nachschub-press ms="1500" @press-tap=${() => this._toggleLock()} @press-long=${() => this._enterEdit()}>
-              <button class="lockbtn ${this._mode} ${status ? "pillmode" : ""}" data-lock data-mode=${this._mode}
-                aria-label=${this._mode === "locked" ? t("unlock", lang) : t("lock", lang)}>${modeIcon}${
-                  status ? html`<span class="locklabel">${t(modeLabel, lang)}</span>` : nothing}</button>
-            </nachschub-press>`
+        ${history.length
+          ? html`<button class="searchbtn histbtn2 ${this._searching ? "gone" : ""}" data-history aria-label=${t("history", lang)}
+              title=${t("history", lang)} @click=${() => (this._hist = true)}>🕘</button>`
           : nothing}
+        <button class="listpill" ?data-some=${onList > 0} data-list-open @click=${() => (this._list = true)}>
+          🛒 ${onList ? t("list_n", lang, { n: onList }) : t("list_empty_pill", lang)}</button>
       </div>
       ${(this._groupsCollapsed || seg) && this._groupMenu && !side
         ? html`<div class="groupmenu" data-group-panel>${this._groupBtns(groupList)}</div>`
         : nothing}
       <div class="notices">
-        ${!status && this._mode === "locked" ? html`<div class="banner locked">${t("locked_hint", lang)}</div>` : nothing}
-        ${!status && this._mode === "capture" ? html`<div class="banner capture" data-banner="capture">${t("capture_hint", lang)}</div>` : nothing}
-        ${!status && this._mode === "edit" ? html`<div class="banner edit" data-banner="edit">${t("edit_hint", lang)}</div>` : nothing}
         ${!this._connected ? html`<div class="banner">${t("disconnected", lang)}</div>` : nothing}
         ${this._error ? html`<div class="error">${t("action_failed", lang)}: ${this._error}</div>` : nothing}
       </div>
@@ -574,7 +556,7 @@ export class NachschubVorratCard extends NachschubBase {
             </nav>`
           : nothing}
         ${sections
-          ? html`<div class="sections ${this._mode === "locked" ? "dim" : ""}" data-sections>
+          ? html`<div class="sections" data-sections>
               ${sections.map(
                 (sec) => html`<section data-section=${sec.name}>
                   <h3 class="sechead">${sec.name} · ${sec.items.length}</h3>
@@ -583,7 +565,7 @@ export class NachschubVorratCard extends NachschubBase {
               )}
               ${plusTile ? html`<div class="grid sec ${list ? "list" : ""}">${addTile}</div>` : nothing}
             </div>`
-          : html`<div class="grid ${list ? "list" : ""} ${this._mode === "locked" ? "dim" : ""}">
+          : html`<div class="grid ${list ? "list" : ""}">
               ${shown.map(tile)}
               ${snap && q && shown.length === 0
                 ? html`<div class="nohits" data-no-hits>${t("no_hits", lang)}
@@ -593,37 +575,11 @@ export class NachschubVorratCard extends NachschubBase {
               ${addTile}
             </div>`}
       </div>
-      <div class="foot">
-        <div class="left">
-          <div class="bar-slot">
-            ${this._bar
-              ? html`<div class="undo-bar"><span class="txt">${this._bar.text}</span>
-                  <button @click=${() => this._barRun()}>${t("undo", lang)}</button>
-                  <svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"></circle></svg></div>`
-              : nothing}
-          </div>
-          ${status
-            ? html`<div class="statusbar" data-statusbar>
-                <button class="stmissing ${missing ? "some" : ""}" data-status-missing ?disabled=${!path || !missing}
-                  @click=${() => path && navigate(path)}>${missing ? t("status_missing", lang, { n: missing }) : t("nothing_missing", lang)}</button>
-                ${history[0]
-                  ? html`<button class="strecent" data-history @click=${() => (this._hist = true)}>${t("status_recent", lang, {
-                      what: this._describe(history[0]),
-                      time: this._time(history[0].zeit),
-                    })} ›</button>`
-                  : nothing}
-                <span class="sthint">${t(
-                  { locked: "locked_hint", capture: "capture_hint", edit: "edit_hint", free: "hint_vorrat" }[this._mode],
-                  lang,
-                )}</span>
-              </div>`
-            : html`<div class="fset">${path && missing
-                ? html`<button class="reorder" data-reorder @click=${() => navigate(path)}>${t("reorder_open", lang, { n: missing })}</button>`
-                : nothing}
-              <div class="hint">${t("hint_vorrat", lang)}
-                ${history.length ? html`<button class="histbtn" data-history @click=${() => (this._hist = true)}>${t("recent", lang)} ›</button>` : nothing}</div></div>`}
-        </div>
-      </div>
+      ${this._bar
+        ? html`<div class="undo-bar" data-undo-bar><span class="txt">${this._bar.text}</span>
+            ${this._bar.run ? html`<button @click=${() => this._barRun()}>${t("undo", lang)}</button>
+              <svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"></circle></svg>` : nothing}</div>`
+        : nothing}
       ${this._hist
         ? html`<nachschub-sheet @close=${() => (this._hist = false)}><div class="history">
             <h2>${t("recent", lang)}</h2><ul>
@@ -643,8 +599,22 @@ export class NachschubVorratCard extends NachschubBase {
       ${this._scanning
         ? html`<div class="scan-overlay"><nachschub-scan-flow .api=${this.api} .lang=${lang}
             .items=${snap?.items ?? []} .shops=${snap?.shops ?? []} .openable=${true}
-            @open-item=${(e: CustomEvent<string>) => (this._menuItem = snap?.items.find((i) => i.id === e.detail))}
+            @open-item=${(e: CustomEvent<string>) => (this._kitchen = { id: e.detail, step: "main" })}
             @close=${() => (this._scanning = false)}></nachschub-scan-flow></div>`
+        : nothing}
+      ${this._list
+        ? html`<nachschub-list-sheet .items=${snap?.items ?? []} .missing=${snap?.missing ?? []} .wishes=${snap?.wishes ?? []}
+            .api=${this.api} .lang=${lang} .photos=${(i: Item) => this.photoOf(i)}
+            @pick=${(e: CustomEvent<{ id: string }>) => (this._kitchen = { id: e.detail.id, step: "list" })}
+            @done=${(e: CustomEvent) => this._done(e)} @failed=${(e: CustomEvent) => this.showError(e.detail)}
+            @close=${() => (this._list = false)}></nachschub-list-sheet>`
+        : nothing}
+      ${kitchen
+        ? html`<nachschub-kitchen-menu .item=${kitchen} .api=${this.api} .lang=${lang} .step=${this._kitchen!.step}
+            .persons=${personsOf(this.api?.hass.states)} .photo=${this.photoOf(kitchen)}
+            @done=${(e: CustomEvent) => this._done(e)} @failed=${(e: CustomEvent) => this.showError(e.detail)}
+            @edit=${() => { this._menuItem = kitchen; this._kitchen = undefined; }}
+            @close=${() => (this._kitchen = undefined)}></nachschub-kitchen-menu>`
         : nothing}
       ${this._menuItem
         ? html`<nachschub-item-menu .item=${snap?.items.find((i) => i.id === this._menuItem!.id) ?? this._menuItem}
@@ -736,10 +706,6 @@ export class NachschubVorratCard extends NachschubBase {
       .head {
         flex-wrap: nowrap;
       }
-      .missing {
-        white-space: nowrap;
-        flex: none;
-      }
       .chip.mhdchip.warn:not(.active) {
         color: var(--n-red-text);
         border-color: var(--n-red-text);
@@ -808,58 +774,11 @@ export class NachschubVorratCard extends NachschubBase {
         color: var(--n-muted);
         font-weight: 600;
       }
-      .missing {
-        margin-left: 0;
-        border-radius: 20px;
-        height: 44px;
-        padding: 0 16px;
-        display: flex;
-        align-items: center;
-        font-weight: 700;
-        background: var(--n-green-bg);
-        color: var(--n-accent-text);
-      }
-      .missing[data-some] {
-        background: var(--n-red-bg);
-        color: var(--n-red-text);
-      }
-      .lockbtn {
-        width: 44px;
-        height: 44px;
-        border-radius: 22px;
-        border: 1.5px solid var(--n-line);
-        background: var(--n-surface);
-        font-size: 20px;
-      }
-      .lockbtn.locked {
-        background: var(--n-inverse);
-        border-color: var(--n-inverse);
-      }
-      .lockbtn.capture {
-        background: var(--n-green-bg);
-        border-color: var(--n-green);
-      }
-      .lockbtn.edit {
-        background: var(--n-yellow-bg);
-        border-color: var(--n-yellow);
-      }
-      .banner.capture {
-        background: var(--n-green-bg);
-        color: var(--n-accent-text);
-      }
-      .banner.edit {
-        background: var(--n-yellow-bg);
-        color: var(--n-yellow-text);
-      }
       nachschub-press {
         display: block;
         touch-action: manipulation;
         user-select: none;
         -webkit-user-select: none;
-      }
-      .banner.locked {
-        background: var(--n-green-bg);
-        color: var(--n-accent-text);
       }
       .grid {
         --cols: 6;
@@ -956,10 +875,6 @@ export class NachschubVorratCard extends NachschubBase {
         overflow: auto;
         margin-top: 4px;
       }
-      .sections.dim {
-        filter: saturate(0.55);
-        opacity: 0.88;
-      }
       .sechead {
         font-size: 12px;
         font-weight: 800;
@@ -996,82 +911,6 @@ export class NachschubVorratCard extends NachschubBase {
       .grid.list .addtile {
         font-size: 30px;
       }
-      /* option statusleiste */
-      .lockbtn.pillmode {
-        width: auto;
-        padding: 0 16px 0 12px;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 15px;
-        font-weight: 700;
-        color: var(--n-text);
-        white-space: nowrap;
-        border-radius: 22px;
-      }
-      .lockbtn.pillmode.locked {
-        color: var(--n-on-inverse);
-      }
-      .lockbtn.pillmode.edit {
-        color: var(--n-yellow-text);
-      }
-      .lockbtn.pillmode.capture {
-        color: var(--n-accent-text);
-      }
-      .statusbar {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        flex-wrap: wrap;
-        border-top: 1px solid var(--n-line);
-        padding-top: 10px;
-      }
-      .stmissing {
-        border: 0;
-        border-radius: 22px;
-        height: 44px;
-        padding: 0 18px;
-        font: inherit;
-        font-weight: 700;
-        font-size: 15px;
-        background: var(--n-green-bg);
-        color: var(--n-accent-text);
-        cursor: pointer;
-      }
-      .stmissing.some {
-        background: var(--n-red-bg);
-        color: var(--n-red-text);
-      }
-      .stmissing:disabled {
-        cursor: default;
-      }
-      .strecent {
-        border: 0;
-        background: none;
-        font: inherit;
-        font-weight: 700;
-        color: var(--n-accent-text);
-        cursor: pointer;
-        padding: 4px;
-        text-align: left;
-      }
-      .sthint {
-        margin-left: auto;
-        font-size: 12px;
-        color: var(--n-muted);
-      }
-      @container (max-width: 700px) {
-        .lockbtn.pillmode .locklabel {
-          display: none;
-        }
-        .lockbtn.pillmode {
-          width: 44px;
-          padding: 0;
-          justify-content: center;
-        }
-        .sthint {
-          display: none;
-        }
       }
       .addtile {
         min-height: ${css`${MIN_TILE_PX}px`};
@@ -1094,11 +933,6 @@ export class NachschubVorratCard extends NachschubBase {
       }
       .grid nachschub-tile {
         min-height: ${css`${MIN_TILE_PX}px`};
-      }
-      /* locked: still readable (looking is allowed), only visibly calmer */
-      .grid.dim {
-        filter: saturate(0.55);
-        opacity: 0.88;
       }
       @container (max-width: 900px) {
         .grid {
@@ -1145,10 +979,6 @@ export class NachschubVorratCard extends NachschubBase {
           display: none;
         }
 
-        .missing {
-          padding: 0 12px;
-          white-space: nowrap;
-        }
       }
       @container (max-width: 520px) {
         .grid {
@@ -1160,9 +990,6 @@ export class NachschubVorratCard extends NachschubBase {
         /* phone: the logo makes room for search, scan, status and lock */
         .head > .logo {
           display: none;
-        }
-        .foot {
-          flex-direction: column;
         }
         .tile .count {
           font-size: 14px;
@@ -1178,24 +1005,36 @@ export class NachschubVorratCard extends NachschubBase {
           min-height: 120px;
         }
       }
-      .foot {
-        display: flex;
-        gap: 24px;
-        margin-top: 12px;
-        align-items: flex-start;
+      .listpill {
+        flex: none;
+        height: 44px;
+        border-radius: 22px;
+        border: 0;
+        padding: 0 16px;
+        font: inherit;
+        font-weight: 800;
+        font-size: 15px;
+        white-space: nowrap;
+        background: var(--n-green-bg);
+        color: var(--n-accent-text);
+        cursor: pointer;
       }
-      .left {
-        align-self: stretch;
-        flex: 1;
-        min-width: 0;
-        display: grid;
-        gap: 8px;
+      .listpill[data-some] {
+        background: var(--n-red-bg);
+        color: var(--n-red-text);
       }
-      .bar-slot {
-        min-height: 0;
+      .histbtn2 {
+        margin-left: 0;
       }
+      /* floats over the grid for a few seconds; the tiles keep the full height */
       .undo-bar {
-        position: relative;
+        position: fixed;
+        left: 50%;
+        bottom: 20px;
+        transform: translateX(-50%);
+        z-index: 80;
+        max-width: min(92vw, 640px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
         display: flex;
         align-items: center;
         gap: 14px;
@@ -1237,20 +1076,6 @@ export class NachschubVorratCard extends NachschubBase {
           stroke-dashoffset: 94.25;
         }
       }
-      .reorder {
-        background: var(--n-dark);
-        color: #fff;
-        border: 0;
-        border-radius: 14px;
-        padding: 16px;
-        font-size: 17px;
-        font-weight: 700;
-        cursor: pointer;
-      }
-      .hint {
-        font-size: 12px;
-        color: var(--n-muted);
-      }
       .history {
         min-width: 0;
         padding: 4px 16px 16px;
@@ -1281,16 +1106,6 @@ export class NachschubVorratCard extends NachschubBase {
         font-size: 13px;
         color: var(--n-muted);
         margin-top: 2px;
-      }
-      .histbtn {
-        border: 0;
-        background: none;
-        font: inherit;
-        font-weight: 700;
-        color: var(--n-green, #2f5d3a);
-        cursor: pointer;
-        margin-left: 8px;
-        padding: 4px 6px;
       }
       .history button {
         border: 1.5px solid var(--n-line);

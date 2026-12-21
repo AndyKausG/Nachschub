@@ -129,6 +129,10 @@ export class NachschubSheet extends LitElement {
       overflow: auto;
       box-sizing: border-box;
     }
+    /* class="wide": the shopping list on the kitchen tablet */
+    :host(.wide) .sheet {
+      width: min(94vw, 1000px);
+    }
     @media (max-width: 600px) {
       .backdrop {
         align-items: flex-end;

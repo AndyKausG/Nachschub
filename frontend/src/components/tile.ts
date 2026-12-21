@@ -12,6 +12,9 @@ import type { Item } from "../types";
 export type TileVariant = "klassisch" | "fuellstand" | "vollbild" | "ring" | "liste";
 export const TILE_VARIANTS: TileVariant[] = ["klassisch", "fuellstand", "vollbild", "ring", "liste"];
 
+/** Fills while a tile is held; the long press books when it is full. */
+const HOLD_RING = html`<svg class="holdsvg" viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="44"></circle><circle class="run" cx="50" cy="50" r="44"></circle></svg>`;
+
 /** One stock tile (light DOM, styled by the card). Emits tile-tap / tile-long. */
 export class NachschubTile extends LitElement {
   static properties = {
@@ -22,6 +25,7 @@ export class NachschubTile extends LitElement {
     inBasket: { type: Boolean },
     lang: {},
     variant: {},
+    holdRing: { type: Boolean },
   };
   declare item: Item;
   declare photo?: string;
@@ -30,6 +34,8 @@ export class NachschubTile extends LitElement {
   declare inBasket: boolean;
   declare lang: string;
   declare variant?: TileVariant;
+  /** show a ring that fills while the tile is held (hold = 1 opened) */
+  declare holdRing: boolean;
   private detach?: () => void;
 
   createRenderRoot() {
@@ -42,6 +48,10 @@ export class NachschubTile extends LitElement {
       this,
       () => this.dispatchEvent(new CustomEvent("tile-tap", { bubbles: true })),
       () => this.dispatchEvent(new CustomEvent("tile-long", { bubbles: true })),
+      {
+        onStart: () => this.holdRing && this.setAttribute("holding", ""),
+        onEnd: () => this.removeAttribute("holding"),
+      },
     );
   }
 
@@ -51,6 +61,11 @@ export class NachschubTile extends LitElement {
   }
 
   render() {
+    // wrapper with display: contents (a template made only of child parts confuses happy-dom)
+    return html`<div class="tw">${this._tile()}${this.holdRing ? HOLD_RING : nothing}</div>`;
+  }
+
+  private _tile() {
     const i = this.item;
     const v = this.variant ?? "klassisch";
     const low = isLow(i);
@@ -167,6 +182,7 @@ customElements.define("nachschub-tile", NachschubTile);
 
 export const tileStyles = css`
   nachschub-tile {
+    position: relative;
     display: block;
     min-height: 0;
     touch-action: manipulation;
@@ -593,6 +609,45 @@ export const tileStyles = css`
   }
   .tile.v-liste .big {
     font-size: 22px;
+  }
+  .tw {
+    display: contents;
+  }
+  /* hold = 1 opened: a ring fills over the tile while the finger stays */
+  .holdsvg {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: min(72%, 120px);
+    height: min(72%, 120px);
+    pointer-events: none;
+    opacity: 0;
+    transform: rotate(-90deg);
+    z-index: 3;
+  }
+  nachschub-tile[holding] .holdsvg {
+    opacity: 1;
+  }
+  .holdsvg circle {
+    fill: none;
+    stroke-width: 9;
+  }
+  .holdsvg .trk {
+    stroke: rgba(0, 0, 0, 0.28);
+  }
+  .holdsvg .run {
+    stroke: var(--n-green);
+    stroke-linecap: round;
+    stroke-dasharray: 276.5;
+    stroke-dashoffset: 276.5;
+  }
+  nachschub-tile[holding] .holdsvg .run {
+    animation: n-hold 0.6s linear forwards;
+  }
+  @keyframes n-hold {
+    to {
+      stroke-dashoffset: 0;
+    }
   }
   .tile.pulse {
     animation: n-pulse 0.4s ease-out;

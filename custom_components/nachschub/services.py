@@ -226,8 +226,10 @@ def async_setup_services(hass: HomeAssistant) -> None:
         return {"wish": wish}
 
     async def add_to_list(call: ServiceCall) -> None:
+        # an explicit "" means the household ("für alle")
+        fuer = call.data["person"] if "person" in call.data else _person(call)
         await _data(hass).async_add_to_list(
-            call.data["item_id"], call.data.get("menge"), _person(call)
+            call.data["item_id"], call.data.get("menge"), fuer
         )
 
     async def remove_from_list(call: ServiceCall) -> None:

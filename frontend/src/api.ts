@@ -95,6 +95,20 @@ export class NachschubApi {
     return res.wish.id;
   }
 
+  /** On the list by hand; `person` "" = for everybody. Stock stays. */
+  addToList(id: string, menge?: number, person?: string) {
+    return this.call("add_to_list", {
+      item_id: id,
+      ...(menge !== undefined ? { menge } : {}),
+      ...(person !== undefined ? { person } : this.whose()),
+    });
+  }
+
+  /** Off the list: drops a manual entry, a low item is skipped this time. */
+  removeFromList(id: string) {
+    return this.call("remove_from_list", { item_id: id });
+  }
+
   removeWish(id: string) {
     return this.call("remove_wish", { wish_id: id });
   }

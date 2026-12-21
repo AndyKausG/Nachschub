@@ -1,6 +1,10 @@
 export interface LongPressOptions {
   ms?: number;
   moveTolerancePx?: number;
+  /** pointer went down (e.g. start a "hold" animation) */
+  onStart?: () => void;
+  /** press is over: released, moved, cancelled or the long press fired */
+  onEnd?: () => void;
 }
 
 /** Tap on short release, long press after `ms`; moving or cancel fires nothing. */
@@ -8,7 +12,7 @@ export function attachLongPress(
   el: HTMLElement,
   onTap: () => void,
   onLong: () => void,
-  { ms = 600, moveTolerancePx = 10 }: LongPressOptions = {},
+  { ms = 600, moveTolerancePx = 10, onStart, onEnd }: LongPressOptions = {},
 ): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let active = false;
@@ -27,9 +31,11 @@ export function attachLongPress(
     startX = p.clientX;
     startY = p.clientY;
     clear();
+    onStart?.();
     timer = setTimeout(() => {
       if (!active) return;
       fired = true;
+      onEnd?.();
       onLong();
     }, ms);
   };
@@ -39,17 +45,20 @@ export function attachLongPress(
     if (Math.hypot(p.clientX - startX, p.clientY - startY) > moveTolerancePx) {
       active = false;
       clear();
+      onEnd?.();
     }
   };
   const up = () => {
     if (!active) return;
     active = false;
     clear();
+    onEnd?.();
     if (!fired) onTap();
   };
   const cancel = () => {
     active = false;
     clear();
+    onEnd?.();
   };
 
   el.addEventListener("pointerdown", down);

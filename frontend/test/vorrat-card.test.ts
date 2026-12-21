@@ -54,7 +54,7 @@ describe("nachschub-vorrat-card", () => {
       item({ id: "a", name: "A", gruppe: "Kühl", bestand: 0 }),
       item({ id: "b", name: "B", gruppe: "Vorrat" }),
     ]));
-    expect(q(el, ".missing").textContent).toContain("1 fehlen");
+    expect(q(el, "[data-list-open]").textContent).toContain("1 auf dem Zettel");
     expect(qa(el, "nachschub-tile")).toHaveLength(2);
     const chip = qa(el, ".chip").find((c) => c.textContent!.trim() === "Vorrat")!;
     chip.click();
@@ -81,13 +81,13 @@ describe("nachschub-vorrat-card", () => {
     expect((q(el, ".grid") as HTMLElement).style.getPropertyValue("--rows")).toBe("3");
   });
 
-  it("long press opens the menu and does not consume", async () => {
+  it("tippen: direkt – long press opens the kitchen menu and does not consume", async () => {
     const { el, hass } = await mount("nachschub-vorrat-card");
     await push(el, hass, snap([item()]));
     longPress(q(el, '[data-id="i1"]'));
     await el.updateComplete;
     expect(hass.callService).not.toHaveBeenCalled();
-    expect(q(el, "nachschub-item-menu")).toBeTruthy();
+    expect(q(el, "nachschub-kitchen-menu")).toBeTruthy();
   });
 
   it("stock-only items: never red or missing, count without target", async () => {
@@ -98,16 +98,16 @@ describe("nachschub-vorrat-card", () => {
     expect(g.classList.contains("empty")).toBe(false);
     expect(g.classList.contains("gone")).toBe(true);
     expect(q(el, '[data-id="h"] .count').textContent).toBe("2 Stk.");
-    expect(q(el, ".missing").hasAttribute("data-some")).toBe(false);
+    expect(q(el, "[data-list-open]").hasAttribute("data-some")).toBe(false);
   });
 
-  it("used-up stock-only items are hidden unless editing, and come last", async () => {
+  it("used-up stock-only items are hidden on the kitchen tablet, shown where taps book directly, and come last", async () => {
     const { el, hass } = await mount("nachschub-vorrat-card", { sperre: true });
     const items = [item({ id: "g", name: "A Gulasch", nachkauf: false, bestand: 0 }), item({ id: "s", name: "Salami" })];
     await push(el, hass, snap(items));
     const ids = () => qa(el, "nachschub-tile").map((t) => t.getAttribute("data-id"));
     expect(ids()).toEqual(["s"]);
-    el._mode = "edit";
+    el.setConfig({ tippen: "direkt" });
     await el.updateComplete;
     expect(ids()).toEqual(["s", "g"]);
   });
@@ -140,6 +140,8 @@ describe("nachschub-vorrat-card", () => {
     const { el, hass } = await mount("nachschub-vorrat-card");
     await push(el, hass, snap([item()]));
     longPress(q(el, '[data-id="i1"]'));
+    await el.updateComplete;
+    q(el, "nachschub-kitchen-menu").dispatchEvent(new CustomEvent("edit"));
     await el.updateComplete;
     const menu: any = q(el, "nachschub-item-menu");
     menu.shadowRoot.querySelector('[data-action="pause"]').click();
@@ -181,103 +183,83 @@ describe("nachschub-vorrat-card", () => {
     expect(q(el, '[data-id="a"] .mhd')).toBeNull();
   });
 
-  const lockBtn = (el: any) => q(el, ".head nachschub-press:has([data-lock])");
-  const holdLock = (el: any) => {
-    const b = lockBtn(el);
-    b.dispatchEvent(new Event("pointerdown", { bubbles: true }));
-    vi.advanceTimersByTime(1600);
-    b.dispatchEvent(new Event("pointerup", { bubbles: true }));
-  };
-
-  it("locked: calm symbols; unlocked: the photo as help", async () => {
-    const { el, hass } = await mount("nachschub-vorrat-card", { sperre: true });
+  it("photos show on the tiles (no locked view any more)", async () => {
+    const { el, hass } = await mount("nachschub-vorrat-card", { tippen: "halten", sperre: undefined });
     el.photoOf = () => "data:image/png;base64,AAAA";
     await push(el, hass, snap([item()]));
-    expect((q(el, '[data-id="i1"]') as any).photo).toBeUndefined();
-    tap(lockBtn(el));
-    await el.updateComplete;
     expect((q(el, '[data-id="i1"]') as any).photo).toBe("data:image/png;base64,AAAA");
-    tap(lockBtn(el));
-    await el.updateComplete;
-    expect((q(el, '[data-id="i1"]') as any).photo).toBeUndefined();
   });
 
-  it("starts locked; tap = capture mode (tap -1, no menu); tap again = locked", async () => {
-    const { el, hass } = await mount("nachschub-vorrat-card", { sperre: true });
+  it("halten (default): tap opens the kitchen menu without booking; holding books one", async () => {
+    const { el, hass } = await mount("nachschub-vorrat-card", { sperre: undefined });
     await push(el, hass, snap([item()]));
-    expect(q(el, ".banner.locked")).toBeTruthy();
-    expect(q(el, "[data-add-tile]")).toBeNull();
+    expect(q(el, "[data-lock]")).toBeNull();
+    expect(q(el, "[data-add-tile]")).toBeNull(); // adding needs a keyboard: not on the tablet
+    expect((q(el, '[data-id="i1"]') as any).holdRing).toBe(true);
     tap(q(el, '[data-id="i1"]'));
-    longPress(q(el, '[data-id="i1"]'));
     await el.updateComplete;
     expect(hass.callService).not.toHaveBeenCalled();
-    expect(q(el, "nachschub-item-menu")).toBeNull();
-
-    tap(lockBtn(el));
+    expect(q(el, "nachschub-kitchen-menu")).toBeTruthy();
+    q(el, "nachschub-kitchen-menu").dispatchEvent(new CustomEvent("close"));
     await el.updateComplete;
-    expect(q(el, '[data-banner="capture"]')).toBeTruthy();
-    expect(q(el, "[data-add-tile]")).toBeNull();
+    const tile = q(el, '[data-id="i1"]');
+    tile.dispatchEvent(Object.assign(new Event("pointerdown", { bubbles: true }), { clientX: 0, clientY: 0 }));
+    expect(tile.hasAttribute("holding")).toBe(true);
+    vi.advanceTimersByTime(650);
+    tile.dispatchEvent(Object.assign(new Event("pointerup", { bubbles: true }), { clientX: 0, clientY: 0 }));
+    expect(tile.hasAttribute("holding")).toBe(false);
+    expect(hass.callService).toHaveBeenCalledWith("nachschub", "consume", { item_id: "i1" });
+    await el.updateComplete;
+    expect(q(el, "nachschub-kitchen-menu")).toBeNull();
+  });
+
+  it("kitchen menu: edit leads to the full item menu; done shows the undo bar", async () => {
+    const { el, hass } = await mount("nachschub-vorrat-card", { sperre: undefined });
+    await push(el, hass, snap([item()]));
     tap(q(el, '[data-id="i1"]'));
-    expect(hass.callService).toHaveBeenCalledTimes(1);
-    longPress(q(el, '[data-id="i1"]'));
     await el.updateComplete;
-    expect(q(el, "nachschub-item-menu")).toBeNull(); // no menu while capturing
-
-    tap(lockBtn(el));
+    const km = q(el, "nachschub-kitchen-menu");
+    const undo = vi.fn().mockResolvedValue(undefined);
+    km.dispatchEvent(new CustomEvent("done", { detail: { text: "Salami ist leer", undo } }));
     await el.updateComplete;
-    expect(q(el, ".banner.locked")).toBeTruthy();
+    expect(q(el, "[data-undo-bar]").textContent).toContain("Salami ist leer");
+    (q(el, "[data-undo-bar] button") as HTMLElement).click();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(undo).toHaveBeenCalled();
+    tap(q(el, '[data-id="i1"]'));
+    await el.updateComplete;
+    q(el, "nachschub-kitchen-menu").dispatchEvent(new CustomEvent("edit"));
+    await el.updateComplete;
+    expect(q(el, "nachschub-kitchen-menu")).toBeNull();
+    expect(q(el, "nachschub-item-menu")).toBeTruthy();
   });
 
-  it("holding the lock enters edit mode: tap opens the menu and never subtracts", async () => {
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance", "Date"] });
-    try {
-      const { el, hass } = await mount("nachschub-vorrat-card", { sperre: true });
-      await push(el, hass, snap([item()]));
-      holdLock(el);
-      await el.updateComplete;
-      expect(q(el, '[data-banner="edit"]')).toBeTruthy();
-      expect(q(el, "[data-add-tile]")).toBeTruthy();
-      tap(q(el, '[data-id="i1"]'));
-      await el.updateComplete;
-      expect(q(el, "nachschub-item-menu")).toBeTruthy();
-      expect(hass.callService).not.toHaveBeenCalled();
-    } finally {
-      vi.useRealTimers();
-    }
+  it("list pill counts missing items and wishes and opens the list; picking leads to 'for whom'", async () => {
+    const { el, hass } = await mount("nachschub-vorrat-card", { sperre: undefined });
+    await push(el, hass, snap([item({ id: "a", bestand: 0 }), item({ id: "b", name: "Milch" })], {
+      wishes: [{ id: "w1", text: "Schokolade", menge: 3, person: "", von: "Mama", erstellt: "" }],
+    }));
+    expect(q(el, "[data-list-open]").textContent).toContain("2 auf dem Zettel");
+    q(el, "[data-list-open]").click();
+    await el.updateComplete;
+    const sheet = q(el, "nachschub-list-sheet");
+    sheet.dispatchEvent(new CustomEvent("pick", { detail: { id: "b" } }));
+    await el.updateComplete;
+    const km: any = q(el, "nachschub-kitchen-menu");
+    expect(km.step).toBe("list");
+    expect(km.item.id).toBe("b");
   });
 
-  it("locks itself after the idle time (capture 30 s, edit 60 s); touches restart; dialogs prevent it", async () => {
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance", "Date"] });
-    try {
-      const { el, hass } = await mount("nachschub-vorrat-card", { sperre: true, sperre_sekunden: 10, bearbeiten_sekunden: 20 });
-      await push(el, hass, snap([item()]));
-      tap(lockBtn(el));
-      await el.updateComplete;
-      vi.advanceTimersByTime(8000);
-      q(el, ".root").dispatchEvent(new Event("pointerdown", { bubbles: true }));
-      vi.advanceTimersByTime(8000);
-      await el.updateComplete;
-      expect(q(el, ".banner.locked")).toBeNull(); // timer was restarted
-      vi.advanceTimersByTime(3000);
-      await el.updateComplete;
-      expect(q(el, ".banner.locked")).toBeTruthy();
-
-      holdLock(el);
-      await el.updateComplete;
-      tap(q(el, '[data-id="i1"]'));
-      await el.updateComplete;
-      expect(q(el, "nachschub-item-menu")).toBeTruthy();
-      vi.advanceTimersByTime(60000);
-      await el.updateComplete;
-      expect(q(el, ".banner.locked")).toBeNull(); // dialog open: stays unlocked
-      (q(el, "nachschub-item-menu").shadowRoot!.querySelector("[data-cancel]") as HTMLElement).click();
-      await el.updateComplete;
-      vi.advanceTimersByTime(21000);
-      await el.updateComplete;
-      expect(q(el, ".banner.locked")).toBeTruthy();
-    } finally {
-      vi.useRealTimers();
-    }
+  it("history button opens the history; no footer any more", async () => {
+    const { el, hass } = await mount("nachschub-vorrat-card");
+    await push(el, hass, snap([item()]));
+    expect(q(el, "[data-history]")).toBeNull();
+    expect(q(el, ".foot")).toBeNull();
+    expect(q(el, "[data-reorder]")).toBeNull();
+    await push(el, hass, snap([item()], { recent: [{ id: "L1", zeit: "2026-12-19T18:42:00+00:00", item_id: "i1", art: "consume", vorher: 3, nachher: 2, quelle: "Tablet", rueckgaengig: false, item_name: "Salami" } as any] }));
+    q(el, "[data-history]").click();
+    await el.updateComplete;
+    expect(q(el, ".history")).toBeTruthy();
   });
 
   it("favourites: star on the tile, own chip; group and favourite chips exclude each other", async () => {
@@ -306,52 +288,31 @@ describe("nachschub-vorrat-card", () => {
     expect(q(el, '[data-group=""]').classList.contains("active")).toBe(true);
   });
 
-  it("no favourites: no chip; config favoriten starts there and returns to it on lock", async () => {
+  it("no favourites: no chip; config favoriten starts there and returns to it after a minute idle", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance", "Date"] });
     try {
-      const a = await mount("nachschub-vorrat-card", { sperre: false, favoriten: true });
+      const a = await mount("nachschub-vorrat-card", { favoriten: true });
       await push(a.el, a.hass, snap([item({ id: "a", name: "A" }), item({ id: "b", name: "B" })]));
       expect(q(a.el, "[data-fav-filter]")).toBeNull();
       expect(qa(a.el, "nachschub-tile")).toHaveLength(2); // empty filter is ignored
       document.body.innerHTML = "";
-      const { el, hass } = await mount("nachschub-vorrat-card", { sperre: true, sperre_sekunden: 10, favoriten: true });
+      const { el, hass } = await mount("nachschub-vorrat-card", { favoriten: true });
       await push(el, hass, snap([
         item({ id: "a", name: "A", gruppe: "Kühl", favorit: true } as any),
         item({ id: "b", name: "B", gruppe: "Vorrat" }),
       ]));
       const ids = () => qa(el, "nachschub-tile").map((t) => t.getAttribute("data-id"));
       expect(ids()).toEqual(["a"]);
-      tap(lockBtn(el));
-      await el.updateComplete;
+      q(el, ".root").dispatchEvent(new Event("pointerdown", { bubbles: true }));
       q(el, '[data-group="Vorrat"]').click();
       await el.updateComplete;
       expect(ids()).toEqual(["b"]);
-      vi.advanceTimersByTime(11000);
+      vi.advanceTimersByTime(61000);
       await el.updateComplete;
-      expect(q(el, ".banner.locked")).toBeTruthy();
       expect(ids()).toEqual(["a"]);
     } finally {
       vi.useRealTimers();
     }
-  });
-
-  it("sperre: false removes the lock", async () => {
-    const { el, hass } = await mount("nachschub-vorrat-card", { sperre: false });
-    await push(el, hass, snap([item()]));
-    expect(q(el, "[data-lock]")).toBeNull();
-    expect(q(el, ".banner.locked")).toBeNull();
-  });
-
-  it("phone variant: reorder button opens the shopping view", async () => {
-    const { el, hass } = await mount("nachschub-vorrat-card", { einkaufen_pfad: "/lovelace/einkaufen" });
-    await push(el, hass, snap([item({ bestand: 0 })]));
-    const located = vi.fn();
-    window.addEventListener("location-changed", located);
-    (q(el, "[data-reorder]") as HTMLElement).click();
-    expect(location.pathname).toBe("/lovelace/einkaufen");
-    expect(located).toHaveBeenCalled();
-    expect(q(el, "[data-reorder]").textContent).toContain("1 Artikel nachkaufen");
-    window.removeEventListener("location-changed", located);
   });
 
   it("history rows describe the action with device", async () => {
@@ -397,7 +358,7 @@ describe("nachschub-vorrat-card", () => {
     const { el, hass } = await mount("nachschub-vorrat-card");
     await push(el, hass, snap([item({ bestand: 0 })], { missing: ["i1"], basket: ["i1"] }));
     expect(q(el, "nachschub-tile .pill.basket").textContent).toBe("im Korb");
-    expect(q(el, ".missing").textContent).toContain("1");
+    expect(q(el, "[data-list-open]").textContent).toContain("1");
   });
 
   it("an item in someone else's basket is marked \"im Korb\" too", async () => {

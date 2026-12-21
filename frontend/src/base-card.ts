@@ -8,8 +8,6 @@ export interface CardConfig {
   /** whose shopping basket (for a login shared by several people) */
   person?: string;
   spalten?: number;
-  einkaufen_pfad?: string;
-  navigation_path?: string;
   tage?: number;
   leer_anzeigen?: boolean;
   auch_leere?: boolean;
@@ -19,15 +17,14 @@ export interface CardConfig {
   kacheln?: string;
   /** filters: chips (one row) | seitenleiste (left column) | umschalter (Alle|★|MHD + Gruppe ▾) */
   filter?: string;
-  /** status bar at the bottom: missing -> shopping, last action, lock as labelled pill */
-  statusleiste?: boolean;
   /** "Alle" shows one section per group */
   gruppiert?: boolean;
   /** filtered views with few items get bigger tiles (up to a third of the height) */
   kacheln_wachsen?: boolean;
+  /** "halten" (default): hold = 1 opened, tap = kitchen menu; "direkt": tap = 1 opened */
+  tippen?: string;
+  /** before 0.6: false meant tap = 1 opened; read as tippen: direkt */
   sperre?: boolean;
-  sperre_sekunden?: number;
-  bearbeiten_sekunden?: number;
 }
 
 /** Shared subscription, connection state and error handling for both cards. */

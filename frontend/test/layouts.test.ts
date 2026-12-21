@@ -115,21 +115,6 @@ describe("layout options", () => {
     expect(q(el, "[data-group-menu]").textContent).toContain("Fleisch");
   });
 
-  it("statusleiste: missing, last action and a labelled lock at the bottom; no banners", async () => {
-    const { el, hass } = await mount("nachschub-vorrat-card", { statusleiste: true, sperre: true, einkaufen_pfad: "/e" });
-    await push(el, hass, snap(items(), {
-      recent: [{ id: "L1", zeit: "2026-12-19T18:42:00+00:00", item_id: "a", item_name: "Bacon", art: "consume", vorher: 4, nachher: 3, quelle: "Tablet", rueckgaengig: false } as any],
-    }));
-    expect(q(el, ".missing")).toBeNull();
-    expect(q(el, ".banner.locked")).toBeNull();
-    expect(q(el, "[data-lock]").textContent).toContain("Gesperrt");
-    expect(q(el, "[data-status-missing]").textContent).toContain("1 fehlen → Einkaufen");
-    expect(q(el, "[data-statusbar] [data-history]").textContent).toContain("Zuletzt: ");
-    q(el, "[data-statusbar] [data-history]").click();
-    await el.updateComplete;
-    expect(q(el, ".history")).toBeTruthy();
-  });
-
   it("gruppiert: one section per group under Alle, groupless last; a filter shows the plain grid", async () => {
     const { el, hass } = await mount("nachschub-vorrat-card", { gruppiert: true });
     await push(el, hass, snap(items()));
@@ -156,13 +141,14 @@ describe("layout options", () => {
   it("visual editor: schema lists the look options with labels", () => {
     const form = (NachschubVorratCard as any).getConfigForm();
     const names = JSON.stringify(form.schema);
-    for (const n of ["kacheln", "filter", "statusleiste", "gruppiert", "kacheln_wachsen", "sperre"]) expect(names).toContain(`"${n}"`);
+    for (const n of ["kacheln", "filter", "tippen", "gruppiert", "kacheln_wachsen", "favoriten"]) expect(names).toContain(`"${n}"`);
+    expect(names).not.toContain('"statusleiste"');
     expect(form.computeLabel({ name: "kacheln" })).toBeTruthy();
     expect(vorratConfigForm().schema.length).toBeGreaterThan(5);
   });
 
-  it("scan button opens the scanner; a scanned item opens its menu, even while locked", async () => {
-    const { el, hass } = await mount("nachschub-vorrat-card", { sperre: true });
+  it("scan button opens the scanner; a scanned item opens its kitchen menu", async () => {
+    const { el, hass } = await mount("nachschub-vorrat-card", { sperre: undefined });
     await push(el, hass, snap(items()));
     q(el, "[data-scan]").click();
     await el.updateComplete;
@@ -170,7 +156,6 @@ describe("layout options", () => {
     expect(flow.openable).toBe(true);
     flow.dispatchEvent(new CustomEvent("open-item", { detail: "c", bubbles: true, composed: true }));
     await el.updateComplete;
-    expect(q(el, "nachschub-item-menu")).toBeTruthy();
-    expect((q(el, "nachschub-item-menu") as any).item.id).toBe("c");
+    expect((q(el, "nachschub-kitchen-menu") as any).item.id).toBe("c");
   });
 });

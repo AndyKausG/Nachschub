@@ -32,6 +32,10 @@ export interface Item {
   nachkauf?: boolean;
   favorit?: boolean;
   einmal?: boolean;
+  /** put on the list by hand (stock unchanged); `von` = display name */
+  vormerkung?: { menge: number; fuer: string; von?: string } | null;
+  /** low, but "not this time" until the next purchase */
+  ausgesetzt?: boolean;
   /** how it is counted ("Bund", "Netz" ...); null = pieces */
   einheit?: string | null;
   /** ids of items merged into this one (their labels still lead here) */
@@ -83,6 +87,8 @@ export interface Hass {
     data?: Record<string, unknown>,
   ): Promise<unknown>;
   callWS<T = unknown>(msg: Record<string, unknown>): Promise<T>;
+  /** entity states; persons (person.*) feed "Für wen?" */
+  states?: Record<string, { entity_id: string; state: string; attributes: Record<string, any> }>;
   connection: {
     subscribeMessage<T>(
       cb: (msg: T) => void,
