@@ -807,8 +807,8 @@ export class NachschubEinkaufenCard extends NachschubBase {
       .hbtns {
         flex: none;
       }
-      /* very narrow phones: the scan button shows only its icon */
-      @container (max-width: 375px) {
+      /* phone: the scan button shows only its icon (the title keeps its room) */
+      @container (max-width: 520px) {
         .menu-btn.scanbuy span {
           display: none;
         }
@@ -827,9 +827,6 @@ export class NachschubEinkaufenCard extends NachschubBase {
         }
         .head h1 {
           font-size: 24px;
-        }
-        .menu-btn.scanbuy {
-          padding: 0 12px 0 10px;
         }
       }
       h1 {
