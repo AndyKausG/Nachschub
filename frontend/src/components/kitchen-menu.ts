@@ -1,3 +1,4 @@
+import { afterRelease } from "../longpress";
 import { css, html, LitElement, nothing } from "lit";
 import { restocks, unitSuffix } from "../format";
 import { t } from "../i18n";
@@ -55,6 +56,7 @@ export class NachschubKitchenMenu extends LitElement {
   declare _who: string;
   declare _busy: boolean;
   declare _shield: boolean;
+  private _unshield?: () => void;
 
   constructor() {
     super();
@@ -65,11 +67,16 @@ export class NachschubKitchenMenu extends LitElement {
     this._shield = true;
   }
 
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this._unshield?.();
+  }
+
   connectedCallback() {
     super.connectedCallback();
     // the tap that opened the menu must not also press a button in it
     this._shield = true;
-    setTimeout(() => (this._shield = false), 400);
+    this._unshield = afterRelease(() => (this._shield = false));
   }
 
   willUpdate(changed: Map<string, unknown>) {

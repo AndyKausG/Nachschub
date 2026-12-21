@@ -224,7 +224,7 @@ describe("nachschub-item-menu", () => {
     expect(b.api.updateItem).toHaveBeenLastCalledWith("i1", { verderblich: false, haltbarkeit_tage: null });
   });
 
-  it("pause and archive act immediately and announce the previous status", async () => {
+  it("pause acts at once, archive asks once more; both announce the previous status", async () => {
     for (const [action, status] of [["pause", "pausiert"], ["archive", "archiviert"]] as const) {
       const { el, api } = await open();
       const changed = vi.fn();
@@ -232,6 +232,12 @@ describe("nachschub-item-menu", () => {
       el.addEventListener("status-changed", (e: any) => changed(e.detail));
       el.addEventListener("close", closed);
       q(el, `[data-action="${action}"]`).click();
+      if (action === "archive") {
+        await el.updateComplete;
+        expect(api.updateItem).not.toHaveBeenCalled();
+        expect(q(el, '[data-action="archive"]').textContent).toContain("Wirklich archivieren?");
+        q(el, '[data-action="archive"]').click();
+      }
       await vi.waitFor(() => expect(closed).toHaveBeenCalled());
       expect(api.updateItem).toHaveBeenCalledWith("i1", { status });
       expect(changed).toHaveBeenCalledWith({ itemId: "i1", name: "Salami", previous: "aktiv" });
@@ -313,5 +319,27 @@ describe("nachschub-item-menu", () => {
     await el.updateComplete;
     q(el, '[data-action="permanent"]').click();
     await vi.waitFor(() => expect(api.updateItem).toHaveBeenCalledWith("i1", { einmal: false }));
+  });
+
+  it("a menu opened by a long press ignores touches until the finger is lifted", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      window.dispatchEvent(new Event("pointerdown"));
+      const el: any = document.createElement("nachschub-item-menu");
+      el.item = item();
+      el.api = { updateItem: vi.fn() };
+      el.lang = "de";
+      document.body.appendChild(el);
+      await el.updateComplete;
+      vi.advanceTimersByTime(2000);
+      await el.updateComplete;
+      expect(q(el, "[data-guard]")).toBeTruthy(); // finger still down
+      window.dispatchEvent(new Event("pointerup"));
+      vi.advanceTimersByTime(450);
+      await el.updateComplete;
+      expect(q(el, "[data-guard]")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

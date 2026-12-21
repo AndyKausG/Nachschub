@@ -1,5 +1,7 @@
 const DE: Record<string, string> = {
   count_of: "{n} von {m}",
+  archive_sure: "Wirklich archivieren?",
+  archive_yes: "Ja, archivieren",
   edit_item: "{name} bearbeiten",
   qf_amount: "Menge",
   qf_restock: "Dauerhaft nachkaufen",
@@ -326,6 +328,8 @@ const DE: Record<string, string> = {
 };
 const EN: Record<string, string> = {
   count_of: "{n} of {m}",
+  archive_sure: "Really archive?",
+  archive_yes: "Yes, archive",
   edit_item: "Edit {name}",
   qf_amount: "Amount",
   qf_restock: "Restock regularly",

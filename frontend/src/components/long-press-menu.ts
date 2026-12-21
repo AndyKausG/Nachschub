@@ -1,3 +1,4 @@
+import { afterRelease } from "../longpress";
 import { css, html, LitElement, nothing } from "lit";
 import { renderSymbol } from "../symbols";
 import { t } from "../i18n";
@@ -23,6 +24,7 @@ export class NachschubItemMenu extends LitElement {
     items: { attribute: false },
     _mergeTo: { state: true },
     _shield: { state: true },
+    _sure: { state: true },
     _more: { state: true },
     photo: {},
     lang: {},
@@ -47,6 +49,9 @@ export class NachschubItemMenu extends LitElement {
   declare items: Item[];
   declare _mergeTo: string;
   declare _shield: boolean;
+  /** "Archivieren" was tapped once: the second tap archives */
+  declare _sure: boolean;
+  private _unshield?: () => void;
   declare _more: boolean;
   private _flushTimer?: ReturnType<typeof setTimeout>;
   declare photo?: string;
@@ -85,17 +90,19 @@ export class NachschubItemMenu extends LitElement {
     this._mergeTo = "";
     this._more = false;
     this._shield = true;
+    this._sure = false;
   }
 
   connectedCallback() {
     super.connectedCallback();
     // the finger that opened the menu may still land on it: swallow touches briefly
     this._shield = true;
-    setTimeout(() => (this._shield = false), 400);
+    this._unshield = afterRelease(() => (this._shield = false));
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
+    this._unshield?.();
     this._flushStock();
   }
 
@@ -435,9 +442,10 @@ export class NachschubItemMenu extends LitElement {
               <button class="mrow link" data-action="pause" @click=${() => this._setStatus("pausiert")}>
                 <span><span class="ttl">${t("pause_title", lang)}</span><span class="sub block">${t("pause_sub", lang)}</span></span>
                 <span class="val">${t("pause", lang)} ›</span></button>
-              <button class="mrow link danger" data-action="archive" @click=${() => this._setStatus("archiviert")}>
-                <span><span class="ttl">${t("archive", lang)}</span><span class="sub block">${t("archive_sub", lang)}</span></span>
-                <span class="val">›</span></button>
+              <button class="mrow link danger ${this._sure ? "sure" : ""}" data-action="archive"
+                @click=${() => (this._sure ? this._setStatus("archiviert") : (this._sure = true))}>
+                <span><span class="ttl">${this._sure ? t("archive_sure", lang) : t("archive", lang)}</span><span class="sub block">${t("archive_sub", lang)}</span></span>
+                <span class="val">${this._sure ? t("archive_yes", lang) : "›"}</span></button>
               <div class="err">${this._err}</div>
             </div>`}
       </div>
@@ -585,6 +593,13 @@ export class NachschubItemMenu extends LitElement {
       }
       .mrow.link {
         cursor: pointer;
+      }
+      .mrow.danger.sure {
+        background: var(--n-red-bg);
+      }
+      .mrow.danger.sure .val {
+        color: var(--n-red-text);
+        font-weight: 800;
       }
       .mrow.danger .ttl {
         color: var(--n-red-text);

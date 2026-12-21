@@ -75,3 +75,34 @@ export function attachLongPress(
     el.removeEventListener("pointerleave", cancel);
   };
 }
+
+/** Is a finger (or mouse button) down anywhere right now? */
+let pointerDown = false;
+if (typeof window !== "undefined") {
+  window.addEventListener("pointerdown", () => (pointerDown = true), true);
+  for (const type of ["pointerup", "pointercancel"]) window.addEventListener(type, () => (pointerDown = false), true);
+}
+
+/**
+ * Calls `done` once a freshly opened dialog may take touches: `ms` after the
+ * finger that opened it has been lifted. A long press opens dialogs while the
+ * finger is still down; without this the release would tap whatever row is now
+ * under it (e.g. "Archivieren").
+ */
+export function afterRelease(done: () => void, ms = 400): () => void {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const start = () => {
+    window.removeEventListener("pointerup", start, true);
+    window.removeEventListener("pointercancel", start, true);
+    timer = setTimeout(done, ms);
+  };
+  if (pointerDown) {
+    window.addEventListener("pointerup", start, true);
+    window.addEventListener("pointercancel", start, true);
+  } else start();
+  return () => {
+    clearTimeout(timer);
+    window.removeEventListener("pointerup", start, true);
+    window.removeEventListener("pointercancel", start, true);
+  };
+}

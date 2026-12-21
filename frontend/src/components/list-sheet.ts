@@ -1,3 +1,4 @@
+import { afterRelease } from "../longpress";
 import { css, html, LitElement, nothing } from "lit";
 import { restocks, unitSuffix } from "../format";
 import { t } from "../i18n";
@@ -36,6 +37,7 @@ export class NachschubListSheet extends LitElement {
   declare lang: string;
   declare _adding: boolean;
   declare _shield: boolean;
+  private _unshield?: () => void;
 
   constructor() {
     super();
@@ -43,10 +45,15 @@ export class NachschubListSheet extends LitElement {
     this._shield = true;
   }
 
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this._unshield?.();
+  }
+
   connectedCallback() {
     super.connectedCallback();
     this._shield = true;
-    setTimeout(() => (this._shield = false), 400);
+    this._unshield = afterRelease(() => (this._shield = false));
   }
 
   private _close() {
