@@ -48,6 +48,20 @@ describe("nachschub-einkaufen-card", () => {
     expect(q(el, '[data-row="y"] [data-qty]').textContent).toBe("2");
   });
 
+  it("tapping the picture shows it big with the full name; a tap closes it", async () => {
+    const { el, hass } = await mount("nachschub-einkaufen-card");
+    await push(el, hass, snap([item({ id: "k", name: "Kerrygold extra XXL ungesalzen 500 g", bestand: 0, packung: "500 g", gruppe: "Butter", laeden: ["Lidl"] })]));
+    q(el, '[data-row="k"] [data-zoom]').click();
+    await el.updateComplete;
+    const z = q(el, "[data-zoom-view]");
+    expect(z.textContent).toContain("Kerrygold extra XXL ungesalzen 500 g");
+    expect(z.textContent).toContain("500 g · Butter · Lidl");
+    expect(hass.callService).not.toHaveBeenCalled();
+    z.click();
+    await el.updateComplete;
+    expect(q(el, "[data-zoom-view]")).toBeNull();
+  });
+
   it("check restocks without amount", async () => {
     const { el, hass } = await mount("nachschub-einkaufen-card");
     await push(el, hass, snap(items));

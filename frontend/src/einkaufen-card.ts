@@ -12,6 +12,8 @@ import { groups, parseWish, unitSuffix } from "./format";
 import { t } from "./i18n";
 import { addDays, daysUntil, isoDate, mhdBadge, shortDate } from "./mhd";
 import { renderSymbol } from "./symbols";
+import { styleMap } from "lit/directives/style-map.js";
+import { tint } from "./colors";
 import { baseStyles } from "./styles";
 import type { Hass, Snapshot, Wish } from "./types";
 import type { Item } from "./types";
@@ -51,6 +53,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
     _prefill: { state: true },
     _wish: { state: true },
     _wishQ: { state: true },
+    _zoom: { state: true },
     _here: { state: true },
   };
   declare protected _view: View;
@@ -68,6 +71,8 @@ export class NachschubEinkaufenCard extends NachschubBase {
   /** the wish being ticked off (sheet open, or scanning for it) */
   declare protected _wish?: Wish;
   declare protected _wishQ: string;
+  /** item shown big (picture and full name) after tapping its picture */
+  declare protected _zoom?: Item;
   /** shop of the zone the person is in (📍 on its chip) */
   declare protected _here?: string;
   /** the shop filter was set by the zone, not by hand */
@@ -442,12 +447,24 @@ export class NachschubEinkaufenCard extends NachschubBase {
     void this.run(() => this.api!.putInBasket(item.id, n * g));
   }
 
+  /** Picture big, full name and what helps finding it on the shelf; a tap anywhere closes. */
+  private _zoomView(i: Item) {
+    const photo = this.photoOf(i);
+    const sub = [i.packung, i.gruppe, i.laeden.length ? i.laeden.join(", ") : ""].filter(Boolean).join(" · ");
+    return html`<div class="zoom" data-zoom-view role="dialog" aria-label=${i.name} @click=${() => (this._zoom = undefined)}>
+      <div class="zimg ${photo ? "photo" : ""}" style=${styleMap(photo ? { backgroundImage: `url(${photo})` } : { background: tint(i.name) })}>
+        ${photo ? nothing : renderSymbol(i.symbol)}</div>
+      <div class="zname">${i.name}</div>
+      ${sub ? html`<div class="zsub">${sub}</div>` : nothing}
+    </div>`;
+  }
+
   private _row(item: Item, kind: "missing" | "basket") {
     const lang = this.lang;
     return html`<div class="row ${kind}" data-row=${item.id}>
-      ${thumb(item, this.photoOf(item), 52)}
+      <button class="zoombtn" data-zoom aria-label=${item.name} @click=${() => (this._zoom = item)}>${thumb(item, this.photoOf(item), 52)}</button>
       <div class="txt">
-        <div class="nm">${item.name}${item.vormerkung?.von && kind === "missing"
+        <div class="nm" lang=${lang}>${item.name}${item.vormerkung?.von && kind === "missing"
           ? html` <span class="forpill" data-for>${item.vormerkung.von}</span>` : nothing}</div>
         <div class="sub">${kind === "basket"
           ? t("basket_now", lang, { a: item.bestand, b: `${item.soll}${unitSuffix(item)}`, k: item.korb ?? 0 })
@@ -723,6 +740,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
         ${this._amount ? this._amountSheet() : nothing}
         ${this._mhd ? this._mhdSheet() : nothing}
         ${this._wish && this._view === "list" ? this._wishSheet() : nothing}
+        ${this._zoom ? this._zoomView(this._zoom) : nothing}
       </div>
     </div>`;
   }
@@ -1286,11 +1304,69 @@ export class NachschubEinkaufenCard extends NachschubBase {
         border-radius: 23px;
         flex: none;
       }
-      .count-list .nm,
-      .row .nm {
+      .count-list .nm {
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+      }
+      /* shopping rows: up to two lines, the full name is one tap on the picture away */
+      .row .nm {
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow-wrap: break-word;
+        hyphens: auto;
+        line-height: 1.2;
+      }
+      .zoombtn {
+        flex: none;
+        border: 0;
+        padding: 0;
+        background: none;
+        cursor: zoom-in;
+        border-radius: 10px;
+      }
+      .zoom {
+        position: fixed;
+        inset: 0;
+        z-index: 120;
+        background: rgba(0, 0, 0, 0.9);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        padding: 24px;
+        box-sizing: border-box;
+        color: #fff;
+        text-align: center;
+        cursor: zoom-out;
+      }
+      .zoom .zimg {
+        width: min(82vw, 440px);
+        aspect-ratio: 1;
+        border-radius: 22px;
+        background-size: contain;
+        background-repeat: no-repeat;
+        background-position: center;
+        display: grid;
+        place-items: center;
+        font-size: min(40vw, 200px);
+      }
+      .zoom .zimg.photo {
+        background-color: #000;
+      }
+      .zoom .zname {
+        font-size: 22px;
+        font-weight: 800;
+        max-width: 520px;
+        overflow-wrap: anywhere;
+      }
+      .zoom .zsub {
+        font-size: 15px;
+        opacity: 0.8;
+        max-width: 520px;
       }
       .count-foot {
         position: sticky;

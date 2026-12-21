@@ -12,6 +12,7 @@ Wer aktualisiert, liest vor allem **Daten** und **Geändert**.
 - Blueprint **„Verbrauch, wenn ein Gerät fertig ist“**: z. B. Spülmaschine (Home Connect: `run` → `finished`) zieht pro Spülgang 1 Tab ab; mehrere Artikel und Menge pro Durchlauf wählbar.
 
 - Einkaufen: **Schnellformular** für neue Artikel beim Scannen im Laden und bei „Auf den Zettel scannen“ – Name, Menge, „Einmal kaufen“ oder „Dauerhaft nachkaufen“; Symbol, Gruppe und der aktuelle Laden kommen automatisch, „Mehr …“ öffnet alle Felder.
+- Einkaufen: **Bild antippen** zeigt Foto bzw. Symbol groß mit vollem Namen, Packung, Gruppe und Läden; Namen in der Liste zweizeilig.
 - Einkaufen: **Laden per Standort** – in der Zone eines Ladens wird er vorgewählt (📍), beim Verlassen zurück auf „Alle“; Zuordnung automatisch über den Namen oder per `laden_zonen`, abschaltbar mit `zonen: false`.
 
 ### Behoben
