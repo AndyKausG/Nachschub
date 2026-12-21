@@ -46,12 +46,14 @@ Nachschub ersetzt die geteilte Einkaufsliste durch einen Vorrat, der sich nebenb
 | 🛒 **Einkaufen** | Automatische Liste aus allem, was unter den Schwellwert fällt; Laden-Filter, Mengen, Fortschritt, „Einkauf beenden“ mit Rückgängig |
 | 👥 **Korb je Person** | Jeder sieht, was die anderen schon im Korb haben – nichts wird doppelt gekauft |
 | 📷 **Barcodes** | Anlegen per Scan mit Daten aus Open Food Facts; im Laden abhaken per Scan; „Ist das dein Artikel?“ für andere Marken |
+| 📝 **Auf den Zettel** | Vorhandene Artikel mit Menge und „für wen“ vormerken, ohne den Bestand zu verfälschen; „diesmal nicht“ für knappe Artikel |
 | 💭 **Wünsche** | „3x Schokolade“ auf den Zettel, auch wenn es noch kein Artikel ist |
 | 📅 **MHD** | Haltbarkeit je Einkauf (Charge), entnommen wird das Älteste zuerst, eigene Karte und Sensor für Benachrichtigungen |
 | 🏷️ **Etiketten** | QR-Etiketten für Unverpacktes, Eingemachtes und Gefrierbeutel |
 | 🖼️ **Symbole** | 59 eigene Piktogramme (Dose, Nuss-Nougat-Glas, Cola, Chips …), beim Anlegen automatisch nach Name oder Marke gewählt |
 | ⭐ **Favoriten** | Häufig genutzte Artikel als eigener Filter, ideal fürs Wandtablet |
-| 🧊 **Nur Bestand** | Eingefrorenes, Selbstgemachtes: mit Bestand und MHD, aber nie auf der Einkaufsliste |
+| 🧊 **Nur Bestand / Einmal kaufen** | Eingefrorenes, Selbstgemachtes: mit Bestand und MHD, aber nie auf der Einkaufsliste – oder einmal kaufen, danach nur Bestand |
+| 🍽️ **Geräte** | Spülmaschine oder Waschmaschine fertig → Tabs automatisch −1 (Blueprint, z. B. Home Connect) |
 | 🔁 **Rückgängig** | Jede Aktion ist umkehrbar, nichts wird gelöscht (nur pausiert oder archiviert) |
 
 Alles läuft lokal in Home Assistant. Nach außen geht nur der gescannte Barcode an Open Food Facts (bzw. Open Beauty/Products Facts), sonst nichts.
