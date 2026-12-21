@@ -4985,7 +4985,8 @@ const ee = class ee extends Q {
   }
   /** Buying or listing an unknown code: first ask whether it is an existing item (other shop, other brand). */
   _matchStep() {
-    return !this._direct() || this.wishName ? !1 : this._matches().length > 0 || this.mode === "buy" && gi(this.items).length > 0;
+    var t;
+    return !this._direct() || this.wishName ? !1 : this._matches().length > 0 ? !0 : this.mode === "buy" && !((t = this._lookup) != null && t.product) && gi(this.items).length > 0;
   }
   _matches() {
     var t;

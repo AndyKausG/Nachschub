@@ -231,6 +231,15 @@ describe("nachschub-scan-flow", () => {
     expect(q(b, "[data-match]")).toBeNull();
   });
 
+  it("buy mode: a known product resembling nothing of ours goes straight to the form (no unrelated list)", async () => {
+    vi.mocked(scanBarcode).mockResolvedValue({ status: "ok", code: "4001686301265" });
+    const api = mkApi({ known_item_id: null, product: { name: "Goldbären", marke: "Haribo", menge: null }, lookup_failed: false });
+    const items = [item({ id: "s", name: "Barilla Spaghetti N°5", bestand: 0 }), item({ id: "m", name: "Maultaschen", bestand: 0 })];
+    const el = await start(api, items, { mode: "buy" });
+    await vi.waitFor(() => expect(form(el)).toBeTruthy());
+    expect(q(el, "[data-match]")).toBeNull();
+  });
+
   it("buy mode: a newly created item starts at stock 0 and is reported as created", async () => {
     vi.mocked(scanBarcode).mockResolvedValue({ status: "ok", code: "4012345678901" });
     const api = mkApi({ known_item_id: null, product: { name: "Hafermilch", marke: null, menge: null }, lookup_failed: false });

@@ -14,6 +14,7 @@ Wer aktualisiert, liest vor allem **Daten** und **Geändert**.
 - Einkaufen: **Laden per Standort** – in der Zone eines Ladens wird er vorgewählt (📍), beim Verlassen zurück auf „Alle“; Zuordnung automatisch über den Namen oder per `laden_zonen`, abschaltbar mit `zonen: false`.
 
 ### Behoben
+- Einkaufen-Scan: Ein bekanntes Produkt ohne passenden Artikel (z. B. Haribo Goldbären) führt direkt zu „Neu anlegen“ statt zu „Keine Datenbank kennt den Code“ mit unpassenden Artikeln von der Liste. Die Liste zur Auswahl gibt es nur noch bei wirklich unbekannten Codes (z. B. Thekenetiketten).
 - Zettel-Ansicht am Handy lief rechts über den Rand (Kopfzeile und Zeilen); jetzt volle Breite, kompakte Kopfzeile.
 
 ### Geändert

@@ -149,7 +149,10 @@ export class NachschubScanFlow extends LitElement {
   /** Buying or listing an unknown code: first ask whether it is an existing item (other shop, other brand). */
   private _matchStep(): boolean {
     if (!this._direct() || this.wishName) return false;
-    return this._matches().length > 0 || (this.mode === "buy" && listItems(this.items).length > 0);
+    if (this._matches().length > 0) return true;
+    // a product the database knows but nothing of ours resembles is new (Haribo ≠ Spaghetti);
+    // only a code nobody knows (e.g. a counter label) offers the shopping list to pick from
+    return this.mode === "buy" && !this._lookup?.product && listItems(this.items).length > 0;
   }
 
   private _matches(): MatchCandidate[] {
