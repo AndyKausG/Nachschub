@@ -2989,7 +2989,8 @@ Ge.styles = q`
       .backdrop {
         align-items: flex-end;
       }
-      .sheet {
+      .sheet,
+      :host(.wide) .sheet {
         width: 100%;
         border-radius: 24px 24px 0 0;
       }
@@ -4116,8 +4117,12 @@ Xt.properties = {
       }
       .lhead h2 {
         flex: 1;
+        min-width: 0;
         margin: 0;
         font-size: 24px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
       .cart {
         font-size: 26px;
@@ -4134,6 +4139,8 @@ Xt.properties = {
         cursor: pointer;
       }
       .addbtn {
+        flex: none;
+        white-space: nowrap;
         border: 0;
         border-radius: 22px;
         height: 44px;
@@ -4156,9 +4163,37 @@ Xt.properties = {
           grid-template-columns: minmax(0, 1fr);
         }
       }
+      /* phone: compact header and buttons so nothing runs off the edge */
+      @media (max-width: 600px) {
+        .ls {
+          padding: 16px 14px;
+        }
+        .lhead {
+          gap: 8px;
+        }
+        .lhead h2 {
+          font-size: 20px;
+        }
+        .cart {
+          display: none;
+        }
+        .addbtn {
+          padding: 0 14px;
+          font-size: 15px;
+        }
+        .skip {
+          padding: 0 10px;
+          font-size: 12px;
+        }
+        .row {
+          gap: 8px;
+        }
+      }
       .col {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: 8px;
+        min-width: 0;
       }
       .lbl {
         font-size: 12px;

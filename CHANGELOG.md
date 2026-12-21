@@ -13,6 +13,9 @@ Wer aktualisiert, liest vor allem **Daten** und **Geändert**.
 
 - Einkaufen: **Laden per Standort** – in der Zone eines Ladens wird er vorgewählt (📍), beim Verlassen zurück auf „Alle“; Zuordnung automatisch über den Namen oder per `laden_zonen`, abschaltbar mit `zonen: false`.
 
+### Behoben
+- Zettel-Ansicht am Handy lief rechts über den Rand (Kopfzeile und Zeilen); jetzt volle Breite, kompakte Kopfzeile.
+
 ### Geändert
 - Vorrat: Artikelnamen auf den Kacheln zweizeilig (mit Silbentrennung) statt nach wenigen Zeichen abgeschnitten.
 - Vorrat am Handy: „🛒 14“ bleibt in der Titelzeile statt einer eigenen Zeile.

@@ -137,7 +137,8 @@ export class NachschubSheet extends LitElement {
       .backdrop {
         align-items: flex-end;
       }
-      .sheet {
+      .sheet,
+      :host(.wide) .sheet {
         width: 100%;
         border-radius: 24px 24px 0 0;
       }
