@@ -3,6 +3,7 @@ import { currentZone, myPerson, shopForZone } from "./zones";
 import { css, html, nothing } from "lit";
 import { NachschubBase } from "./base-card";
 import "./components/artikel-form";
+import "./components/long-press-menu";
 import "./components/group-sort";
 import "./components/press";
 import "./components/scan-diag";
@@ -54,6 +55,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
     _wish: { state: true },
     _wishQ: { state: true },
     _zoom: { state: true },
+    _edit: { state: true },
     _here: { state: true },
   };
   declare protected _view: View;
@@ -73,6 +75,8 @@ export class NachschubEinkaufenCard extends NachschubBase {
   declare protected _wishQ: string;
   /** item shown big (picture and full name) after tapping its picture */
   declare protected _zoom?: Item;
+  /** item whose full menu is open (from "Alle Artikel verwalten") */
+  declare protected _edit?: Item;
   /** shop of the zone the person is in (📍 on its chip) */
   declare protected _here?: string;
   /** the shop filter was set by the zone, not by hand */
@@ -504,12 +508,15 @@ export class NachschubEinkaufenCard extends NachschubBase {
         @input=${(e: Event) => (this._allQ = (e.target as HTMLInputElement).value)} />
       ${items.map(
         (i) => html`<div class="row" data-row=${i.id}>
-          ${thumb(i, this.photoOf(i), 44)}
-          <div class="txt"><div class="nm">${i.name}</div>
-            <div class="sub">${[
-              i.status === "aktiv" ? "" : t(i.status === "pausiert" ? "paused" : "archived", lang),
-              i.nachkauf === false ? t("stock_only", lang) : "",
-            ].filter(Boolean).join(" · ")}</div></div>
+          <button class="editrow" data-edit=${i.id} aria-label=${t("edit_item", lang, { name: i.name })} @click=${() => (this._edit = i)}>
+            ${thumb(i, this.photoOf(i), 44)}
+            <span class="txt"><span class="nm" lang=${lang}>${i.name}</span>
+              <span class="sub">${[
+                i.status === "aktiv" ? "" : t(i.status === "pausiert" ? "paused" : "archived", lang),
+                i.nachkauf === false ? t("stock_only", lang) : "",
+                i.gruppe ?? "",
+              ].filter(Boolean).join(" · ")}</span></span>
+            <span class="chev" aria-hidden="true">›</span></button>
           ${i.status === "aktiv"
             ? html`<button class="btn small" data-pause @click=${() => this.run(() => this.api!.updateItem(i.id, { status: "pausiert" }))}>${t("pause", lang)}</button>`
             : html`<button class="btn small" data-reactivate @click=${() => this.run(() => this.api!.updateItem(i.id, { status: "aktiv" }))}>${t("reactivate", lang)}</button>`}
@@ -741,6 +748,12 @@ export class NachschubEinkaufenCard extends NachschubBase {
         ${this._mhd ? this._mhdSheet() : nothing}
         ${this._wish && this._view === "list" ? this._wishSheet() : nothing}
         ${this._zoom ? this._zoomView(this._zoom) : nothing}
+        ${this._edit
+          ? html`<nachschub-item-menu .item=${this._snap?.items.find((i) => i.id === this._edit!.id) ?? this._edit}
+              .api=${this.api} .groups=${groups(this._snap?.items ?? [])} .shops=${this._snap?.shops ?? []}
+              .items=${this._snap?.items ?? []} .photo=${this.photoOf(this._edit)} .lang=${this.lang}
+              @close=${() => (this._edit = undefined)}></nachschub-item-menu>`
+          : nothing}
       </div>
     </div>`;
   }
@@ -1318,6 +1331,29 @@ export class NachschubEinkaufenCard extends NachschubBase {
         overflow-wrap: break-word;
         hyphens: auto;
         line-height: 1.2;
+      }
+      .editrow {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border: 0;
+        background: none;
+        padding: 0;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+      .editrow .txt {
+        display: grid;
+      }
+      .editrow .chev {
+        flex: none;
+        font-size: 22px;
+        color: var(--n-muted);
+        padding: 0 4px;
       }
       .zoombtn {
         flex: none;

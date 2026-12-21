@@ -1,5 +1,6 @@
 const DE: Record<string, string> = {
   count_of: "{n} von {m}",
+  edit_item: "{name} bearbeiten",
   qf_amount: "Menge",
   qf_restock: "Dauerhaft nachkaufen",
   qf_once_sub: "Danach nur Bestand – kommt nicht wieder auf die Liste",
@@ -325,6 +326,7 @@ const DE: Record<string, string> = {
 };
 const EN: Record<string, string> = {
   count_of: "{n} of {m}",
+  edit_item: "Edit {name}",
   qf_amount: "Amount",
   qf_restock: "Restock regularly",
   qf_once_sub: "Then stock only – not back on the list",

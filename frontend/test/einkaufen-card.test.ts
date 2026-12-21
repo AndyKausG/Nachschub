@@ -62,6 +62,23 @@ describe("nachschub-einkaufen-card", () => {
     expect(q(el, "[data-zoom-view]")).toBeNull();
   });
 
+  it("all items: tapping a row opens the full item menu (also for paused items)", async () => {
+    const { el, hass } = await mount("nachschub-einkaufen-card");
+    await push(el, hass, snap(items));
+    q(el, "[data-menu]").click();
+    await el.updateComplete;
+    q(el, '[data-menu-action="all_items"]').click();
+    await el.updateComplete;
+    q(el, '[data-edit="c"]').click();
+    await el.updateComplete;
+    const menu: any = q(el, "nachschub-item-menu");
+    expect(menu).toBeTruthy();
+    expect(menu.item.id).toBe("c");
+    menu.dispatchEvent(new CustomEvent("close"));
+    await el.updateComplete;
+    expect(q(el, "nachschub-item-menu")).toBeNull();
+  });
+
   it("check restocks without amount", async () => {
     const { el, hass } = await mount("nachschub-einkaufen-card");
     await push(el, hass, snap(items));
