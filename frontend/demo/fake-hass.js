@@ -29,7 +29,7 @@ export function createFake(count = 12) {
     const names = Object.fromEntries(items.map((i) => [i.id, i.name]));
     return {
       items: sorted(),
-      missing: sorted().filter((i) => i.status === "aktiv" && i.nachkauf !== false && i.bestand <= i.schwelle).map((i) => i.id),
+      missing: sorted().filter((i) => i.status === "aktiv" && (i.vormerkung || (i.nachkauf !== false && i.bestand <= i.schwelle && !i.ausgesetzt))).map((i) => i.id),
       basket: b.map((i) => i.id),
       basket_andere: sorted().filter((i) => i.status === "aktiv" && !i.korb && i.korb_andere?.length).map((i) => i.id),
       recent: [...log].reverse().slice(0, 5).map((e) => ({ ...e, item_name: names[e.item_id] })),
@@ -60,13 +60,15 @@ export function createFake(count = 12) {
     put_in_basket: (d) => {
       const i = items.find((x) => x.id === d.item_id);
       const g = i.gebinde || 1;
-      i.korb = d.menge ?? (g > 1 ? g : Math.max(1, i.soll - i.bestand));
+      i.korb = d.menge ?? (g > 1 ? g : Math.max(1, i.soll - i.bestand, i.vormerkung?.menge ?? 0));
     },
     take_from_basket: (d) => { items.find((x) => x.id === d.item_id).korb = null; },
     finish_shopping: () => {
-      for (const i of items) { if (i.korb) i.gekauft = new Date().toISOString(); if (i.korb && i.einmal) { i.einmal = false; i.nachkauf = false; } if (i.korb && i.status === "aktiv") write(i, "restock", i.bestand + i.korb); i.korb = null; }
+      for (const i of items) { i.ausgesetzt = false; if (i.korb) { i.gekauft = new Date().toISOString(); i.vormerkung = null; } if (i.korb && i.einmal) { i.einmal = false; i.nachkauf = false; } if (i.korb && i.status === "aktiv") write(i, "restock", i.bestand + i.korb); i.korb = null; }
       finished = new Date().toISOString();
     },
+    add_to_list: (d) => { const i = items.find((x) => x.id === d.item_id); i.vormerkung = { menge: d.menge ?? Math.max(1, i.soll - i.bestand), fuer: d.person ?? "", von: d.person ?? "" }; i.ausgesetzt = false; },
+    remove_from_list: (d) => { const i = items.find((x) => x.id === d.item_id); if (i.vormerkung) i.vormerkung = null; else if (i.nachkauf !== false && i.bestand <= i.schwelle) i.ausgesetzt = true; },
     add_wish: (d) => { const w = { id: "w" + ++n, text: d.text, menge: d.menge ?? 1, person: "", von: d.person ?? "", erstellt: new Date().toISOString() }; wishes.push(w); return { wish: w }; },
     remove_wish: (d) => { const k = wishes.findIndex((w) => w.id === d.wish_id); if (k >= 0) wishes.splice(k, 1); },
     merge_items: (d) => {

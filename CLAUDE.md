@@ -70,9 +70,9 @@ CI (`.github/workflows/ci.yml`): ruff, pytest, hassfest, HACS-Validierung.
 | `card=vorrat\|einkaufen\|mhd\|bestand` | nur diese Karte (ohne: Vorrat + Einkaufen) |
 | `dark=1` | dunkles HA-Theme |
 | `n=20` | Anzahl Demo-Artikel |
-| `sperre=1` | Display-Sperre wie produktiv (sonst aus) |
+| `halten=1` | Küchentablet wie produktiv: Halten = 1 geöffnet, Tippen = Küchen-Menü (sonst `tippen: direkt`) |
 | `fav=1`, `wunsch=1`, `andere=1` | Favoriten, ein Wunsch, Korb einer anderen Person |
-| `kacheln=…`, `filter=…`, `status=1`, `gruppiert=1`, `wachsen=1` | Aussehen-Optionen der Vorrat-Karte |
+| `kacheln=…`, `filter=…`, `gruppiert=1`, `wachsen=1` | Aussehen-Optionen der Vorrat-Karte |
 
 Screenshots mit Playwright (Viewport 1280×800 Tablet, 390×800 Handy). Für Bilder, die der Nutzer sieht: `deviceScaleFactor: 2`. Doku-Bilder in `docs/img/` vorher verkleinern (max. 1600 px breit, PIL `quantize(256)`, `optimize=True`).
 

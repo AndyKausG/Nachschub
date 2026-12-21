@@ -23,7 +23,6 @@ export function personsOf(states: Record<string, { entity_id: string; attributes
 }
 
 const COLORS = ["#3b6fb6", "#b65a8c", "#d08b2c", "#4a9c6d", "#7a5cc4", "#c25b3f"];
-const colorOf = (name: string) => COLORS[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
 
 type Step = "main" | "many" | "list";
 
@@ -172,9 +171,9 @@ export class NachschubKitchenMenu extends LitElement {
         <div class="klbl">${t("km_for_whom", lang)}</div>
         <div class="who">
           ${[...(this.persons ?? []), { id: "", name: t("km_everybody", lang) } as Person].map(
-            (p) => html`<button class="p ${this._who === p.id ? "on" : ""}" data-who=${p.id} aria-pressed=${this._who === p.id ? "true" : "false"}
+            (p, k) => html`<button class="p ${this._who === p.id ? "on" : ""}" data-who=${p.id} aria-pressed=${this._who === p.id ? "true" : "false"}
               @click=${() => (this._who = p.id)}>
-              <span class="av" style="background:${p.id ? colorOf(p.name) : "var(--n-muted)"}">${p.picture
+              <span class="av" style="background:${p.id ? COLORS[k % COLORS.length] : "var(--n-muted)"}">${p.picture
                 ? html`<img src=${p.picture} alt="" />`
                 : p.id ? [...p.name][0]?.toUpperCase() : "🏠"}</span>
               <span class="pn">${p.name}</span></button>`,

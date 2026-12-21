@@ -45,10 +45,19 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   check("2: Rückgängig (Verlauf) stellt Wert wieder her", (await text("i0")).includes("3 / 3"));
   await page.mouse.click(3, 3); await sleep(150);
 
+  // long press opens the kitchen menu; "Bearbeiten …" is held to reach the full menu
+  const openEdit = async () => {
+    await sleep(500);
+    const e = await page.locator("nachschub-kitchen-menu >> css=[data-k=edit]").boundingBox();
+    await page.mouse.move(e.x + e.width / 2, e.y + e.height / 2);
+    await page.mouse.down(); await sleep(1000); await page.mouse.up();
+    await sleep(500);
+  };
   // 4: long press -> set stock 0 and pause; in no list
   const b2 = await tile("i2").boundingBox();
   await page.mouse.move(b2.x + b2.width / 2, b2.y + b2.height / 2);
   await page.mouse.down(); await sleep(700); await page.mouse.up();
+  await openEdit();
   const minus = page.locator("nachschub-vorrat-card >> css=nachschub-item-menu >> css=nachschub-stepper >> nth=0 >> css=[data-minus]");
   for (let k = 0; k < 3; k++) { await minus.click(); await sleep(60); }
   await sleep(900);
@@ -58,6 +67,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   check("4: Lang-Tipp ändert Bestand", (await text("i2")).includes("0 / 3"));
   await page.mouse.move(b2.x + b2.width / 2, b2.y + b2.height / 2);
   await page.mouse.down(); await sleep(700); await page.mouse.up();
+  await openEdit();
   await page.locator("nachschub-vorrat-card >> css=nachschub-item-menu >> css=.link[data-action=pause]").click();
   await sleep(200);
   const both = await ctx.newPage();
@@ -117,35 +127,42 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await ph.screenshot({ path: "/tmp/phone6.png" });
   await ph.close();
 
-  // Sperre: startet gesperrt, Schloss entsperrt, sperrt nach Ruhezeit wieder (8 s im Demo)
-  const lockp = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-  await lockp.goto(BASE + "?card=vorrat&n=12&sperre=1");
+  // Küchentablet: Halten = 1 geöffnet, Tippen = Küchen-Menü, Auf den Zettel ohne Bestandsänderung
+  const kp = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  await kp.goto(BASE + "?halten=1&n=12");
   await sleep(600);
-  const cnt = () => lockp.evaluate(() => document.querySelector("nachschub-vorrat-card").shadowRoot.querySelector("nachschub-tile[data-id=i0]").textContent.replace(/\s+/g, " "));
-  const lockedBefore = await cnt();
-  await lockp.locator("nachschub-vorrat-card >> css=nachschub-tile[data-id=i0]").click();
+  const cnt = () => kp.evaluate(() => document.querySelector("nachschub-vorrat-card").shadowRoot.querySelector("nachschub-tile[data-id=i0]").textContent.replace(/\s+/g, " "));
+  const kBefore = await cnt();
+  await kp.locator("nachschub-vorrat-card >> css=nachschub-tile[data-id=i0]").click();
+  await sleep(300);
+  const km = await kp.locator("nachschub-vorrat-card >> css=nachschub-kitchen-menu").count();
+  check("Küche: Tippen öffnet das Menü und bucht nichts", km === 1 && (await cnt()) === kBefore, await cnt());
+  await sleep(300);
+  await kp.locator("nachschub-kitchen-menu >> css=[data-close]").click();
   await sleep(200);
-  check("Sperre: gesperrt beim Start, Tipp zählt nicht", (await cnt()) === lockedBefore, lockedBefore);
-  await lockp.locator("nachschub-vorrat-card >> css=[data-lock]").click();
-  await sleep(100);
-  await lockp.locator("nachschub-vorrat-card >> css=nachschub-tile[data-id=i0]").click();
-  await sleep(200);
-  check("Sperre: nach Entsperren zählt der Tipp", (await cnt()) !== lockedBefore, await cnt());
-  // Bearbeiten: Schloss lange halten, Tipp öffnet das Menü ohne abzuziehen
-  const lb = await lockp.locator("nachschub-vorrat-card >> css=[data-lock]").boundingBox();
-  await lockp.mouse.move(lb.x + lb.width / 2, lb.y + lb.height / 2);
-  await lockp.mouse.down(); await sleep(1700); await lockp.mouse.up();
-  await sleep(150);
-  const afterCapture = await cnt();
-  await lockp.locator("nachschub-vorrat-card >> css=nachschub-tile[data-id=i0]").click();
-  await sleep(200);
-  const menuOpen = await lockp.locator("nachschub-vorrat-card >> css=nachschub-item-menu").count();
-  check("Sperre: Schloss halten = Bearbeiten, Tipp öffnet Menü ohne Abzug", menuOpen === 1 && (await cnt()) === afterCapture, await cnt());
+  const tb = await kp.locator("nachschub-vorrat-card >> css=nachschub-tile[data-id=i0]").boundingBox();
+  await kp.mouse.move(tb.x + tb.width / 2, tb.y + tb.height / 2);
+  await kp.mouse.down(); await sleep(250);
+  const holding = await kp.evaluate(() => document.querySelector("nachschub-vorrat-card").shadowRoot.querySelector("nachschub-tile[data-id=i0]").hasAttribute("holding"));
+  await sleep(600); await kp.mouse.up();
+  await sleep(300);
+  const bar = await kp.locator("nachschub-vorrat-card >> css=[data-undo-bar]").count();
+  check("Küche: Halten zeigt den Ring und bucht 1 geöffnet mit Rückgängig", holding && (await cnt()) !== kBefore && bar === 1, await cnt());
+  const pill = () => kp.locator("nachschub-vorrat-card >> css=[data-list-open]").textContent();
+  const pillBefore = await pill();
+  await kp.locator("nachschub-vorrat-card >> css=nachschub-tile[data-id=i5]").click();
   await sleep(500);
-  await lockp.locator("nachschub-vorrat-card >> css=nachschub-item-menu >> css=[data-cancel]").click();
-  await sleep(9000);
-  const lockedAgain = await lockp.evaluate(() => !!document.querySelector("nachschub-vorrat-card").shadowRoot.querySelector(".banner.locked"));
-  check("Sperre: sperrt sich nach der Ruhezeit selbst", lockedAgain === true);
+  await kp.locator("nachschub-kitchen-menu >> css=[data-k=list]").click();
+  await sleep(150);
+  await kp.locator("nachschub-kitchen-menu >> css=[data-list-ok]").click();
+  await sleep(300);
+  const onList = await kp.evaluate(() => [...document.querySelector("nachschub-einkaufen-card").shadowRoot.querySelectorAll(".missing-list [data-row]")].map((r) => r.dataset.row));
+  check("Küche: Auf den Zettel – steht in der Einkaufen-Karte, Zähler steigt", onList.includes("i5") && (await pill()) !== pillBefore, JSON.stringify(onList) + " " + (await pill()));
+  await kp.locator("nachschub-vorrat-card >> css=[data-list-open]").click();
+  await sleep(500);
+  const marked = await kp.locator("nachschub-list-sheet >> css=[data-unlist=i5]").count();
+  check("Küche: Zettel-Ansicht zeigt den vorgemerkten Artikel", marked === 1);
+  await kp.screenshot({ path: "/tmp/kitchen-list.png" });
 
   await browser.close();
   const failed = results.filter((r) => !r[0]);

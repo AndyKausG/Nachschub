@@ -30,7 +30,7 @@ Diese Anleitung erklärt Nachschub so, wie es im Alltag benutzt wird: erst einri
    - **Küche / Tablet:** `custom:nachschub-vorrat-card`
    - **Einkaufen / Handy:** `custom:nachschub-einkaufen-card`
 3. Optional: `custom:nachschub-mhd-card` auf die Startseite (unsichtbar, solange nichts abläuft) und `custom:nachschub-bestand-card` zum Kochen.
-4. **Erste Artikel anlegen:** Auf dem Handy in der Einkaufen-Karte über *⋯ → Neuer Artikel per Barcode* die Sachen aus dem Schrank scannen, oder am Tablet über die gestrichelte **+**-Kachel (im Bearbeiten-Modus, siehe unten) von Hand.
+4. **Erste Artikel anlegen:** Auf dem Handy in der Einkaufen-Karte über *⋯ → Neuer Artikel per Barcode* die Sachen aus dem Schrank scannen, oder von Hand über *⋯ → Neuer Artikel von Hand* (am Handy; das Küchentablet braucht keine Tastatur).
 5. **Ordnung schaffen:** *⋯ → Gruppen aufräumen* schlägt für alle Artikel Warengruppen vor (Abschnitt [10](#10-ordnung-halten-gruppen-zusammenführen-zählen)).
 
 > **Tipp:** Lieber mit 20 Dingen anfangen, die wirklich regelmäßig ausgehen (Milch, Butter, Kaffee, Toilettenpapier), als den ganzen Keller zu erfassen.
@@ -55,36 +55,65 @@ Fast alles lässt sich **rückgängig** machen: Nach jeder Aktion erscheint kurz
 ### Die Kachel
 
 - **Symbol oder Foto**, darunter Name und **Bestand / Soll** (bei Einheiten z. B. „2 / 3 Bund“).
-- **Grüner Haken-Punkt:** Bestand ok. **„leer“** (rot): fehlt, steht auf der Liste. **„im Korb“**: jemand hat ihn gerade im Laden in den Korb gelegt.
+- **„leer“** (rot): fehlt, steht auf dem Zettel. **„im Korb“**: jemand hat ihn gerade im Laden in den Korb gelegt.
 - **MHD-Pille:** „abgelaufen“, „heute“ (rot), „morgen“, „in 2 Tagen“ (gelb), sonst grün.
 - **Kleiner Stern** oben links: [Favorit](#9-favoriten).
-- **Balken** unten: wie voll der Vorrat ist.
+- Aussehen wählbar ([Aussehen anpassen](#aussehen-anpassen)), z. B. als Füllstand.
 
-### Die Sperre: Gesperrt · Erfassen · Bearbeiten
+### Bedienung: Halten = 1 geöffnet
 
-Damit am Wandtablet niemand versehentlich etwas abzieht, startet die Karte **gesperrt** (🔒). Das Schloss oben rechts schaltet um:
+Am Küchentablet gibt es **kein Schloss** mehr. Damit Kinder beim Wischen nicht versehentlich etwas abziehen, bucht nur eine bewusste Geste:
 
-| Zustand | So kommst du hin | Tippen auf eine Kachel | Sperrt wieder nach |
-|---|---|---|---|
-| 🔒 **Gesperrt** | Start | nichts (nur Ansehen, Filter, Suche) | – |
-| 🔓 **Erfassen** | Schloss antippen | **−1** | 30 s ohne Berührung |
-| ✏️ **Bearbeiten** | Schloss **1,5 s halten** | öffnet das Menü, zieht nie ab; +-Kachel sichtbar | 60 s ohne Berührung |
+| Geste | Wirkung |
+|---|---|
+| **Kachel halten** (~0,6 s, ein Ring läuft voll) | **1 geöffnet** – danach kurz die Leiste „Rückgängig“ |
+| **Kurz tippen** | öffnet das **Küchen-Menü** – harmlos, einfach wieder schließen |
+| Wischen / Scrollen | nichts |
 
-Gesperrt zeigt die Karte ruhige Symbole, entsperrt die Fotos (falls vorhanden). Unter offenen Dialogen sperrt sie nie. Die Zeiten lassen sich einstellen (`sperre_sekunden`, `bearbeiten_sekunden`), `sperre: false` schaltet die Sperre ganz ab (dann: Tippen = −1, Lang-Tipp = Menü).
+**Wann abziehen?** Beim **Öffnen**, nicht beim Wegwerfen: Der Bestand zählt die ungeöffneten Packungen. So steht Nutella auf dem Zettel, sobald das letzte Glas aufgemacht wird – während es noch reicht. Bei Dingen, die auf einmal verbraucht werden (Dose Tomaten), ist Öffnen = Verbrauchen.
 
-Nach einem Tipp ist dieselbe Kachel 1,5 s lang gesperrt („gezählt“), damit ein Doppeltipp nicht zweimal abzieht.
+Nach einer Buchung ist dieselbe Kachel 1,5 s gesperrt („gezählt“), damit nichts doppelt zählt. Für ein Handy oder ein Tablet ohne Kinder: `tippen: direkt` (Tippen = 1 geöffnet, Halten = Menü).
+
+### Das Küchen-Menü (Tippen)
+
+<img src="img/kueche-menue.png" alt="Küchen-Menü" width="480" align="right">
+
+- **1 geöffnet** / **Mehrere geöffnet …** (Menge wählen)
+- **Auf den Zettel …** – Menge und **für wen** (die Personen aus Home Assistant, oder „Für alle“). Der Bestand bleibt unverändert; ist der Artikel schon vorgemerkt, wird der Eintrag geändert.
+- **Ist leer** – Bestand 0, kommt auf den Zettel
+- **Bearbeiten …** – muss **gedrückt gehalten** werden; öffnet das volle Artikelmenü (Soll, Läden, Zusammenführen …). So landen Kinder nicht versehentlich dort.
+
+Alles ohne Tastatur – das Tablet braucht nie ein Textfeld.
+
+<br clear="right">
+
+![Auf den Zettel – für wen?](img/kueche-fuer-wen.png)
+
+### Der Zettel am Tablet
+
+![Zettel am Tablet](img/kueche-zettel.png)
+
+„🛒 **N auf dem Zettel**“ oben öffnet den Einkaufszettel:
+
+- **Fehlt (automatisch):** knappe Artikel, mit **„diesmal nicht“** – der Artikel bleibt diesmal weg, der Bestand stimmt weiter; nach dem nächsten Einkauf ist er wieder dabei.
+- **Vorgemerkt:** von Hand draufgesetzt, mit Person; ✕ nimmt ihn wieder runter.
+- **Diesmal nicht:** mit „doch kaufen“.
+- **Wünsche** (Freitext vom Handy), mit Person.
+- **+ Hinzufügen** bzw. die Favoriten: Kachel antippen → Menge und für wen.
+
+„Mama, bring mir meinen Lieblingsjoghurt mit“: Kachel antippen → *Auf den Zettel* → *Lena* → fertig. In der Einkaufen-Karte steht der Joghurt dann mit „vorgemerkt · 2 kaufen“ und der Pille **Lena**.
 
 ### Filter und Suche
 
-Oben: **Alle**, **★ Favoriten**, **MHD · N** (Anzahl bald ablaufender Artikel; filtert auf Artikel mit MHD, sortiert nach Ablauf) und die **Gruppen** (z. B. Kühl, Vorrat). Passen die Gruppen nicht mehr in die Zeile, werden sie zu einem Chip **„Gruppe ▾“**, der alle Gruppen darunter aufklappt; die gewählte Gruppe steht dann auf dem Chip. 🔍 sucht nach Name oder Gruppe – immer über **alle** Artikel, auch wenn gerade Favoriten, eine Gruppe oder MHD gewählt ist (die Chips sind solange ausgegraut; nach dem Leeren gilt der Filter wieder). Findet die Suche nichts, kannst du den Begriff direkt als [Wunsch](#7-wünsche) merken. Der **Scan-Knopf** daneben sucht einen Artikel per Barcode oder Etikett: Ist er bekannt, öffnet sich sofort sein Menü – Bestand korrigieren, mehrere entnehmen, MHD ändern. Das geht auch bei gesperrtem Display, praktisch beim Kochen. Unbekannte Codes führen wie gewohnt zum Anlegen. **„N fehlen“** zeigt, wie viel auf der Liste steht; mit `einkaufen_pfad` wird daraus ein Knopf zur Einkaufen-Seite.
+Oben: **Alle**, **★ Favoriten**, **MHD · N** (Anzahl bald ablaufender Artikel; filtert auf Artikel mit MHD, sortiert nach Ablauf) und die **Gruppen** (z. B. Kühl, Vorrat). Passen die Gruppen nicht mehr in die Zeile, werden sie zu einem Chip **„Gruppe ▾“**, der alle Gruppen darunter aufklappt; die gewählte Gruppe steht dann auf dem Chip. 🔍 sucht nach Name oder Gruppe – immer über **alle** Artikel, auch wenn gerade Favoriten, eine Gruppe oder MHD gewählt ist (die Chips sind solange ausgegraut; nach dem Leeren gilt der Filter wieder). Findet die Suche nichts, kannst du den Begriff direkt als [Wunsch](#7-wünsche) merken. Der **Scan-Knopf** daneben sucht einen Artikel per Barcode oder Etikett: Ist er bekannt, öffnet sich sofort sein Küchen-Menü – praktisch beim Kochen. Unbekannte Codes führen wie gewohnt zum Anlegen. 🕘 öffnet den Verlauf.
 
 Gefilterte Kacheln behalten ihre Größe – es bleibt Platz frei, statt dass zwei Kacheln den ganzen Bildschirm füllen.
 
-### Das Artikelmenü (Lang-Tipp)
+### Das Artikelmenü (Bearbeiten)
 
 <img src="img/artikel-menue.png" alt="Artikelmenü" width="480" align="right">
 
-Lang-Tipp (0,6 s) auf eine Kachel öffnet das Menü:
+Im Küchen-Menü **„Bearbeiten …“ gedrückt halten** (mit `tippen: direkt`: Kachel halten → Küchen-Menü → Bearbeiten) öffnet das volle Menü:
 
 - **☆/★** oben: Favorit an/aus
 - **Bestand setzen** – korrigiert nur die Zahl, wirkt kurz nach dem letzten Tipp
@@ -100,7 +129,7 @@ Die Chargen mit ihrem MHD stehen im Menü als Liste („2 × Mi 23.12. · 1 × S
 
 ### Verlauf
 
-„Zuletzt ›“ unten öffnet die letzten Aktionen mit Gerät („von Küchentablet“) und Rückgängig-Knopf. Der **Scan-Knopf** (oder Lang-Tipp auf die Überschrift „Vorrat“) startet den Barcode-Scan: bekannte Artikel öffnen ihr Menü, unbekannte führen zum Anlegen.
+🕘 oben öffnet die letzten Aktionen mit Gerät („von Küchentablet“) und Rückgängig-Knopf. Der **Scan-Knopf** (oder Lang-Tipp auf die Überschrift „Vorrat“) startet den Barcode-Scan: bekannte Artikel öffnen ihr Küchen-Menü, unbekannte führen zum Anlegen.
 
 ### Aussehen anpassen
 
@@ -121,18 +150,17 @@ Die Vorrat-Karte hat fünf Kachel-Looks und drei Filter-Layouts. Am einfachsten 
 | `filter: chips` | Eine Chip-Zeile; zu viele Gruppen klappen in „Gruppe ▾“ zusammen |
 | `filter: seitenleiste` | Alle, ★, MHD und alle Gruppen links untereinander. Unter 700 px Breite wird daraus der Umschalter |
 | `filter: umschalter` | Umschalter „Alle \| ★ Favoriten \| MHD“ und daneben immer „Gruppe ▾“ |
-| `statusleiste: true` | Unten „N fehlen → Einkaufen“, letzte Aktion (öffnet den Verlauf) und der Bedienhinweis. Das Schloss zeigt den Modus als Text, die grünen Hinweis-Leisten entfallen |
 | `gruppiert: true` | Unter „Alle“ ein Abschnitt je Gruppe; ohne Gruppe kommt zuletzt. Ein Filter oder die Suche zeigen wieder das normale Raster |
 | `kacheln_wachsen: true` | Ein Filter mit wenigen Artikeln bekommt größere Kacheln (bis 1/3 der Höhe) |
 
-![Umschalter und Statusleiste](img/layout-umschalter-statusleiste.png)
+![Umschalter](img/layout-umschalter.png)
 
 ## 4. Artikel anlegen
 
 Drei Wege:
 
 1. **Per Barcode** (Einkaufen *⋯ → Neuer Artikel per Barcode* oder Scan-Knopf im Vorrat): Name, Marke, Packungsgröße, Gruppe und Symbol kommen aus Open Food Facts und lassen sich vor dem Speichern ändern. Schon bekannte Barcodes öffnen den vorhandenen Artikel.
-2. **Von Hand:** +-Kachel im Vorrat (Bearbeiten-Modus) oder *⋯ → Neuer Artikel von Hand*.
+2. **Von Hand:** *⋯ → Neuer Artikel von Hand* in der Einkaufen-Karte (mit `tippen: direkt` auch die +-Kachel im Vorrat).
 3. **Beim Einkaufen:** In der Suche „… neu anlegen“, oder ein unbekannter Barcode beim Einkaufsscan – der Artikel startet dann mit Bestand 0 und liegt sofort im Korb.
 
 **Felder, die man kennen sollte:**
@@ -148,7 +176,7 @@ Drei Wege:
 
 ### Nur Bestand und Einmal kaufen
 
-Für Eingefrorenes, Selbstgemachtes, Geschenktes: beim Anlegen „Nur Bestand“ wählen. Der Artikel wird mit Bestand, MHD und Chargen geführt (Tippen = 1 entnommen, das Älteste zuerst), steht aber **nie** auf der Einkaufsliste. Neue Portionen kommen über **Zugang buchen** dazu. Aufgebrauchte Nur-Bestand-Artikel verschwinden aus dem Vorrat und tauchen im Bearbeiten-Modus oder in der Suche wieder auf.
+Für Eingefrorenes, Selbstgemachtes, Geschenktes: beim Anlegen „Nur Bestand“ wählen. Der Artikel wird mit Bestand, MHD und Chargen geführt (1 geöffnet = das Älteste zuerst), steht aber **nie** auf der Einkaufsliste. Neue Portionen kommen über **Zugang buchen** dazu. Aufgebrauchte Nur-Bestand-Artikel verschwinden aus dem Vorrat und tauchen in der Suche wieder auf.
 
 **Einmal kaufen** ist die dritte Art: Der Artikel steht einmal auf der Einkaufsliste und wird nach dem Einkauf automatisch zu *nur Bestand* – praktisch für Grillkohle, Geschenkpapier oder eine Zutat für ein bestimmtes Rezept. Voreingestellt bei [Auf den Zettel scannen](#auf-den-zettel-scannen).
 
@@ -351,10 +379,10 @@ Neben Emoji gibt es 59 flache, mehrfarbige SVG-Symbole ([Übersicht](symbole-vor
 Companion App: *Einstellungen → Companion App → Fehlerbehebung → Frontend-Cache zurücksetzen*. Im Browser: neu laden.
 
 **Am Tablet zieht niemand ab, obwohl getippt wird.**
-Die Karte ist gesperrt (🔒). Schloss antippen = Erfassen. Oder `sperre: false`.
+Am Küchentablet bucht nur **Halten** (bis der Ring voll ist). Kurzes Tippen öffnet das Küchen-Menü. Wer direkt tippen will: `tippen: direkt`.
 
 **Ein Artikel taucht nicht mehr auf.**
-Pausiert, archiviert oder ein aufgebrauchter Nur-Bestand-Artikel. Im Bearbeiten-Modus oder per Suche findest du ihn; „Alle Artikel verwalten“ in der Einkaufen-Karte zeigt auch pausierte.
+Pausiert, archiviert oder ein aufgebrauchter Nur-Bestand-Artikel. Per Suche findest du ihn; „Alle Artikel verwalten“ in der Einkaufen-Karte zeigt auch pausierte.
 
 **Der Barcode wird nicht gefunden.**
 Nicht jedes Produkt steht in Open Food Facts, und Codes von der Theke (Anfang 2) stehen nie darin. Einmal von Hand anlegen oder einem vorhandenen Artikel zuordnen – danach erkennt Nachschub ihn.

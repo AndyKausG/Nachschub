@@ -1,5 +1,6 @@
 const DE: Record<string, string> = {
   count_of: "{n} von {m}",
+  marked_row: "vorgemerkt · {n} kaufen",
   back: "Zurück",
   km_open_one: "1 geöffnet",
   km_open_one_sub: "wie Halten auf der Kachel",
@@ -318,6 +319,7 @@ const DE: Record<string, string> = {
 };
 const EN: Record<string, string> = {
   count_of: "{n} of {m}",
+  marked_row: "put on · buy {n}",
   back: "Back",
   km_open_one: "Opened 1",
   km_open_one_sub: "same as holding the tile",

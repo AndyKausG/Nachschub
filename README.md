@@ -6,13 +6,13 @@
 
 <p align="center">
   <b>Vorrat und Einkaufsliste für Home Assistant, die sich beim Benutzen selbst pflegen.</b><br>
-  Tippen = 1 entnommen · Haken = gekauft · „Einkauf beenden“ = wieder da
+  Halten = 1 geöffnet · Auf den Zettel · Haken = gekauft · „Einkauf beenden“ = wieder da
 </p>
 
 <p align="center">
   <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Custom-41BDF5.svg" alt="HACS Custom"></a>
   <img src="https://img.shields.io/badge/Home%20Assistant-2026.3%2B-03A9F4.svg" alt="Home Assistant 2026.3+">
-  <img src="https://img.shields.io/badge/Version-0.5.0-1f8a4c.svg" alt="Version 0.5.0">
+  <img src="https://img.shields.io/badge/Version-0.6.0-1f8a4c.svg" alt="Version 0.6.0">
   <img src="https://img.shields.io/badge/Lizenz-MIT-lightgrey.svg" alt="MIT">
 </p>
 
@@ -26,9 +26,9 @@
 
 ---
 
-Nachschub ersetzt die geteilte Einkaufsliste durch einen Vorrat, der sich nebenbei aktuell hält: Wer etwas aus dem Schrank nimmt, tippt auf die Kachel. Was knapp wird, steht automatisch auf dem Einkaufszettel am Handy. Im Laden wandert es per Haken (oder Barcode) in den Korb, zuhause bucht „Einkauf beenden“ alles zurück in den Bestand. Der Bestand ist absichtlich nur ungefähr: Der nächste Einkauf korrigiert ihn.
+Nachschub ersetzt die geteilte Einkaufsliste durch einen Vorrat, der sich nebenbei aktuell hält: Wer etwas aus dem Schrank öffnet, hält die Kachel kurz gedrückt. Was knapp wird, steht automatisch auf dem Einkaufszettel am Handy. Im Laden wandert es per Haken (oder Barcode) in den Korb, zuhause bucht „Einkauf beenden“ alles zurück in den Bestand. Der Bestand ist absichtlich nur ungefähr: Der nächste Einkauf korrigiert ihn.
 
-*English: Home Assistant integration for staple items that maintains itself while you use it — tap = took one, check = bought. The UI is German and English.*
+*English: Home Assistant integration for staple items that maintains itself while you use it — hold = opened one, check = bought. The UI is German and English.*
 
 <table>
   <tr>
@@ -42,7 +42,7 @@ Nachschub ersetzt die geteilte Einkaufsliste durch einen Vorrat, der sich nebenb
 
 | | |
 |---|---|
-| 🧺 **Vorrat** | Kacheln mit Symbol oder Foto, Tippen = 1 entnommen, Sperre gegen versehentliches Tippen, Gruppen-, Favoriten- und MHD-Filter, Suche |
+| 🧺 **Vorrat** | Kacheln mit Symbol oder Foto, Halten = 1 geöffnet (kindersicher), Küchen-Menü, „Auf den Zettel“ für jemanden, Zettel-Ansicht ohne Tastatur, Filter, Suche, Scan |
 | 🛒 **Einkaufen** | Automatische Liste aus allem, was unter den Schwellwert fällt; Laden-Filter, Mengen, Fortschritt, „Einkauf beenden“ mit Rückgängig |
 | 👥 **Korb je Person** | Jeder sieht, was die anderen schon im Korb haben – nichts wird doppelt gekauft |
 | 📷 **Barcodes** | Anlegen per Scan mit Daten aus Open Food Facts; im Laden abhaken per Scan; „Ist das dein Artikel?“ für andere Marken |
@@ -84,25 +84,21 @@ Vier Karten, alle folgen dem Home-Assistant-Theme (hell/dunkel). Ausführlich in
 type: custom:nachschub-vorrat-card
 geraet: Küchentablet
 favoriten: true
-einkaufen_pfad: /lovelace/einkaufen
+kacheln: fuellstand
 ```
 
 | Option | Standard | Bedeutung |
 |---|---|---|
 | `geraet` | HA-Benutzer | Name im Verlauf („von Küchentablet“) |
 | `spalten` | automatisch | Kacheln je Zeile (schmale Karten: max. 3 bzw. 4) |
-| `sperre` | `true` | `false` = ohne Sperre, Tippen zieht sofort ab |
-| `sperre_sekunden` | `30` | Erfassen-Modus sperrt nach dieser Ruhezeit wieder (min. 5) |
-| `bearbeiten_sekunden` | `60` | Bearbeiten-Modus sperrt nach dieser Ruhezeit wieder (min. 5) |
-| `favoriten` | `false` | Startet im Filter „★ Favoriten“ und kehrt beim Sperren dorthin zurück |
-| `einkaufen_pfad` | – | Knopf „Nachschub bestellen“ führt zu dieser Dashboard-Seite (Alias `navigation_path`) |
+| `tippen` | `halten` | `halten`: Kachel halten = 1 geöffnet, Tippen = Küchen-Menü (kindersicher). `direkt`: Tippen = 1 geöffnet, Halten = Menü (Handy) |
+| `favoriten` | `false` | Startet im Filter „★ Favoriten“ und kehrt nach einer Minute ohne Bedienung dorthin zurück |
 | `kacheln` | `klassisch` | Aussehen der Kacheln: `klassisch`, `fuellstand`, `vollbild`, `ring`, `liste` |
 | `filter` | `chips` | `chips` (eine Zeile), `seitenleiste` (links, Querformat; am Handy Umschalter), `umschalter` (Alle \| ★ \| MHD + Gruppe ▾) |
-| `statusleiste` | `false` | Leiste unten: „N fehlen → Einkaufen“, letzte Aktion, Schloss mit Text statt Hinweis-Leisten |
 | `gruppiert` | `false` | „Alle“ zeigt je Gruppe einen Abschnitt mit Überschrift |
 | `kacheln_wachsen` | `false` | Filter mit wenigen Artikeln: Kacheln bis 1/3 der Höhe statt Größe wie unter „Alle“ |
 
-Alle Optionen lassen sich auch im **visuellen Editor** setzen (Dashboard bearbeiten → Karte ✏️), ohne YAML.
+Alle Optionen lassen sich auch im **visuellen Editor** setzen (Dashboard bearbeiten → Karte ✏️), ohne YAML. Die früheren Optionen `sperre`, `sperre_sekunden`, `bearbeiten_sekunden`, `statusleiste` und `einkaufen_pfad` gibt es nicht mehr; `sperre: false` wirkt wie `tippen: direkt`.
 
 <details>
 <summary><b>Aussehen: Kacheln und Layout</b></summary>
@@ -112,12 +108,12 @@ Alle Optionen lassen sich auch im **visuellen Editor** setzen (Dashboard bearbei
 | ![Füllstand](docs/img/kacheln-fuellstand.png) | ![Ring](docs/img/kacheln-ring.png) |
 | `kacheln: vollbild` | `kacheln: liste` |
 | ![Vollbild](docs/img/kacheln-vollbild.png) | ![Liste](docs/img/kacheln-liste.png) |
-| `filter: seitenleiste` | `filter: umschalter` + `statusleiste: true` |
-| ![Seitenleiste](docs/img/layout-seitenleiste.png) | ![Umschalter](docs/img/layout-umschalter-statusleiste.png) |
+| `filter: seitenleiste` | `filter: umschalter` |
+| ![Seitenleiste](docs/img/layout-seitenleiste.png) | ![Umschalter](docs/img/layout-umschalter.png) |
 | `gruppiert: true` | |
 | ![Gruppiert](docs/img/layout-gruppiert.png) | |
 
-Empfehlung Wandtablet quer: `kacheln: fuellstand`, `filter: umschalter`, `statusleiste: true`.
+Empfehlung Wandtablet quer: `kacheln: fuellstand`, `filter: umschalter`.
 </details>
 
 ### Einkaufen – Handy
@@ -176,6 +172,7 @@ type: custom:nachschub-bestand-card
 | `put_in_basket` / `take_from_basket` | In den Korb / aus dem Korb (optional `person`, `mhd`) |
 | `finish_shopping` | Eigenen (und gemeinsamen) Korb in den Bestand buchen |
 | `add_wish` / `remove_wish` | Wunsch auf den Einkaufszettel / erledigen – z. B. per Sprachassistent |
+| `add_to_list` / `remove_from_list` | Vorhandenen Artikel auf den Zettel (Menge, `person`; Bestand bleibt) / herunternehmen (knappe Artikel: „diesmal nicht“) |
 | `get_expiring` | Artikel, deren MHD bald abläuft (optional `tage`) |
 | `undo` | Eine Aktion zurücknehmen (ohne ID: die letzte) |
 </details>

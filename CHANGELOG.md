@@ -7,15 +7,29 @@ Wer aktualisiert, liest vor allem **Daten** und **Geändert**.
 
 ## [Unveröffentlicht]
 
+## [0.6.0] – 2026-12-21
+
 ### Neu
+- **Auf den Zettel ohne Bestandsänderung (Vormerken):** Artikel mit Menge und „für wen“ auf die Einkaufsliste setzen; auch Nur-Bestand-Artikel. Actions `add_to_list` / `remove_from_list`.
+- **„Diesmal nicht“:** knappe Artikel für einen Einkauf von der Liste nehmen; der Bestand bleibt, nach dem nächsten Einkauf sind sie wieder dabei.
+- Vorrat: **Küchen-Menü** (Tippen) mit 1/mehrere geöffnet, Auf den Zettel (Personen aus Home Assistant), Ist leer; „Bearbeiten …“ nur gedrückt gehalten.
+- Vorrat: **Zettel-Ansicht** am Tablet (fehlt, vorgemerkt, diesmal nicht, Wünsche, Hinzufügen per Kachel) – ganz ohne Tastatur.
+- Einkaufen: vorgemerkte Artikel mit Menge und Personen-Pille.
 - Artikel-Art **Einmal kaufen**: steht einmal auf der Liste, nach dem Einkauf automatisch *nur Bestand*. Beim „Auf den Zettel scannen“ für neue Artikel voreingestellt; im Artikelmenü „Dauerhaft nachkaufen“.
 
 ### Geändert
 - Einkaufen-Menü nach Zweck gegliedert (Einkaufszettel, Artikel, Pflege), jeder Eintrag mit Erklärzeile; neue Namen: „Auf den Zettel scannen“, „Neuer Artikel per Barcode“, „Neuer Artikel von Hand“, „Alle Artikel verwalten“, „Bestand zählen (Inventur)“, „Gruppen aufräumen“.
 - Einkaufen: Scan-Knopf oben mit Barcode-Symbol und Text „Scannen“ statt ▦.
+- **Vorrat ohne Schloss:** Kachel **halten** (Ring läuft voll) = 1 geöffnet, kurz tippen = Küchen-Menü. Option `tippen: halten | direkt`; `sperre: false` wirkt wie `direkt`.
+- Vorrat: kein Fußbereich mehr (kein „N fehlen“, „Einkaufen öffnen“, Bedienhinweis); Rückgängig-Leiste schwebt kurz, Verlauf über 🕘, oben „N auf dem Zettel“.
+- Vorrat: Fotos immer sichtbar; Scan öffnet das Küchen-Menü; `favoriten` kehrt nach einer Minute ohne Bedienung zur Startansicht zurück.
+
+### Entfernt
+- Vorrat-Optionen `sperre_sekunden`, `bearbeiten_sekunden`, `statusleiste`, `einkaufen_pfad` (`navigation_path`); die +-Kachel nur noch mit `tippen: direkt`.
 
 ### Daten
-- Artikel-Feld `einmal` (bool, Standard `false`), auch in `add_item`/`update_item` und als Sensor-Attribut. Keine Migration nötig.
+- Artikel-Feld `einmal` (bool, Standard `false`), auch in `add_item`/`update_item` und als Sensor-Attribut.
+- Artikel-Felder `vormerkung` (`{menge, fuer}` oder leer) und `ausgesetzt` (bool); Sensor-Attribut `vorgemerkt`. Keine Migration nötig, alte Daten bleiben gültig.
 
 ## [0.5.0] – 2026-12-20
 
@@ -98,7 +112,8 @@ Erste Version.
 - Läden, MHD je Charge (FIFO), Mehrfachpackungen, Fotos, Zählmodus, Display-Sperre mit Erfassen/Bearbeiten.
 - Sensoren, Actions, Verlauf mit Rückgängig, Artikel zusammenführen, eigene SVG-Symbole.
 
-[Unveröffentlicht]: https://github.com/AndyKausG/Nachschub/compare/v0.5.0...HEAD
+[Unveröffentlicht]: https://github.com/AndyKausG/Nachschub/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/AndyKausG/Nachschub/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/AndyKausG/Nachschub/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/AndyKausG/Nachschub/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/AndyKausG/Nachschub/compare/v0.3.0...v0.3.1

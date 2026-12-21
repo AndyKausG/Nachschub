@@ -40,6 +40,14 @@ describe("nachschub-einkaufen-card", () => {
     expect(q(el, '[data-row="x"] .sub').textContent).toContain("einmal · 2 kaufen");
   });
 
+  it("an item put on by hand shows amount and for whom; checking leaves the amount to the server", async () => {
+    const { el, hass } = await mount("nachschub-einkaufen-card");
+    await push(el, hass, snap([item({ id: "y", name: "Joghurt", bestand: 3, soll: 4, vormerkung: { menge: 2, fuer: "Lena", von: "Lena" } })], { missing: ["y"] }));
+    expect(q(el, '[data-row="y"] .sub').textContent).toContain("vorgemerkt · 2 kaufen");
+    expect(q(el, '[data-row="y"] [data-for]').textContent).toBe("Lena");
+    expect(q(el, '[data-row="y"] [data-qty]').textContent).toBe("2");
+  });
+
   it("check restocks without amount", async () => {
     const { el, hass } = await mount("nachschub-einkaufen-card");
     await push(el, hass, snap(items));

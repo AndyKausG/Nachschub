@@ -21,12 +21,11 @@ body.dark{background:#111111;color-scheme:dark;--card-background-color:#1c1c1c;-
     if (which !== "both" && which !== tag) continue;
     const el = document.createElement(`nachschub-${tag}-card`);
     el.id = tag;
-    // ?sperre=1 starts locked like in production; e2e/demo default: lock off
-    const cfg = q.get("sperre") === "1" ? { sperre_sekunden: 8, bearbeiten_sekunden: 8 } : { sperre: false };
-    // looks: ?kacheln=fuellstand|vollbild|ring|liste &filter=seitenleiste|umschalter &status=1 &gruppiert=1 &wachsen=1
+    // ?halten=1: kitchen tablet like in production (hold = 1 opened, tap = menu); demo default: tap = 1 opened
+    const cfg = q.get("halten") === "1" || q.get("sperre") === "1" ? {} : { tippen: "direkt" };
+    // looks: ?kacheln=fuellstand|vollbild|ring|liste &filter=seitenleiste|umschalter &gruppiert=1 &wachsen=1
     if (q.get("kacheln")) cfg.kacheln = q.get("kacheln");
     if (q.get("filter")) cfg.filter = q.get("filter");
-    if (q.get("status") === "1") Object.assign(cfg, { statusleiste: true, einkaufen_pfad: "/einkaufen" });
     if (q.get("gruppiert") === "1") cfg.gruppiert = true;
     if (q.get("wachsen") === "1") cfg.kacheln_wachsen = true;
     el.setConfig(cfg);

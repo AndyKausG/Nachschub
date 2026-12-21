@@ -24,7 +24,7 @@ SOURCE_GROUP = {"obf": "Drogerie"}
 FIELDS = "product_name,brands,quantity,categories,categories_tags"
 # Generic client name only; no contact details of the user.
 USER_AGENT = (
-    "Nachschub - Home Assistant - Version 0.5.0 - "
+    "Nachschub - Home Assistant - Version 0.6.0 - "
     "https://github.com/AndyKausG/Nachschub - scan"
 )
 _KEY_CACHE = f"{DOMAIN}_barcode_cache"

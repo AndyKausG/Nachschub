@@ -1,3 +1,4 @@
+import { buyAmount } from "./components/list-sheet";
 import { css, html, nothing } from "lit";
 import { NachschubBase } from "./base-card";
 import "./components/artikel-form";
@@ -134,7 +135,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
 
   /** Pieces/packs to buy by default: one pack for multi-packs, else up to the target. */
   private _packs(item: Item): number {
-    return item.gebinde > 1 ? 1 : Math.max(1, item.soll - item.bestand);
+    return item.gebinde > 1 ? 1 : buyAmount(item);
   }
 
   private _say(text: string, itemId?: string, undo?: () => Promise<unknown>, ms = 4000) {
@@ -385,9 +386,12 @@ export class NachschubEinkaufenCard extends NachschubBase {
     return html`<div class="row ${kind}" data-row=${item.id}>
       ${thumb(item, this.photoOf(item), 52)}
       <div class="txt">
-        <div class="nm">${item.name}</div>
+        <div class="nm">${item.name}${item.vormerkung?.von && kind === "missing"
+          ? html` <span class="forpill" data-for>${item.vormerkung.von}</span>` : nothing}</div>
         <div class="sub">${kind === "basket"
           ? t("basket_now", lang, { a: item.bestand, b: `${item.soll}${unitSuffix(item)}`, k: item.korb ?? 0 })
+          : item.vormerkung
+            ? t("marked_row", lang, { n: `${item.vormerkung.menge}${unitSuffix(item)}` })
           : item.einmal
             ? t("once_row", lang, { s: `${item.soll}${unitSuffix(item)}` })
             : t("have_target", lang, { b: item.bestand, s: `${item.soll}${unitSuffix(item)}` })}${item.gebinde > 1
@@ -970,6 +974,16 @@ export class NachschubEinkaufenCard extends NachschubBase {
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+      }
+      .forpill {
+        font-size: 12px;
+        font-weight: 800;
+        border-radius: 999px;
+        padding: 2px 9px;
+        margin-left: 4px;
+        vertical-align: 2px;
+        background: var(--n-yellow-bg);
+        color: var(--n-yellow-text);
       }
       .check.addbtn {
         color: var(--n-green);
