@@ -23,6 +23,12 @@
     },
     "finish_shopping": {
       "service": "mdi:package-variant"
+    },
+    "add_to_list": {
+      "service": "mdi:cart-plus"
+    },
+    "remove_from_list": {
+      "service": "mdi:cart-remove"
     }
   }
 }

@@ -44,6 +44,10 @@ class Item:
     # bought once (e.g. scanned onto the list): on the list until bought, then
     # stock only (nachkauf False) instead of coming back on the list
     einmal: bool = False
+    # put on the list by hand, stock unchanged: {"menge": pieces, "fuer": person}
+    vormerkung: dict[str, Any] | None = None
+    # "not this time": missing, but left off the list until the next purchase
+    ausgesetzt: bool = False
     # ids of items merged into this one: their printed labels still find it
     alte_ids: list[str] = field(default_factory=list)
 
@@ -99,6 +103,8 @@ class Item:
             einheit=d.get("einheit"),
             favorit=bool(d.get("favorit", False)),
             einmal=bool(d.get("einmal", False)),
+            vormerkung=dict(d["vormerkung"]) if d.get("vormerkung") else None,
+            ausgesetzt=bool(d.get("ausgesetzt", False)),
             alte_ids=list(d.get("alte_ids") or []),
         )
 

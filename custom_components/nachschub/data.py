@@ -162,11 +162,18 @@ class NachschubData:
     def get(self, item_id: str) -> Item | None:
         return self._items.get(item_id)
 
+    @staticmethod
+    def is_low(item: Item) -> bool:
+        """Missing by stock (before "not this time")."""
+        return item.nachkauf and item.bestand <= item.schwelle
+
     def missing(self) -> list[Item]:
+        """On the shopping list: low (unless skipped this time) or put on by hand."""
         return [
             i
             for i in self.items
-            if i.status == "aktiv" and i.nachkauf and i.bestand <= i.schwelle
+            if i.status == "aktiv"
+            and (i.vormerkung or (self.is_low(i) and not i.ausgesetzt))
         ]
 
     def recent(self, n: int = 5) -> list[LogEntry]:
@@ -556,6 +563,7 @@ class NachschubData:
             "alte_ids",
             "favorit",
             "einmal",
+            "vormerkung",
         ):
             setattr(changed, key, getattr(before_t, key))
         changed.haltbarkeit_tage = before_t.haltbarkeit_tage
@@ -647,6 +655,8 @@ class NachschubData:
             target.favorit = target.favorit or source.favorit
             # a permanent item stays permanent
             target.einmal = target.einmal and source.einmal
+            target.vormerkung = target.vormerkung or source.vormerkung
+            source.vormerkung = None
             target.alte_ids = list(
                 dict.fromkeys([*target.alte_ids, source.id, *source.alte_ids])
             )
@@ -678,6 +688,8 @@ class NachschubData:
                     if item.gebinde > 1
                     else max(1, item.soll - item.bestand)
                 )
+                if item.vormerkung:
+                    menge = max(menge, int(item.vormerkung.get("menge") or 1))
             if menge < 1:
                 raise _error("invalid_amount")
             if mhd:
@@ -732,8 +744,15 @@ class NachschubData:
                 if not menge:
                     continue
                 korb.append(
-                    {"id": item.id, "menge": menge, "mhd": mhd, "gekauft": item.gekauft}
+                    {
+                        "id": item.id,
+                        "menge": menge,
+                        "mhd": mhd,
+                        "gekauft": item.gekauft,
+                        "vormerkung": item.vormerkung,
+                    }
                 )
+                item.vormerkung = None
                 item.koerbe.pop(person, None)
                 item.koerbe.pop(SHARED, None)
                 item.gekauft = now
@@ -747,6 +766,9 @@ class NachschubData:
                 entry.daten = daten
                 parts.append(entry)
             self.shopping_finished_at = now
+            skipped = [i.id for i in self._items.values() if i.ausgesetzt]
+            for i in self._items.values():
+                i.ausgesetzt = False  # "not this time" lasts one purchase
             finish = None
             if parts:
                 finish = self._write_log("", "finish", 0, len(parts), quelle)
@@ -754,6 +776,7 @@ class NachschubData:
                     "buchungen": [e.id for e in parts],
                     "korb": korb,
                     "person": person,
+                    "ausgesetzt": skipped,
                 }
                 for e in parts:
                     e.daten = {**(e.daten or {}), "teil_von": finish.id}
@@ -788,11 +811,46 @@ class NachschubData:
                 "mhd": have.get("mhd") or mhd,
             }
             item.gekauft = b["gekauft"]
+            if b.get("vormerkung"):
+                item.vormerkung = b["vormerkung"]
+        for iid in finish.daten.get("ausgesetzt", []):
+            if iid in self._items:
+                self._items[iid].ausgesetzt = True
         finish.rueckgaengig = True
         entry = self._write_log("", "undo", finish.nachher, 0, quelle)
         entry.daten = {"finish": finish.id}
         await self._commit()
         return entry
+
+    async def async_add_to_list(
+        self, item_id: str, menge: int | None = None, fuer: str = SHARED
+    ) -> Item:
+        """Put an item on the list by hand; the stock stays as it is.
+
+        Without `menge`: up to the target (at least 1). Again for the same item
+        changes the amount and the person instead of adding a second entry.
+        """
+        async with self._lock:
+            item = self._active_item(item_id)
+            if menge is None:
+                menge = max(1, item.soll - item.bestand)
+            if menge < 1:
+                raise _error("invalid_amount")
+            item.vormerkung = {"menge": menge, "fuer": fuer}
+            item.ausgesetzt = False
+            await self._commit()
+            return item
+
+    async def async_remove_from_list(self, item_id: str) -> Item:
+        """Off the list: drops a manual entry; a low item is skipped this time."""
+        async with self._lock:
+            item = self._active_item(item_id)
+            if item.vormerkung:
+                item.vormerkung = None
+            elif self.is_low(item):
+                item.ausgesetzt = True
+            await self._commit()
+            return item
 
     @property
     def wishes(self) -> list[dict]:
@@ -849,6 +907,9 @@ class NachschubData:
             del d["koerbe"]
             menge, mhd = self.own_basket(i, person)
             d["korb"], d["korb_mhd"] = (menge or None), (mhd if menge else None)
+            if i.vormerkung:
+                fuer = i.vormerkung.get("fuer") or ""
+                d["vormerkung"] = {**i.vormerkung, "von": names.get(fuer, fuer)}
             d["korb_andere"] = [
                 {"name": names.get(k, k), "menge": b.get("menge")}
                 for k, b in i.koerbe.items()

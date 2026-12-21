@@ -452,6 +452,34 @@
           "description": "ID des Wunsches."
         }
       }
+    },
+    "add_to_list": {
+      "name": "Auf den Zettel",
+      "description": "Einen Artikel auf die Einkaufsliste setzen, ohne den Bestand zu ändern (z. B. „für die Feier mehr“). Erneut aufrufen ändert Menge und Person.",
+      "fields": {
+        "item_id": {
+          "name": "Artikel",
+          "description": "ID des Artikels."
+        },
+        "menge": {
+          "name": "Menge",
+          "description": "Stück; ohne Angabe bis zur Sollmenge."
+        },
+        "person": {
+          "name": "Für wen",
+          "description": "Name oder Benutzer (Standard: auslösender Benutzer)."
+        }
+      }
+    },
+    "remove_from_list": {
+      "name": "Vom Zettel nehmen",
+      "description": "Vorgemerkten Artikel von der Liste nehmen; ein knapper Artikel wird „diesmal nicht“ gekauft (bis zum nächsten Einkauf).",
+      "fields": {
+        "item_id": {
+          "name": "Artikel",
+          "description": "ID des Artikels."
+        }
+      }
     }
   },
   "options": {

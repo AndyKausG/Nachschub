@@ -452,6 +452,34 @@
           "description": "ID of the wish."
         }
       }
+    },
+    "add_to_list": {
+      "name": "Put on the list",
+      "description": "Put an item on the shopping list without changing the stock. Calling again changes amount and person.",
+      "fields": {
+        "item_id": {
+          "name": "Item",
+          "description": "Item ID."
+        },
+        "menge": {
+          "name": "Amount",
+          "description": "Pieces; default up to the target."
+        },
+        "person": {
+          "name": "For whom",
+          "description": "Name or user (default: calling user)."
+        }
+      }
+    },
+    "remove_from_list": {
+      "name": "Take off the list",
+      "description": "Removes a manual entry; a low item is skipped this time (until the next purchase).",
+      "fields": {
+        "item_id": {
+          "name": "Item",
+          "description": "Item ID."
+        }
+      }
     }
   },
   "options": {

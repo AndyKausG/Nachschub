@@ -283,3 +283,24 @@ remove_wish:
       required: true
       selector:
         text:
+add_to_list:
+  fields:
+    item_id:
+      required: true
+      selector:
+        text:
+    menge:
+      selector:
+        number:
+          min: 1
+          max: 999
+          mode: box
+    person:
+      selector:
+        text:
+remove_from_list:
+  fields:
+    item_id:
+      required: true
+      selector:
+        text:

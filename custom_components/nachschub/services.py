@@ -81,6 +81,13 @@ _TAKE_SCHEMA = vol.Schema(
 _FINISH_SCHEMA = vol.Schema(
     {vol.Optional("quelle"): str, vol.Optional("person"): _SHORT}
 )
+_LIST_SCHEMA = vol.Schema(
+    {
+        vol.Required("item_id"): str,
+        vol.Optional("menge"): vol.All(vol.Coerce(int), vol.Range(min=1, max=999)),
+        vol.Optional("person"): _SHORT,
+    }
+)
 _WISH_SCHEMA = vol.Schema(
     {
         vol.Required("text"): _NAME,
@@ -218,6 +225,14 @@ def async_setup_services(hass: HomeAssistant) -> None:
         )
         return {"wish": wish}
 
+    async def add_to_list(call: ServiceCall) -> None:
+        await _data(hass).async_add_to_list(
+            call.data["item_id"], call.data.get("menge"), _person(call)
+        )
+
+    async def remove_from_list(call: ServiceCall) -> None:
+        await _data(hass).async_remove_from_list(call.data["item_id"])
+
     async def remove_wish(call: ServiceCall) -> None:
         await _data(hass).async_remove_wish(call.data["wish_id"])
 
@@ -278,6 +293,12 @@ def async_setup_services(hass: HomeAssistant) -> None:
     )
     hass.services.async_register(
         DOMAIN, "remove_wish", remove_wish, schema=_WISH_ID_SCHEMA
+    )
+    hass.services.async_register(
+        DOMAIN, "add_to_list", add_to_list, schema=_LIST_SCHEMA
+    )
+    hass.services.async_register(
+        DOMAIN, "remove_from_list", remove_from_list, schema=_TAKE_SCHEMA
     )
     hass.services.async_register(
         DOMAIN,

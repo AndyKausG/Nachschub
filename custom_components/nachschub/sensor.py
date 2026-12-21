@@ -90,6 +90,7 @@ class ItemSensor(_Base):
             "soll": item.soll,
             "schwelle": item.schwelle,
             "fehlt": item.nachkauf and item.bestand <= item.schwelle,
+            "vorgemerkt": (item.vormerkung or {}).get("menge"),
             "nachkauf": item.nachkauf,
             "favorit": item.favorit,
             "einmal": item.einmal,
