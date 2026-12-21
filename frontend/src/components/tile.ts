@@ -85,7 +85,7 @@ export class NachschubTile extends LitElement {
           ${i.favorit ? html`<span class="favstar" data-favstar aria-hidden="true">★</span>` : nothing}
           ${this._pill(low, gone) ?? (stockOnly ? nothing : html`<span class="okdot" aria-hidden="true">✓</span>`)}
         </div>
-        <div class="name">${i.name}</div>
+        <div class="name" lang=${this.lang}>${i.name}</div>
         <div class="meta">
           <span class="count">${stockOnly ? `${i.bestand} ${i.einheit || t("pieces_short", this.lang)}` : `${i.bestand} / ${i.soll}${unitSuffix(i)}`}</span>
           ${badge ? html`<span class="mhd ${badge.level}">${badge.text}</span>` : nothing}
@@ -130,7 +130,7 @@ export class NachschubTile extends LitElement {
         <div class="fill" style=${styleMap({ height: `${ratio * 100}%` })}></div>
         ${star}${big}
         <div class="vis">${pic}</div>
-        <div class="name">${i.name}</div>
+        <div class="name" lang=${this.lang}>${i.name}</div>
         <div class="tags">${pill}${badge}</div>
       </div>`;
     if (v === "vollbild") {
@@ -142,7 +142,7 @@ export class NachschubTile extends LitElement {
         <div class="bg ${this.photo ? "photo" : ""}" style=${styleMap(bg)}>${this.photo ? nothing : html`<span class="symbol">${renderSymbol(i.symbol)}</span>`}</div>
         ${star}
         <div class="tags">${pill}${badge}</div>
-        <div class="shade"><div class="name">${i.name}</div><div class="sub">${sub}</div></div>
+        <div class="shade"><div class="name" lang=${this.lang}>${i.name}</div><div class="sub">${sub}</div></div>
       </div>`;
     }
     if (v === "ring") {
@@ -157,7 +157,7 @@ export class NachschubTile extends LitElement {
           </svg>
           <div class="vis">${pic}</div>
         </div>
-        <div class="name">${i.name}</div>
+        <div class="name" lang=${this.lang}>${i.name}</div>
         <div class="sub">${s.stockOnly ? `${i.bestand} ${unit}` : `${i.bestand} / ${i.soll}${unitSuffix(i)}`}</div>
       </div>`;
     }
@@ -283,6 +283,22 @@ export const tileStyles = css`
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  /* up to two lines (not in the list rows) – long product names stay readable */
+  .tile:not(.v-liste) .name {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    flex: none;
+  }
+  .tile[class*="v-"]:not(.v-liste) .name {
+    text-align: center;
+  }
+  .tile.v-vollbild .name {
+    text-align: left;
   }
   .tile .meta {
     /* one line: a wrapped date pill would push over the name on narrow tiles */

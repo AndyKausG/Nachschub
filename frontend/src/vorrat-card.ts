@@ -538,8 +538,11 @@ export class NachschubVorratCard extends NachschubBase {
           ? html`<button class="searchbtn histbtn2 ${this._searching ? "gone" : ""}" data-history aria-label=${t("history", lang)}
               title=${t("history", lang)} @click=${() => (this._hist = true)}>🕘</button>`
           : nothing}
-        <button class="listpill" ?data-some=${onList > 0} data-list-open @click=${() => (this._list = true)}>
-          🛒 ${onList ? t("list_n", lang, { n: onList }) : t("list_empty_pill", lang)}</button>
+        <button class="listpill" ?data-some=${onList > 0} data-list-open
+          aria-label=${onList ? t("list_n", lang, { n: onList }) : t("list_empty_pill", lang)}
+          @click=${() => (this._list = true)}>🛒 ${onList
+            ? html`<span class="lpn">${onList}</span><span class="lpt"> ${t("list_suffix", lang)}</span>`
+            : t("list_empty_pill", lang)}</button>
       </div>
       ${(this._groupsCollapsed || seg) && this._groupMenu && !side
         ? html`<div class="groupmenu" data-group-panel>${this._groupBtns(groupList)}</div>`
@@ -986,6 +989,16 @@ export class NachschubVorratCard extends NachschubBase {
         }
         h1 {
           font-size: 28px;
+        }
+        .tile:not(.v-liste) .name {
+          font-size: 15px;
+        }
+        /* phone: the list button shrinks to "🛒 14" and stays in the title row */
+        .listpill .lpt {
+          display: none;
+        }
+        .listpill {
+          padding: 0 14px;
         }
         /* phone: the logo makes room for search, scan, status and lock */
         .head > .logo {

@@ -316,8 +316,8 @@ class Tt {
     for (; (s = mt.nextNode()) !== null && h.length < c; ) {
       if (s.nodeType === 1) {
         if (s.hasAttributes()) for (const z of s.getAttributeNames()) if (z.endsWith(xi)) {
-          const m = A[o++], H = s.getAttribute(z).split(dt), K = /([.?@])?(.*)/.exec(m);
-          h.push({ type: 1, index: r, name: K[2], strings: H, ctor: K[1] === "." ? ns : K[1] === "?" ? as : K[1] === "@" ? rs : oe }), s.removeAttribute(z);
+          const m = A[o++], H = s.getAttribute(z).split(dt), G = /([.?@])?(.*)/.exec(m);
+          h.push({ type: 1, index: r, name: G[2], strings: H, ctor: G[1] === "." ? ns : G[1] === "?" ? as : G[1] === "@" ? rs : oe }), s.removeAttribute(z);
         } else z.startsWith(dt) && (h.push({ type: 6, index: r }), s.removeAttribute(z));
         if (wi.test(s.tagName)) {
           const z = s.textContent.split(dt), m = z.length - 1;
@@ -521,7 +521,7 @@ const ls = (a, t, e) => {
  * SPDX-License-Identifier: BSD-3-Clause
  */
 const _t = globalThis;
-let Z = class extends kt {
+let Q = class extends kt {
   constructor() {
     super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
   }
@@ -547,9 +547,9 @@ let Z = class extends kt {
   }
 };
 var _i;
-Z._$litElement$ = !0, Z.finalized = !0, (_i = _t.litElementHydrateSupport) == null || _i.call(_t, { LitElement: Z });
+Q._$litElement$ = !0, Q.finalized = !0, (_i = _t.litElementHydrateSupport) == null || _i.call(_t, { LitElement: Q });
 const pe = _t.litElementPolyfillSupport;
-pe == null || pe({ LitElement: Z });
+pe == null || pe({ LitElement: Q });
 (_t.litElementVersions ?? (_t.litElementVersions = [])).push("4.2.2");
 const ri = "nachschub";
 class wt extends Error {
@@ -729,7 +729,7 @@ async function $i(a, t = 256, e = 0.8) {
   const i = await createImageBitmap(a), s = Math.min(1, t / Math.max(i.width, i.height)), r = document.createElement("canvas");
   return r.width = Math.round(i.width * s), r.height = Math.round(i.height * s), r.getContext("2d").drawImage(i, 0, 0, r.width, r.height), r.toDataURL("image/jpeg", e);
 }
-const Ue = class Ue extends Z {
+const Ue = class Ue extends Q {
   constructor() {
     super(), this._config = {}, this.photos = new cs(), this._subscribing = !1, this._wasConnected = !1, this._error = "", this._connected = !0;
     for (const t of ["keydown", "keyup", "keypress"])
@@ -995,6 +995,7 @@ const ms = {
   hold_hint: "Halten = 1 geöffnet · Tippen = Menü",
   history: "Verlauf",
   list_n: "{n} auf dem Zettel",
+  list_suffix: "auf dem Zettel",
   list_empty_pill: "Zettel",
   sl_title: "Einkaufszettel",
   sl_add: "Hinzufügen",
@@ -1313,6 +1314,7 @@ const ms = {
   hold_hint: "Hold = opened 1 · Tap = menu",
   history: "History",
   list_n: "{n} on the list",
+  list_suffix: "on the list",
   list_empty_pill: "List",
   sl_title: "Shopping list",
   sl_add: "Add",
@@ -1630,7 +1632,7 @@ function yt(a, t) {
     weekday: "short"
   }).format(a).replace(".", "")} ${String(a.getDate()).padStart(2, "0")}.${String(a.getMonth() + 1).padStart(2, "0")}.`;
 }
-const j = (a) => a.nachkauf !== !1, Fe = (a) => j(a) && a.bestand <= a.schwelle, ci = (a) => Math.max(0, Math.min(1, a.bestand / Math.max(1, a.soll))), bs = (a) => a.filter((t) => t.status === "aktiv");
+const K = (a) => a.nachkauf !== !1, Fe = (a) => K(a) && a.bestand <= a.schwelle, ci = (a) => Math.max(0, Math.min(1, a.bestand / Math.max(1, a.soll))), bs = (a) => a.filter((t) => t.status === "aktiv");
 function Rt(a) {
   return [
     ...new Set(a.map((t) => t.gruppe).filter((t) => !!t))
@@ -1662,7 +1664,7 @@ var Si = { exports: {} };
               v[x][B] = null;
           }
           return v;
-        }(d), P(0, 0), P(d - 7, 0), P(0, d - 7), V(), R(), lt(_, b), g >= 7 && at(_), E == null && (E = qi(g, M, w)), ct(E, b);
+        }(d), P(0, 0), P(d - 7, 0), P(0, d - 7), Z(), R(), lt(_, b), g >= 7 && at(_), E == null && (E = qi(g, M, w)), ct(E, b);
       }, P = function(_, b) {
         for (var u = -1; u <= 7; u += 1)
           if (!(_ + u <= -1 || d <= _ + u))
@@ -1680,7 +1682,7 @@ var Si = { exports: {} };
           p[_][6] == null && (p[_][6] = _ % 2 == 0);
         for (var b = 8; b < d - 8; b += 1)
           p[6][b] == null && (p[6][b] = b % 2 == 0);
-      }, V = function() {
+      }, Z = function() {
         for (var _ = c.getPatternPosition(g), b = 0; b < _.length; b += 1)
           for (var u = 0; u < _.length; u += 1) {
             var v = _[b], x = _[u];
@@ -1772,7 +1774,7 @@ var Si = { exports: {} };
             u = H(_);
             break;
           case "Byte":
-            u = K(_);
+            u = G(_);
             break;
           case "Kanji":
             u = nt(_);
@@ -1910,7 +1912,7 @@ var Si = { exports: {} };
       }
     }, i.stringToBytes = i.stringToBytesFuncs.default, i.createStringToBytes = function(T, L) {
       var y = function() {
-        for (var g = Q(T), M = function() {
+        for (var g = j(T), M = function() {
           var R = g.read();
           if (R == -1) throw "eof";
           return R;
@@ -2107,8 +2109,8 @@ var Si = { exports: {} };
           }
         for (var w = 0; w < d - 1; w += 1)
           for (var $ = 0; $ < d - 1; $ += 1) {
-            var V = 0;
-            p.isDark(w, $) && (V += 1), p.isDark(w + 1, $) && (V += 1), p.isDark(w, $ + 1) && (V += 1), p.isDark(w + 1, $ + 1) && (V += 1), (V == 0 || V == 4) && (E += 3);
+            var Z = 0;
+            p.isDark(w, $) && (Z += 1), p.isDark(w + 1, $) && (Z += 1), p.isDark(w, $ + 1) && (Z += 1), p.isDark(w + 1, $ + 1) && (Z += 1), (Z == 0 || Z == 4) && (E += 3);
           }
         for (var w = 0; w < d; w += 1)
           for (var $ = 0; $ < d - 6; $ += 1)
@@ -2483,7 +2485,7 @@ var Si = { exports: {} };
         }
       };
       return C;
-    }, K = function(T) {
+    }, G = function(T) {
       var L = s.MODE_8BIT_BYTE, y = i.stringToBytes(T), C = {};
       return C.getMode = function() {
         return L;
@@ -2543,7 +2545,7 @@ var Si = { exports: {} };
           C > 0 && (y += ","), y += T[C];
         return y += "]", y;
       }, L;
-    }, G = function() {
+    }, V = function() {
       var T = 0, L = 0, y = 0, C = "", g = {}, M = function(d) {
         C += String.fromCharCode(p(d & 63));
       }, p = function(d) {
@@ -2571,7 +2573,7 @@ var Si = { exports: {} };
       }, g.toString = function() {
         return C;
       }, g;
-    }, Q = function(T) {
+    }, j = function(T) {
       var L = T, y = 0, C = 0, g = 0, M = {};
       M.read = function() {
         for (; g < 8; ) {
@@ -2618,12 +2620,12 @@ var Si = { exports: {} };
       };
       var p = function(w) {
         var $ = w, I = 0, P = 0, k = {};
-        return k.write = function(R, V) {
-          if (R >>> V)
+        return k.write = function(R, Z) {
+          if (R >>> Z)
             throw "length over";
-          for (; I + V >= 8; )
-            $.writeByte(255 & (R << I | P)), V -= 8 - I, R >>>= 8 - I, P = 0, I = 0;
-          P = R << I | P, I = I + V;
+          for (; I + Z >= 8; )
+            $.writeByte(255 & (R << I | P)), Z -= 8 - I, R >>>= 8 - I, P = 0, I = 0;
+          P = R << I | P, I = I + Z;
         }, k.flush = function() {
           I > 0 && $.writeByte(P);
         }, k;
@@ -2631,14 +2633,14 @@ var Si = { exports: {} };
         for (var $ = 1 << w, I = (1 << w) + 1, P = w + 1, k = E(), R = 0; R < $; R += 1)
           k.add(String.fromCharCode(R));
         k.add(String.fromCharCode($)), k.add(String.fromCharCode(I));
-        var V = Y(), at = p(V);
+        var Z = Y(), at = p(Z);
         at.write($, P);
         var lt = 0, ct = String.fromCharCode(g[lt]);
         for (lt += 1; lt < g.length; ) {
           var vt = String.fromCharCode(g[lt]);
           lt += 1, k.contains(ct + vt) ? ct = ct + vt : (at.write(k.indexOf(ct), P), k.size() < 4095 && (k.size() == 1 << P && (P += 1), k.add(ct + vt)), ct = vt);
         }
-        return at.write(k.indexOf(ct), P), at.write(I, P), at.flush(), V.toByteArray();
+        return at.write(k.indexOf(ct), P), at.write(I, P), at.flush(), Z.toByteArray();
       }, E = function() {
         var w = {}, $ = 0, I = {};
         return I.add = function(P) {
@@ -2660,7 +2662,7 @@ var Si = { exports: {} };
           C.setPixel(M, g, y(M, g));
       var p = Y();
       C.write(p);
-      for (var d = G(), E = p.toByteArray(), w = 0; w < E.length; w += 1)
+      for (var d = V(), E = p.toByteArray(), w = 0; w < E.length; w += 1)
         d.writeByte(E[w]);
       return d.flush(), "data:image/gif;base64," + d;
     };
@@ -2871,7 +2873,7 @@ function Ft(a) {
   for (const e of a) t = t * 31 + e.charCodeAt(0) >>> 0;
   return hi[t % hi.length];
 }
-const Vt = class Vt extends Z {
+const Vt = class Vt extends Q {
   constructor() {
     super(), this.value = 0, this.min = 0, this.max = 999, this.big = !1, this.compact = !1;
   }
@@ -2948,7 +2950,7 @@ Vt.properties = {
   `;
 let ve = Vt;
 customElements.define("nachschub-stepper", ve);
-const We = class We extends Z {
+const We = class We extends Q {
   close() {
     this.dispatchEvent(new CustomEvent("close", { bubbles: !0, composed: !0 }));
   }
@@ -3104,7 +3106,7 @@ const st = q`
   "🧴",
   "🧻",
   "🧼"
-], Zt = class Zt extends Z {
+], Zt = class Zt extends Q {
   constructor() {
     super(), this.options = [], this.value = "", this.placeholder = "", this.addLabel = "+", this.allowNone = !1, this.symbols = !1, this._text = "";
   }
@@ -3172,7 +3174,7 @@ Zt.properties = {
 ];
 let ke = Zt;
 customElements.define("nachschub-picker", ke);
-const Qt = class Qt extends Z {
+const Qt = class Qt extends Q {
   constructor() {
     super(), this._init = !1, this._mode = "", this._n = 0, this._stock = 0, this._text = "", this._sym = "", this._sel = [], this._perish = !1, this._newShop = "", this._busy = !1, this._err = "", this._date = "", this.groups = [], this.shops = [], this.items = [], this._mergeTo = "", this._more = !1, this._shield = !0;
   }
@@ -3197,7 +3199,7 @@ const Qt = class Qt extends Z {
   }
   _open(t) {
     const e = this.item;
-    this._mode = t, this._err = "", this._n = t === "target" ? e.soll : t === "threshold" ? e.schwelle : t === "pack" ? e.gebinde : t === "add_stock" || t === "label" ? 1 : e.haltbarkeit_tage ?? 7, this._date = t === "add_stock" && e.haltbarkeit_tage ? Kt(_e(/* @__PURE__ */ new Date(), e.haltbarkeit_tage)) : "", this._text = t === "group" ? e.gruppe ?? "" : t === "merge" ? "" : t === "unit" ? e.einheit ?? "" : e.name, t === "label" && (this._fmt = "small", this._withDate = !j(e) || e.gruppe === "Tiefkühl", this._date = Kt(/* @__PURE__ */ new Date())), this._mergeTo = "", this._sym = e.symbol, this._sel = [...e.laeden], this._perish = e.verderblich, this._newShop = "";
+    this._mode = t, this._err = "", this._n = t === "target" ? e.soll : t === "threshold" ? e.schwelle : t === "pack" ? e.gebinde : t === "add_stock" || t === "label" ? 1 : e.haltbarkeit_tage ?? 7, this._date = t === "add_stock" && e.haltbarkeit_tage ? Kt(_e(/* @__PURE__ */ new Date(), e.haltbarkeit_tage)) : "", this._text = t === "group" ? e.gruppe ?? "" : t === "merge" ? "" : t === "unit" ? e.einheit ?? "" : e.name, t === "label" && (this._fmt = "small", this._withDate = !K(e) || e.gruppe === "Tiefkühl", this._date = Kt(/* @__PURE__ */ new Date())), this._mergeTo = "", this._sym = e.symbol, this._sel = [...e.laeden], this._perish = e.verderblich, this._newShop = "";
   }
   async _guard(t) {
     this._busy = !0;
@@ -3280,7 +3282,7 @@ const Qt = class Qt extends Z {
   }
   _sub() {
     const t = this.item, e = this.lang, i = [
-      j(t) ? n("stock_of", e, { a: t.bestand, b: `${t.soll}${J(t)}` }) : `${n("stock_now", e)} ${t.bestand}${J(t)} · ${n("stock_only", e)}`
+      K(t) ? n("stock_of", e, { a: t.bestand, b: `${t.soll}${J(t)}` }) : `${n("stock_now", e)} ${t.bestand}${J(t)} · ${n("stock_only", e)}`
     ], s = Re(t.mhd, e);
     return t.mhd && i.push(n("mhd_short", e, { x: s ? s.text : t.mhd })), t.laeden.length && i.push(t.laeden.join(", ")), i.join(" · ");
   }
@@ -3383,8 +3385,8 @@ const Qt = class Qt extends Z {
               <button class="mrow link" data-action="add_stock" @click=${() => this._open("add_stock")}>
                 <span><span class="ttl">${n("add_stock", t)}</span><span class="sub block">${n("add_stock_sub", t)}</span></span>
                 <span class="val">+ ›</span></button>
-              ${j(e) ? this._row("target", n("target", t), String(e.soll)) : f}
-              ${j(e) ? this._row("stores", n("stores", t), e.laeden.join(", ") || n("stores_hint", t)) : f}
+              ${K(e) ? this._row("target", n("target", t), String(e.soll)) : f}
+              ${K(e) ? this._row("stores", n("stores", t), e.laeden.join(", ") || n("stores_hint", t)) : f}
               ${this._row("shelf_life", n("shelf_life", t), e.verderblich ? n("days_n", t, { n: e.haltbarkeit_tage ?? "?" }) : "–")}
               <button class="mrow link" data-action="label" @click=${() => this._open("label")}>
                 <span><span class="ttl">${n("label", t)}</span><span class="sub block">${n("label_sub", t)}</span></span>
@@ -3392,8 +3394,8 @@ const Qt = class Qt extends Z {
               <button class="mrow link" data-action="more" @click=${() => this._more = !this._more}>
                 <span class="ttl">${n("more_settings", t)}</span><span class="val">${this._more ? "⌃" : "›"}</span></button>
               ${this._more ? l`<div class="more">
-                    ${j(e) ? this._row("threshold", n("threshold", t), String(e.schwelle)) : f}
-                    ${j(e) ? this._row("pack", n("pack_size", t), String(e.gebinde)) : f}
+                    ${K(e) ? this._row("threshold", n("threshold", t), String(e.schwelle)) : f}
+                    ${K(e) ? this._row("pack", n("pack_size", t), String(e.gebinde)) : f}
                     ${this._row("group", n("group", t), e.gruppe ?? "–")}
                     ${this._row("unit", n("unit", t), e.einheit ?? n("pieces", t))}
                     ${this._row("name_symbol", n("name_symbol", t), e.name)}
@@ -3403,9 +3405,9 @@ const Qt = class Qt extends Z {
                             <span class="sub block">${n("kind_restock_sub", t)}</span></span>
                           <span class="val">›</span></button>` : f}
                     <button class="mrow link" data-action="kind"
-                      @click=${() => this._doClose(() => this.api.updateItem(e.id, { nachkauf: !j(e) }))}>
-                      <span><span class="ttl">${n(j(e) ? "kind_toggle_stock" : "kind_toggle_restock", t)}</span>
-                        <span class="sub block">${n(j(e) ? "kind_stock_sub" : "kind_restock_sub", t)}</span></span>
+                      @click=${() => this._doClose(() => this.api.updateItem(e.id, { nachkauf: !K(e) }))}>
+                      <span><span class="ttl">${n(K(e) ? "kind_toggle_stock" : "kind_toggle_restock", t)}</span>
+                        <span class="sub block">${n(K(e) ? "kind_stock_sub" : "kind_restock_sub", t)}</span></span>
                       <span class="val">›</span></button>
                     ${this._row("merge", n("merge", t), "")}
                   </div>` : f}
@@ -3630,22 +3632,22 @@ function Li(a, t, e, { ms: i = 600, moveTolerancePx: s = 10, onStart: r, onEnd: 
   let c, h = !1, S = !1, A = 0, z = 0;
   const m = () => {
     c !== void 0 && clearTimeout(c), c = void 0;
-  }, H = (G) => {
-    const Q = G;
-    h = !0, S = !1, A = Q.clientX, z = Q.clientY, m(), r == null || r(), c = setTimeout(() => {
+  }, H = (V) => {
+    const j = V;
+    h = !0, S = !1, A = j.clientX, z = j.clientY, m(), r == null || r(), c = setTimeout(() => {
       h && (S = !0, o == null || o(), e());
     }, i);
-  }, K = (G) => {
+  }, G = (V) => {
     if (!h) return;
-    const Q = G;
-    Math.hypot(Q.clientX - A, Q.clientY - z) > s && (h = !1, m(), o == null || o());
+    const j = V;
+    Math.hypot(j.clientX - A, j.clientY - z) > s && (h = !1, m(), o == null || o());
   }, nt = () => {
     h && (h = !1, m(), o == null || o(), S || t());
   }, Y = () => {
     h = !1, m(), o == null || o();
   };
-  return a.addEventListener("pointerdown", H), a.addEventListener("pointermove", K), a.addEventListener("pointerup", nt), a.addEventListener("pointercancel", Y), a.addEventListener("pointerleave", Y), () => {
-    Y(), a.removeEventListener("pointerdown", H), a.removeEventListener("pointermove", K), a.removeEventListener("pointerup", nt), a.removeEventListener("pointercancel", Y), a.removeEventListener("pointerleave", Y);
+  return a.addEventListener("pointerdown", H), a.addEventListener("pointermove", G), a.addEventListener("pointerup", nt), a.addEventListener("pointercancel", Y), a.addEventListener("pointerleave", Y), () => {
+    Y(), a.removeEventListener("pointerdown", H), a.removeEventListener("pointermove", G), a.removeEventListener("pointerup", nt), a.removeEventListener("pointercancel", Y), a.removeEventListener("pointerleave", Y);
   };
 }
 class Bs extends HTMLElement {
@@ -3666,7 +3668,7 @@ customElements.define("nachschub-press", Bs);
 function Ts(a) {
   return Object.values(a ?? {}).filter((t) => t.entity_id.startsWith("person.")).map((t) => ({ id: String(t.attributes.friendly_name ?? t.entity_id.slice(7)), name: String(t.attributes.friendly_name ?? t.entity_id.slice(7)), picture: t.attributes.entity_picture })).sort((t, e) => t.name.localeCompare(e.name));
 }
-const di = ["#3b6fb6", "#b65a8c", "#d08b2c", "#4a9c6d", "#7a5cc4", "#c25b3f"], Yt = class Yt extends Z {
+const di = ["#3b6fb6", "#b65a8c", "#d08b2c", "#4a9c6d", "#7a5cc4", "#c25b3f"], Yt = class Yt extends Q {
   constructor() {
     super(), this.step = "main", this._n = 1, this._who = "", this._busy = !1, this._shield = !0;
   }
@@ -3732,7 +3734,7 @@ const di = ["#3b6fb6", "#b65a8c", "#d08b2c", "#4a9c6d", "#7a5cc4", "#c25b3f"], Y
     const t = this.item, e = this.lang, i = l`<div class="khead">
       ${W(t, this.photo, 56)}
       <div class="ktxt"><div class="kname">${t.name}</div>
-        <div class="ksub">${j(t) ? n("have_target", e, { b: t.bestand, s: `${t.soll}${J(t)}` }) : `${t.bestand}${J(t)} · ${n("stock_only", e)}`}${t.vormerkung ? ` · ${n("km_on_list_n", e, { n: t.vormerkung.menge })}` : ""}</div></div>
+        <div class="ksub">${K(t) ? n("have_target", e, { b: t.bestand, s: `${t.soll}${J(t)}` }) : `${t.bestand}${J(t)} · ${n("stock_only", e)}`}${t.vormerkung ? ` · ${n("km_on_list_n", e, { n: t.vormerkung.menge })}` : ""}</div></div>
       <button class="kx" data-close aria-label=${n("close", e)} @click=${() => this._close()}>✕</button>
     </div>`;
     return this.step === "many" ? l`<nachschub-sheet @close=${() => this._close()}><div class="km">${i}
@@ -3769,7 +3771,7 @@ const di = ["#3b6fb6", "#b65a8c", "#d08b2c", "#4a9c6d", "#7a5cc4", "#c25b3f"], Y
         <button class="big primary" data-k="list" @click=${() => !this._shield && this._go("list")}>
           <span class="ic">🛒</span><span><b>${t.vormerkung ? n("km_list_change", e) : n("km_to_list", e)}</b><small>${n("km_to_list_sub", e)}</small></span></button>
         <button class="big" data-k="empty" ?disabled=${t.bestand <= 0} @click=${() => this._empty()}>
-          <span class="ic">🫙</span><span><b>${n("km_empty", e)}</b><small>${j(t) ? n("km_empty_sub", e) : n("km_empty_sub_stock", e)}</small></span></button>
+          <span class="ic">🫙</span><span><b>${n("km_empty", e)}</b><small>${K(t) ? n("km_empty_sub", e) : n("km_empty_sub_stock", e)}</small></span></button>
         <nachschub-press ms="900" @press-long=${() => this._edit()}>
           <button class="big edit" data-k="edit"><span class="ic">✏️</span><span><b>${n("km_edit", e)}</b><small>${n("km_edit_sub", e)}</small></span></button>
         </nachschub-press>
@@ -3976,10 +3978,10 @@ let ye = Yt;
 customElements.define("nachschub-kitchen-menu", ye);
 function qt(a) {
   var e;
-  const t = j(a) && a.bestand <= a.schwelle ? Math.max(1, a.soll - a.bestand) : 0;
+  const t = K(a) && a.bestand <= a.schwelle ? Math.max(1, a.soll - a.bestand) : 0;
   return Math.max(t, ((e = a.vormerkung) == null ? void 0 : e.menge) ?? 0, 1);
 }
-const Jt = class Jt extends Z {
+const Jt = class Jt extends Q {
   constructor() {
     super(), this._adding = !1, this._shield = !0;
   }
@@ -4362,8 +4364,8 @@ function Ns(a, t, e = 3) {
     if (c.status !== "aktiv") continue;
     const h = Pt(c.name, i), S = ue(h, s), A = ue(h, r);
     if (S === 0 && A === 0) continue;
-    const z = Fe(c) || (c.korb ?? 0) > 0, m = !!a.gruppe && a.gruppe === c.gruppe, H = ue(s, h), K = 3 * S + H + 2 * A + (m ? 1 : 0) + (z ? 1.5 : 0);
-    !z && S < 0.5 || o.push({ item: c, score: K, onList: z });
+    const z = Fe(c) || (c.korb ?? 0) > 0, m = !!a.gruppe && a.gruppe === c.gruppe, H = ue(s, h), G = 3 * S + H + 2 * A + (m ? 1 : 0) + (z ? 1.5 : 0);
+    !z && S < 0.5 || o.push({ item: c, score: G, onList: z });
   }
   return o.sort((c, h) => h.score - c.score || c.item.name.localeCompare(h.item.name)).slice(0, e);
 }
@@ -4519,7 +4521,7 @@ async function qs() {
     A();
   });
 }
-const Us = /fleisch|wurst|schinken|milch|sahne|rahm|cream|butter|joghurt|quark|käse|kaese|frisch|fisch|geflügel|salat|obst|gemüse|brot|meat|dairy|cheese|fresh|fish/i, Xt = class Xt extends Z {
+const Us = /fleisch|wurst|schinken|milch|sahne|rahm|cream|butter|joghurt|quark|käse|kaese|frisch|fisch|geflügel|salat|obst|gemüse|brot|meat|dairy|cheese|fresh|fish/i, Xt = class Xt extends Q {
   constructor() {
     super(), this._symAuto = !0, this.groups = [], this.shops = [], this._name = "", this._symbol = "📦", this._gruppe = "", this._soll = 1, this._schwelle = 0, this._gebinde = 1, this._perish = !1, this._days = 3, this._sel = [], this._newShop = "", this._err = "", this._busy = !1, this._kind = "restock", this._stock = 1, this._mhd = "", this._unit = "";
   }
@@ -4871,7 +4873,7 @@ Xt.properties = {
 ];
 let Ae = Xt;
 customElements.define("nachschub-artikel-form", Ae);
-const te = class te extends Z {
+const te = class te extends Q {
   constructor() {
     super(), this._from = "form", this.items = [], this.shops = [], this._step = "scanning", this._ean = "", this._err = "", this._filter = "", this.openable = !1, this.mode = "add";
   }
@@ -5206,7 +5208,7 @@ te.properties = {
 ];
 let Me = te;
 customElements.define("nachschub-scan-flow", Me);
-const Ws = l`<svg class="holdsvg" viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="44"></circle><circle class="run" cx="50" cy="50" r="44"></circle></svg>`, je = class je extends Z {
+const Ws = l`<svg class="holdsvg" viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="44"></circle><circle class="run" cx="50" cy="50" r="44"></circle></svg>`, je = class je extends Q {
   createRenderRoot() {
     return this;
   }
@@ -5229,7 +5231,7 @@ const Ws = l`<svg class="holdsvg" viewBox="0 0 100 100" aria-hidden="true"><circ
     return l`<div class="tw">${this._tile()}${this.holdRing ? Ws : f}</div>`;
   }
   _tile() {
-    const t = this.item, e = this.variant ?? "klassisch", i = Fe(t), s = !j(t), r = s && t.bestand <= 0, o = Re(t.mhd, this.lang), c = `${i ? "empty" : r ? "gone" : "ok"} ${s ? "stock-only" : ""} ${this.pulse ? "pulse" : ""} ${this.counted ? "counted-on" : ""}`, h = `${s ? `${t.name}, ${t.bestand}` : `${t.name}, ${t.bestand} / ${t.soll}`}${i ? `, ${n("empty", this.lang)}` : ""}`;
+    const t = this.item, e = this.variant ?? "klassisch", i = Fe(t), s = !K(t), r = s && t.bestand <= 0, o = Re(t.mhd, this.lang), c = `${i ? "empty" : r ? "gone" : "ok"} ${s ? "stock-only" : ""} ${this.pulse ? "pulse" : ""} ${this.counted ? "counted-on" : ""}`, h = `${s ? `${t.name}, ${t.bestand}` : `${t.name}, ${t.bestand} / ${t.soll}`}${i ? `, ${n("empty", this.lang)}` : ""}`;
     if (e !== "klassisch") return this._modern(e, { low: i, stockOnly: s, gone: r, badge: o, state: c, label: h });
     const S = this.photo ? { backgroundImage: `url(${this.photo})` } : { background: Ft(t.name) };
     return l`
@@ -5239,7 +5241,7 @@ const Ws = l`<svg class="holdsvg" viewBox="0 0 100 100" aria-hidden="true"><circ
           ${t.favorit ? l`<span class="favstar" data-favstar aria-hidden="true">★</span>` : f}
           ${this._pill(i, r) ?? (s ? f : l`<span class="okdot" aria-hidden="true">✓</span>`)}
         </div>
-        <div class="name">${t.name}</div>
+        <div class="name" lang=${this.lang}>${t.name}</div>
         <div class="meta">
           <span class="count">${s ? `${t.bestand} ${t.einheit || n("pieces_short", this.lang)}` : `${t.bestand} / ${t.soll}${J(t)}`}</span>
           ${o ? l`<span class="mhd ${o.level}">${o.text}</span>` : f}
@@ -5264,35 +5266,35 @@ const Ws = l`<svg class="holdsvg" viewBox="0 0 100 100" aria-hidden="true"><circ
         <div class="fill" style=${ht({ height: `${r * 100}%` })}></div>
         ${c}${z}
         <div class="vis">${m}</div>
-        <div class="name">${i.name}</div>
+        <div class="name" lang=${this.lang}>${i.name}</div>
         <div class="tags">${h}${S}</div>
       </div>`;
     if (t === "vollbild") {
-      const G = this.photo ? { backgroundImage: `url(${this.photo})` } : { background: Ft(i.name) }, Q = e.stockOnly ? `${i.bestand} ${A}` : `${n("count_of", s, { n: i.bestand, m: i.soll })}${A ? ` ${A}` : ""}${o === "yellow" ? ` · ${n("tile_low", s)}` : ""}`;
+      const V = this.photo ? { backgroundImage: `url(${this.photo})` } : { background: Ft(i.name) }, j = e.stockOnly ? `${i.bestand} ${A}` : `${n("count_of", s, { n: i.bestand, m: i.soll })}${A ? ` ${A}` : ""}${o === "yellow" ? ` · ${n("tile_low", s)}` : ""}`;
       return l`<div class=${H} role="button" aria-label=${e.label}>
-        <div class="bg ${this.photo ? "photo" : ""}" style=${ht(G)}>${this.photo ? f : l`<span class="symbol">${et(i.symbol)}</span>`}</div>
+        <div class="bg ${this.photo ? "photo" : ""}" style=${ht(V)}>${this.photo ? f : l`<span class="symbol">${et(i.symbol)}</span>`}</div>
         ${c}
         <div class="tags">${h}${S}</div>
-        <div class="shade"><div class="name">${i.name}</div><div class="sub">${Q}</div></div>
+        <div class="shade"><div class="name" lang=${this.lang}>${i.name}</div><div class="sub">${j}</div></div>
       </div>`;
     }
     if (t === "ring") {
-      const G = 2 * Math.PI * 44;
+      const V = 2 * Math.PI * 44;
       return l`<div class=${H} role="button" aria-label=${e.label}>
         ${c}
         <div class="tags">${h}${S}</div>
         <div class="ringwrap">
           <svg class="ringsvg" viewBox="0 0 100 100" aria-hidden="true">
             <circle class="track" cx="50" cy="50" r="44"></circle>
-            <circle class="prog" cx="50" cy="50" r="44" stroke-dasharray="${(r * G).toFixed(1)} ${G.toFixed(1)}"></circle>
+            <circle class="prog" cx="50" cy="50" r="44" stroke-dasharray="${(r * V).toFixed(1)} ${V.toFixed(1)}"></circle>
           </svg>
           <div class="vis">${m}</div>
         </div>
-        <div class="name">${i.name}</div>
+        <div class="name" lang=${this.lang}>${i.name}</div>
         <div class="sub">${e.stockOnly ? `${i.bestand} ${A}` : `${i.bestand} / ${i.soll}${J(i)}`}</div>
       </div>`;
     }
-    const K = Math.max(1, i.soll), nt = !e.stockOnly && K <= 12 ? l`<div class="dots">${Array.from({ length: K }, (G, Q) => l`<i class=${Q < i.bestand ? "on" : ""}></i>`)}</div>` : l`<div class="dots bar"><i class="on" style=${ht({ width: `${r * 100}%` })}></i></div>`, Y = this.photo ? { backgroundImage: `url(${this.photo})` } : { background: Ft(i.name) };
+    const G = Math.max(1, i.soll), nt = !e.stockOnly && G <= 12 ? l`<div class="dots">${Array.from({ length: G }, (V, j) => l`<i class=${j < i.bestand ? "on" : ""}></i>`)}</div>` : l`<div class="dots bar"><i class="on" style=${ht({ width: `${r * 100}%` })}></i></div>`, Y = this.photo ? { backgroundImage: `url(${this.photo})` } : { background: Ft(i.name) };
     return l`<div class=${H} role="button" aria-label=${e.label}>
       <div class="thumb ${this.photo ? "photo" : ""}" style=${ht(Y)}>${this.photo ? f : l`<span class="symbol">${et(i.symbol)}</span>`}</div>
       <div class="mid">
@@ -5418,6 +5420,22 @@ const js = q`
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  /* up to two lines (not in the list rows) – long product names stay readable */
+  .tile:not(.v-liste) .name {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    flex: none;
+  }
+  .tile[class*="v-"]:not(.v-liste) .name {
+    text-align: center;
+  }
+  .tile.v-vollbild .name {
+    text-align: left;
   }
   .tile .meta {
     /* one line: a wrapped date pill would push over the name on narrow tiles */
@@ -6061,13 +6079,13 @@ const Ys = l`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" 
     var I, P;
     const t = this.lang, e = this._snap, i = e ? bs(e.items) : [], s = this._query.trim().toLowerCase(), r = i.filter((k) => k.favorit).length, o = Rt(i), c = o.join("|");
     c !== this._groupsKey && (this._groupsKey = c, this._groupsCollapsed = !1, this._inlineNeed = 0);
-    const h = this._direct(), S = i.filter((k) => j(k) || k.bestand > 0 || !!s || h), A = S.filter((k) => !!s || !this._group || k.gruppe === this._group).filter((k) => !!s || !this._favOnly || !r || !!k.favorit).filter((k) => !!s || !this._mhdOnly || !!k.mhd).filter((k) => !s || k.name.toLowerCase().includes(s) || (k.gruppe ?? "").toLowerCase().includes(s));
-    A.sort((k, R) => +(!j(k) && k.bestand <= 0) - +(!j(R) && R.bestand <= 0));
+    const h = this._direct(), S = i.filter((k) => K(k) || k.bestand > 0 || !!s || h), A = S.filter((k) => !!s || !this._group || k.gruppe === this._group).filter((k) => !!s || !this._favOnly || !r || !!k.favorit).filter((k) => !!s || !this._mhdOnly || !!k.mhd).filter((k) => !s || k.name.toLowerCase().includes(s) || (k.gruppe ?? "").toLowerCase().includes(s));
+    A.sort((k, R) => +(!K(k) && k.bestand <= 0) - +(!K(R) && R.bestand <= 0));
     const z = mi(this._config.spalten, this._width);
     this._mhdOnly && !s && A.sort((k, R) => (k.mhd ?? "").localeCompare(R.mhd ?? ""));
-    const m = i.filter((k) => k.mhd), H = (e == null ? void 0 : e.warn_tage) ?? 3, K = m.filter((k) => ut(k.mhd) <= H).length, nt = !!e && h, Y = (k) => Math.ceil((k + (nt ? 1 : 0)) / z), G = this._config;
-    this._rows = G.kacheln_wachsen ? Math.max(gi, Y(A.length)) : Math.max(gi, Y(A.length), Y(S.length));
-    const Q = (e ? e.missing.length : 0) + (((I = e == null ? void 0 : e.wishes) == null ? void 0 : I.length) ?? 0), Ot = ((e == null ? void 0 : e.recent) ?? []).slice(0, 5), Nt = G.kacheln ?? "klassisch", T = Nt === "liste", L = G.filter ?? "chips", y = L === "seitenleiste" && !(this._width > 0 && this._width <= 700), C = L === "umschalter" || L === "seitenleiste" && !y, g = { favs: r, groups: o, mhd: m.length > 0, expiring: K }, M = !s && !this._group && !(this._favOnly && r) && !this._mhdOnly, p = G.gruppiert && M && o.length ? this._sections(A) : void 0, d = s ? "paused" : "", E = (k) => l`<nachschub-tile data-id=${k.id} .item=${k} .lang=${t} .variant=${Nt}
+    const m = i.filter((k) => k.mhd), H = (e == null ? void 0 : e.warn_tage) ?? 3, G = m.filter((k) => ut(k.mhd) <= H).length, nt = !!e && h, Y = (k) => Math.ceil((k + (nt ? 1 : 0)) / z), V = this._config;
+    this._rows = V.kacheln_wachsen ? Math.max(gi, Y(A.length)) : Math.max(gi, Y(A.length), Y(S.length));
+    const j = (e ? e.missing.length : 0) + (((I = e == null ? void 0 : e.wishes) == null ? void 0 : I.length) ?? 0), Ot = ((e == null ? void 0 : e.recent) ?? []).slice(0, 5), Nt = V.kacheln ?? "klassisch", T = Nt === "liste", L = V.filter ?? "chips", y = L === "seitenleiste" && !(this._width > 0 && this._width <= 700), C = L === "umschalter" || L === "seitenleiste" && !y, g = { favs: r, groups: o, mhd: m.length > 0, expiring: G }, M = !s && !this._group && !(this._favOnly && r) && !this._mhdOnly, p = V.gruppiert && M && o.length ? this._sections(A) : void 0, d = s ? "paused" : "", E = (k) => l`<nachschub-tile data-id=${k.id} .item=${k} .lang=${t} .variant=${Nt}
       .photo=${this.photoOf(k)} .holdRing=${!h}
       .inBasket=${((e == null ? void 0 : e.basket) ?? []).includes(k.id) || ((e == null ? void 0 : e.basket_andere) ?? []).includes(k.id)} .counted=${this._counted.has(k.id)} .pulse=${this._pulse.has(k.id)}
       @tile-tap=${() => this._tap(k)}
@@ -6096,8 +6114,9 @@ const Ys = l`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" 
           title=${n("scan_lookup", t)} @click=${() => this._scanning = !0}>${Ys}</button>
         ${Ot.length ? l`<button class="searchbtn histbtn2 ${this._searching ? "gone" : ""}" data-history aria-label=${n("history", t)}
               title=${n("history", t)} @click=${() => this._hist = !0}>🕘</button>` : f}
-        <button class="listpill" ?data-some=${Q > 0} data-list-open @click=${() => this._list = !0}>
-          🛒 ${Q ? n("list_n", t, { n: Q }) : n("list_empty_pill", t)}</button>
+        <button class="listpill" ?data-some=${j > 0} data-list-open
+          aria-label=${j ? n("list_n", t, { n: j }) : n("list_empty_pill", t)}
+          @click=${() => this._list = !0}>🛒 ${j ? l`<span class="lpn">${j}</span><span class="lpt"> ${n("list_suffix", t)}</span>` : n("list_empty_pill", t)}</button>
       </div>
       ${(this._groupsCollapsed || C) && this._groupMenu && !y ? l`<div class="groupmenu" data-group-panel>${this._groupBtns(o)}</div>` : f}
       <div class="notices">
@@ -6543,6 +6562,16 @@ ee.properties = {
         h1 {
           font-size: 28px;
         }
+        .tile:not(.v-liste) .name {
+          font-size: 15px;
+        }
+        /* phone: the list button shrinks to "🛒 14" and stays in the title row */
+        .listpill .lpt {
+          display: none;
+        }
+        .listpill {
+          padding: 0 14px;
+        }
         /* phone: the logo makes room for search, scan, status and lock */
         .head > .logo {
           display: none;
@@ -6704,7 +6733,7 @@ const Js = [
   "Saucen & Gewürze",
   "Tiefkühl",
   "Trockenware"
-], ie = class ie extends Z {
+], ie = class ie extends Q {
   constructor() {
     super(), this.lang = "de", this._busy = !1, this._error = "", this._done = 0;
   }
@@ -6955,7 +6984,7 @@ function tn(a) {
   }
   return o;
 }
-const se = class se extends Z {
+const se = class se extends Q {
   constructor() {
     super(), this.lang = "de", this._code = "", this._report = "", this._busy = !1;
   }
