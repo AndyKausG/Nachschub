@@ -324,7 +324,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
       <div class="amount wishsheet">
         <div class="sheet-head"><div class="wsym big" aria-hidden="true">💭</div>
           <div><div class="nm big">${w.menge} × ${w.text}</div><div class="sub">${t("wish_how", lang)}</div></div></div>
-        <button class="btn primary" data-wish-scan @click=${() => { this._view = "scanbuy"; }}>▦ ${t("wish_scan", lang)}</button>
+        <button class="btn primary" data-wish-scan @click=${() => { this._view = "scanbuy"; }}>${BARCODE} ${t("wish_scan", lang)}</button>
         <input class="field" data-wish-q .value=${this._wishQ} placeholder=${t("search_items", lang)}
           @input=${(e: Event) => (this._wishQ = (e.target as HTMLInputElement).value)} />
         <div class="hits">${hits.map((i) => html`<button class="row hit" data-wish-pick=${i.id} @click=${() => this._fulfil(i)}>
@@ -547,7 +547,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
         ${items.map(
           (i) => html`<div class="row ${this._checked.has(i.id) ? "ok" : ""}" data-row=${i.id}>
             ${thumb(i, this.photoOf(i), 44)}
-            <div class="txt"><div class="nm" lang=${lang}>${i.name}</div><div class="sub">Soll ${i.soll}</div></div>
+            <div class="txt"><div class="nm" lang=${lang}>${i.name}</div><div class="sub">${t("count_target", lang, { n: `${i.soll}${unitSuffix(i)}` })}</div></div>
             <nachschub-stepper compact .value=${i.bestand} .min=${0}
               @change=${async (e: CustomEvent<number>) => {
                 if (await this.run(() => this.api!.setStock(i.id, e.detail))) mark(i.id);
@@ -1358,6 +1358,12 @@ export class NachschubEinkaufenCard extends NachschubBase {
         font-size: 22px;
         color: var(--n-muted);
         padding: 0 4px;
+      }
+      [data-wish-scan] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
       }
       .zoombtn {
         flex: none;

@@ -414,7 +414,7 @@ export class NachschubItemMenu extends LitElement {
               ${this._row("shelf_life", t("shelf_life", lang), i.verderblich ? t("days_n", lang, { n: i.haltbarkeit_tage ?? "?" }) : "–")}
               <button class="mrow link" data-action="label" @click=${() => this._open("label")}>
                 <span><span class="ttl">${t("label", lang)}</span><span class="sub block">${t("label_sub", lang)}</span></span>
-                <span class="val">▦ ›</span></button>
+                <span class="val">›</span></button>
               <button class="mrow link" data-action="more" @click=${() => (this._more = !this._more)}>
                 <span class="ttl">${t("more_settings", lang)}</span><span class="val">${this._more ? "⌃" : "›"}</span></button>
               ${this._more
@@ -608,6 +608,8 @@ export class NachschubItemMenu extends LitElement {
         font-weight: 700;
       }
       .val {
+        flex: none;
+        white-space: nowrap;
         color: var(--n-muted);
       }
       .ctl {

@@ -402,10 +402,12 @@ export class NachschubScanFlow extends LitElement {
         color: var(--n-muted);
       }
       input {
-        font-size: 20px;
-        padding: 10px;
-        border: 1px solid var(--n-line);
-        border-radius: 10px;
+        font-size: 18px;
+        padding: 12px 14px;
+        border: 1.5px solid var(--n-line);
+        border-radius: 12px;
+        background: var(--n-surface);
+        color: var(--n-text);
       }
       .buttons {
         display: flex;
@@ -413,11 +415,16 @@ export class NachschubScanFlow extends LitElement {
         justify-content: flex-end;
       }
       button {
-        border: 1px solid var(--n-line);
+        border: 1.5px solid var(--n-line);
         background: var(--n-surface);
-        border-radius: 12px;
-        padding: 12px 18px;
+        color: var(--n-text);
+        border-radius: 14px;
+        min-height: 48px;
+        padding: 10px 18px;
+        font: inherit;
         font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
       }
       button.primary {
         background: var(--n-green);

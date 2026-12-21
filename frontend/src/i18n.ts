@@ -1,5 +1,6 @@
 const DE: Record<string, string> = {
   count_of: "{n} von {m}",
+  count_target: "Soll {n}",
   archive_sure: "Wirklich archivieren?",
   archive_yes: "Ja, archivieren",
   edit_item: "{name} bearbeiten",
@@ -328,6 +329,7 @@ const DE: Record<string, string> = {
 };
 const EN: Record<string, string> = {
   count_of: "{n} of {m}",
+  count_target: "Target {n}",
   archive_sure: "Really archive?",
   archive_yes: "Yes, archive",
   edit_item: "Edit {name}",
