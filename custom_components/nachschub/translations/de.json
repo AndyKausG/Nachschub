@@ -234,6 +234,10 @@
         "favorit": {
           "name": "Favorit",
           "description": "Häufig verwendet: eigener Filter „Favoriten“ in der Vorrat-Karte."
+        },
+        "einmal": {
+          "name": "Einmal kaufen",
+          "description": "Kommt einmal auf die Einkaufsliste; nach dem Einkauf nur noch Bestand."
         }
       }
     },
@@ -312,6 +316,10 @@
         "favorit": {
           "name": "Favorit",
           "description": "Häufig verwendet: eigener Filter „Favoriten“ in der Vorrat-Karte."
+        },
+        "einmal": {
+          "name": "Einmal kaufen",
+          "description": "Kommt einmal auf die Einkaufsliste; nach dem Einkauf nur noch Bestand."
         }
       }
     },

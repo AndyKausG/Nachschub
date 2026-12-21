@@ -1,5 +1,11 @@
 const DE: Record<string, string> = {
   count_of: "{n} von {m}",
+  kind_once: "Einmal kaufen",
+  kind_once_sub: "Kommt einmal auf die Liste, danach nur Bestand",
+  once_amount: "Menge",
+  once_hint: "Nach dem Einkauf nur noch Bestand. Später im Artikelmenü auf „Dauerhaft nachkaufen“ umstellbar.",
+  once_row: "einmal · {s} kaufen",
+  kind_toggle_permanent: "Dauerhaft nachkaufen",
   menu_sec_list: "Einkaufszettel",
   menu_sec_items: "Artikel",
   menu_sec_care: "Pflege",
@@ -268,6 +274,12 @@ const DE: Record<string, string> = {
 };
 const EN: Record<string, string> = {
   count_of: "{n} of {m}",
+  kind_once: "Buy once",
+  kind_once_sub: "On the list once, then stock only",
+  once_amount: "Amount",
+  once_hint: "Stock only after the purchase. Switch to “Restock regularly” later in the item menu.",
+  once_row: "once · buy {s}",
+  kind_toggle_permanent: "Restock regularly",
   menu_sec_list: "Shopping list",
   menu_sec_items: "Items",
   menu_sec_care: "Housekeeping",

@@ -176,4 +176,28 @@ describe("nachschub-artikel-form", () => {
     const b = await mountForm({ name: "Gouda", ean: "4012345678901", kategorie: "Milchprodukte, Käse" });
     expect(q(b.el, "[data-perish]").classList.contains("on")).toBe(true);
   });
+
+  it("buy once: preselected when asked, no threshold, saves einmal with empty stock", async () => {
+    const el: any = document.createElement("nachschub-artikel-form");
+    const api = { addItem: vi.fn().mockResolvedValue(item({ id: "new" })), setPhoto: vi.fn() };
+    Object.assign(el, { api, lang: "de", shops: [], groups: [], defaultKind: "once", prefill: { name: "Grillkohle" } });
+    document.body.appendChild(el);
+    await el.updateComplete;
+    expect(q(el, '[data-kind="once"]').getAttribute("aria-checked")).toBe("true");
+    expect(q(el, "[data-schwelle]")).toBeNull();
+    expect(el.shadowRoot.textContent).toContain("Menge");
+    q(el, "[data-save]").click();
+    await vi.waitFor(() => expect(api.addItem).toHaveBeenCalled());
+    expect(api.addItem.mock.calls[0][0]).toMatchObject({ name: "Grillkohle", einmal: true, bestand: 0, schwelle: 0 });
+  });
+
+  it("without a preset the form starts with restock and offers all three kinds", async () => {
+    const { el, api } = await mountForm({ name: "Milch" });
+    expect([...el.shadowRoot.querySelectorAll("[data-kind]")].map((b: any) => b.dataset.kind)).toEqual(["once", "restock", "stock"]);
+    expect(q(el, '[data-kind="restock"]').getAttribute("aria-checked")).toBe("true");
+    q(el, '[data-kind="restock"]').click();
+    q(el, "[data-save]").click();
+    await vi.waitFor(() => expect(api.addItem).toHaveBeenCalled());
+    expect(api.addItem.mock.calls[0][0].einmal).toBeUndefined();
+  });
 });

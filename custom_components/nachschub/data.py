@@ -342,6 +342,8 @@ class NachschubData:
             if art in ("check", "set_stock"):
                 item.geprueft = dt_util.utcnow().isoformat()
             daten = self._move_stock(item, nachher, new_mhd=mhd)
+            if art == "restock" and self._bought_once(item):
+                daten = {**(daten or {}), "einmal": True}
             entry = self._write_log(item_id, art, vorher, nachher, quelle)
             entry.daten = daten
             await self._commit()
@@ -377,6 +379,8 @@ class NachschubData:
             vorher = item.bestand
             nachher = max(0, vorher - (target.nachher - target.vorher))
             self._move_stock(item, nachher, hint=target.daten)
+            if (target.daten or {}).get("einmal"):
+                item.einmal, item.nachkauf = True, True
             target.rueckgaengig = True
             entry = self._write_log(item.id, "undo", vorher, item.bestand, quelle)
             await self._commit()
@@ -434,6 +438,7 @@ class NachschubData:
         nachkauf: bool = True,
         einheit: str | None = None,
         favorit: bool = False,
+        einmal: bool = False,
     ) -> Item:
         async with self._lock:
             item = Item(
@@ -455,6 +460,7 @@ class NachschubData:
                 nachkauf=nachkauf,
                 einheit=(einheit or "").strip() or None,
                 favorit=favorit,
+                einmal=einmal and nachkauf,
             )
             if mhd:
                 try:
@@ -519,6 +525,8 @@ class NachschubData:
             if changed.status != "aktiv":
                 # paused/archived items leave the basket (it only shows active ones)
                 changed.koerbe = {}
+            if not changed.nachkauf:
+                changed.einmal = False  # stock only is never a pending one-off
             self._validate(changed)
             self._items[item_id] = changed
             await self._commit()
@@ -547,6 +555,7 @@ class NachschubData:
             "chargen",
             "alte_ids",
             "favorit",
+            "einmal",
         ):
             setattr(changed, key, getattr(before_t, key))
         changed.haltbarkeit_tage = before_t.haltbarkeit_tage
@@ -636,6 +645,8 @@ class NachschubData:
                 }
             source.koerbe = {}
             target.favorit = target.favorit or source.favorit
+            # a permanent item stays permanent
+            target.einmal = target.einmal and source.einmal
             target.alte_ids = list(
                 dict.fromkeys([*target.alte_ids, source.id, *source.alte_ids])
             )
@@ -691,6 +702,15 @@ class NachschubData:
             await self._commit()
             return item
 
+    @staticmethod
+    def _bought_once(item: Item) -> bool:
+        """A one-off purchase arrived: from now on stock only, off the list."""
+        if not item.einmal:
+            return False
+        item.einmal = False
+        item.nachkauf = False
+        return True
+
     async def async_finish_shopping(
         self, quelle: str = "system", person: str = SHARED
     ) -> LogEntry | None:
@@ -719,6 +739,8 @@ class NachschubData:
                 item.gekauft = now
                 vorher = item.bestand
                 daten = self._move_stock(item, vorher + menge, new_mhd=mhd)
+                if self._bought_once(item):
+                    daten = {**(daten or {}), "einmal": True}
                 entry = self._write_log(
                     item.id, "restock", vorher, item.bestand, quelle
                 )
@@ -750,6 +772,8 @@ class NachschubData:
                 continue
             nachher = max(0, item.bestand - (part.nachher - part.vorher))
             self._move_stock(item, nachher, hint=part.daten)
+            if (part.daten or {}).get("einmal"):
+                item.einmal, item.nachkauf = True, True
             part.rueckgaengig = True
         for b in finish.daten["korb"]:
             item = self._items.get(b["id"])

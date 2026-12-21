@@ -33,6 +33,7 @@ export class NachschubArtikelForm extends LitElement {
     _newShop: { state: true },
     _photo: { state: true },
     _kind: { state: true },
+    defaultKind: {},
     _stock: { state: true },
     _mhd: { state: true },
     _unit: { state: true },
@@ -59,7 +60,9 @@ export class NachschubArtikelForm extends LitElement {
   declare _newShop: string;
   declare _photo?: string;
   /** "restock": regular item; "stock": stock only (never on the shopping list) */
-  declare _kind: "restock" | "stock";
+  declare _kind: "restock" | "stock" | "once";
+  /** preselected kind, e.g. "once" when scanning onto the list */
+  declare defaultKind?: "restock" | "stock" | "once";
   declare _stock: number;
   declare _mhd: string;
   declare _unit: string;
@@ -98,6 +101,7 @@ export class NachschubArtikelForm extends LitElement {
       this._gruppe = (this.groups ?? []).find((g) => g.toLowerCase() === sug) ?? this.prefill.gruppe;
     }
     if (changed.has("prefill")) this._autoSymbol();
+    if (changed.has("defaultKind") && this.defaultKind) this._kind = this.defaultKind;
     if (changed.has("prefill") && FRESH.test(this.prefill?.kategorie ?? "")) this._perish = true;
   }
 
@@ -161,8 +165,10 @@ export class NachschubArtikelForm extends LitElement {
         ...(this._gruppe.trim() ? { gruppe: this._gruppe.trim() } : {}),
         soll: this._soll,
         ...(this._unit.trim() ? { einheit: this._unit.trim() } : {}),
-        ...(this.bought ? { bestand: 0 } : {}),
-        schwelle: this._schwelle,
+        // a one-off is bought now: it starts empty so it is on the list
+        ...(this.bought || this._kind === "once" ? { bestand: 0 } : {}),
+        schwelle: this._kind === "once" ? 0 : this._schwelle,
+        ...(this._kind === "once" ? { einmal: true } : {}),
         ...(this._gebinde > 1 ? { gebinde: this._gebinde } : {}),
         ...(this._perish ? { verderblich: true, haltbarkeit_tage: this._days } : {}),
         ...(this._sel.length ? { laeden: this._sel } : {}),
@@ -184,12 +190,14 @@ export class NachschubArtikelForm extends LitElement {
     const lang = this.lang;
     const allShops = [...new Set([...(this.shops ?? []), ...this._sel])];
     return html`<div class="fields"><div class="two">
-        <div class="card"><div class="lbl">${t("target", lang)}</div>
+        <div class="card"><div class="lbl">${t(this._kind === "once" ? "once_amount" : "target", lang)}</div>
           <nachschub-stepper compact data-soll .value=${this._soll} .min=${1}
             @change=${(e: CustomEvent<number>) => (this._soll = e.detail)}></nachschub-stepper></div>
-        <div class="card"><div class="lbl">${t("threshold_long", lang)}</div>
-          <nachschub-stepper compact data-schwelle .value=${this._schwelle} .min=${0}
-            @change=${(e: CustomEvent<number>) => (this._schwelle = e.detail)}></nachschub-stepper></div>
+        ${this._kind === "once"
+          ? html`<div class="card"><div class="hint">${t("once_hint", lang)}</div></div>`
+          : html`<div class="card"><div class="lbl">${t("threshold_long", lang)}</div>
+              <nachschub-stepper compact data-schwelle .value=${this._schwelle} .min=${0}
+                @change=${(e: CustomEvent<number>) => (this._schwelle = e.detail)}></nachschub-stepper></div>`}
       </div>
       <div class="card">
         <div class="lbl">${t("stores", lang)} (${t("stores_hint", lang)})</div>
@@ -257,11 +265,11 @@ export class NachschubArtikelForm extends LitElement {
         </div>
       </div>
       <div class="kinds" role="radiogroup" aria-label=${t("kind", lang)}>
-        ${(["restock", "stock"] as const).map((k) => html`<button class="kindbtn ${this._kind === k ? "on" : ""}"
+        ${(["once", "restock", "stock"] as const).map((k) => html`<button class="kindbtn ${this._kind === k ? "on" : ""}"
           role="radio" aria-checked=${this._kind === k ? "true" : "false"} data-kind=${k}
           @click=${() => (this._kind = k)}>
-          <span class="kt">${t(k === "restock" ? "kind_restock" : "kind_stock", lang)}</span>
-          <span class="ks">${t(k === "restock" ? "kind_restock_sub" : "kind_stock_sub", lang)}</span></button>`)}
+          <span class="kt">${t(`kind_${k === "restock" ? "restock" : k === "stock" ? "stock" : "once"}`, lang)}</span>
+          <span class="ks">${t(`kind_${k === "restock" ? "restock" : k === "stock" ? "stock" : "once"}_sub`, lang)}</span></button>`)}
       </div>
       ${this._kind === "stock" ? this._stockFields() : this._restockFields()}
       <div class="card">
@@ -357,14 +365,15 @@ export class NachschubArtikelForm extends LitElement {
       }
       .kinds {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        gap: 12px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
       }
       .kindbtn {
         display: grid;
+        align-content: start;
         gap: 4px;
         text-align: left;
-        padding: 12px 14px;
+        padding: 10px 11px;
         min-height: 44px;
         border-radius: 16px;
         border: 2px solid var(--n-border);
@@ -377,7 +386,7 @@ export class NachschubArtikelForm extends LitElement {
       }
       .kt {
         font-weight: 700;
-        font-size: 16px;
+        font-size: 15px;
       }
       .ks {
         font-size: 12.5px;

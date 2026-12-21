@@ -64,7 +64,7 @@ export function createFake(count = 12) {
     },
     take_from_basket: (d) => { items.find((x) => x.id === d.item_id).korb = null; },
     finish_shopping: () => {
-      for (const i of items) { if (i.korb) i.gekauft = new Date().toISOString(); if (i.korb && i.status === "aktiv") write(i, "restock", i.bestand + i.korb); i.korb = null; }
+      for (const i of items) { if (i.korb) i.gekauft = new Date().toISOString(); if (i.korb && i.einmal) { i.einmal = false; i.nachkauf = false; } if (i.korb && i.status === "aktiv") write(i, "restock", i.bestand + i.korb); i.korb = null; }
       finished = new Date().toISOString();
     },
     add_wish: (d) => { const w = { id: "w" + ++n, text: d.text, menge: d.menge ?? 1, person: "", von: d.person ?? "", erstellt: new Date().toISOString() }; wishes.push(w); return { wish: w }; },

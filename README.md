@@ -170,7 +170,7 @@ type: custom:nachschub-bestand-card
 | `set_stock` | Bestand setzen |
 | `check_stock` | Zählung: Bestand stimmt, als geprüft markieren |
 | `get_stock` | Bestand und Fehlliste zurückgeben |
-| `add_item` / `update_item` | Artikel anlegen / ändern (auch Status, `einheit`, `favorit`, `nachkauf`, `chargen`) |
+| `add_item` / `update_item` | Artikel anlegen / ändern (auch Status, `einheit`, `favorit`, `nachkauf`, `einmal`, `chargen`) |
 | `add_ean` | Einem Artikel einen weiteren Barcode zuordnen |
 | `merge_items` | Gleichwertige Artikel zusammenführen (rückgängig machbar) |
 | `put_in_basket` / `take_from_basket` | In den Korb / aus dem Korb (optional `person`, `mhd`) |

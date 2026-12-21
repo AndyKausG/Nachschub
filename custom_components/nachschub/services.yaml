@@ -116,6 +116,9 @@ add_item:
     favorit:
       selector:
         boolean:
+    einmal:
+      selector:
+        boolean:
 update_item:
   fields:
     item_id:
@@ -183,6 +186,9 @@ update_item:
       selector:
         text:
     favorit:
+      selector:
+        boolean:
+    einmal:
       selector:
         boolean:
 finish_shopping:

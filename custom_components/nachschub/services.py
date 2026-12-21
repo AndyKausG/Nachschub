@@ -51,6 +51,7 @@ _ITEM_FIELDS = {
     vol.Optional("nachkauf"): bool,
     vol.Optional("einheit"): vol.Any(None, vol.All(str, vol.Length(max=20))),
     vol.Optional("favorit"): bool,
+    vol.Optional("einmal"): bool,
 }
 _ADD_SCHEMA = vol.Schema(
     {

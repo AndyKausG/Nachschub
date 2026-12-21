@@ -7,9 +7,15 @@ Wer aktualisiert, liest vor allem **Daten** und **Geändert**.
 
 ## [Unveröffentlicht]
 
+### Neu
+- Artikel-Art **Einmal kaufen**: steht einmal auf der Liste, nach dem Einkauf automatisch *nur Bestand*. Beim „Auf den Zettel scannen“ für neue Artikel voreingestellt; im Artikelmenü „Dauerhaft nachkaufen“.
+
 ### Geändert
 - Einkaufen-Menü nach Zweck gegliedert (Einkaufszettel, Artikel, Pflege), jeder Eintrag mit Erklärzeile; neue Namen: „Auf den Zettel scannen“, „Neuer Artikel per Barcode“, „Neuer Artikel von Hand“, „Alle Artikel verwalten“, „Bestand zählen (Inventur)“, „Gruppen aufräumen“.
 - Einkaufen: Scan-Knopf oben mit Barcode-Symbol und Text „Scannen“ statt ▦.
+
+### Daten
+- Artikel-Feld `einmal` (bool, Standard `false`), auch in `add_item`/`update_item` und als Sensor-Attribut. Keine Migration nötig.
 
 ## [0.5.0] – 2026-12-20
 

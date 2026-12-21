@@ -41,6 +41,9 @@ class Item:
     nachkauf: bool = True
     einheit: str | None = None  # shown with the count: "2 Bund"; None = pieces
     favorit: bool = False  # frequently used: own filter chip in the stock card
+    # bought once (e.g. scanned onto the list): on the list until bought, then
+    # stock only (nachkauf False) instead of coming back on the list
+    einmal: bool = False
     # ids of items merged into this one: their printed labels still find it
     alte_ids: list[str] = field(default_factory=list)
 
@@ -95,6 +98,7 @@ class Item:
             nachkauf=d.get("nachkauf", True),
             einheit=d.get("einheit"),
             favorit=bool(d.get("favorit", False)),
+            einmal=bool(d.get("einmal", False)),
             alte_ids=list(d.get("alte_ids") or []),
         )
 

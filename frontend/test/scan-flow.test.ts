@@ -59,6 +59,14 @@ describe("nachschub-scan-flow", () => {
     expect((f.shadowRoot.querySelector("[data-field=name]") as HTMLInputElement).value).toBe("Alpro Hafermilch");
   });
 
+  it("scanning onto the list: a new item is preset to 'buy once', elsewhere to restock", async () => {
+    vi.mocked(scanBarcode).mockResolvedValue({ status: "ok", code: "4012345678901" });
+    const lookup = { known_item_id: null, product: { name: "Grillkohle", marke: null, menge: null }, lookup_failed: false };
+    expect(form(await start(mkApi(lookup), [], { mode: "list" })).defaultKind).toBe("once");
+    document.body.innerHTML = "";
+    expect(form(await start(mkApi(lookup), [])).defaultKind).toBeUndefined();
+  });
+
   it("offline or unknown product: empty form with ean and a hint; creation still possible", async () => {
     for (const lookup of [
       { known_item_id: null, product: null, lookup_failed: true },

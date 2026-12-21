@@ -306,4 +306,12 @@ describe("nachschub-item-menu", () => {
     await new Promise((r) => setTimeout(r, 0));
     expect(api.updateItem).toHaveBeenCalledWith("i1", { einheit: "Bund" });
   });
+
+  it("one-off item: can be made a permanent restock item", async () => {
+    const { el, api } = await open({ einmal: true });
+    q(el, '[data-action="more"]').click();
+    await el.updateComplete;
+    q(el, '[data-action="permanent"]').click();
+    await vi.waitFor(() => expect(api.updateItem).toHaveBeenCalledWith("i1", { einmal: false }));
+  });
 });

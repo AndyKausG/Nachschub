@@ -417,6 +417,13 @@ export class NachschubItemMenu extends LitElement {
                     ${this._row("group", t("group", lang), i.gruppe ?? "–")}
                     ${this._row("unit", t("unit", lang), i.einheit ?? t("pieces", lang))}
                     ${this._row("name_symbol", t("name_symbol", lang), i.name)}
+                    ${i.einmal
+                      ? html`<button class="mrow link" data-action="permanent"
+                          @click=${() => this._doClose(() => this.api.updateItem(i.id, { einmal: false }))}>
+                          <span><span class="ttl">${t("kind_toggle_permanent", lang)}</span>
+                            <span class="sub block">${t("kind_restock_sub", lang)}</span></span>
+                          <span class="val">›</span></button>`
+                      : nothing}
                     <button class="mrow link" data-action="kind"
                       @click=${() => this._doClose(() => this.api.updateItem(i.id, { nachkauf: !restocks(i) }))}>
                       <span><span class="ttl">${t(restocks(i) ? "kind_toggle_stock" : "kind_toggle_restock", lang)}</span>

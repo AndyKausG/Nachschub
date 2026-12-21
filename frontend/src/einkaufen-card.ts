@@ -388,7 +388,9 @@ export class NachschubEinkaufenCard extends NachschubBase {
         <div class="nm">${item.name}</div>
         <div class="sub">${kind === "basket"
           ? t("basket_now", lang, { a: item.bestand, b: `${item.soll}${unitSuffix(item)}`, k: item.korb ?? 0 })
-          : t("have_target", lang, { b: item.bestand, s: `${item.soll}${unitSuffix(item)}` })}${item.gebinde > 1
+          : item.einmal
+            ? t("once_row", lang, { s: `${item.soll}${unitSuffix(item)}` })
+            : t("have_target", lang, { b: item.bestand, s: `${item.soll}${unitSuffix(item)}` })}${item.gebinde > 1
           ? " · " + t("pack_of", lang, { n: this._packs(item), g: item.gebinde }) : ""}</div>
         ${kind === "basket"
           ? html`<nachschub-stepper compact data-basket-step .min=${0}

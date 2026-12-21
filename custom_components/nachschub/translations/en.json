@@ -234,6 +234,10 @@
         "favorit": {
           "name": "Favourite",
           "description": "Frequently used: own “Favourites” filter in the stock card."
+        },
+        "einmal": {
+          "name": "Buy once",
+          "description": "On the shopping list once; after the purchase stock only."
         }
       }
     },
@@ -312,6 +316,10 @@
         "favorit": {
           "name": "Favourite",
           "description": "Frequently used: own “Favourites” filter in the stock card."
+        },
+        "einmal": {
+          "name": "Buy once",
+          "description": "On the shopping list once; after the purchase stock only."
         }
       }
     },

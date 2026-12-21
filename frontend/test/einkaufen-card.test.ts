@@ -34,6 +34,12 @@ describe("nachschub-einkaufen-card", () => {
     expect(ids(qa(el, ".basket-list [data-row]"))).toEqual(["b"]);
   });
 
+  it("a one-off item on the list says so", async () => {
+    const { el, hass } = await mount("nachschub-einkaufen-card");
+    await push(el, hass, snap([item({ id: "x", name: "Grillkohle", bestand: 0, soll: 2, einmal: true } as any)]));
+    expect(q(el, '[data-row="x"] .sub').textContent).toContain("einmal · 2 kaufen");
+  });
+
   it("check restocks without amount", async () => {
     const { el, hass } = await mount("nachschub-einkaufen-card");
     await push(el, hass, snap(items));

@@ -146,9 +146,11 @@ Drei Wege:
 | MHD beim Einkauf abfragen | Bei Frischware: nach dem Kauf wird das MHD abgefragt (bei Fleisch-, Milch- und Frisch-Kategorien vorgewählt) |
 | Einheit | Bund, Netz, Laib, Portion … (leer = Stück) |
 
-### Nur Bestand (ohne Nachkauf)
+### Nur Bestand und Einmal kaufen
 
 Für Eingefrorenes, Selbstgemachtes, Geschenktes: beim Anlegen „Nur Bestand“ wählen. Der Artikel wird mit Bestand, MHD und Chargen geführt (Tippen = 1 entnommen, das Älteste zuerst), steht aber **nie** auf der Einkaufsliste. Neue Portionen kommen über **Zugang buchen** dazu. Aufgebrauchte Nur-Bestand-Artikel verschwinden aus dem Vorrat und tauchen im Bearbeiten-Modus oder in der Suche wieder auf.
+
+**Einmal kaufen** ist die dritte Art: Der Artikel steht einmal auf der Einkaufsliste und wird nach dem Einkauf automatisch zu *nur Bestand* – praktisch für Grillkohle, Geschenkpapier oder eine Zutat für ein bestimmtes Rezept. Voreingestellt bei [Auf den Zettel scannen](#auf-den-zettel-scannen).
 
 ### Gewichtsware (Theke)
 
@@ -207,6 +209,8 @@ Zugeordnet wird nie ungefragt – sonst landen Wiener bei den Nürnbergern.
 ### Auf den Zettel scannen
 
 *⋯ → Auf den Zettel scannen:* Die Zahnpasta ist leer → Tube scannen → der Bestand geht auf den Schwellwert, der Artikel steht auf der Liste (mit Rückgängig). Unbekannte Barcodes laufen wie oben über „Ist das dein Artikel?“ oder das Formular.
+
+Ein **neuer** Artikel ist hier auf **Einmal kaufen** voreingestellt: Er steht mit der gewählten Menge auf der Liste („einmal · 2 kaufen“) und wird nach „Einkauf beenden“ automatisch zu *nur Bestand* – er kommt also nicht wieder auf die Liste, wird aber weiter gezählt und per Barcode erkannt. Soll er regelmäßig nachgekauft werden, im Formular gleich **Nachkaufen** wählen oder später im Artikelmenü *Weitere Einstellungen → Dauerhaft nachkaufen*. „Einkauf beenden“ rückgängig machen stellt auch den Einmal-Kauf wieder her.
 
 ## 7. Wünsche
 
