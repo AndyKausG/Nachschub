@@ -90,9 +90,13 @@
       "name": "Entnehmen",
       "description": "Bestand verringern (Standard 1).",
       "fields": {
+        "entity_id": {
+          "name": "Artikel (Sensor)",
+          "description": "Der Sensor des Artikels, z. B. sensor.spulmaschinentabs – statt der Artikel-ID."
+        },
         "item_id": {
           "name": "Artikel",
-          "description": "ID des Artikels."
+          "description": "Interne ID des Artikels; alternativ „Artikel (Sensor)“."
         },
         "menge": {
           "name": "Menge",
@@ -108,9 +112,13 @@
       "name": "Aufstocken",
       "description": "Bestand auf Soll oder abweichende Menge setzen.",
       "fields": {
+        "entity_id": {
+          "name": "Artikel (Sensor)",
+          "description": "Der Sensor des Artikels, z. B. sensor.spulmaschinentabs – statt der Artikel-ID."
+        },
         "item_id": {
           "name": "Artikel",
-          "description": "ID des Artikels."
+          "description": "Interne ID des Artikels; alternativ „Artikel (Sensor)“."
         },
         "menge": {
           "name": "Menge",
@@ -130,9 +138,13 @@
       "name": "Bestand setzen",
       "description": "Bestand setzen.",
       "fields": {
+        "entity_id": {
+          "name": "Artikel (Sensor)",
+          "description": "Der Sensor des Artikels, z. B. sensor.spulmaschinentabs – statt der Artikel-ID."
+        },
         "item_id": {
           "name": "Artikel",
-          "description": "ID des Artikels."
+          "description": "Interne ID des Artikels; alternativ „Artikel (Sensor)“."
         },
         "menge": {
           "name": "Menge",
@@ -341,9 +353,13 @@
       "name": "Bestand stimmt",
       "description": "Zählung: Bestand bleibt, wird als geprüft markiert.",
       "fields": {
+        "entity_id": {
+          "name": "Artikel (Sensor)",
+          "description": "Der Sensor des Artikels, z. B. sensor.spulmaschinentabs – statt der Artikel-ID."
+        },
         "item_id": {
           "name": "Artikel",
-          "description": "ID des Artikels."
+          "description": "Interne ID des Artikels; alternativ „Artikel (Sensor)“."
         },
         "quelle": {
           "name": "Quelle",
@@ -383,9 +399,13 @@
       "name": "In den Korb",
       "description": "Legt einen Artikel in den eigenen Korb. Der Bestand ändert sich erst mit „Einkauf beenden“.",
       "fields": {
+        "entity_id": {
+          "name": "Artikel (Sensor)",
+          "description": "Der Sensor des Artikels, z. B. sensor.spulmaschinentabs – statt der Artikel-ID."
+        },
         "item_id": {
           "name": "Artikel",
-          "description": "ID des Artikels."
+          "description": "Interne ID des Artikels; alternativ „Artikel (Sensor)“."
         },
         "menge": {
           "name": "Menge",
@@ -405,9 +425,13 @@
       "name": "Aus dem Korb",
       "description": "Nimmt einen Artikel wieder aus dem Korb.",
       "fields": {
+        "entity_id": {
+          "name": "Artikel (Sensor)",
+          "description": "Der Sensor des Artikels, z. B. sensor.spulmaschinentabs – statt der Artikel-ID."
+        },
         "item_id": {
           "name": "Artikel",
-          "description": "ID des Artikels."
+          "description": "Interne ID des Artikels; alternativ „Artikel (Sensor)“."
         },
         "person": {
           "name": "Person",
@@ -457,9 +481,13 @@
       "name": "Auf den Zettel",
       "description": "Einen Artikel auf die Einkaufsliste setzen, ohne den Bestand zu ändern (z. B. „für die Feier mehr“). Erneut aufrufen ändert Menge und Person.",
       "fields": {
+        "entity_id": {
+          "name": "Artikel (Sensor)",
+          "description": "Der Sensor des Artikels, z. B. sensor.spulmaschinentabs – statt der Artikel-ID."
+        },
         "item_id": {
           "name": "Artikel",
-          "description": "ID des Artikels."
+          "description": "Interne ID des Artikels; alternativ „Artikel (Sensor)“."
         },
         "menge": {
           "name": "Menge",
@@ -475,9 +503,13 @@
       "name": "Vom Zettel nehmen",
       "description": "Vorgemerkten Artikel von der Liste nehmen; ein knapper Artikel wird „diesmal nicht“ gekauft (bis zum nächsten Einkauf).",
       "fields": {
+        "entity_id": {
+          "name": "Artikel (Sensor)",
+          "description": "Der Sensor des Artikels, z. B. sensor.spulmaschinentabs – statt der Artikel-ID."
+        },
         "item_id": {
           "name": "Artikel",
-          "description": "ID des Artikels."
+          "description": "Interne ID des Artikels; alternativ „Artikel (Sensor)“."
         }
       }
     }

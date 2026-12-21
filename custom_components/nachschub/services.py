@@ -12,6 +12,8 @@ from homeassistant.core import (
     SupportsResponse,
 )
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
@@ -22,16 +24,21 @@ _NAME = vol.All(str, vol.Length(max=80))
 _SHORT = vol.All(str, vol.Length(max=60))
 _ID = vol.All(str, vol.Length(max=64))
 _COUNT = vol.All(vol.Coerce(int), vol.Range(min=-1_000_000, max=1_000_000))
-_SCHEMA = vol.Schema(
+# an item is given by its id or by its sensor (entity picker in automations)
+_ONE_ENTITY = vol.Any(
+    cv.entity_id, vol.All([cv.entity_id], vol.Length(min=1, max=1), lambda v: v[0])
+)
+_REF = {vol.Optional("item_id"): _ID, vol.Optional("entity_id"): _ONE_ENTITY}
+_HAS_REF = cv.has_at_least_one_key("item_id", "entity_id")
+_SCHEMA_BASE = vol.Schema(
     {
-        vol.Required("item_id"): _ID,
+        **_REF,
         vol.Optional("menge"): vol.All(_AMOUNT, vol.Range(max=1_000_000)),
         vol.Optional("quelle"): _SHORT,
     }
 )
-
-
-_RESTOCK_SCHEMA = _SCHEMA.extend({vol.Optional("mhd"): _SHORT})
+_SCHEMA = vol.All(_SCHEMA_BASE, _HAS_REF)
+_RESTOCK_SCHEMA = vol.All(_SCHEMA_BASE.extend({vol.Optional("mhd"): _SHORT}), _HAS_REF)
 _UNDO_SCHEMA = vol.Schema({vol.Optional("log_id"): _ID, vol.Optional("quelle"): _SHORT})
 
 
@@ -67,26 +74,30 @@ _MERGE_SCHEMA = vol.Schema(
         vol.Optional("quelle"): str,
     }
 )
-_BASKET_SCHEMA = vol.Schema(
-    {
-        vol.Required("item_id"): str,
-        vol.Optional("menge"): vol.All(vol.Coerce(int), vol.Range(min=1)),
-        vol.Optional("mhd"): str,
-        vol.Optional("person"): _SHORT,
-    }
+_BASKET_SCHEMA = vol.All(
+    vol.Schema(
+        {
+            **_REF,
+            vol.Optional("menge"): vol.All(vol.Coerce(int), vol.Range(min=1)),
+            vol.Optional("mhd"): str,
+            vol.Optional("person"): _SHORT,
+        }
+    ),
+    _HAS_REF,
 )
-_TAKE_SCHEMA = vol.Schema(
-    {vol.Required("item_id"): str, vol.Optional("person"): _SHORT}
-)
+_TAKE_SCHEMA = vol.All(vol.Schema({**_REF, vol.Optional("person"): _SHORT}), _HAS_REF)
 _FINISH_SCHEMA = vol.Schema(
     {vol.Optional("quelle"): str, vol.Optional("person"): _SHORT}
 )
-_LIST_SCHEMA = vol.Schema(
-    {
-        vol.Required("item_id"): str,
-        vol.Optional("menge"): vol.All(vol.Coerce(int), vol.Range(min=1, max=999)),
-        vol.Optional("person"): _SHORT,
-    }
+_LIST_SCHEMA = vol.All(
+    vol.Schema(
+        {
+            **_REF,
+            vol.Optional("menge"): vol.All(vol.Coerce(int), vol.Range(min=1, max=999)),
+            vol.Optional("person"): _SHORT,
+        }
+    ),
+    _HAS_REF,
 )
 _WISH_SCHEMA = vol.Schema(
     {
@@ -128,6 +139,26 @@ def _data(hass: HomeAssistant):
     return data
 
 
+def _iid(call: ServiceCall) -> str:
+    """The item: its id, or the item whose sensor was picked."""
+    if call.data.get("item_id"):
+        return call.data["item_id"]
+    entry = er.async_get(call.hass).async_get(call.data["entity_id"])
+    if (
+        entry is None
+        or entry.platform != DOMAIN
+        or entry.unique_id
+        in (
+            "missing_count",
+            "expiring_count",
+        )
+    ):
+        raise ServiceValidationError(
+            translation_domain=DOMAIN, translation_key="item_not_found"
+        )
+    return entry.unique_id
+
+
 def _person(call: ServiceCall) -> str:
     """Whose basket: the given person, else the calling user ("" = shared)."""
     return call.data.get("person") or call.context.user_id or ""
@@ -150,7 +181,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
     def _make(art: str):
         async def handler(call: ServiceCall) -> None:
             await _data(hass).async_apply(
-                call.data["item_id"],
+                _iid(call),
                 "check" if art == "check_stock" else art,
                 call.data.get("menge"),
                 await _source(call),
@@ -204,14 +235,14 @@ def async_setup_services(hass: HomeAssistant) -> None:
 
     async def put_in_basket(call: ServiceCall) -> None:
         await _data(hass).async_put_in_basket(
-            call.data["item_id"],
+            _iid(call),
             call.data.get("menge"),
             call.data.get("mhd"),
             _person(call),
         )
 
     async def take_from_basket(call: ServiceCall) -> None:
-        await _data(hass).async_take_from_basket(call.data["item_id"], _person(call))
+        await _data(hass).async_take_from_basket(_iid(call), _person(call))
 
     async def finish_shopping(call: ServiceCall) -> ServiceResponse:
         entry = await _data(hass).async_finish_shopping(
@@ -228,12 +259,10 @@ def async_setup_services(hass: HomeAssistant) -> None:
     async def add_to_list(call: ServiceCall) -> None:
         # an explicit "" means the household ("für alle")
         fuer = call.data["person"] if "person" in call.data else _person(call)
-        await _data(hass).async_add_to_list(
-            call.data["item_id"], call.data.get("menge"), fuer
-        )
+        await _data(hass).async_add_to_list(_iid(call), call.data.get("menge"), fuer)
 
     async def remove_from_list(call: ServiceCall) -> None:
-        await _data(hass).async_remove_from_list(call.data["item_id"])
+        await _data(hass).async_remove_from_list(_iid(call))
 
     async def remove_wish(call: ServiceCall) -> None:
         await _data(hass).async_remove_wish(call.data["wish_id"])

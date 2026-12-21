@@ -161,7 +161,7 @@ type: custom:nachschub-bestand-card
 
 | Action | Wirkung |
 |---|---|
-| `consume` | Bestand verringern (Standard 1) |
+| `consume` | Bestand verringern (Standard 1). Artikel per `item_id` **oder** `entity_id` (Sensor des Artikels) – gilt für alle Artikel-Actions |
 | `restock` | Auffüllen: Bestand auf Soll (Mehrfachpackung: +1 Packung) oder auf `menge`; optional `mhd` für die neue Charge |
 | `set_stock` | Bestand setzen |
 | `check_stock` | Zählung: Bestand stimmt, als geprüft markieren |
@@ -196,6 +196,29 @@ automation:
           title: "MHD läuft ab"
           message: >
             {% for i in ablauf['items'] %}{{ i.name }} ({{ 'abgelaufen' if i.in_tagen < 0 else 'in ' ~ i.in_tagen ~ ' Tagen' }}){{ ', ' if not loop.last }}{% endfor %}
+```
+</details>
+
+<details>
+<summary><b>Beispiel: Spülmaschine fertig → 1 Tab weniger</b> (Blueprint)</summary>
+
+Artikel „Spülmaschinentabs“ mit *Stück je Packung* 80, Soll 80, Schwellwert 20 anlegen, dann den Blueprint importieren:
+
+[![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FAndyKausG%2FNachschub%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fnachschub%2Fverbrauch_bei_geraet.yaml)
+
+Bosch/Siemens (Home Connect): Gerät = Sensor *Betriebszustand*, `run` → `finished`. Geht genauso für Waschmaschine (Waschmittel + Weichspüler als zwei Artikel) oder Trockner. Ohne Blueprint:
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: sensor.spulmaschine_betriebszustand
+    from: run
+    to: finished
+actions:
+  - action: nachschub.consume
+    data:
+      entity_id: sensor.spulmaschinentabs   # Sensor des Artikels statt item_id
+      quelle: Spülmaschine
 ```
 </details>
 

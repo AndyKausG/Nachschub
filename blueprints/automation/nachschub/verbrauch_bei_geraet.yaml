@@ -1,0 +1,71 @@
+blueprint:
+  name: Nachschub – Verbrauch, wenn ein Gerät fertig ist
+  description: >
+    Zieht Verbrauchsmaterial ab, sobald ein Gerät ein Programm beendet hat,
+    z. B. 1 Spülmaschinentab pro Spülgang oder Waschmittel und Weichspüler
+    pro Waschgang. Wird der Artikel knapp (Schwellwert), steht er wie gewohnt
+    auf dem Einkaufszettel. Home Connect (Bosch/Siemens): Sensor
+    „Betriebszustand“, von „run“ nach „finished“.
+  domain: automation
+  source_url: https://github.com/AndyKausG/Nachschub/blob/main/blueprints/automation/nachschub/verbrauch_bei_geraet.yaml
+  input:
+    geraet:
+      name: Gerät (Zustands-Sensor)
+      description: z. B. sensor.spulmaschine_betriebszustand
+      selector:
+        entity: {}
+    laeuft:
+      name: Zustand „läuft“
+      description: Nur der Wechsel von diesem Zustand zählt – so zählen ein HA-Neustart oder „nicht verfügbar“ nie als Durchlauf.
+      default: run
+      selector:
+        text: {}
+    fertig:
+      name: Zustand „fertig“
+      default: finished
+      selector:
+        text: {}
+    artikel:
+      name: Nachschub-Artikel
+      description: Ein oder mehrere Artikel, die pro Durchlauf verbraucht werden.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            integration: nachschub
+            domain: sensor
+    menge:
+      name: Menge pro Durchlauf
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 20
+          mode: box
+    quelle:
+      name: Name im Verlauf
+      description: Leer = Name des Geräts.
+      default: ""
+      selector:
+        text: {}
+
+mode: queued
+
+variables:
+  quelle_input: !input quelle
+
+triggers:
+  - trigger: state
+    entity_id: !input geraet
+    from: !input laeuft
+    to: !input fertig
+
+actions:
+  - repeat:
+      for_each: !input artikel
+      sequence:
+        - action: nachschub.consume
+          data:
+            entity_id: "{{ repeat.item }}"
+            menge: !input menge
+            quelle: "{{ quelle_input if quelle_input else state_attr(trigger.entity_id, 'friendly_name') }}"

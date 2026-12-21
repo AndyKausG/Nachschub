@@ -337,6 +337,37 @@ Nachschub verschickt selbst nichts, liefert aber alles für Automationen:
 
 Beispiel „MHD-Warnung um 8 Uhr“: siehe [README](../README.md#automationen).
 
+In allen Actions, die einen Artikel betreffen (`consume`, `restock`, `set_stock`, `check_stock`, `put_in_basket`, `take_from_basket`, `add_to_list`, `remove_from_list`), kannst du statt der internen `item_id` einfach den **Sensor des Artikels** als `entity_id` angeben – im Automations-Editor per Auswahlliste.
+
+### Verbrauch, wenn ein Gerät fertig ist
+
+Spülmaschinentabs, Waschmittel, Weichspüler, Trocknertücher: Die Geräte melden selbst, wann ein Programm fertig ist – Nachschub zieht dann ab, und bei Erreichen des Schwellwerts steht der Artikel auf dem Zettel.
+
+1. **Artikel anlegen**, z. B. „Spülmaschinentabs“: *Nachkaufen*, **Stück je Packung = 80**, Soll 80, **Schwellwert 20**. Der Haken beim Einkauf bucht dann genau eine Packung (+80).
+2. **Blueprint importieren:** [![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FAndyKausG%2FNachschub%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fnachschub%2Fverbrauch_bei_geraet.yaml)
+3. **Automation daraus anlegen:** Gerät = Zustands-Sensor, Zustände „läuft“ und „fertig“, Artikel (auch mehrere), Menge pro Durchlauf.
+
+| Gerät | Zustands-Sensor | läuft → fertig |
+|---|---|---|
+| Bosch/Siemens über **Home Connect** (z. B. Siemens SX65ZX00BD) | *Betriebszustand* (`sensor.…_operation_state` bzw. `…_betriebszustand`) | `run` → `finished` |
+| Andere | Status-Sensor der Integration (Entwicklerwerkzeuge → Zustände) | je nach Integration, z. B. `on` → `off` |
+
+Nur der **Wechsel** von „läuft“ nach „fertig“ zählt: Ein HA-Neustart oder „nicht verfügbar“ zieht nichts ab. Im Verlauf steht „Spülmaschinentabs −1 · von Spülmaschine“ mit Rückgängig.
+
+**Erinnerung aufs Handy**, wenn die Tabs knapp werden – zusätzlich zum Zettel:
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: sensor.spulmaschinentabs   # Sensor des Artikels
+    attribute: fehlt
+    to: true
+actions:
+  - action: notify.mobile_app_dein_handy
+    data:
+      message: "Noch {{ states('sensor.spulmaschinentabs') }} Spülmaschinentabs – stehen auf dem Zettel."
+```
+
 ## 15. Referenz: Barcodes, Symbole, Chargen
 
 <details>

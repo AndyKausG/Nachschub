@@ -7,6 +7,10 @@ Wer aktualisiert, liest vor allem **Daten** und **Geändert**.
 
 ## [Unveröffentlicht]
 
+### Neu
+- Actions mit Artikelbezug (`consume`, `restock`, `set_stock`, `check_stock`, `put_in_basket`, `take_from_basket`, `add_to_list`, `remove_from_list`) nehmen statt `item_id` auch `entity_id` – den Sensor des Artikels, im Automations-Editor als Auswahlliste.
+- Blueprint **„Verbrauch, wenn ein Gerät fertig ist“**: z. B. Spülmaschine (Home Connect: `run` → `finished`) zieht pro Spülgang 1 Tab ab; mehrere Artikel und Menge pro Durchlauf wählbar.
+
 ## [0.6.0] – 2026-12-21
 
 ### Neu

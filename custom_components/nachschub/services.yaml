@@ -1,7 +1,12 @@
 consume:
   fields:
+    entity_id:
+      selector:
+        entity:
+          filter:
+            integration: nachschub
+            domain: sensor
     item_id:
-      required: true
       selector:
         text:
     menge:
@@ -14,8 +19,13 @@ consume:
         text:
 restock:
   fields:
+    entity_id:
+      selector:
+        entity:
+          filter:
+            integration: nachschub
+            domain: sensor
     item_id:
-      required: true
       selector:
         text:
     menge:
@@ -31,8 +41,13 @@ restock:
         text:
 set_stock:
   fields:
+    entity_id:
+      selector:
+        entity:
+          filter:
+            integration: nachschub
+            domain: sensor
     item_id:
-      required: true
       selector:
         text:
     menge:
@@ -202,8 +217,13 @@ finish_shopping:
 get_stock:
 check_stock:
   fields:
+    entity_id:
+      selector:
+        entity:
+          filter:
+            integration: nachschub
+            domain: sensor
     item_id:
-      required: true
       selector:
         text:
     quelle:
@@ -231,8 +251,13 @@ add_ean:
         text:
 put_in_basket:
   fields:
+    entity_id:
+      selector:
+        entity:
+          filter:
+            integration: nachschub
+            domain: sensor
     item_id:
-      required: true
       selector:
         text:
     menge:
@@ -248,8 +273,13 @@ put_in_basket:
         text:
 take_from_basket:
   fields:
+    entity_id:
+      selector:
+        entity:
+          filter:
+            integration: nachschub
+            domain: sensor
     item_id:
-      required: true
       selector:
         text:
     person:
@@ -285,8 +315,13 @@ remove_wish:
         text:
 add_to_list:
   fields:
+    entity_id:
+      selector:
+        entity:
+          filter:
+            integration: nachschub
+            domain: sensor
     item_id:
-      required: true
       selector:
         text:
     menge:
@@ -300,7 +335,12 @@ add_to_list:
         text:
 remove_from_list:
   fields:
+    entity_id:
+      selector:
+        entity:
+          filter:
+            integration: nachschub
+            domain: sensor
     item_id:
-      required: true
       selector:
         text:

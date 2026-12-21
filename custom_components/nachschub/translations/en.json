@@ -90,9 +90,13 @@
       "name": "Consume",
       "description": "Decrease stock (default 1).",
       "fields": {
+        "entity_id": {
+          "name": "Item (sensor)",
+          "description": "The item's sensor, e.g. sensor.dishwasher_tabs – instead of the item ID."
+        },
         "item_id": {
           "name": "Item",
-          "description": "Item ID."
+          "description": "Internal item ID; alternatively “Item (sensor)”."
         },
         "menge": {
           "name": "Amount",
@@ -108,9 +112,13 @@
       "name": "Restock",
       "description": "Set stock to target or a given amount.",
       "fields": {
+        "entity_id": {
+          "name": "Item (sensor)",
+          "description": "The item's sensor, e.g. sensor.dishwasher_tabs – instead of the item ID."
+        },
         "item_id": {
           "name": "Item",
-          "description": "Item ID."
+          "description": "Internal item ID; alternatively “Item (sensor)”."
         },
         "menge": {
           "name": "Amount",
@@ -130,9 +138,13 @@
       "name": "Set stock",
       "description": "Set stock.",
       "fields": {
+        "entity_id": {
+          "name": "Item (sensor)",
+          "description": "The item's sensor, e.g. sensor.dishwasher_tabs – instead of the item ID."
+        },
         "item_id": {
           "name": "Item",
-          "description": "Item ID."
+          "description": "Internal item ID; alternatively “Item (sensor)”."
         },
         "menge": {
           "name": "Amount",
@@ -341,9 +353,13 @@
       "name": "Stock is correct",
       "description": "Count: stock stays, marked as checked.",
       "fields": {
+        "entity_id": {
+          "name": "Item (sensor)",
+          "description": "The item's sensor, e.g. sensor.dishwasher_tabs – instead of the item ID."
+        },
         "item_id": {
           "name": "Item",
-          "description": "Item ID."
+          "description": "Internal item ID; alternatively “Item (sensor)”."
         },
         "quelle": {
           "name": "Source",
@@ -383,9 +399,13 @@
       "name": "Put in basket",
       "description": "Puts an item into your own basket. Stock only changes on finish shopping.",
       "fields": {
+        "entity_id": {
+          "name": "Item (sensor)",
+          "description": "The item's sensor, e.g. sensor.dishwasher_tabs – instead of the item ID."
+        },
         "item_id": {
           "name": "Item",
-          "description": "ID of the item."
+          "description": "Internal item ID; alternatively “Item (sensor)”."
         },
         "menge": {
           "name": "Amount",
@@ -405,9 +425,13 @@
       "name": "Take from basket",
       "description": "Takes an item out of the basket again.",
       "fields": {
+        "entity_id": {
+          "name": "Item (sensor)",
+          "description": "The item's sensor, e.g. sensor.dishwasher_tabs – instead of the item ID."
+        },
         "item_id": {
           "name": "Item",
-          "description": "ID of the item."
+          "description": "Internal item ID; alternatively “Item (sensor)”."
         },
         "person": {
           "name": "Person",
@@ -457,9 +481,13 @@
       "name": "Put on the list",
       "description": "Put an item on the shopping list without changing the stock. Calling again changes amount and person.",
       "fields": {
+        "entity_id": {
+          "name": "Item (sensor)",
+          "description": "The item's sensor, e.g. sensor.dishwasher_tabs – instead of the item ID."
+        },
         "item_id": {
           "name": "Item",
-          "description": "Item ID."
+          "description": "Internal item ID; alternatively “Item (sensor)”."
         },
         "menge": {
           "name": "Amount",
@@ -475,9 +503,13 @@
       "name": "Take off the list",
       "description": "Removes a manual entry; a low item is skipped this time (until the next purchase).",
       "fields": {
+        "entity_id": {
+          "name": "Item (sensor)",
+          "description": "The item's sensor, e.g. sensor.dishwasher_tabs – instead of the item ID."
+        },
         "item_id": {
           "name": "Item",
-          "description": "Item ID."
+          "description": "Internal item ID; alternatively “Item (sensor)”."
         }
       }
     }
