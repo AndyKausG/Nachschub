@@ -3,7 +3,7 @@ import { renderSymbol } from "../symbols";
 import type { BarcodeLookup } from "../api";
 import { isValidEan } from "../format";
 import { findByLabel, parseLabel } from "../label";
-import { listItems, matchCandidates, type MatchCandidate } from "../match";
+import { matchCandidates, type MatchCandidate } from "../match";
 import { t } from "../i18n";
 import { scanBarcode, type Gs1 } from "../scan";
 import { baseStyles } from "../styles";
@@ -18,6 +18,7 @@ export class NachschubScanFlow extends LitElement {
     api: { attribute: false },
     items: { attribute: false },
     shops: { attribute: false },
+    shop: {},
     lang: {},
     openable: { type: Boolean },
     mode: {},
@@ -31,6 +32,8 @@ export class NachschubScanFlow extends LitElement {
   declare api: any;
   declare items: Item[];
   declare shops: string[];
+  /** shop chosen while shopping: a new item is bought there */
+  declare shop?: string;
   declare lang: string;
   declare openable: boolean;
   /** add: create/show items; buy: into the basket; list: onto the shopping list */
@@ -149,10 +152,8 @@ export class NachschubScanFlow extends LitElement {
   /** Buying or listing an unknown code: first ask whether it is an existing item (other shop, other brand). */
   private _matchStep(): boolean {
     if (!this._direct() || this.wishName) return false;
-    if (this._matches().length > 0) return true;
-    // a product the database knows but nothing of ours resembles is new (Haribo ≠ Spaghetti);
-    // only a code nobody knows (e.g. a counter label) offers the shopping list to pick from
-    return this.mode === "buy" && !this._lookup?.product && listItems(this.items).length > 0;
+    // only real look-alikes (name, category); otherwise it is new – no list to wade through
+    return this._matches().length > 0;
   }
 
   private _matches(): MatchCandidate[] {
@@ -162,22 +163,16 @@ export class NachschubScanFlow extends LitElement {
   private _match() {
     const lang = this.lang;
     const hits = this._matches();
-    const hitIds = new Set(hits.map((h) => h.item.id));
-    // nothing fits by name: the shopping list is short, offer it to tap
-    const rest = hits.length ? [] : this.mode === "buy" ? listItems(this.items).filter((i) => !hitIds.has(i.id)) : [];
     const p = this._lookup?.product;
     return html`<div class="manual match" data-match>
       <h2>${t("match_title", lang)}</h2>
       <div class="scanned">${p ? this._name() : t("match_unknown_code", lang, { ean: this._ean })}</div>
-      ${hits.length
-        ? html`<div class="hits">${hits.map(
-            (h) => html`<button class="hit ${h.onList ? "on" : ""}" data-match-to=${h.item.id} @click=${() => this._assignTo(h.item.id)}>
-              <span class="sym">${renderSymbol(h.item.symbol)}</span>
-              <span class="hn">${h.item.name}</span>
-              ${h.onList ? html`<span class="tag">${t("match_on_list", lang)}</span>` : ""}</button>`,
-          )}</div>`
-        : html`<div class="sub">${t("match_list_hint", lang)}</div>
-            <div class="cands">${rest.map((i) => html`<button data-match-to=${i.id} @click=${() => this._assignTo(i.id)}>${renderSymbol(i.symbol)} ${i.name}</button>`)}</div>`}
+      <div class="hits">${hits.map(
+        (h) => html`<button class="hit ${h.onList ? "on" : ""}" data-match-to=${h.item.id} @click=${() => this._assignTo(h.item.id)}>
+          <span class="sym">${renderSymbol(h.item.symbol)}</span>
+          <span class="hn">${h.item.name}</span>
+          ${h.onList ? html`<span class="tag">${t("match_on_list", lang)}</span>` : ""}</button>`,
+      )}</div>
       <div class="sub">${t("match_note", lang)}</div>
       <div class="err">${this._err}</div>
       <div class="buttons">
@@ -295,7 +290,8 @@ export class NachschubScanFlow extends LitElement {
               <nachschub-artikel-form .api=${this.api} .lang=${lang}
                 .prefill=${{ name: this._name(), ean: this._ean, packung: this._lookup?.product?.menge ?? null, gebinde: this._lookup?.product?.gebinde ?? 1, kategorie: this._lookup?.product?.kategorie ?? null, gruppe: this._lookup?.product?.gruppe ?? null }}
                 .shops=${this.shops}
-                .defaultKind=${this.mode === "list" ? "once" : undefined}
+                .defaultKind=${this._direct() ? "once" : undefined}
+                .quick=${this._direct()} .shop=${this.mode === "buy" ? this.shop : undefined}
                 .hint=${this._hint()}
                 ?bought=${this._direct()}
                 @saved=${(e: CustomEvent<Item>) => {

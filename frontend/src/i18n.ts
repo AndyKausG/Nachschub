@@ -1,5 +1,10 @@
 const DE: Record<string, string> = {
   count_of: "{n} von {m}",
+  qf_amount: "Menge",
+  qf_restock: "Dauerhaft nachkaufen",
+  qf_once_sub: "Danach nur Bestand – kommt nicht wieder auf die Liste",
+  qf_restock_sub: "Kommt wieder auf die Liste, wenn er fehlt",
+  qf_more: "Mehr …",
   marked_row: "vorgemerkt · {n} kaufen",
   back: "Zurück",
   km_open_one: "1 geöffnet",
@@ -320,6 +325,11 @@ const DE: Record<string, string> = {
 };
 const EN: Record<string, string> = {
   count_of: "{n} of {m}",
+  qf_amount: "Amount",
+  qf_restock: "Restock regularly",
+  qf_once_sub: "Then stock only – not back on the list",
+  qf_restock_sub: "Back on the list when it runs out",
+  qf_more: "More …",
   marked_row: "put on · buy {n}",
   back: "Back",
   km_open_one: "Opened 1",

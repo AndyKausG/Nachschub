@@ -200,9 +200,22 @@ describe("nachschub-scan-flow", () => {
     expect(seen).toEqual(["n"]);
   });
 
-  it("match step: no data -> list items to tap; 'Neu anlegen' opens the form; 'Anderer Artikel' and back return to the question", async () => {
+  it("unknown code without data: no list to wade through – straight to the quick form", async () => {
     vi.mocked(scanBarcode).mockResolvedValue({ status: "ok", code: "4012345678901" });
     const api: any = { ...mkApi({ known_item_id: null, product: null, lookup_failed: false }), addEan: vi.fn().mockResolvedValue({}) };
+    const el: any = document.createElement("nachschub-scan-flow");
+    Object.assign(el, { api, lang: "de", mode: "buy", shop: "Kaufland", items: [item({ id: "z", name: "Zucker", bestand: 0 })] });
+    document.body.appendChild(el);
+    await vi.waitFor(() => expect(form(el)).toBeTruthy());
+    expect(q(el, "[data-match]")).toBeNull();
+    const f = form(el);
+    expect(f.quick).toBe(true);
+    expect(f.shop).toBe("Kaufland");
+  });
+
+  it("match step: 'Anderer Artikel' and back return to the question; 'Neu anlegen' opens the form", async () => {
+    vi.mocked(scanBarcode).mockResolvedValue({ status: "ok", code: "4012345678901" });
+    const api: any = { ...mkApi({ known_item_id: null, product: { name: "Zucker fein" }, lookup_failed: false }), addEan: vi.fn().mockResolvedValue({}) };
     const el: any = document.createElement("nachschub-scan-flow");
     Object.assign(el, { api, lang: "de", mode: "buy", items: [item({ id: "z", name: "Zucker", bestand: 0 }), item({ id: "v", name: "Voll" })] });
     document.body.appendChild(el);

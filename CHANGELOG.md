@@ -11,10 +11,11 @@ Wer aktualisiert, liest vor allem **Daten** und **Geändert**.
 - Actions mit Artikelbezug (`consume`, `restock`, `set_stock`, `check_stock`, `put_in_basket`, `take_from_basket`, `add_to_list`, `remove_from_list`) nehmen statt `item_id` auch `entity_id` – den Sensor des Artikels, im Automations-Editor als Auswahlliste.
 - Blueprint **„Verbrauch, wenn ein Gerät fertig ist“**: z. B. Spülmaschine (Home Connect: `run` → `finished`) zieht pro Spülgang 1 Tab ab; mehrere Artikel und Menge pro Durchlauf wählbar.
 
+- Einkaufen: **Schnellformular** für neue Artikel beim Scannen im Laden und bei „Auf den Zettel scannen“ – Name, Menge, „Einmal kaufen“ oder „Dauerhaft nachkaufen“; Symbol, Gruppe und der aktuelle Laden kommen automatisch, „Mehr …“ öffnet alle Felder.
 - Einkaufen: **Laden per Standort** – in der Zone eines Ladens wird er vorgewählt (📍), beim Verlassen zurück auf „Alle“; Zuordnung automatisch über den Namen oder per `laden_zonen`, abschaltbar mit `zonen: false`.
 
 ### Behoben
-- Einkaufen-Scan: Ein bekanntes Produkt ohne passenden Artikel (z. B. Haribo Goldbären) führt direkt zu „Neu anlegen“ statt zu „Keine Datenbank kennt den Code“ mit unpassenden Artikeln von der Liste. Die Liste zur Auswahl gibt es nur noch bei wirklich unbekannten Codes (z. B. Thekenetiketten).
+- Einkaufen-Scan: Ein Produkt ohne ähnlichen Artikel führt direkt zum Anlegen. „Ist das dein Artikel?“ erscheint nur noch bei echten Treffern (Name, Kategorie) – keine unpassende Auswahl aus der ganzen Liste mehr und keine falsche Meldung „Keine Datenbank kennt den Code“.
 - Zettel-Ansicht am Handy lief rechts über den Rand (Kopfzeile und Zeilen); jetzt volle Breite, kompakte Kopfzeile.
 
 ### Geändert

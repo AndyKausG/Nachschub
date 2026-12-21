@@ -687,7 +687,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
               @saved=${(e: CustomEvent<Item>) => { if (this._wish) void this._fulfil(e.detail); else if (this._fromSearch) void this._quickBuy(e.detail); }}
               @close=${() => { this._view = "list"; this._fromSearch = false; this._prefill = undefined; this._wish = undefined; }}></nachschub-artikel-form>`
           : this._view === "scanbuy"
-            ? html`<nachschub-scan-flow .api=${this.api} .lang=${lang} .items=${snap?.items ?? []} .shops=${shops} mode="buy"
+            ? html`<nachschub-scan-flow .api=${this.api} .lang=${lang} .items=${snap?.items ?? []} .shops=${shops} mode="buy" .shop=${this._store || undefined}
                 @scan-info=${(e: CustomEvent<Gs1>) => (this._scanInfo = e.detail)}
                 @item-created=${(e: CustomEvent<Item>) => void this._created(e.detail)}
                 @item-scanned=${(e: CustomEvent<string>) => void this._scanned(e.detail)}

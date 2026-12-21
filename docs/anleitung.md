@@ -228,12 +228,16 @@ Auf der Liste stehen Nürnberger, im anderen Laden gibt es eine andere Marke mit
 
 - Bis zu **drei Vorschläge**; Artikel, die auf der Liste stehen, sind grün markiert und stehen oben.
 - **Ein Tipp** ordnet den Barcode dem Artikel zu und legt ihn in den Korb. Ab dann wird auch dieser Barcode direkt erkannt (ein Artikel kann beliebig viele Barcodes haben).
-- Kennt keine Datenbank den Code, stehen die Artikel deiner Liste zur Auswahl.
-- **Anderer Artikel…** durchsucht alle Artikel, **Neu anlegen** öffnet das Formular.
+- Gibt es keinen ähnlichen Artikel, fragt Nachschub gar nicht erst, sondern öffnet direkt das Schnellformular (siehe unten).
+- **Anderer Artikel…** durchsucht alle Artikel, **Neu anlegen** öffnet das Schnellformular.
 
 Zugeordnet wird nie ungefragt – sonst landen Wiener bei den Nürnbergern.
 
 <br clear="right">
+
+### Neues Produkt im Laden – Schnellformular
+
+Ein unbekanntes Produkt anlegen geht im Laden in Sekunden: **Name** (aus der Produktdatenbank vorbelegt), **Menge** und die Wahl **Einmal kaufen** (danach nur Bestand) oder **Dauerhaft nachkaufen** (kommt wieder auf die Liste, wenn er fehlt). Symbol und Gruppe wählt Nachschub selbst, der gerade gewählte Laden wird eingetragen, und der Artikel liegt sofort im Korb. Alles Weitere (Schwellwert, Haltbarkeit, Einheit, Foto) über **Mehr …** oder später zuhause im Artikelmenü.
 
 ### Auf den Zettel scannen
 

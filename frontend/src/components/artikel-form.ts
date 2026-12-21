@@ -34,6 +34,9 @@ export class NachschubArtikelForm extends LitElement {
     _photo: { state: true },
     _kind: { state: true },
     defaultKind: {},
+    quick: { type: Boolean },
+    shop: {},
+    _full: { state: true },
     _stock: { state: true },
     _mhd: { state: true },
     _unit: { state: true },
@@ -63,6 +66,11 @@ export class NachschubArtikelForm extends LitElement {
   declare _kind: "restock" | "stock" | "once";
   /** preselected kind, e.g. "once" when scanning onto the list */
   declare defaultKind?: "restock" | "stock" | "once";
+  /** in the shop: name, amount, once/regularly – the rest later ("Mehr …" opens everything) */
+  declare quick?: boolean;
+  /** the shop being shopped in: a new item is bought there */
+  declare shop?: string;
+  declare _full: boolean;
   declare _stock: number;
   declare _mhd: string;
   declare _unit: string;
@@ -91,6 +99,7 @@ export class NachschubArtikelForm extends LitElement {
     this._stock = 1;
     this._mhd = "";
     this._unit = "";
+    this._full = false;
   }
 
   willUpdate(changed: Map<string, unknown>) {
@@ -102,6 +111,7 @@ export class NachschubArtikelForm extends LitElement {
     }
     if (changed.has("prefill")) this._autoSymbol();
     if (changed.has("defaultKind") && this.defaultKind) this._kind = this.defaultKind;
+    if (changed.has("shop") && this.shop && !this._sel.includes(this.shop)) this._sel = [...this._sel, this.shop];
     if (changed.has("prefill") && FRESH.test(this.prefill?.kategorie ?? "")) this._perish = true;
   }
 
@@ -245,7 +255,49 @@ export class NachschubArtikelForm extends LitElement {
       ${this._perishCard()}</div>`;
   }
 
+  /** Shop variant: what you need standing at the shelf, nothing more. */
+  private _quickForm() {
+    const lang = this.lang;
+    const p = this.prefill;
+    const fake = { name: this._name || "?", symbol: this._symbol } as Item;
+    const once = this._kind !== "restock";
+    return html`<div class="form quick" data-quick-form>
+      <h2>${t("new_item", lang)}</h2>
+      <div class="card">
+        <div class="namerow">
+          ${thumb(fake, this._photo, 56)}
+          <label class="grow">${t("name", lang)}
+            <input class="field" data-field="name" .value=${this._name}
+              @input=${(e: Event) => { this._name = (e.target as HTMLInputElement).value; this._autoSymbol(); }} /></label>
+        </div>
+        ${p?.packung || this.hint ? html`<div class="tags">
+          ${p?.packung ? html`<span class="tag">${p.packung}</span>` : nothing}
+          ${this.hint ? html`<span class="hint">${this.hint}</span>` : nothing}</div>` : nothing}
+      </div>
+      <div class="card qrow">
+        <div class="lbl">${t("qf_amount", lang)}</div>
+        <nachschub-stepper data-soll .value=${this._soll} .min=${1}
+          @change=${(e: CustomEvent<number>) => (this._soll = e.detail)}></nachschub-stepper>
+      </div>
+      <div class="kinds two" role="radiogroup" aria-label=${t("kind", lang)}>
+        ${(["once", "restock"] as const).map((k) => html`<button class="kindbtn ${(k === "once") === once ? "on" : ""}"
+          role="radio" aria-checked=${(k === "once") === once ? "true" : "false"} data-kind=${k}
+          @click=${() => (this._kind = k)}>
+          <span class="kt">${t(k === "once" ? "kind_once" : "qf_restock", lang)}</span>
+          <span class="ks">${t(k === "once" ? "qf_once_sub" : "qf_restock_sub", lang, { shop: this.shop ?? "" })}</span></button>`)}
+      </div>
+      <div class="err">${this._err}</div>
+      <div class="row-actions three">
+        <button class="btn" data-cancel @click=${() => this._close()}>${t("cancel", lang)}</button>
+        <button class="btn" data-more @click=${() => (this._full = true)}>${t("qf_more", lang)}</button>
+        <button class="btn primary" data-save ?disabled=${!this._valid() || this._busy}
+          @click=${() => this._save()}>${t("save", lang)}</button>
+      </div>
+    </div>`;
+  }
+
   render() {
+    if (this.quick && !this._full) return this._quickForm();
     const lang = this.lang;
     const p = this.prefill;
     const fake = { name: this._name || "?", symbol: this._symbol } as Item;
@@ -367,6 +419,22 @@ export class NachschubArtikelForm extends LitElement {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 8px;
+      }
+      .row-actions.three .btn {
+        padding-left: 8px;
+        padding-right: 8px;
+      }
+      .row-actions.three .btn.primary {
+        flex: 1.4;
+      }
+      .kinds.two {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .qrow {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
       }
       .kindbtn {
         display: grid;

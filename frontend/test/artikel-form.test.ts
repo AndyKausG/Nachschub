@@ -200,4 +200,34 @@ describe("nachschub-artikel-form", () => {
     await vi.waitFor(() => expect(api.addItem).toHaveBeenCalled());
     expect(api.addItem.mock.calls[0][0].einmal).toBeUndefined();
   });
+
+  it("quick form (shop): name, amount, once or regularly; the shop is preset; 'Mehr …' opens everything", async () => {
+    const el: any = document.createElement("nachschub-artikel-form");
+    const api = { addItem: vi.fn().mockResolvedValue(item({ id: "new" })), setPhoto: vi.fn() };
+    Object.assign(el, { api, lang: "de", shops: [], groups: [], quick: true, bought: true, defaultKind: "once", shop: "Kaufland",
+      prefill: { name: "Haribo Goldbären", gruppe: "Genuss" } });
+    document.body.appendChild(el);
+    await el.updateComplete;
+    expect(q(el, "[data-quick-form]")).toBeTruthy();
+    expect(q(el, "[data-symbol]")).toBeNull();
+    expect([...el.shadowRoot.querySelectorAll("[data-kind]")].map((b: any) => b.dataset.kind)).toEqual(["once", "restock"]);
+    const st: any = q(el, "[data-soll]");
+    await st.updateComplete;
+    st.shadowRoot.querySelector("[data-plus]").click();
+    q(el, '[data-kind="restock"]').click();
+    await el.updateComplete;
+    q(el, "[data-save]").click();
+    await vi.waitFor(() => expect(api.addItem).toHaveBeenCalled());
+    expect(api.addItem.mock.calls[0][0]).toMatchObject({ name: "Haribo Goldbären", soll: 2, bestand: 0, laeden: ["Kaufland"], gruppe: "Genuss", symbol: "nachschub:gummibaer" });
+    expect(api.addItem.mock.calls[0][0].einmal).toBeUndefined();
+    document.body.innerHTML = "";
+    const el2: any = document.createElement("nachschub-artikel-form");
+    Object.assign(el2, { api, lang: "de", shops: [], groups: [], quick: true, prefill: { name: "X" } });
+    document.body.appendChild(el2);
+    await el2.updateComplete;
+    q(el2, "[data-more]").click();
+    await el2.updateComplete;
+    expect(q(el2, "[data-quick-form]")).toBeNull();
+    expect(q(el2, "[data-symbol]")).toBeTruthy();
+  });
 });
