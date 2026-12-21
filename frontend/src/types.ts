@@ -87,6 +87,8 @@ export interface Hass {
     data?: Record<string, unknown>,
   ): Promise<unknown>;
   callWS<T = unknown>(msg: Record<string, unknown>): Promise<T>;
+  /** logged-in user */
+  user?: { id: string; name?: string };
   /** entity states; persons (person.*) feed "Für wen?" */
   states?: Record<string, { entity_id: string; state: string; attributes: Record<string, any> }>;
   connection: {

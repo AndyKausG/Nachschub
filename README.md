@@ -128,7 +128,11 @@ geraet: Handy
 | Option | Standard | Bedeutung |
 |---|---|---|
 | `geraet` | HA-Benutzer | Name im Verlauf |
-| `person` | angemeldeter Benutzer | Wessen Korb – nur nötig, wenn sich mehrere Personen einen HA-Login teilen |
+| `person` | angemeldeter Benutzer | Wessen Korb – nur nötig, wenn sich mehrere Personen einen HA-Login teilen. Auch: wessen Standort für die Laden-Zonen |
+| `laden_zonen` | – | Laden → Zone(n), wenn die Namen nicht passen oder es mehrere Filialen gibt, z. B. `{Kaufland: [zone.kaufland_nord, zone.kaufland_city], Metzger: zone.metzgerei_mayer}` |
+| `zonen` | `true` | `false` = Laden nie automatisch nach Standort wählen |
+
+**Laden per Standort:** Stehst du in der Zone eines Ladens, wählt die Karte ihn vor (📍 am Chip). Zone und Laden passen automatisch, wenn der Zonenname mit dem Ladennamen beginnt („Kaufland Nord“ → Kaufland), sonst über `laden_zonen`.
 
 ### Haltbarkeit (MHD)
 

@@ -13,6 +13,11 @@ body.dark{background:#111111;color-scheme:dark;--card-background-color:#1c1c1c;-
   window.fake = fake;
   if (q.get("wunsch") === "1") fake.hass.callWS({ type: "call_service", service: "add_wish", service_data: { text: "Schokolade", menge: 3, person: "Angelika" } }); // ?wunsch=1
   if (q.get("andere") === "1") fake.otherBasket("i1", "Angelika", 2); // ?andere=1: Käse in another basket
+  if (q.get("zone")) { // ?zone=Lidl: the phone user stands in this zone
+    fake.hass.user = { id: "demo" };
+    fake.hass.states = { "person.demo": { entity_id: "person.demo", state: q.get("zone"), attributes: { friendly_name: "Demo", user_id: "demo" } },
+      ["zone." + q.get("zone").toLowerCase().replace(/\W+/g, "_")]: { entity_id: "zone." + q.get("zone").toLowerCase().replace(/\W+/g, "_"), state: "1", attributes: { friendly_name: q.get("zone") } } };
+  }
   if (q.get("fav") === "1") for (const id of ["i4", "i6", "i10", "i11"]) fake.hass.callWS({ type: "call_service", service: "update_item", service_data: { item_id: id, favorit: true } }); // ?fav=1
   const which = q.get("card") ?? "both";
   const app = document.getElementById("app");

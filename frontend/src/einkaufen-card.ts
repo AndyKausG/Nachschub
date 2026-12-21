@@ -1,4 +1,5 @@
 import { buyAmount } from "./components/list-sheet";
+import { currentZone, myPerson, shopForZone } from "./zones";
 import { css, html, nothing } from "lit";
 import { NachschubBase } from "./base-card";
 import "./components/artikel-form";
@@ -12,7 +13,7 @@ import { t } from "./i18n";
 import { addDays, daysUntil, isoDate, mhdBadge, shortDate } from "./mhd";
 import { renderSymbol } from "./symbols";
 import { baseStyles } from "./styles";
-import type { Wish } from "./types";
+import type { Hass, Snapshot, Wish } from "./types";
 import type { Item } from "./types";
 import { thumb, uiStyles } from "./ui";
 import "./ui";
@@ -27,6 +28,9 @@ const loadStore = (): string => {
     return "";
   }
 };
+
+/** the zone only switches the shop after this long without touching the list */
+const ZONE_IDLE_MS = 20_000;
 
 const BARCODE = html`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"></path><path d="M7 8v8M10 8v8M13 8v8M17 8v8" stroke-width="1.6"></path></svg>`;
 
@@ -46,6 +50,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
     _prefill: { state: true },
     _wish: { state: true },
     _wishQ: { state: true },
+    _here: { state: true },
   };
   declare protected _view: View;
   declare protected _menu: boolean;
@@ -62,6 +67,14 @@ export class NachschubEinkaufenCard extends NachschubBase {
   /** the wish being ticked off (sheet open, or scanning for it) */
   declare protected _wish?: Wish;
   declare protected _wishQ: string;
+  /** shop of the zone the person is in (📍 on its chip) */
+  declare protected _here?: string;
+  /** the shop filter was set by the zone, not by hand */
+  private _autoStore = false;
+  /** last zone shop acted on ("" = in no shop) */
+  private _zoneShop?: string;
+  private _lastTouch = 0;
+  private _zoneTimer?: ReturnType<typeof setTimeout>;
 
   constructor() {
     super();
@@ -81,6 +94,53 @@ export class NachschubEinkaufenCard extends NachschubBase {
 
   private _byId(id: string): Item | undefined {
     return this._snap?.items.find((i) => i.id === id);
+  }
+
+  /** Choosing a shop by hand wins over the zone until the zone changes. */
+  private _pickStore(s: string) {
+    this._autoStore = false;
+    this._setStore(s);
+  }
+
+  protected onHass(h: Hass) {
+    this._checkZone(h);
+  }
+
+  /** In a shop's zone: preselect that shop; leaving it: back to "Alle" (if set by the zone). */
+  private _checkZone(h: Hass | undefined = this.api?.hass) {
+    if (!h || this._config.zonen === false || !this._snap) return; // shops come with the snapshot
+    const zone = currentZone(h.states, myPerson(h.states, h.user?.id, this._config.person));
+    const shop = shopForZone(zone, this._snap?.shops ?? [], this._config.laden_zonen) ?? "";
+    if (shop === this._zoneShop) return;
+    // never switch under a finger: wait until the list has been left alone a while
+    const idle = Date.now() - this._lastTouch;
+    if (this._zoneShop !== undefined && idle < ZONE_IDLE_MS) {
+      clearTimeout(this._zoneTimer);
+      this._zoneTimer = setTimeout(() => this._checkZone(), ZONE_IDLE_MS - idle + 50);
+      return;
+    }
+    this._zoneShop = shop;
+    this._here = shop || undefined;
+    if (shop) {
+      if (this._store !== shop) {
+        this._setStore(shop);
+        this._autoStore = true;
+      }
+    } else if (this._autoStore) {
+      this._setStore("");
+      this._autoStore = false;
+    }
+  }
+
+  protected onSnapshot(s: Snapshot) {
+    super.onSnapshot(s);
+    // the shops arrive with the snapshot (a new shop may match the zone)
+    this._checkZone();
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    clearTimeout(this._zoneTimer);
   }
 
   private _setStore(s: string) {
@@ -574,7 +634,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
         <span class="mic" aria-hidden="true">${icon}</span>
         <span class="mtxt"><span class="mt">${t(`menu_${key}`, lang)}</span><span class="ms">${t(`menu_${key}_sub`, lang)}</span></span>
       </button>`;
-    return html`<div class="root">
+    return html`<div class="root" @pointerdown=${() => (this._lastTouch = Date.now())}>
       <div class="head">
         <h1>${t("shopping", lang)}</h1>
         <div class="hbtns">
@@ -602,7 +662,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
       <div class="stores">
         ${shops.length && this._view === "list"
           ? ["", ...shops].map((s) => html`<button class="chipx ${this._store === s ? "on" : ""}" data-store=${s}
-              @click=${() => this._setStore(s)}>${(s === "" ? t("all", lang) : s) + this._countLabel(s)}</button>`)
+              @click=${() => this._pickStore(s)}>${this._here === s && s ? "📍 " : ""}${(s === "" ? t("all", lang) : s) + this._countLabel(s)}</button>`)
           : nothing}
       </div>
       <div class="notices">

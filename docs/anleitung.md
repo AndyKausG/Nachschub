@@ -191,6 +191,7 @@ Codes, die mit 2 beginnen, enthalten Preis oder Gewicht und ändern sich je Pack
 **Die Liste** zeigt oben den Fortschritt („1 von 5 im Korb“), dann die **Wünsche**, dann alle fehlenden Artikel nach Gruppe, mit der Kaufmenge als Pille (+3).
 
 - **Laden-Filter** oben (Lidl, Metzger, dm …) mit Anzahl; die Auswahl bleibt gespeichert, ausgeblendete Artikel werden erwähnt.
+- **Laden per Standort:** Für jeden Laden eine Zone anlegen (*Einstellungen → Bereiche & Zonen → Zonen*, Radius 50–100 m). Betrittst du die Zone, wählt die Karte den Laden vor – erkennbar am **📍** auf dem Chip. Beim Verlassen geht sie zurück auf „Alle“. Wählst du selbst einen anderen Laden, bleibt deine Wahl. Während du in der Liste tippst, springt nichts um; der Wechsel kommt nach 20 s Ruhe. Zone und Laden passen automatisch, wenn der Zonenname mit dem Ladennamen beginnt („Kaufland Nord“ → Kaufland). Andere Namen oder mehrere Filialen: Kartenoption `laden_zonen`, z. B. `{Kaufland: [zone.kaufland_nord, zone.kaufland_city], Metzger: zone.metzgerei_mayer}`. Grundlage ist der Standort der Companion App (Personenstatus); er kommt je nach Handy ein bis zwei Minuten verzögert.
 - **Haken** = in den Korb. Nochmal tippen (oder − bei Menge 1) = wieder raus.
 - **Menge ändern:** im Korb mit −/+, oder Tipp auf die Mengenpille, oder Lang-Tipp auf den Haken.
 - **MHD-Abfrage:** Bei verderblichen Artikeln fragt Nachschub nach dem Haken nach Tagen oder Datum (überspringbar; sonst gilt die Standard-Haltbarkeit).

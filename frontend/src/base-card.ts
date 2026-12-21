@@ -21,6 +21,10 @@ export interface CardConfig {
   gruppiert?: boolean;
   /** filtered views with few items get bigger tiles (up to a third of the height) */
   kacheln_wachsen?: boolean;
+  /** shopping card: shop → zone(s) where it preselects that shop */
+  laden_zonen?: Record<string, string | string[]>;
+  /** shopping card: false = never pick the shop from the zone */
+  zonen?: boolean;
   /** "halten" (default): hold = 1 opened, tap = kitchen menu; "direkt": tap = 1 opened */
   tippen?: string;
   /** before 0.6: false meant tap = 1 opened; read as tippen: direkt */
@@ -79,7 +83,11 @@ export abstract class NachschubBase extends LitElement {
     this._connected = connected;
     if (connected && (!this._unsub || !this._wasConnected)) void this._subscribe();
     this._wasConnected = connected;
+    this.onHass(h);
   }
+
+  /** every hass update (states changed): e.g. the shopping card follows the zone */
+  protected onHass(_h: Hass): void {}
 
   protected photoOf(item: Item): string | undefined {
     return this.photos.get(item);
