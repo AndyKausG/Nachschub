@@ -5,6 +5,7 @@ import { daysUntil } from "./mhd";
 import { baseStyles } from "./styles";
 import type { Item } from "./types";
 import { thumb, uiStyles } from "./ui";
+import { LOGO, logoStyles } from "./logo";
 import "./ui";
 
 /** Read-only "what do we have" list for cooking: grouped, searchable, nothing can be changed. */
@@ -74,7 +75,7 @@ export class NachschubBestandCard extends NachschubBase {
     const order = [...byGroup.keys()].sort((a, b) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b)));
     const withEmpty = this._withEmpty ?? this._config.auch_leere ?? false;
     return html`<div class="root">
-      <div class="head"><h1>${t("stock_title", lang)}</h1>
+      <div class="head">${LOGO}<h1>${t("stock_title", lang)}</h1>
         <input class="field" data-q type="text" autocomplete="off" .value=${this._query}
           placeholder=${t("search", lang)}
           @input=${(e: Event) => (this._query = (e.target as HTMLInputElement).value)} /></div>
@@ -99,8 +100,10 @@ export class NachschubBestandCard extends NachschubBase {
   static styles = [
     baseStyles,
     uiStyles,
+    logoStyles,
     css`
       :host {
+        container-type: inline-size;
         color: var(--primary-text-color, #1a1f1c);
       }
       .root {
@@ -111,6 +114,7 @@ export class NachschubBestandCard extends NachschubBase {
         box-sizing: border-box;
       }
       .head {
+        --logo: 34px;
         display: flex;
         align-items: center;
         gap: 12px;
@@ -120,6 +124,21 @@ export class NachschubBestandCard extends NachschubBase {
         margin: 0;
         font-size: 26px;
         flex: 1;
+        white-space: nowrap;
+      }
+      @container (max-width: 520px) {
+        .head {
+          --logo: 30px;
+          gap: 10px;
+        }
+        h1 {
+          font-size: 22px;
+        }
+        input.field {
+          width: auto;
+          flex: 0 1 140px;
+          min-width: 0;
+        }
       }
       input.field {
         width: 200px;

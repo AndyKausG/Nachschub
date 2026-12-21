@@ -15,6 +15,7 @@ import { daysUntil } from "./mhd";
 import { baseStyles } from "./styles";
 import type { Item, LogEntry, Snapshot, Status } from "./types";
 import { uiStyles } from "./ui";
+import { LOGO, logoStyles } from "./logo";
 
 const MIN_TILE_PX = 132;
 /** a small catalog does not get screen-high tiles either */
@@ -33,7 +34,6 @@ interface Filters {
   mhd: boolean;
   expiring: number;
 }
-const LOGO = html`<svg class="logo" width="40" height="40" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="28" fill="#14532D"></rect><rect x="22" y="22" width="40" height="40" rx="9" fill="#E8F3EC"></rect><rect x="66" y="22" width="40" height="40" rx="9" fill="#E8F3EC"></rect><rect x="22" y="66" width="40" height="40" rx="9" fill="#E8F3EC"></rect><rect x="67.5" y="67.5" width="37" height="37" rx="8" fill="none" stroke="#F2C12E" stroke-width="3" stroke-dasharray="6 5"></rect><path d="M86 98 V76 M76 85 L86 75 L96 85" fill="none" stroke="#F2C12E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path></svg>`;
 
 const opt = (value: string, label: string) => ({ value, label });
 const LABELS: Record<string, [string, string]> = {
@@ -633,6 +633,7 @@ export class NachschubVorratCard extends NachschubBase {
     baseStyles,
     uiStyles,
     tileStyles,
+    logoStyles,
     css`
       :host {
         container-type: inline-size;
@@ -654,10 +655,6 @@ export class NachschubVorratCard extends NachschubBase {
         align-items: center;
         gap: 16px;
         flex-wrap: wrap;
-      }
-      .logo {
-        flex: none;
-        border-radius: 10px;
       }
       h1 {
         margin: 0;
@@ -1000,9 +997,17 @@ export class NachschubVorratCard extends NachschubBase {
         .listpill {
           padding: 0 14px;
         }
-        /* phone: the logo makes room for search, scan, status and lock */
-        .head > .logo {
-          display: none;
+        /* phone: a smaller mark and 40 px buttons keep everything in one row */
+        .head {
+          --logo: 32px;
+          gap: 8px;
+        }
+        .searchbtn {
+          width: 40px;
+          height: 40px;
+        }
+        .listpill {
+          height: 40px;
         }
         .tile .count {
           font-size: 14px;

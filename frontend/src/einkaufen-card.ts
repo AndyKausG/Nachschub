@@ -16,6 +16,7 @@ import { baseStyles } from "./styles";
 import type { Hass, Snapshot, Wish } from "./types";
 import type { Item } from "./types";
 import { thumb, uiStyles } from "./ui";
+import { LOGO, logoStyles } from "./logo";
 import "./ui";
 
 type View = "list" | "all" | "add" | "scan" | "scanbuy" | "scanlist" | "count" | "diag" | "groups";
@@ -636,7 +637,7 @@ export class NachschubEinkaufenCard extends NachschubBase {
       </button>`;
     return html`<div class="root" @pointerdown=${() => (this._lastTouch = Date.now())}>
       <div class="head">
-        <h1>${t("shopping", lang)}</h1>
+        <div class="brand">${LOGO}<h1>${t("shopping", lang)}</h1></div>
         <div class="hbtns">
           <button class="menu-btn scanbuy" data-scan-buy aria-label=${t("scan_buy", lang)} title=${t("scan_buy", lang)}
             @click=${() => { this._menu = false; this._view = "scanbuy"; }}>${BARCODE}<span>${t("scan_buy_short", lang)}</span></button>
@@ -779,7 +780,12 @@ export class NachschubEinkaufenCard extends NachschubBase {
   static styles = [
     baseStyles,
     uiStyles,
+    logoStyles,
     css`
+      :host {
+        display: block;
+        container-type: inline-size;
+      }
       .root {
         background: var(--n-bg);
         padding: 12px 16px;
@@ -790,6 +796,41 @@ export class NachschubEinkaufenCard extends NachschubBase {
         display: flex;
         justify-content: space-between;
         align-items: center;
+        gap: 10px;
+      }
+      .head h1 {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .hbtns {
+        flex: none;
+      }
+      /* very narrow phones: the scan button shows only its icon */
+      @container (max-width: 375px) {
+        .menu-btn.scanbuy span {
+          display: none;
+        }
+        .menu-btn.scanbuy {
+          padding: 0;
+          width: 48px;
+          justify-content: center;
+        }
+      }
+      @container (max-width: 520px) {
+        .head {
+          --logo: 32px;
+        }
+        .brand {
+          gap: 8px;
+        }
+        .head h1 {
+          font-size: 24px;
+        }
+        .menu-btn.scanbuy {
+          padding: 0 12px 0 10px;
+        }
       }
       h1 {
         margin: 0;

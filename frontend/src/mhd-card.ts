@@ -5,6 +5,7 @@ import { addDays, daysUntil, isoDate, parseIso, shortDate } from "./mhd";
 import { baseStyles } from "./styles";
 import type { Item } from "./types";
 import { thumb, uiStyles } from "./ui";
+import { LOGO, logoStyles } from "./logo";
 import "./ui";
 
 /** All items with a best-before date, soonest first. Tap a row to change or remove the date. */
@@ -94,7 +95,7 @@ export class NachschubMhdCard extends NachschubBase {
     const soon = levels.filter((l) => l === "yellow").length;
     return html`<div class="root">
       <div class="head">
-        <h1>${t("mhd_title", lang)}</h1>
+        ${LOGO}<h1>${t("mhd_title", lang)}</h1>
         <span class="counts">
           ${due ? html`<span class="pill red" data-count-due>${t("mhd_count_due", lang, { n: due })}</span>` : nothing}
           ${soon ? html`<span class="pill yellow" data-count-soon>${t("mhd_count_soon", lang, { n: soon })}</span>` : nothing}
@@ -140,6 +141,7 @@ export class NachschubMhdCard extends NachschubBase {
   static styles = [
     baseStyles,
     uiStyles,
+    logoStyles,
     css`
       :host([hidden]) {
         display: none;
@@ -157,6 +159,7 @@ export class NachschubMhdCard extends NachschubBase {
         box-sizing: border-box;
       }
       .head {
+        --logo: 28px;
         display: flex;
         align-items: center;
         gap: 8px;

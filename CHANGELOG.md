@@ -16,6 +16,7 @@ Wer aktualisiert, liest vor allem **Daten** und **Geändert**.
 ### Geändert
 - Vorrat: Artikelnamen auf den Kacheln zweizeilig (mit Silbentrennung) statt nach wenigen Zeichen abgeschnitten.
 - Vorrat am Handy: „🛒 14“ bleibt in der Titelzeile statt einer eigenen Zeile.
+- Das Nachschub-Logo steht jetzt in allen Karten (Vorrat, Einkaufen, MHD, Bestand), auch am Handy; dort sind Titel und Knöpfe etwas kompakter.
 
 ## [0.6.0] – 2026-12-21
 
