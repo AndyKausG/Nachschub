@@ -267,6 +267,7 @@ Per Sprachassistent oder Automation: Action `nachschub.add_wish` mit `text` und 
 - **Die Karte „Haltbarkeit“** listet je Charge, was innerhalb von `tage` (Standard 7) abläuft: oben „N fällig“ (rot: abgelaufen/heute) und „N bald“ (gelb: innerhalb der Warnschwelle). Tippen öffnet Datum ändern oder entfernen.
 - **Vorrat:** Der Chip „MHD · N“ filtert auf Artikel mit Datum, die Kachel zeigt das früheste MHD.
 - **Warnschwelle** (Standard 3 Tage): *Geräte & Dienste → Nachschub → Konfigurieren*.
+- **Karte einstellen:** Dashboard bearbeiten → Karte ✏️ – Zeitraum (`tage`), Überschrift, „auch zeigen, wenn nichts abläuft“ und **nur bestimmte Gruppen**. So bekommst du z. B. eine Karte „Kühlschrank“ (7 Tage, Gruppen Kühl und Milchprodukte) und eine Karte „Tiefkühl“ (60 Tage, Gruppe Tiefkühl).
 
 Bestand von Hand erhöht → Charge ohne Datum; von Hand gesenkt → das Älteste zuerst. Artikel ohne MHD-Abfrage haben keine Chargen, außer ein Einkauf bringt ein Datum mit.
 

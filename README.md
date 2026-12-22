@@ -100,7 +100,7 @@ kacheln: fuellstand
 | `gruppiert` | `false` | „Alle“ zeigt je Gruppe einen Abschnitt mit Überschrift |
 | `kacheln_wachsen` | `false` | Filter mit wenigen Artikeln: Kacheln bis 1/3 der Höhe statt Größe wie unter „Alle“ |
 
-Alle Optionen lassen sich auch im **visuellen Editor** setzen (Dashboard bearbeiten → Karte ✏️), ohne YAML. Die früheren Optionen `sperre`, `sperre_sekunden`, `bearbeiten_sekunden`, `statusleiste` und `einkaufen_pfad` gibt es nicht mehr; `sperre: false` wirkt wie `tippen: direkt`.
+Alle Optionen lassen sich auch im **visuellen Editor** setzen (Dashboard bearbeiten → Karte ✏️), ohne YAML – das gilt für alle vier Karten. Die früheren Optionen `sperre`, `sperre_sekunden`, `bearbeiten_sekunden`, `statusleiste` und `einkaufen_pfad` gibt es nicht mehr; `sperre: false` wirkt wie `tippen: direkt`.
 
 <details>
 <summary><b>Aussehen: Kacheln und Layout</b></summary>
@@ -145,6 +145,10 @@ tage: 7
 |---|---|---|
 | `tage` | `7` | Nur Chargen, die innerhalb dieser Tage ablaufen |
 | `leer_anzeigen` | `false` | Karte auch zeigen, wenn nichts abläuft (sonst unsichtbar) |
+| `gruppen` | alle | Nur diese Gruppen, z. B. `[Tiefkühl]` für eine eigene Truhen-Karte |
+| `titel` | „Haltbarkeit“ | Eigene Überschrift, z. B. „Tiefkühl“ |
+
+Mehrere MHD-Karten nebeneinander sind möglich, z. B. „Kühlschrank“ (`tage: 7`, Gruppen Kühl, Milchprodukte) und „Tiefkühl“ (`tage: 60`, Gruppe Tiefkühl).
 
 ### Bestand – „Was ist da?“
 
@@ -157,6 +161,7 @@ type: custom:nachschub-bestand-card
 | Option | Standard | Bedeutung |
 |---|---|---|
 | `auch_leere` | `false` | Leere Artikel von Anfang an zeigen |
+| `titel` | „Was ist da?“ | Eigene Überschrift |
 
 ## Automationen
 

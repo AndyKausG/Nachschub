@@ -1,3 +1,4 @@
+import { bestandConfigForm } from "./config-forms";
 import { css, html, nothing } from "lit";
 import { NachschubBase } from "./base-card";
 import { t } from "./i18n";
@@ -21,6 +22,14 @@ export class NachschubBestandCard extends NachschubBase {
   declare protected _group: string;
   declare protected _withEmpty?: boolean;
   declare protected _mhdFirst: boolean;
+
+  static getStubConfig() {
+    return {};
+  }
+
+  static getConfigForm() {
+    return bestandConfigForm();
+  }
 
   constructor() {
     super();
@@ -75,7 +84,7 @@ export class NachschubBestandCard extends NachschubBase {
     const order = [...byGroup.keys()].sort((a, b) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b)));
     const withEmpty = this._withEmpty ?? this._config.auch_leere ?? false;
     return html`<div class="root">
-      <div class="head">${LOGO}<h1>${t("stock_title", lang)}</h1>
+      <div class="head">${LOGO}<h1>${this._config.titel || t("stock_title", lang)}</h1>
         <input class="field" data-q type="text" autocomplete="off" .value=${this._query}
           placeholder=${t("search_items", lang)}
           @input=${(e: Event) => (this._query = (e.target as HTMLInputElement).value)} /></div>

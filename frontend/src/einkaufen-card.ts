@@ -1,3 +1,4 @@
+import { einkaufenConfigForm } from "./config-forms";
 import { buyAmount } from "./components/list-sheet";
 import { currentZone, myPerson, shopForZone } from "./zones";
 import { css, html, nothing } from "lit";
@@ -100,6 +101,10 @@ export class NachschubEinkaufenCard extends NachschubBase {
 
   static getStubConfig() {
     return {};
+  }
+
+  static getConfigForm() {
+    return einkaufenConfigForm();
   }
 
   private _byId(id: string): Item | undefined {

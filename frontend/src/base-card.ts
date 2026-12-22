@@ -9,6 +9,10 @@ export interface CardConfig {
   person?: string;
   spalten?: number;
   tage?: number;
+  /** MHD card: only these groups (e.g. ["Tiefkühl"]) */
+  gruppen?: string[];
+  /** MHD and stock card: own heading (e.g. "Tiefkühl") */
+  titel?: string;
   leer_anzeigen?: boolean;
   auch_leere?: boolean;
   /** stock card starts with the favourites filter and returns to it when it locks */
@@ -66,6 +70,7 @@ export abstract class NachschubBase extends LitElement {
 
   setConfig(config: CardConfig) {
     this._config = config ?? {};
+    this.requestUpdate(); // the config is no reactive property (visual editor changes it live)
     if (this.api) {
       this.api = new NachschubApi(this.api.hass, this._config.geraet, this._config.person);
       if (this._unsub) void this._subscribe(); // another person sees another basket

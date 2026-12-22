@@ -1,3 +1,4 @@
+import { mhdConfigForm } from "./config-forms";
 import { css, html, nothing } from "lit";
 import { NachschubBase } from "./base-card";
 import { t } from "./i18n";
@@ -21,6 +22,14 @@ export class NachschubMhdCard extends NachschubBase {
   constructor() {
     super();
     this._date = "";
+  }
+
+  static getStubConfig() {
+    return { tage: 7 };
+  }
+
+  static getConfigForm() {
+    return mhdConfigForm();
   }
 
   private _open(item: Item, mhd: string) {
@@ -54,6 +63,7 @@ export class NachschubMhdCard extends NachschubBase {
   /** One row per dated batch (items without batches: one row for their date). */
   private _rows(): Array<{ item: Item; mhd: string; menge: number }> {
     const limit = this._config.tage ?? 7;
+    const groups = (this._config.gruppen ?? []).map((g) => g.toLocaleLowerCase());
     return (this._snap?.items ?? [])
       .filter((i) => i.status === "aktiv")
       .flatMap((i) =>
@@ -64,6 +74,7 @@ export class NachschubMhdCard extends NachschubBase {
             : [],
       )
       .filter((r) => limit === undefined || daysUntil(r.mhd) <= limit)
+      .filter((r) => !groups.length || groups.includes((r.item.gruppe ?? "").toLocaleLowerCase()))
       .sort((a, b) => a.mhd.localeCompare(b.mhd));
   }
 
@@ -95,7 +106,7 @@ export class NachschubMhdCard extends NachschubBase {
     const soon = levels.filter((l) => l === "yellow").length;
     return html`<div class="root">
       <div class="head">
-        ${LOGO}<h1>${t("mhd_title", lang)}</h1>
+        ${LOGO}<h1>${this._config.titel || t("mhd_title", lang)}</h1>
         <span class="counts">
           ${due ? html`<span class="pill red" data-count-due>${t("mhd_count_due", lang, { n: due })}</span>` : nothing}
           ${soon ? html`<span class="pill yellow" data-count-soon>${t("mhd_count_soon", lang, { n: soon })}</span>` : nothing}

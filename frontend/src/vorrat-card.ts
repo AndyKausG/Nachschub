@@ -260,7 +260,6 @@ export class NachschubVorratCard extends NachschubBase {
   setConfig(config: CardConfig) {
     super.setConfig(config);
     if (config?.favoriten) this._startFilter();
-    this.requestUpdate(); // the config is no reactive property
   }
 
   /** Back to the configured start view (favourites) — on load and after a minute idle. */

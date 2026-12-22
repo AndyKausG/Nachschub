@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import "../src/mhd-card";
+import "../src/einkaufen-card";
+import "../src/bestand-card";
 import { item, mount, snap } from "./helpers";
 
 const q = (el: any, sel: string) => el.shadowRoot.querySelector(sel) as HTMLElement;
@@ -109,5 +111,29 @@ describe("nachschub-mhd-card", () => {
     await vi.waitFor(() => expect(hass.callWS).toHaveBeenCalledWith(
       expect.objectContaining({ service: "update_item", service_data: expect.objectContaining({ item_id: "s", chargen: expect.arrayContaining([{ mhd: null, menge: 1 }]) }) }),
     ));
+  });
+});
+
+describe("mhd card options", () => {
+  afterEach(() => (document.body.innerHTML = ""));
+
+  it("gruppen limits the rows, titel replaces the heading; the visual editor offers both", async () => {
+    const { mhdConfigForm } = await import("../src/config-forms");
+    const { el, hass } = await mount("nachschub-mhd-card", { gruppen: ["tiefkühl"], titel: "Truhe", tage: 400 });
+    const soon = new Date(Date.now() + 2 * 864e5).toISOString().slice(0, 10);
+    hass.sub(snap([
+      item({ id: "a", name: "Gulasch", gruppe: "Tiefkühl", mhd: soon, chargen: [{ mhd: soon, menge: 2 }] } as any),
+      item({ id: "b", name: "Milch", gruppe: "Kühl", mhd: soon, chargen: [{ mhd: soon, menge: 1 }] } as any),
+    ]));
+    await el.updateComplete;
+    const text = el.shadowRoot.textContent;
+    expect(text).toContain("Truhe");
+    expect(text).toContain("Gulasch");
+    expect(text).not.toContain("Milch");
+    const names = JSON.stringify(mhdConfigForm().schema);
+    for (const n of ["tage", "gruppen", "titel", "leer_anzeigen"]) expect(names).toContain(`"${n}"`);
+    expect((customElements.get("nachschub-mhd-card") as any).getConfigForm).toBeTypeOf("function");
+    expect((customElements.get("nachschub-einkaufen-card") as any).getConfigForm().schema.length).toBeGreaterThan(0);
+    expect((customElements.get("nachschub-bestand-card") as any).getConfigForm().schema.length).toBeGreaterThan(0);
   });
 });
