@@ -29,6 +29,8 @@ export interface CardConfig {
   laden_zonen?: Record<string, string | string[]>;
   /** shopping card: false = never pick the shop from the zone */
   zonen?: boolean;
+  /** shopping card: false = no short note when someone else puts something into their basket */
+  andere_melden?: boolean;
   /** "halten" (default): hold = 1 opened, tap = kitchen menu; "direkt": tap = 1 opened */
   tippen?: string;
   /** before 0.6: false meant tap = 1 opened; read as tippen: direkt */

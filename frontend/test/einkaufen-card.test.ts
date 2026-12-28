@@ -607,6 +607,23 @@ describe("nachschub-einkaufen-card", () => {
     expect(el.shadowRoot!.textContent).toContain("Mein Korb (1)");
   });
 
+  it("live: a short note when someone else puts something into their basket (not on load, can be switched off)", async () => {
+    const base = [item({ id: "a", name: "Käse", bestand: 0 }), item({ id: "b", name: "Milch", bestand: 0 }), item({ id: "c", name: "Brot", bestand: 0 })];
+    const withOthers = (ids: string[]) => base.map((i) => (ids.includes(i.id) ? { ...i, korb_andere: [{ name: "Angelika", menge: 1 }] } : i));
+    const { el, hass } = await mount("nachschub-einkaufen-card");
+    await push(el, hass, snap(withOthers(["a"]), { basket_andere: ["a"] }));
+    expect(q(el, "[data-toast]")).toBeNull(); // already there on load: no news
+    await push(el, hass, snap(withOthers(["a", "b"]), { basket_andere: ["a", "b"] }));
+    expect(q(el, "[data-toast]").textContent).toContain("Angelika hat Milch in den Korb gelegt");
+    await push(el, hass, snap(withOthers(["a", "b", "c"]), { basket_andere: ["a", "b", "c"] }));
+    expect(q(el, "[data-toast]").textContent).toContain("Angelika hat Brot in den Korb gelegt");
+    document.body.innerHTML = "";
+    const off = await mount("nachschub-einkaufen-card", { andere_melden: false });
+    await push(off.el, off.hass, snap(base));
+    await push(off.el, off.hass, snap(withOthers(["a"]), { basket_andere: ["a"] }));
+    expect(q(off.el, "[data-toast]")).toBeNull();
+  });
+
   it("a person from the card config travels with basket actions and the subscription", async () => {
     const { el, hass } = await mount("nachschub-einkaufen-card", { person: "Andy" });
     expect(hass.connection.subscribeMessage).toHaveBeenCalledWith(expect.any(Function), { type: "nachschub/subscribe", person: "Andy" });

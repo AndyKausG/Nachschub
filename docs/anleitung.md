@@ -324,6 +324,7 @@ Für Unverpacktes, Eingemachtes, Gefrierbeutel: Lang-Tipp → **Etikett drucken*
 - **Jeder HA-Benutzer hat seinen eigenen Korb.** „Einkauf beenden“ bucht nur den eigenen Korb.
 - Was andere gerade im Korb haben, steht unter **„Im Korb bei anderen“** (mit Name und Menge) und fehlt nicht mehr auf der eigenen Liste – so wird nichts doppelt gekauft. Die Vorrat-Kachel zeigt „im Korb“.
 - Scannst du trotzdem einen Artikel, den jemand anderes schon im Korb hat, kommt der Hinweis **„… liegt schon im Korb bei Angelika: 2“** – mit „Trotzdem kaufen“, falls ihr wirklich beide welchen braucht. Das läuft live, ohne Neuladen.
+- **Live-Meldung:** Legt jemand anderes während deines Einkaufs etwas in seinen Korb, erscheint kurz „👀 Angelika hat Käse in den Korb gelegt“ (bei mehreren auf einmal „… 3 Artikel …“). Abschalten mit `andere_melden: false` bzw. im Karteneditor.
 - **Gemeinsamer Login** (z. B. ein Tablet-Benutzer): `person:` in der Karten-Konfiguration setzen.
 - Automationen ohne Benutzer legen in den **gemeinsamen Korb**; den sieht jeder, gebucht wird er von dem, der zuerst beendet.
 - Im Verlauf steht, wer was getan hat (`geraet:` in der Karte setzt einen eigenen Namen, z. B. „Küchentablet“).

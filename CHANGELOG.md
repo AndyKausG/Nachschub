@@ -11,6 +11,7 @@ Wer aktualisiert, liest vor allem **Daten** und **Geändert**.
 - Actions mit Artikelbezug (`consume`, `restock`, `set_stock`, `check_stock`, `put_in_basket`, `take_from_basket`, `add_to_list`, `remove_from_list`) nehmen statt `item_id` auch `entity_id` – den Sensor des Artikels, im Automations-Editor als Auswahlliste.
 - Blueprint **„Verbrauch, wenn ein Gerät fertig ist“**: z. B. Spülmaschine (Home Connect: `run` → `finished`) zieht pro Spülgang 1 Tab ab; mehrere Artikel und Menge pro Durchlauf wählbar.
 
+- Einkaufen: **Live-Meldung**, wenn jemand anderes gerade etwas in seinen Korb legt („👀 Angelika hat Käse in den Korb gelegt“); abschaltbar mit `andere_melden: false`.
 - **Visueller Editor für alle Karten:** auch Haltbarkeit (MHD), Einkaufen und Bestand lassen sich unter *Dashboard bearbeiten → Karte ✏️* ohne YAML einstellen.
 - Haltbarkeit (MHD): neue Optionen `gruppen` (nur bestimmte Gruppen, z. B. eine eigene „Tiefkühl“-Karte) und `titel` (eigene Überschrift); Bestand: `titel`.
 - Einkaufen: **Schnellformular** für neue Artikel beim Scannen im Laden und bei „Auf den Zettel scannen“ – Name, Menge, „Einmal kaufen“ oder „Dauerhaft nachkaufen“; Symbol, Gruppe und der aktuelle Laden kommen automatisch, „Mehr …“ öffnet alle Felder.

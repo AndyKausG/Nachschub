@@ -151,6 +151,33 @@ export class NachschubEinkaufenCard extends NachschubBase {
     super.onSnapshot(s);
     // the shops arrive with the snapshot (a new shop may match the zone)
     this._checkZone();
+    this._noteOthers(s);
+  }
+
+  /** who has what in their basket, as last seen: "itemId\u0000name" */
+  private _othersSeen?: Set<string>;
+
+  /** Someone else just put something into their basket: say so briefly (not on the first load). */
+  private _noteOthers(s: Snapshot) {
+    const now = new Set<string>();
+    const fresh = new Map<string, string[]>();
+    for (const i of s.items) {
+      if (i.status !== "aktiv") continue;
+      for (const b of i.korb_andere ?? []) {
+        const key = `${i.id}\u0000${b.name}`;
+        now.add(key);
+        if (this._othersSeen && !this._othersSeen.has(key)) fresh.set(b.name, [...(fresh.get(b.name) ?? []), i.name]);
+      }
+    }
+    this._othersSeen = now;
+    if (!fresh.size || this._config.andere_melden === false) return;
+    // a question or an undo of your own wins over the news
+    if (this._toast?.itemId || this._toast?.undo) return;
+    const lang = this.lang;
+    const parts = [...fresh].map(([who, names]) =>
+      names.length === 1 ? t("live_other_one", lang, { who, name: names[0] }) : t("live_other_many", lang, { who, n: names.length }),
+    );
+    this._say(`👀 ${parts.join(" · ")}`, undefined, undefined, 3500);
   }
 
   disconnectedCallback() {

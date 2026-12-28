@@ -69,11 +69,13 @@ export function einkaufenConfigForm() {
         ],
       },
       { name: "zonen", selector: { boolean: {} } },
+      { name: "andere_melden", selector: { boolean: {} } },
       { name: "laden_zonen", selector: { object: {} } },
     ],
     {
       ...COMMON,
       zonen: ["Laden nach Standort vorwählen", "Preselect the shop by location"],
+      andere_melden: ["Melden, wenn andere etwas in den Korb legen", "Note when others put something into their basket"],
       laden_zonen: ["Laden → Zone(n)", "Shop → zone(s)"],
     },
     {
