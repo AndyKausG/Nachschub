@@ -234,6 +234,8 @@ export class NachschubEinkaufenCard extends NachschubBase {
     if (item.status !== "aktiv") return this._say(t("toast_inactive", lang, { name }));
     const home = t("toast_home", lang, { a: item.bestand, b: item.soll });
     if (this._snap?.basket.includes(id)) return this._say(`${t("toast_in_basket", lang, { name })} · ${home}`);
+    // someone else has it in their basket already: ask instead of buying it twice
+    if (this._othersLabel(item)) return this._say(t("toast_in_other_basket", lang, { name, who: this._othersLabel(item) }), id);
     if (!this._snap?.missing.includes(id)) return this._say(`${t("toast_not_missing", lang, { name })} · ${home}`, id);
     const info = this._scanInfo;
     this._scanInfo = undefined;
@@ -346,9 +348,13 @@ export class NachschubEinkaufenCard extends NachschubBase {
   }
 
   /** Search hit or quick pick: into the basket, with undo. */
-  private async _quickBuy(item: Item) {
+  private async _quickBuy(item: Item, anyway = false) {
     if (!this._connected) return;
     const lang = this.lang;
+    if (!anyway && this._othersLabel(item) && !this._snap?.basket.includes(item.id)) {
+      this._q = "";
+      return this._say(t("toast_in_other_basket", lang, { name: item.name, who: this._othersLabel(item) }), item.id);
+    }
     await this._bought(item);
     this._say(t("added_to_basket", lang, { name: item.name, a: item.bestand, b: item.soll }), undefined, this._undoBuy(item.id));
     this._q = "";

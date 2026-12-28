@@ -18,6 +18,7 @@ Wer aktualisiert, liest vor allem **Daten** und **Geändert**.
 - Einkaufen: **Laden per Standort** – in der Zone eines Ladens wird er vorgewählt (📍), beim Verlassen zurück auf „Alle“; Zuordnung automatisch über den Namen oder per `laden_zonen`, abschaltbar mit `zonen: false`.
 
 ### Behoben
+- Einkaufen: Scannen oder Auswählen eines Artikels, der schon im Korb einer anderen Person liegt, legt ihn nicht mehr kommentarlos doppelt in den eigenen Korb – es kommt „… liegt schon im Korb bei Angelika: 2“ mit „Trotzdem kaufen“.
 - Vorrat: Nach „Bearbeiten …“ (halten) traf das Loslassen des Fingers oft die Zeile im neu geöffneten Menü – z. B. „Archivieren“. Menüs, die per Halten aufgehen, nehmen Tipps jetzt erst nach dem Loslassen an; „Archivieren“ fragt zusätzlich „Wirklich archivieren?“.
 - Einkaufen → „Alle Artikel verwalten“: Antippen einer Zeile öffnet jetzt wirklich das Artikelmenü (Bestand, Soll, Läden, Name/Symbol, Zusammenführen …); vorher ging nur Pausieren/Reaktivieren.
 - Einkaufen-Scan: Ein Produkt ohne ähnlichen Artikel führt direkt zum Anlegen. „Ist das dein Artikel?“ erscheint nur noch bei echten Treffern (Name, Kategorie) – keine unpassende Auswahl aus der ganzen Liste mehr und keine falsche Meldung „Keine Datenbank kennt den Code“.

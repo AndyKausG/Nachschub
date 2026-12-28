@@ -441,6 +441,19 @@ describe("nachschub-einkaufen-card", () => {
       expect(q(el, "[data-toast]").textContent).toContain("MHD");
     });
 
+    it("an item already in someone else's basket is not bought twice without asking", async () => {
+      const { el, hass } = await scanned(
+        [item({ id: "a", name: "Käse", bestand: 0, korb_andere: [{ name: "Angelika", menge: 2 }] })],
+        { missing: ["a"], basket_andere: ["a"] },
+        "a",
+      );
+      expect(hass.callService).not.toHaveBeenCalled();
+      expect(q(el, "[data-toast]").textContent).toContain("Käse liegt schon im Korb bei Angelika: 2");
+      (q(el, "[data-toast-buy]") as HTMLElement).click();
+      await vi.advanceTimersByTimeAsync(10);
+      expect(hass.callService).toHaveBeenCalledWith("nachschub", "put_in_basket", { item_id: "a" });
+    });
+
     it("missing item is ticked off", async () => {
       const { el, hass } = await scanned([item({ id: "a", name: "Käse", bestand: 0 })], {}, "a");
       expect(hass.callService).toHaveBeenCalledWith("nachschub", "put_in_basket", { item_id: "a" });

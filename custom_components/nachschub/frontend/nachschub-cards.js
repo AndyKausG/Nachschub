@@ -1193,6 +1193,7 @@ const As = {
   toast_finished: "Einkauf gebucht, Bestand aktualisiert",
   in_basket_pill: "im Korb",
   toast_in_basket: "{name} liegt schon im Korb",
+  toast_in_other_basket: "{name} liegt schon im Korb bei {who}",
   toast_not_missing: "{name} steht nicht auf der Liste",
   toast_inactive: "{name} wird nicht überwacht (pausiert/archiviert)",
   buy_anyway: "Trotzdem kaufen",
@@ -1521,6 +1522,7 @@ const As = {
   toast_finished: "Shopping booked, stock updated",
   in_basket_pill: "in basket",
   toast_in_basket: "{name} is already in the basket",
+  toast_in_other_basket: "{name} is already in a basket: {who}",
   toast_not_missing: "{name} is not on the list",
   toast_inactive: "{name} is not tracked (paused/archived)",
   buy_anyway: "Buy anyway",
@@ -7492,6 +7494,7 @@ const Yi = "nachschub-store", _n = () => {
     if (e.status !== "aktiv") return this._say(n("toast_inactive", i, { name: s }));
     const r = n("toast_home", i, { a: e.bestand, b: e.soll });
     if ((c = this._snap) != null && c.basket.includes(t)) return this._say(`${n("toast_in_basket", i, { name: s })} · ${r}`);
+    if (this._othersLabel(e)) return this._say(n("toast_in_other_basket", i, { name: s, who: this._othersLabel(e) }), t);
     if (!((M = this._snap) != null && M.missing.includes(t))) return this._say(`${n("toast_not_missing", i, { name: s })} · ${r}`, t);
     const o = this._scanInfo;
     this._scanInfo = void 0, await this._bought(e, void 0, o == null ? void 0 : o.mhd);
@@ -7577,10 +7580,13 @@ const Yi = "nachschub-store", _n = () => {
     </nachschub-sheet>`;
   }
   /** Search hit or quick pick: into the basket, with undo. */
-  async _quickBuy(t) {
+  async _quickBuy(t, e = !1) {
+    var s;
     if (!this._connected) return;
-    const e = this.lang;
-    await this._bought(t), this._say(n("added_to_basket", e, { name: t.name, a: t.bestand, b: t.soll }), void 0, this._undoBuy(t.id)), this._q = "";
+    const i = this.lang;
+    if (!e && this._othersLabel(t) && !((s = this._snap) != null && s.basket.includes(t.id)))
+      return this._q = "", this._say(n("toast_in_other_basket", i, { name: t.name, who: this._othersLabel(t) }), t.id);
+    await this._bought(t), this._say(n("added_to_basket", i, { name: t.name, a: t.bestand, b: t.soll }), void 0, this._undoBuy(t.id)), this._q = "";
   }
   _searchPanel() {
     const t = this.lang, e = this._snap, i = new Set((e == null ? void 0 : e.basket) ?? []), s = ((e == null ? void 0 : e.items) ?? []).filter((d) => d.status === "aktiv"), r = this._q.trim().toLowerCase();
